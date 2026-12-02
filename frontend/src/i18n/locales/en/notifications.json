@@ -1,0 +1,46 @@
+{
+  "appointmentNew": {
+    "title": "New Appointment Scheduled",
+    "body": "Appointment {{ref}} has been scheduled."
+  },
+  "appointmentCancelled": {
+    "title": "Appointment Cancelled",
+    "body": "Appointment {{ref}} has been cancelled."
+  },
+  "appointmentRescheduled": {
+    "title": "Appointment Rescheduled",
+    "body": "Appointment {{ref}} has been rescheduled."
+  },
+  "reassignmentOutcome": {
+    "title": "Doctor Reassignment Update",
+    "body": "Appointment {{ref}} coverage status updated."
+  },
+  "referralNew": {
+    "title": "New Hospital Referral",
+    "body": "Referral {{ref}} requires review."
+  },
+  "referralStatus": {
+    "title": "Referral Status Updated",
+    "body": "Referral {{ref}} status changed."
+  },
+  "consentGranted": {
+    "title": "Vault Consent Granted",
+    "body": "Time-bound record access granted."
+  },
+  "consentRevoked": {
+    "title": "Vault Consent Revoked",
+    "body": "Patient revoked document access."
+  },
+  "leaveStatus": {
+    "title": "Leave Request Update",
+    "body": "Your leave request status has changed."
+  },
+  "emergencyAlert": {
+    "title": "Emergency Capacity Notice",
+    "body": "Regional trauma facility alert updated."
+  },
+  "general": {
+    "title": "Platform Notice",
+    "body": "A new system notice is available."
+  }
+}

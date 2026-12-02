@@ -7,7 +7,26 @@ const __dirname = path.dirname(__filename);
 
 const LOCALES_DIR = path.resolve(__dirname, '../src/i18n/locales');
 const SRC_DIR = path.resolve(__dirname, '../src');
-const LANGS = ['en', 'ta', 'hi', 'te', 'kn', 'ml'];
+
+const TIER1_LANGS = ['en', 'ta', 'hi'];
+const FUTURE_LANGS = ['te', 'kn', 'ml'];
+const NAMESPACES = [
+  'common',
+  'auth',
+  'errors',
+  'validation',
+  'status',
+  'patient',
+  'appointments',
+  'vault',
+  'doctor',
+  'hospitalAdmin',
+  'superAdmin',
+  'emergency',
+  'notifications',
+  'settings',
+  'legal'
+];
 
 function flattenObject(obj, prefix = '') {
   const out = {};
@@ -32,7 +51,7 @@ function walkSourceFiles(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name === 'i18n') continue;
+      if (entry.name === 'i18n' || entry.name === '__tests__') continue;
       out.push(...walkSourceFiles(full));
     } else if (/\.(js|jsx)$/.test(entry.name)) {
       out.push(full);
@@ -48,12 +67,11 @@ function collectUsedKeys() {
 
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf8');
-    // Match t('key') or i18n.t("key")
-    for (const match of content.matchAll(/(?:\bt|i18n\.t|i18n\.exists)\(\s*['"]([a-zA-Z0-9_.-]+)['"]/g)) {
+    // Match t('ns:key') or t('ns.key')
+    for (const match of content.matchAll(/(?:\bt|i18n\.t|i18n\.exists)\(\s*['"]([a-zA-Z0-9_.:-]+)['"]/g)) {
       exactKeys.add(match[1]);
     }
-    // Match template literals like t(`common.status.${...}`) or `errors.${code}`
-    for (const match of content.matchAll(/(?:\bt|i18n\.t|i18n\.exists)\(\s*`([a-zA-Z0-9_.-]+)\$\{/g)) {
+    for (const match of content.matchAll(/(?:\bt|i18n\.t|i18n\.exists)\(\s*`([a-zA-Z0-9_.:-]+)\$\{/g)) {
       dynamicPrefixes.add(match[1]);
     }
   }
@@ -61,86 +79,174 @@ function collectUsedKeys() {
   return { exactKeys, dynamicPrefixes };
 }
 
+function loadNamespacedLocale(lng) {
+  const langDir = path.join(LOCALES_DIR, lng);
+  if (!fs.existsSync(langDir)) {
+    throw new Error(`Missing namespace directory for language "${lng}": ${langDir}`);
+  }
+  const byNamespace = {};
+  const missingNamespaces = [];
+  for (const ns of NAMESPACES) {
+    const fp = path.join(langDir, `${ns}.json`);
+    if (!fs.existsSync(fp)) {
+      missingNamespaces.push(ns);
+      continue;
+    }
+    byNamespace[ns] = flattenObject(JSON.parse(fs.readFileSync(fp, 'utf8')));
+  }
+  return { byNamespace, missingNamespaces };
+}
+
+function buildCombinedLookupMap(byNamespace) {
+  const map = {};
+  for (const [ns, flat] of Object.entries(byNamespace)) {
+    for (const [k, v] of Object.entries(flat)) {
+      map[`${ns}:${k}`] = v;
+      // Transitional dot aliases matching config.js
+      if (ns === 'hospitalAdmin') map[`admin.${k}`] = v;
+      else if (ns === 'status') map[`common.status.${k}`] = v;
+      else if (ns === 'emergency') map[`patient.emergency.${k}`] = v;
+      else map[`${ns}.${k}`] = v;
+    }
+  }
+  return map;
+}
+
 function main() {
   let hasErrors = false;
-  const loaded = {};
-  const flattened = {};
 
-  for (const lang of LANGS) {
-    const filePath = path.join(LOCALES_DIR, `${lang}.json`);
-    if (!fs.existsSync(filePath)) {
-      console.error(`[FAIL] Missing locale file: ${filePath}`);
-      process.exit(1);
-    }
-    loaded[lang] = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    flattened[lang] = flattenObject(loaded[lang]);
+  const enLoaded = loadNamespacedLocale('en');
+  if (enLoaded.missingNamespaces.length) {
+    console.error(`[FAIL] Missing namespaces in en:`, enLoaded.missingNamespaces);
+    process.exit(1);
   }
 
-  const enKeys = Object.keys(flattened.en);
-  const enKeySet = new Set(enKeys);
-  console.log(`Loaded base locale (en): ${enKeys.length} keys.\n`);
+  const enCombined = buildCombinedLookupMap(enLoaded.byNamespace);
+  const enCanonicalKeys = [];
+  for (const ns of NAMESPACES) {
+    for (const k of Object.keys(enLoaded.byNamespace[ns])) {
+      enCanonicalKeys.push(`${ns}:${k}`);
+    }
+  }
 
-  // 1. Check parity and placeholder preservation across ta/hi/te/kn/ml
-  for (const lang of LANGS.filter((l) => l !== 'en')) {
-    const langMap = flattened[lang];
-    const langKeySet = new Set(Object.keys(langMap));
+  console.log(`Loaded base locale (en): ${enCanonicalKeys.length} keys across ${NAMESPACES.length} namespaces.\n`);
 
-    const missing = enKeys.filter((k) => !langKeySet.has(k));
-    const extra = [...langKeySet].filter((k) => !enKeySet.has(k));
-    const empty = enKeys.filter((k) => langKeySet.has(k) && (!String(langMap[k] || '').trim()));
-    const placeholderMismatches = [];
+  // Check duplicate values in English per namespace (report only likely collisions)
+  for (const ns of NAMESPACES) {
+    const valToKeys = new Map();
+    for (const [k, v] of Object.entries(enLoaded.byNamespace[ns])) {
+      if (typeof v !== 'string' || v.length < 4) continue;
+      const arr = valToKeys.get(v) || [];
+      arr.push(k);
+      valToKeys.set(v, arr);
+    }
+    const dupCount = [...valToKeys.values()].filter((keys) => keys.length > 1).length;
+    if (dupCount > 0) {
+      console.log(`[INFO] Namespace "${ns}": ${dupCount} repeated English phrase groups.`);
+    }
+  }
+  console.log('');
 
-    for (const key of enKeys) {
-      if (!langKeySet.has(key)) continue;
-      const enVars = extractPlaceholders(flattened.en[key]);
-      const langVars = extractPlaceholders(langMap[key]);
-      if (JSON.stringify(enVars) !== JSON.stringify(langVars)) {
-        placeholderMismatches.push({ key, enVars, langVars });
+  // Check Plural Pair Integrity (_one / _other)
+  for (const ns of NAMESPACES) {
+    const keys = Object.keys(enLoaded.byNamespace[ns]);
+    const keySet = new Set(keys);
+    const missingPluralPair = [];
+    for (const k of keys) {
+      if (k.endsWith('_one')) {
+        const other = k.slice(0, -4) + '_other';
+        if (!keySet.has(other)) missingPluralPair.push(`${ns}:${other}`);
+      } else if (k.endsWith('_other')) {
+        const one = k.slice(0, -6) + '_one';
+        if (!keySet.has(one)) missingPluralPair.push(`${ns}:${one}`);
       }
     }
-
-    if (missing.length || extra.length || empty.length || placeholderMismatches.length) {
+    if (missingPluralPair.length) {
       hasErrors = true;
-      console.error(`[FAIL] Locale "${lang}" parity check failed:`);
-      if (missing.length) console.error(`  - Missing keys (${missing.length}):`, missing.slice(0, 10));
-      if (extra.length) console.error(`  - Extra keys (${extra.length}):`, extra.slice(0, 10));
-      if (empty.length) console.error(`  - Empty values (${empty.length}):`, empty.slice(0, 10));
-      if (placeholderMismatches.length) {
-        console.error(`  - Placeholder mismatches (${placeholderMismatches.length}):`, placeholderMismatches.slice(0, 5));
-      }
-    } else {
-      console.log(`[PASS] Locale "${lang}": ${langKeySet.size}/${enKeys.length} keys match 100% (placeholders verified).`);
+      console.error(`[FAIL] Missing plural _one/_other pairs in en (${ns}):`, missingPluralPair);
     }
   }
 
-  // 2. Check missing & unused keys against frontend/src
-  const { exactKeys, dynamicPrefixes } = collectUsedKeys();
-  const missingInEn = [...exactKeys].filter((k) => !enKeySet.has(k));
-  const unusedInEn = enKeys.filter((k) => {
-    if (exactKeys.has(k)) return false;
-    for (const prefix of dynamicPrefixes) {
-      if (k.startsWith(prefix)) return false;
+  // Parity across Tier-1 languages (ta, hi)
+  for (const lang of TIER1_LANGS.filter((l) => l !== 'en')) {
+    const loaded = loadNamespacedLocale(lang);
+    if (loaded.missingNamespaces.length) {
+      hasErrors = true;
+      console.error(`[FAIL] Locale "${lang}" missing namespaces:`, loaded.missingNamespaces);
+      continue;
     }
-    return true;
-  });
 
-  if (missingInEn.length) {
+    let missingCount = 0;
+    let extraCount = 0;
+    let emptyCount = 0;
+    let placeholderErrCount = 0;
+
+    for (const ns of NAMESPACES) {
+      const enMap = enLoaded.byNamespace[ns];
+      const trMap = loaded.byNamespace[ns];
+      const enKeys = Object.keys(enMap);
+      const enSet = new Set(enKeys);
+      const trKeys = Object.keys(trMap);
+      const trSet = new Set(trKeys);
+
+      const missing = enKeys.filter((k) => !trSet.has(k));
+      const extra = trKeys.filter((k) => !enSet.has(k));
+      const empty = enKeys.filter((k) => trSet.has(k) && !String(trMap[k] || '').trim());
+      const mismatches = [];
+
+      for (const k of enKeys) {
+        if (!trSet.has(k)) continue;
+        const enVars = extractPlaceholders(enMap[k]);
+        const trVars = extractPlaceholders(trMap[k]);
+        if (JSON.stringify(enVars) !== JSON.stringify(trVars)) {
+          mismatches.push(`${ns}:${k}`);
+        }
+      }
+
+      missingCount += missing.length;
+      extraCount += extra.length;
+      emptyCount += empty.length;
+      placeholderErrCount += mismatches.length;
+
+      if (missing.length) console.error(`[FAIL] [${lang}/${ns}] Missing:`, missing.slice(0, 10));
+      if (extra.length) console.error(`[FAIL] [${lang}/${ns}] Extra:`, extra.slice(0, 10));
+      if (empty.length) console.error(`[FAIL] [${lang}/${ns}] Empty:`, empty.slice(0, 10));
+      if (mismatches.length) console.error(`[FAIL] [${lang}/${ns}] Placeholder mismatch:`, mismatches.slice(0, 10));
+    }
+
+    if (missingCount || extraCount || emptyCount || placeholderErrCount) {
+      hasErrors = true;
+    } else {
+      console.log(`[PASS] Tier-1 locale "${lang}": ${enCanonicalKeys.length}/${enCanonicalKeys.length} keys across ${NAMESPACES.length} namespaces match 100% (plurals & placeholders verified).`);
+    }
+  }
+
+  // Code reference coverage check
+  const { exactKeys, dynamicPrefixes } = collectUsedKeys();
+  const missingInLocale = [];
+  for (const key of exactKeys) {
+    if (!Object.prototype.hasOwnProperty.call(enCombined, key)) {
+      missingInLocale.push(key);
+    }
+  }
+
+  if (missingInLocale.length) {
     hasErrors = true;
-    console.error(`\n[FAIL] Keys used in code but missing in en.json (${missingInEn.length}):`, missingInEn.slice(0, 20));
+    console.error(`\n[FAIL] Keys referenced in code but missing in en locales (${missingInLocale.length}):`, missingInLocale.slice(0, 20));
   } else {
     console.log(`\n[PASS] Code-to-locale check: 0 missing keys across ${exactKeys.size} static references.`);
   }
 
-  if (unusedInEn.length) {
-    console.warn(`[WARN] Keys in en.json not statically referenced (${unusedInEn.length}):`, unusedInEn.slice(0, 15));
-  } else {
-    console.log(`[PASS] Unused keys check: 0 unused keys.`);
-  }
+  // Future languages informational summary
+  const futurePresent = FUTURE_LANGS.filter((l) => fs.existsSync(path.join(LOCALES_DIR, `${l}.json`)));
+  console.log(`[INFO] Future languages preserved offline (hidden from selector): ${futurePresent.join(', ') || 'none'}`);
 
   if (hasErrors) {
+    console.error('\n[FAILED] i18n checks failed.');
     process.exit(1);
   }
-  console.log('\n[SUCCESS] All 6 locale files have identical key sets and valid placeholders.');
+
+  console.log('\n[SUCCESS] Tier-1 locales (en, ta, hi), 15 namespaces, plural rules, and code references passed 100%.');
 }
 
 main();

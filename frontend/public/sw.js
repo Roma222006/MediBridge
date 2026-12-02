@@ -1,10 +1,19 @@
-const CACHE_NAME = 'medibridge-emergency-v1';
+const CACHE_NAME = 'medibridge-emergency-v2';
 const OFFLINE_URLS = [
   '/',
   '/emergency',
   '/manifest.json',
   '/icon.svg',
-  '/api/v1/emergency/offline-bundle'
+  '/api/v1/emergency/offline-bundle',
+  '/locales/en/emergency.json',
+  '/locales/ta/emergency.json',
+  '/locales/hi/emergency.json',
+  '/fonts/inter-400-latin.woff2',
+  '/fonts/manrope-700-latin.woff2',
+  '/fonts/noto-sans-tamil-tamil-400-normal.woff2',
+  '/fonts/noto-sans-tamil-tamil-700-normal.woff2',
+  '/fonts/noto-sans-devanagari-devanagari-400-normal.woff2',
+  '/fonts/noto-sans-devanagari-devanagari-700-normal.woff2'
 ];
 
 self.addEventListener('install', (event) => {
@@ -30,7 +39,6 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Network first, falling back to cache for emergency requests
   if (event.request.url.includes('/api/v1/emergency')) {
     event.respondWith(
       fetch(event.request)
@@ -49,7 +57,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Standard static asset handling
   event.respondWith(
     fetch(event.request).catch(() => {
       return caches.match(event.request).then((res) => {

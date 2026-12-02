@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { preloadNamespacesForRoute } from './i18n/config';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -156,6 +157,11 @@ function MainLayout() {
 function DocumentTitleSync() {
   const { pathname } = useLocation();
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    preloadNamespacesForRoute(pathname, user, i18n.resolvedLanguage || i18n.language);
+  }, [pathname, user, i18n.resolvedLanguage, i18n.language]);
 
   useEffect(() => {
     let titleKey = 'common.titles.default';

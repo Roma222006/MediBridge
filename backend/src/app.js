@@ -19,7 +19,6 @@ const adminRoutes = require('./routes/adminRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
 const teleconsultRoutes = require('./routes/teleconsultRoutes');
 const superAdminRoutes = require('./routes/superAdminRoutes');
-const translationRoutes = require('./routes/translationRoutes');
 
 const app = express();
 
@@ -98,7 +97,6 @@ app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/doctor', doctorRoutes);
 app.use('/api/v1/teleconsult', teleconsultRoutes);
 app.use('/api/v1/super-admin', superAdminRoutes);
-app.use('/api/v1/translate', translationRoutes);
 
 // Serve Frontend Production Assets in Single Unified Deployment
 const path = require('path');

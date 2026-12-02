@@ -1,6 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '../services/api';
-import i18n, { LANGUAGE_STORAGE_KEY, normalizeLanguageCode } from '../i18n/config';
+import i18n, { getGuestDeviceLanguage, loadPortalNamespaces } from '../i18n/config';
+import {
+  GUEST_STORAGE_KEY,
+  isSupportedLanguage,
+  normalizeLanguageCode,
+  resolvePortalFromContext
+} from '../i18n/languageConfig';
 
 const AuthContext = createContext(null);
 
@@ -9,6 +15,35 @@ export function AuthProvider({ children }) {
   const [profiles, setProfiles] = useState([]);
   const [activeProfile, setActiveProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const applyAccountLanguageOnSessionStart = async (userData) => {
+    const portal = resolvePortalFromContext('/', userData);
+    const hasAccountPref = userData?.preferredLanguage && isSupportedLanguage(userData.preferredLanguage);
+
+    if (hasAccountPref) {
+      const accountLng = normalizeLanguageCode(userData.preferredLanguage);
+      await loadPortalNamespaces(portal, accountLng);
+      await i18n.changeLanguage(accountLng);
+      return;
+    }
+
+    // Account has no saved preference yet: adopt current guest device language and persist to account
+    const deviceLng = getGuestDeviceLanguage();
+    await loadPortalNamespaces(portal, deviceLng);
+    await i18n.changeLanguage(deviceLng);
+    if (deviceLng !== 'qps') {
+      api.patch('/auth/preferred-language', { preferredLanguage: deviceLng })
+        .then(() => {
+          setUser((prev) => {
+            if (!prev) return prev;
+            const next = { ...prev, preferredLanguage: deviceLng };
+            localStorage.setItem('medibridge_user', JSON.stringify(next));
+            return next;
+          });
+        })
+        .catch(() => {});
+    }
+  };
 
   // Initialize auth state
   useEffect(() => {
@@ -19,18 +54,14 @@ export function AuthProvider({ children }) {
       try {
         const parsed = JSON.parse(storedUser);
         setUser(parsed);
-        const storedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-        const preferred = parsed?.preferredLanguage || storedLang;
-        if (preferred) {
-          i18n.changeLanguage(normalizeLanguageCode(preferred));
-        }
+        applyAccountLanguageOnSessionStart(parsed);
         if (parsed.role === 'patient') {
           fetchPatientProfiles();
         }
-      } catch (e) {
-        const keptLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      } catch {
+        const keptLang = localStorage.getItem(GUEST_STORAGE_KEY);
         localStorage.clear();
-        if (keptLang) localStorage.setItem(LANGUAGE_STORAGE_KEY, keptLang);
+        if (keptLang) localStorage.setItem(GUEST_STORAGE_KEY, keptLang);
       }
     }
     setLoading(false);
@@ -68,11 +99,7 @@ export function AuthProvider({ children }) {
       localStorage.setItem('medibridge_refresh_token', tokens.refreshToken);
       localStorage.setItem('medibridge_user', JSON.stringify(userData));
       setUser(userData);
-      if (userData?.preferredLanguage) {
-        const nextLng = normalizeLanguageCode(userData.preferredLanguage);
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLng);
-        i18n.changeLanguage(nextLng);
-      }
+      await applyAccountLanguageOnSessionStart(userData);
 
       if (userData.role === 'patient') {
         await fetchPatientProfiles();
@@ -83,6 +110,7 @@ export function AuthProvider({ children }) {
 
   const updateUser = (updatedFields) => {
     setUser((prev) => {
+      if (!prev) return prev;
       const nextUser = { ...prev, ...updatedFields };
       localStorage.setItem('medibridge_user', JSON.stringify(nextUser));
       return nextUser;
@@ -93,17 +121,19 @@ export function AuthProvider({ children }) {
     try {
       const refreshToken = localStorage.getItem('medibridge_refresh_token');
       await api.post('/auth/logout', { refreshToken });
-    } catch (e) {
+    } catch {
       // Ignore network errors on logout
     } finally {
-      const keptLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      const keptDeviceLang = localStorage.getItem(GUEST_STORAGE_KEY);
       localStorage.clear();
-      if (keptLang) {
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, keptLang);
+      if (keptDeviceLang) {
+        localStorage.setItem(GUEST_STORAGE_KEY, keptDeviceLang);
       }
       setUser(null);
       setProfiles([]);
       setActiveProfile(null);
+      const guestLng = getGuestDeviceLanguage();
+      await i18n.changeLanguage(guestLng);
       window.location.href = '/login';
     }
   };
@@ -138,22 +168,11 @@ export function AuthProvider({ children }) {
         localStorage.setItem('medibridge_refresh_token', tokens.refreshToken);
         localStorage.setItem('medibridge_user', JSON.stringify(userData));
         setUser(userData);
-        if (userData.role === 'patient') {
-          await fetchPatientProfiles();
-        }
+        await applyAccountLanguageOnSessionStart(userData);
+        window.location.href = targetPath;
       }
-      return targetPath;
     } catch (err) {
-      const mockUser = {
-        _id: 'mock-user-1',
-        fullName: roleName === 'doctor' ? 'Dr. Revathi' : roleName === 'hospital_admin' ? 'KMCH Admin' : roleName === 'super_admin' ? 'Super Admin' : 'Roma R',
-        email: creds.email,
-        role: roleName,
-        phone: '+91 98421 55678'
-      };
-      localStorage.setItem('medibridge_user', JSON.stringify(mockUser));
-      setUser(mockUser);
-      return targetPath;
+      console.error('Demo role switch failed:', err.message);
     }
   };
 
@@ -166,10 +185,10 @@ export function AuthProvider({ children }) {
         loading,
         login,
         logout,
+        updateUser,
         switchProfile,
         switchDemoRole,
-        updateUser,
-        refreshProfiles: fetchPatientProfiles
+        fetchPatientProfiles
       }}
     >
       {children}
@@ -178,9 +197,5 @@ export function AuthProvider({ children }) {
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
+  return useContext(AuthContext);
 }

@@ -1,18 +1,37 @@
 import axios from 'axios';
 import i18n from '../i18n/config';
 
-const API_BASE = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' && window.location.origin ? `${window.location.origin}/api/v1` : 'http://localhost:5000/api/v1');
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (typeof window !== 'undefined' && window.location.origin
+    ? `${window.location.origin}/api/v1`
+    : 'http://localhost:5000/api/v1');
 
-export function getApiErrorMessage(err, fallbackKey = 'errors.INTERNAL_SERVER_ERROR') {
-  const code = err?.response?.data?.error?.code;
-  const serverMsg = err?.response?.data?.error?.message;
-  if (code && i18n.exists(`errors.${code}`)) {
-    return i18n.t(`errors.${code}`);
-  }
+/**
+ * Resolve API error payloads ({ code, message, details }) strictly via localized error codes.
+ * Backend English error messages remain for logs; client UI uses `errors:*` keys with safe fallback.
+ */
+export function getApiErrorMessage(err, fallbackKey = 'errors:INTERNAL_SERVER_ERROR') {
   if (!err?.response) {
-    return i18n.t('errors.NETWORK_ERROR');
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return i18n.t('errors:OFFLINE_ERROR');
+    }
+    return i18n.t('errors:NETWORK_ERROR');
   }
-  return serverMsg || i18n.t(fallbackKey);
+
+  const code = err?.response?.data?.error?.code;
+  const details = err?.response?.data?.error?.details;
+  const status = err?.response?.status;
+
+  if (code && i18n.exists(`errors:${code}`)) {
+    return i18n.t(`errors:${code}`, details && typeof details === 'object' ? details : undefined);
+  }
+
+  if (status && i18n.exists(`errors:HTTP_${status}`)) {
+    return i18n.t(`errors:HTTP_${status}`);
+  }
+
+  return i18n.t(fallbackKey);
 }
 
 export const api = axios.create({
@@ -29,7 +48,6 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
-  // Generate lightweight client request ID if not set
   if (!config.headers['X-Request-Id']) {
     config.headers['X-Request-Id'] = 'req_' + Math.random().toString(36).substring(2, 11);
   }
@@ -80,9 +98,8 @@ api.interceptors.response.use(
       }
 
       try {
-        const { data } = await axios.post(`${API_BASE}/auth/refresh-token`, { refreshToken });
-        const newAccessToken = data.data.accessToken;
-        const newRefreshToken = data.data.refreshToken;
+        const res = await axios.post(`${API_BASE}/auth/refresh`, { refreshToken });
+        const { accessToken: newAccessToken, refreshToken: newRefreshToken } = res.data.data;
 
         localStorage.setItem('medibridge_access_token', newAccessToken);
         if (newRefreshToken) {
@@ -96,7 +113,9 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshErr) {
         processQueue(refreshErr, null);
+        const keptLang = localStorage.getItem('language');
         localStorage.clear();
+        if (keptLang) localStorage.setItem('language', keptLang);
         window.location.href = '/login';
         return Promise.reject(refreshErr);
       } finally {
@@ -107,41 +126,3 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-
-const dynamicTranslationCache = new Map();
-
-/**
- * Translate dynamic hospital/scheme description text via optional backend Bhashini proxy.
- * Automatically falls back to the original text if disabled, offline, or target is 'en'.
- */
-export async function translateDynamicText(
-  text,
-  targetLanguage = i18n.resolvedLanguage || i18n.language || 'en',
-  context = 'general'
-) {
-  if (!text || typeof text !== 'string') return '';
-  const target = String(targetLanguage || 'en').trim().toLowerCase().split('-')[0];
-  if (!target || target === 'en') return text;
-
-  const cacheKey = `${target}|${text.trim()}`;
-  if (dynamicTranslationCache.has(cacheKey)) {
-    return dynamicTranslationCache.get(cacheKey);
-  }
-
-  try {
-    const res = await api.post('/translate', {
-      text,
-      sourceLanguage: 'en',
-      targetLanguage: target,
-      context
-    });
-    const translated = res?.data?.data?.translatedText;
-    if (typeof translated === 'string' && translated.trim()) {
-      dynamicTranslationCache.set(cacheKey, translated);
-      return translated;
-    }
-  } catch {
-    // Graceful English fallback
-  }
-  return text;
-}

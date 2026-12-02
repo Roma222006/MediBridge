@@ -1795,3 +1795,38 @@ tr.selected td {
     display: none;
   }
 }
+
+/* Indic Script Shaping & Legibility Rules (Section 9) */
+html[lang='ta'] body,
+html[lang='hi'] body,
+:lang(ta),
+:lang(hi) {
+  line-height: 1.65;
+}
+
+html[lang='ta'] *,
+html[lang='hi'] *,
+[lang='ta'],
+[lang='hi'] {
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+html[lang='ta'] p,
+html[lang='hi'] p,
+html[lang='ta'] li,
+html[lang='hi'] li,
+html[lang='ta'] td,
+html[lang='hi'] td,
+html[lang='ta'] label,
+html[lang='hi'] label {
+  line-height: 1.65;
+}
+
+.btn,
+.tab-btn,
+.badge,
+th,
+td {
+  overflow-wrap: anywhere;
+}

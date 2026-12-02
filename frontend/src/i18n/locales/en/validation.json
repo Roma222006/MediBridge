@@ -1,0 +1,9 @@
+{
+  "requiredFields": "Please fill in all required fields.",
+  "passwordMinLength": "Password must be at least 8 characters in length.",
+  "passwordMismatch": "Passwords do not match. Please re-enter your password.",
+  "doctorRegRequired": "Please provide your State Medical Council Registration Number (e.g., TNMC/2026/04818).",
+  "hospitalFieldsRequired": "Please provide both the Hospital Name and the Official Hospital License Number.",
+  "platformKeyRequired": "Master Platform Activation Key is required to register a Super Administrator account.",
+  "platformKeyInvalid": "Access Denied: The entered Master Platform Activation Key is invalid."
+}

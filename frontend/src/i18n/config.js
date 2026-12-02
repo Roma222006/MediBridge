@@ -1,95 +1,325 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import en from './locales/en.json';
-import ta from './locales/ta.json';
-import hi from './locales/hi.json';
-import te from './locales/te.json';
-import kn from './locales/kn.json';
-import ml from './locales/ml.json';
+import LanguageDetector from 'i18next-browser-languagedetector';
+import {
+  DEFAULT_LANGUAGE,
+  GUEST_STORAGE_KEY,
+  SUPPORTED_TIER1_CODES,
+  TIER1_LANGUAGES,
+  isSupportedLanguage,
+  normalizeLanguageCode,
+  resolvePortalFromContext
+} from './languageConfig';
 
-export const LANGUAGE_STORAGE_KEY = 'medibridge_lang';
+export const LANGUAGE_STORAGE_KEY = GUEST_STORAGE_KEY;
+export const SUPPORTED_LANGUAGES = TIER1_LANGUAGES;
+export { normalizeLanguageCode };
+import { buildPseudoResource } from './pseudoLocale';
 
-export const SUPPORTED_LANGUAGES = [
-  { code: 'en', nativeLabel: 'English', label: 'English' },
-  { code: 'ta', nativeLabel: 'தமிழ் (Tamil)', label: 'Tamil' },
-  { code: 'hi', nativeLabel: 'हिन्दी (Hindi)', label: 'Hindi' },
-  { code: 'te', nativeLabel: 'తెలుగు (Telugu)', label: 'Telugu' },
-  { code: 'kn', nativeLabel: 'ಕನ್ನಡ (Kannada)', label: 'Kannada' },
-  { code: 'ml', nativeLabel: 'മലയാളം (Malayalam)', label: 'Malayalam' }
+// App-shell & core namespaces loaded synchronously for instant first paint without FOUC
+import enCommon from './locales/en/common.json';
+import enEmergency from './locales/en/emergency.json';
+import enErrors from './locales/en/errors.json';
+import enValidation from './locales/en/validation.json';
+import enStatus from './locales/en/status.json';
+import enLegal from './locales/en/legal.json';
+
+import taCommon from './locales/ta/common.json';
+import taEmergency from './locales/ta/emergency.json';
+import taErrors from './locales/ta/errors.json';
+import taValidation from './locales/ta/validation.json';
+import taStatus from './locales/ta/status.json';
+import taLegal from './locales/ta/legal.json';
+
+import hiCommon from './locales/hi/common.json';
+import hiEmergency from './locales/hi/emergency.json';
+import hiErrors from './locales/hi/errors.json';
+import hiValidation from './locales/hi/validation.json';
+import hiStatus from './locales/hi/status.json';
+import hiLegal from './locales/hi/legal.json';
+
+export const CORE_NAMESPACES = ['common', 'emergency', 'errors', 'validation', 'status', 'legal'];
+export const PORTAL_NAMESPACES = [
+  'auth',
+  'patient',
+  'appointments',
+  'vault',
+  'doctor',
+  'hospitalAdmin',
+  'superAdmin',
+  'notifications',
+  'settings'
 ];
+export const ALL_NAMESPACES = [...CORE_NAMESPACES, ...PORTAL_NAMESPACES];
 
-export const SUPPORTED_CODES = SUPPORTED_LANGUAGES.map((l) => l.code);
+// Transitional aliases keep existing dotted keys working while Phases 3–7 migrate portals to ns:key syntax
+const LEGACY_TOP_TO_NS = {
+  common: 'common',
+  auth: 'auth',
+  errors: 'errors',
+  validation: 'validation',
+  patient: 'patient',
+  doctor: 'doctor',
+  admin: 'hospitalAdmin',
+  superAdmin: 'superAdmin'
+};
 
-export function normalizeLanguageCode(code) {
-  if (!code || typeof code !== 'string') return 'en';
-  const short = code.trim().toLowerCase().split('-')[0];
-  return SUPPORTED_CODES.includes(short) ? short : 'en';
+const PORTAL_NS_MAP = {
+  guest: ['auth', 'patient', 'notifications'],
+  patient: ['patient', 'appointments', 'vault', 'notifications', 'settings'],
+  doctor: ['doctor', 'appointments', 'vault', 'notifications', 'settings'],
+  hospitalAdmin: ['hospitalAdmin', 'appointments', 'notifications', 'settings'],
+  superAdmin: ['superAdmin', 'hospitalAdmin', 'notifications', 'settings']
+};
+
+const localeImporters = import.meta.glob('./locales/*/*.json');
+
+function getBrowserPreferredLanguage() {
+  if (typeof navigator === 'undefined') return DEFAULT_LANGUAGE;
+  const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language];
+
+  for (const cand of candidates) {
+    if (!cand) continue;
+    const short = String(cand).trim().toLowerCase().split('-')[0];
+    if (SUPPORTED_TIER1_CODES.includes(short)) {
+      return short;
+    }
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+export function getGuestDeviceLanguage() {
+  if (typeof window === 'undefined') return DEFAULT_LANGUAGE;
+  // Clean up legacy key if present without leaking preference across users
+  try {
+    const legacy = window.localStorage.getItem('medibridge_lang');
+    if (legacy && !window.localStorage.getItem(GUEST_STORAGE_KEY) && SUPPORTED_TIER1_CODES.includes(legacy)) {
+      window.localStorage.setItem(GUEST_STORAGE_KEY, legacy);
+    }
+    if (legacy) {
+      window.localStorage.removeItem('medibridge_lang');
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+
+  const stored = window.localStorage.getItem(GUEST_STORAGE_KEY);
+  if (stored && isSupportedLanguage(stored)) {
+    return normalizeLanguageCode(stored);
+  }
+  return getBrowserPreferredLanguage();
 }
 
 export function getInitialLanguage() {
-  if (typeof window === 'undefined') return 'en';
-  const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  if (saved) return normalizeLanguageCode(saved);
+  if (typeof window === 'undefined') return DEFAULT_LANGUAGE;
 
   try {
+    const token = window.localStorage.getItem('medibridge_access_token');
     const rawUser = window.localStorage.getItem('medibridge_user');
-    if (rawUser) {
+    if (token && rawUser) {
       const parsed = JSON.parse(rawUser);
-      if (parsed?.preferredLanguage) {
+      if (parsed?.preferredLanguage && isSupportedLanguage(parsed.preferredLanguage)) {
         return normalizeLanguageCode(parsed.preferredLanguage);
       }
     }
   } catch {
-    // Ignore malformed user storage
+    // Ignore malformed user cache
   }
 
-  return 'en';
+  return getGuestDeviceLanguage();
 }
 
 export function applyHtmlLang(lng) {
   if (typeof document !== 'undefined') {
-    document.documentElement.lang = normalizeLanguageCode(lng);
+    const normalized = normalizeLanguageCode(lng);
+    document.documentElement.lang = normalized === 'qps' ? 'en' : normalized;
+    document.documentElement.dataset.activeLang = normalized;
   }
+}
+
+const loadedDynamicTracker = new Set();
+
+function registerBundleWithLegacyAliases(lng, ns, data) {
+  i18n.addResourceBundle(lng, ns, data, true, true);
+  // Populate transitional dotted key lookup so un-migrated JSX continues rendering accurately
+  if (ns === 'common') {
+    const statusBundle = i18n.getResourceBundle(lng, 'status');
+    const commonWithStatus = statusBundle ? { ...data, status: statusBundle } : data;
+    i18n.addResourceBundle(lng, 'translation', { common: commonWithStatus }, true, true);
+  } else if (ns === 'status') {
+    const existingCommon = i18n.getResourceBundle(lng, 'translation')?.common || {};
+    i18n.addResourceBundle(lng, 'translation', { common: { ...existingCommon, status: data } }, true, true);
+  } else if (ns === 'patient') {
+    const emergencyData = i18n.getResourceBundle(lng, 'emergency');
+    i18n.addResourceBundle(lng, 'translation', { patient: { ...data, ...(emergencyData ? { emergency: emergencyData } : {}) } }, true, true);
+  } else if (ns === 'emergency') {
+    const existingPatient = i18n.getResourceBundle(lng, 'translation')?.patient || {};
+    i18n.addResourceBundle(lng, 'translation', { patient: { ...existingPatient, emergency: data } }, true, true);
+  } else if (ns === 'hospitalAdmin') {
+    i18n.addResourceBundle(lng, 'translation', { admin: data }, true, true);
+  } else if (Object.prototype.hasOwnProperty.call(LEGACY_TOP_TO_NS, ns)) {
+    i18n.addResourceBundle(lng, 'translation', { [ns]: data }, true, true);
+  }
+}
+
+export async function loadNamespaceChunk(lng, ns) {
+  const code = normalizeLanguageCode(lng);
+  const sourceLng = code === 'qps' ? 'en' : code;
+  const cacheTag = `${code}:${ns}`;
+  if (loadedDynamicTracker.has(cacheTag)) return;
+
+  const importerKey = `./locales/${sourceLng}/${ns}.json`;
+  const importer = localeImporters[importerKey];
+  if (!importer) return;
+
+  try {
+    const mod = await importer();
+    const rawData = mod?.default || mod;
+    const finalData = code === 'qps' ? buildPseudoResource(rawData) : rawData;
+    registerBundleWithLegacyAliases(code, ns, finalData);
+    loadedDynamicTracker.add(cacheTag);
+  } catch (err) {
+    if (import.meta.env.DEV) {
+      console.error(`[i18n] Failed to lazy-load namespace ${cacheTag}:`, err);
+    }
+  }
+}
+
+export async function loadPortalNamespaces(portal = 'guest', lng = i18n.resolvedLanguage || i18n.language) {
+  const targetLang = normalizeLanguageCode(lng);
+  const namespaces = PORTAL_NS_MAP[portal] || PORTAL_NS_MAP.guest;
+  const langsToLoad = targetLang === 'en' ? ['en'] : ['en', targetLang];
+
+  const tasks = [];
+  for (const langCode of langsToLoad) {
+    for (const ns of namespaces) {
+      tasks.push(loadNamespaceChunk(langCode, ns));
+    }
+  }
+  await Promise.all(tasks);
+}
+
+export async function preloadNamespacesForRoute(pathname = '/', user = null, lng = i18n.resolvedLanguage || i18n.language) {
+  const portal = resolvePortalFromContext(pathname, user);
+  await loadPortalNamespaces(portal, lng);
+}
+
+const CORE_BUNDLES = {
+  en: {
+    common: enCommon,
+    emergency: enEmergency,
+    errors: enErrors,
+    validation: enValidation,
+    status: enStatus,
+    legal: enLegal
+  },
+  ta: {
+    common: taCommon,
+    emergency: taEmergency,
+    errors: taErrors,
+    validation: taValidation,
+    status: taStatus,
+    legal: taLegal
+  },
+  hi: {
+    common: hiCommon,
+    emergency: hiEmergency,
+    errors: hiErrors,
+    validation: hiValidation,
+    status: hiStatus,
+    legal: hiLegal
+  }
+};
+
+function buildInitialResources() {
+  const res = {};
+  for (const [lng, nsMap] of Object.entries(CORE_BUNDLES)) {
+    res[lng] = {
+      ...nsMap,
+      translation: {
+        common: { ...nsMap.common, status: nsMap.status },
+        errors: nsMap.errors,
+        validation: nsMap.validation,
+        patient: { emergency: nsMap.emergency }
+      }
+    };
+  }
+  if (import.meta.env.DEV) {
+    const qpsCore = {};
+    for (const [ns, data] of Object.entries(CORE_BUNDLES.en)) {
+      qpsCore[ns] = buildPseudoResource(data);
+    }
+    res.qps = {
+      ...qpsCore,
+      translation: {
+        common: { ...qpsCore.common, status: qpsCore.status },
+        errors: qpsCore.errors,
+        validation: qpsCore.validation,
+        patient: { emergency: qpsCore.emergency }
+      }
+    };
+  }
+  return res;
 }
 
 const initialLanguage = getInitialLanguage();
 applyHtmlLang(initialLanguage);
 
-const resources = {
-  en: { translation: en },
-  ta: { translation: ta },
-  hi: { translation: hi },
-  te: { translation: te },
-  kn: { translation: kn },
-  ml: { translation: ml }
-};
+const supportedLangList = import.meta.env.DEV ? [...SUPPORTED_TIER1_CODES, 'qps'] : SUPPORTED_TIER1_CODES;
 
-i18n.use(initReactI18next).init({
-  resources,
-  lng: initialLanguage,
-  fallbackLng: 'en',
-  supportedLngs: SUPPORTED_CODES,
-  nonExplicitSupportedLngs: true,
-  interpolation: {
-    escapeValue: false
-  },
-  saveMissing: Boolean(import.meta.env?.DEV),
-  missingKeyHandler: (lngs, ns, key) => {
-    if (import.meta.env?.DEV) {
-      console.warn(`[i18n] Missing translation key "${key}" for language(s): ${lngs.join(', ')}`);
+if (typeof window !== 'undefined') {
+  window.__MEDIBRIDGE_MISSING_I18N_KEYS__ = [];
+}
+
+i18n
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    resources: buildInitialResources(),
+    lng: initialLanguage,
+    fallbackLng: DEFAULT_LANGUAGE,
+    supportedLngs: supportedLangList,
+    nonExplicitSupportedLngs: true,
+    ns: [...ALL_NAMESPACES, 'translation'],
+    defaultNS: 'translation',
+    fallbackNS: ['common', 'emergency', 'errors', 'validation', 'status', 'legal'],
+    nsSeparator: ':',
+    keySeparator: '.',
+    detection: {
+      order: ['localStorage', 'navigator'],
+      lookupLocalStorage: GUEST_STORAGE_KEY,
+      // Persist guest language explicitly inside UI handlers to strictly isolate guest vs account storage
+      caches: []
+    },
+    interpolation: {
+      escapeValue: false
+    },
+    saveMissing: true,
+    missingKeyHandler(lngs, ns, key) {
+      const target = Array.isArray(lngs) ? lngs[0] : lngs;
+      const entry = { lng: target, ns, key };
+      if (typeof window !== 'undefined' && Array.isArray(window.__MEDIBRIDGE_MISSING_I18N_KEYS__)) {
+        window.__MEDIBRIDGE_MISSING_I18N_KEYS__.push(entry);
+      }
+      if (import.meta.env.DEV) {
+        console.warn(`[i18n:missing] [${target}] ${ns}:${key}`);
+      } else {
+        // Non-PII operational telemetry in production
+        console.warn(`[i18n:fallback] ${ns}:${key}`);
+      }
+    },
+    parseMissingKeyHandler(key) {
+      return import.meta.env.DEV ? `[MISSING:${key}]` : key;
+    },
+    react: {
+      useSuspense: false
     }
-  },
-  react: {
-    useSuspense: false
-  }
-});
+  });
 
 i18n.on('languageChanged', (lng) => {
-  const normalized = normalizeLanguageCode(lng);
-  applyHtmlLang(normalized);
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, normalized);
-  }
+  applyHtmlLang(lng);
 });
 
 export default i18n;

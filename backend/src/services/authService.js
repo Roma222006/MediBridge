@@ -8,12 +8,12 @@ const Doctor = require('../models/Doctor');
 const Hospital = require('../models/Hospital');
 const AuditLog = require('../models/AuditLog');
 
-const SUPPORTED_LANGUAGES = ['en', 'ta', 'hi', 'te', 'kn', 'ml'];
+const SUPPORTED_LANGUAGES = ['en', 'ta', 'hi'];
 
 function normalizePreferredLanguage(code) {
-  if (!code || typeof code !== 'string') return 'en';
+  if (!code || typeof code !== 'string') return null;
   const short = code.trim().toLowerCase().split('-')[0];
-  return SUPPORTED_LANGUAGES.includes(short) ? short : 'en';
+  return SUPPORTED_LANGUAGES.includes(short) ? short : null;
 }
 
 class AuthService {
@@ -201,7 +201,7 @@ class AuthService {
         phone: user.phone,
         role: user.role,
         hospitalId: user.hospitalId,
-        preferredLanguage: user.preferredLanguage || 'en'
+        preferredLanguage: user.preferredLanguage || null
       },
       tokens
     };
@@ -290,7 +290,7 @@ class AuthService {
         phone: user.phone,
         role: user.role,
         hospitalId: user.hospitalId,
-        preferredLanguage: user.preferredLanguage || 'en'
+        preferredLanguage: user.preferredLanguage || null
       },
       tokens
     };
@@ -430,7 +430,7 @@ class AuthService {
     }
 
     return {
-      preferredLanguage: updated.preferredLanguage || 'en'
+      preferredLanguage: updated.preferredLanguage || null
     };
   }
 }

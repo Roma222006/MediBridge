@@ -7,23 +7,45 @@
     <meta name="theme-color" content="#702B59" />
     <link rel="manifest" href="/manifest.json" />
     <title>MediBridge | Healthcare Coordination Platform</title>
+    <!-- Resolve active language before first paint to prevent FOUC / wrong lang attribute -->
+    <script>
+      (function () {
+        try {
+          var supported = ['en', 'ta', 'hi'];
+          var chosen = 'en';
+          var token = window.localStorage.getItem('medibridge_access_token');
+          var rawUser = window.localStorage.getItem('medibridge_user');
+          if (token && rawUser) {
+            var u = JSON.parse(rawUser);
+            if (u && u.preferredLanguage && supported.indexOf(u.preferredLanguage) !== -1) {
+              chosen = u.preferredLanguage;
+            }
+          }
+          if (chosen === 'en') {
+            var devLang = window.localStorage.getItem('language');
+            if (devLang && supported.indexOf(devLang) !== -1) {
+              chosen = devLang;
+            } else if (navigator && navigator.language) {
+              var navShort = String(navigator.language).toLowerCase().split('-')[0];
+              if (supported.indexOf(navShort) !== -1) chosen = navShort;
+            }
+          }
+          document.documentElement.lang = chosen;
+        } catch (e) {
+          document.documentElement.lang = 'en';
+        }
+      })();
+    </script>
     <!-- Preload critical self-hosted font weights -->
     <link rel="preload" href="/fonts/manrope-700-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-400-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Regional Indic Google Fonts (Tamil, Devanagari, Telugu, Kannada, Malayalam) with display=swap -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap"
-    />
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
     <script>
       // Register Progressive Web App Service Worker for Emergency Mode
-      if ('serviceWorker' in navigator && window.location.protocol === 'https:' || window.location.hostname === 'localhost') {
+      if (('serviceWorker' in navigator && window.location.protocol === 'https:') || ('serviceWorker' in navigator && window.location.hostname === 'localhost')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js').catch((err) => {
             console.log('[PWA] Service worker registration ignored:', err.message);

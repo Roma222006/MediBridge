@@ -51,13 +51,20 @@ export function translateTerm(raw) {
 
   const lower = trimmed.toLowerCase();
   const mappedKey = TERM_KEY_MAP[lower];
-  if (mappedKey && i18n.exists(mappedKey)) {
-    return i18n.t(mappedKey);
+  if (mappedKey) {
+    if (mappedKey.startsWith('common.')) {
+      const subKey = mappedKey.replace(/^common\./, '');
+      if (i18n.exists(`common:${subKey}`)) return i18n.t(`common:${subKey}`);
+    }
+    if (i18n.exists(mappedKey)) return i18n.t(mappedKey);
   }
 
-  const statusKey = `common.status.${trimmed.toUpperCase().replace(/[\s-]+/g, '_')}`;
-  if (i18n.exists(statusKey)) {
-    return i18n.t(statusKey);
+  const statusSuffix = trimmed.toUpperCase().replace(/[\s-]+/g, '_');
+  if (i18n.exists(`status:${statusSuffix}`)) {
+    return i18n.t(`status:${statusSuffix}`);
+  }
+  if (i18n.exists(`common.status.${statusSuffix}`)) {
+    return i18n.t(`common.status.${statusSuffix}`);
   }
 
   return raw;

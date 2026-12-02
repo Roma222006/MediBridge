@@ -57,8 +57,11 @@ const userSchema = new mongoose.Schema(
     },
     preferredLanguage: {
       type: String,
-      enum: ['en', 'ta', 'hi', 'te', 'kn', 'ml'],
-      default: 'en'
+      enum: {
+        values: ['en', 'ta', 'hi'],
+        message: 'Unsupported language code.'
+      },
+      default: null
     },
     lastLoginAt: {
       type: Date,
