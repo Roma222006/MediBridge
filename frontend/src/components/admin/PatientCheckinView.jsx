@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
 
 export default function PatientCheckinView({ onToast }) {
   const { t } = useTranslation();
@@ -278,7 +279,7 @@ export default function PatientCheckinView({ onToast }) {
                             : '#B83245'
                       }}
                     >
-                      ● {c.status}
+                      {'●'} {translateTerm(c.status)}
                     </span>
                   </td>
                   <td style={{ padding: '14px 18px' }}>

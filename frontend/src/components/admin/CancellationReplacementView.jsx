@@ -695,7 +695,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                       <h4 style={{ margin: '0 0 2px 0', fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                         {doc.name}
                       </h4>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{doc.specialty} &bull; {doc.experience}</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{translateTerm(doc.specialty)} {'•'} {doc.experience}</span>
                     </div>
                     <span
                       style={{
@@ -821,10 +821,10 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                   onChange={(e) => setNewPairForm({ ...newPairForm, absentDoctor: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                 >
-                  <option value="Dr. Lavanya S (Neurology)">Dr. Lavanya S ({translateTerm('Neurology')})</option>
-                  <option value="Dr. Prakash R (Orthopedics)">Dr. Prakash R ({translateTerm('Orthopedics')})</option>
-                  <option value="Dr. M. Revathi (Cardiology)">Dr. M. Revathi ({translateTerm('Cardiology')})</option>
-                  <option value="Dr. Sundar M (Cardiology)">Dr. Sundar M ({translateTerm('Cardiology')})</option>
+                  <option value="Dr. Lavanya S (Neurology)">{'Dr. Lavanya S ('}{translateTerm('Neurology')}{')'}</option>
+                  <option value="Dr. Prakash R (Orthopedics)">{'Dr. Prakash R ('}{translateTerm('Orthopedics')}{')'}</option>
+                  <option value="Dr. M. Revathi (Cardiology)">{'Dr. M. Revathi ('}{translateTerm('Cardiology')}{')'}</option>
+                  <option value="Dr. Sundar M (Cardiology)">{'Dr. Sundar M ('}{translateTerm('Cardiology')}{')'}</option>
                 </select>
               </div>
 
@@ -835,10 +835,10 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                   onChange={(e) => setNewPairForm({ ...newPairForm, coveringDoctor: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                 >
-                  <option value="Dr. Sundar M (Cardiology)">Dr. Sundar M ({translateTerm('Cardiology')})</option>
+                  <option value="Dr. Sundar M (Cardiology)">{'Dr. Sundar M ('}{translateTerm('Cardiology')}{')'}</option>
                   <option value="Dr. Anand K (General Medicine)">{t('admin.cancellationReplacement.drAnandKGeneralMedicine')}</option>
-                  <option value="Dr. Prakash R (Orthopedics)">Dr. Prakash R ({translateTerm('Orthopedics')})</option>
-                  <option value="Dr. Priya Dharshini (Pediatrics)">Dr. Priya Dharshini ({translateTerm('Pediatrics')})</option>
+                  <option value="Dr. Prakash R (Orthopedics)">{'Dr. Prakash R ('}{translateTerm('Orthopedics')}{')'}</option>
+                  <option value="Dr. Priya Dharshini (Pediatrics)">{'Dr. Priya Dharshini ('}{translateTerm('Pediatrics')}{')'}</option>
                 </select>
               </div>
             </div>

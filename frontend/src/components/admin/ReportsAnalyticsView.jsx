@@ -14,6 +14,7 @@ import {
   Clock
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
 
 export default function ReportsAnalyticsView({ onToast }) {
   const { t } = useTranslation();
@@ -233,7 +234,7 @@ export default function ReportsAnalyticsView({ onToast }) {
                   color: '#15803D'
                 }}
               >
-                ● {row.status}
+                {'●'} {translateTerm(row.status)}
               </span>
             </div>
           </div>

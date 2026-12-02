@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
 
 export default function DoctorAvailabilityView({ onToast }) {
   const { t } = useTranslation();
@@ -313,7 +314,7 @@ export default function DoctorAvailabilityView({ onToast }) {
                         color: s.status === 'Active' ? '#15803D' : '#B77A32'
                       }}
                     >
-                      ● {s.status}
+                      {'●'} {translateTerm(s.status)}
                     </span>
                   </td>
                   <td style={{ padding: '14px 18px' }}>

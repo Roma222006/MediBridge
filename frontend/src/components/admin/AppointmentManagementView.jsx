@@ -555,7 +555,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           <form onSubmit={handleConfirmReschedule} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ padding: '12px', backgroundColor: 'var(--surface-subtle)', borderRadius: 'var(--radius-sm)' }}>
               <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                {selectedApt.patientName} &bull; {selectedApt.token}
+                {selectedApt.patientName} {'•'} {selectedApt.token}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.appointmentManagement.doctor')} {selectedApt.doctor} ({selectedApt.department})
               </div>

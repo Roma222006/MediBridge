@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
 
 export default function DepartmentManagementView({ onToast }) {
   const { t } = useTranslation();
@@ -290,7 +291,7 @@ export default function DepartmentManagementView({ onToast }) {
                         color: d.status === 'Active' ? '#15803D' : '#B83245'
                       }}
                     >
-                      ● {d.status}
+                      {'●'} {translateTerm(d.status)}
                     </span>
                   </td>
                   <td style={{ padding: '14px 18px' }}>

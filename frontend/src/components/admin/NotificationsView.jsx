@@ -263,7 +263,7 @@ export default function NotificationsView({ onToast }) {
                   padding: '4px'
                 }}
               >
-                &times;
+                {'×'}
               </button>
             </div>
           </div>

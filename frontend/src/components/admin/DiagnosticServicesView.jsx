@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
+import { formatCurrencyINR } from '../../utils/formatters';
 
 export default function DiagnosticServicesView({ onToast }) {
   const { t } = useTranslation();
@@ -237,7 +239,7 @@ export default function DiagnosticServicesView({ onToast }) {
                       {d.name}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      {d.equipment} &bull; <strong>{d.code}</strong>
+                      {d.equipment} {'•'} <strong>{d.code}</strong>
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '0.8125rem', color: 'var(--text)', fontWeight: '600' }}>
@@ -245,7 +247,7 @@ export default function DiagnosticServicesView({ onToast }) {
                   </td>
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
-                      ₹{d.fee}
+                      {formatCurrencyINR(d.fee)}
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
@@ -280,7 +282,7 @@ export default function DiagnosticServicesView({ onToast }) {
                           d.status === 'Operational' ? '#15803D' : d.status === 'Calibrating' ? '#B77A32' : '#B83245'
                       }}
                     >
-                      ● {d.status}
+                      {'●'} {translateTerm(d.status)}
                     </span>
                   </td>
                   <td style={{ padding: '14px 18px' }}>

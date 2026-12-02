@@ -463,7 +463,7 @@ export default function AuditLogsView({ onToast }) {
                       <span style={{ padding: '2px 6px', borderRadius: '4px', backgroundColor: '#FEE2E2', color: '#B83245', fontFamily: 'monospace' }}>
                         {log.oldValue}
                       </span>
-                      <span>&rarr;</span>
+                      <span>{'→'}</span>
                       <span style={{ padding: '2px 6px', borderRadius: '4px', backgroundColor: '#DCFCE7', color: '#15803D', fontFamily: 'monospace' }}>
                         {log.newValue}
                       </span>

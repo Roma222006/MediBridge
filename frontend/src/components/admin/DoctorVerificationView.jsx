@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
+import { formatTime } from '../../utils/formatters';
 
 export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
   const { t } = useTranslation();
@@ -172,7 +174,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
         const randomHex = Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
         const logEntry = {
           id: `AUD-${Math.floor(9100 + Math.random() * 899)}`,
-          timestamp: `Today, ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`,
+          timestamp: formatTime(new Date()),
           category: 'Doctor Credentialing',
           eventType: 'DOCTOR_VERIFIED',
           actor: 'Admin: Dr. Ramesh Kumar',
@@ -232,7 +234,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
         const randomHex = Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
         const logEntry = {
           id: `AUD-${Math.floor(9100 + Math.random() * 899)}`,
-          timestamp: `Today, ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`,
+          timestamp: formatTime(new Date()),
           category: 'Doctor Credentialing',
           eventType: 'DOCTOR_INFO_REQUESTED',
           actor: 'Admin: Dr. Ramesh Kumar',
@@ -289,7 +291,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
         const randomHex = Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
         const logEntry = {
           id: `AUD-${Math.floor(9100 + Math.random() * 899)}`,
-          timestamp: `Today, ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`,
+          timestamp: formatTime(new Date()),
           category: 'Doctor Credentialing',
           eventType: 'DOCTOR_CREDENTIAL_DECLINED',
           actor: 'Admin: Dr. Ramesh Kumar',
@@ -431,7 +433,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                       {item.doctorName}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      {item.specialty} &bull; {item.experienceYears} {t('admin.doctorVerification.yearsExp')} </div>
+                      {translateTerm(item.specialty)} {'•'} {item.experienceYears} {t('admin.doctorVerification.yearsExp')} </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)' }}>

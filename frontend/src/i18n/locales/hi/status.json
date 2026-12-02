@@ -51,5 +51,12 @@
     "active": "सक्रिय",
     "revoked": "निरस्त",
     "expired": "समय-सीमा समाप्त"
-  }
+  },
+  "OPERATIONAL": "संचालित",
+  "CALIBRATING": "कैलिब्रेशन में",
+  "IN_SURGERY": "सर्जरी में",
+  "IN_TRANSIT": "मार्ग में",
+  "ABUNDANT": "प्रचुर",
+  "ADEQUATE": "पर्याप्त",
+  "WAITING_LOUNGE": "प्रतीक्षा कक्ष"
 }

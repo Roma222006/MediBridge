@@ -75,6 +75,8 @@ import SuperAdminAuditLogsView from '../components/superadmin/SuperAdminAuditLog
 import SuperAdminReportsView from '../components/superadmin/SuperAdminReportsView';
 import SystemSettingsView from '../components/superadmin/SystemSettingsView';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../i18n/terms';
+import { formatDate, formatTime } from '../utils/formatters';
 
 export default function AdminConsolePage() {
   const { t } = useTranslation();
@@ -347,7 +349,7 @@ export default function AdminConsolePage() {
     const randomHex = Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
     const newLog = {
       id: `AUD-${Math.floor(9100 + Math.random() * 899)}`,
-      timestamp: `Today, ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`,
+      timestamp: formatTime(new Date()),
       status: 'SUCCESS',
       hash: `SHA256:${randomHex}`,
       certInCompliant: true,
@@ -491,7 +493,7 @@ export default function AdminConsolePage() {
       experienceYears: 5,
       status: 'Under Verification',
       currentStep: 2,
-      submissionDate: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+      submissionDate: formatDate(new Date()),
       documents: [
         { name: `${newDoctorForm.name.trim().replace(/[^a-zA-Z0-9]/g, '_')}_Registration_Certificate.pdf`, type: 'Registration Certificate', status: 'Pending Review', hash: '8f4c2e1a9b3d5f7e6a1c2b3d4e5f6a7b8c9d0e1f' },
         { name: `${newDoctorForm.name.trim().replace(/[^a-zA-Z0-9]/g, '_')}_Degree_Certificate.pdf`, type: 'Degree Certificate', status: 'Pending Review', hash: '5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f' }
@@ -594,7 +596,7 @@ export default function AdminConsolePage() {
             onClick={() => setMsg(null)}
             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', fontWeight: '700' }}
           >
-            &times;
+            {'×'}
           </button>
         </div>
       )}
@@ -669,9 +671,9 @@ export default function AdminConsolePage() {
             </div>
             <div>
               <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-                Kovai Medical Center & Hospital (KMCH)
+                {'Kovai Medical Center & Hospital (KMCH)'}
               </h1>
-              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.hospitalAdminDashboardLicense')} <strong>LIC-TN-CBE-001</strong> {t('admin.console.level1TraumaCenter')} </p>
+              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.hospitalAdminDashboardLicense')} <strong lang="en">{'LIC-TN-CBE-001'}</strong> {t('admin.console.level1TraumaCenter')} </p>
             </div>
           </div>
 
@@ -1014,7 +1016,7 @@ export default function AdminConsolePage() {
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: doc.availability === 'Available' ? '#DCFCE7' : '#FEE2E2', color: doc.availability === 'Available' ? '#15803D' : '#B83245' }}>
-                          ● {doc.availability}
+                          {'●'} {translateTerm(doc.availability)}
                         </span>
                       </td>
                       <td style={{ padding: '14px 20px' }}>

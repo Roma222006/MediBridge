@@ -237,7 +237,7 @@ export default function BedManagementView({ onToast }) {
                         {w.name}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                        {w.floor} &bull; <strong>{w.code}</strong>
+                        {w.floor} {'•'} <strong>{w.code}</strong>
                       </div>
                     </td>
                     <td style={{ padding: '14px 18px' }}>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
 
 export default function ReferralManagementView({ onToast }) {
   const { t } = useTranslation();
@@ -291,7 +292,7 @@ export default function ReferralManagementView({ onToast }) {
                       {r.patientName}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      <strong>{r.id}</strong> &bull; {r.age} {t('admin.referralManagement.yrs')} {r.gender}
+                      <strong>{r.id}</strong> {'•'} {r.age} {t('admin.referralManagement.yrs')} {r.gender}
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
@@ -400,7 +401,7 @@ export default function ReferralManagementView({ onToast }) {
           <form onSubmit={handleConfirmAccept} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ padding: '12px', backgroundColor: 'var(--surface-subtle)', borderRadius: 'var(--radius-sm)' }}>
               <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                {selectedRef.patientName} &bull; {selectedRef.age} {t('admin.referralManagement.yrs')} {selectedRef.urgency}
+                {selectedRef.patientName} {'•'} {selectedRef.age} {t('admin.referralManagement.yrs')} {translateTerm(selectedRef.urgency)}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.referralManagement.from')} {selectedRef.referringHospital} ({selectedRef.referringDoctor})
               </div>

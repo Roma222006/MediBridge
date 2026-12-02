@@ -31,7 +31,7 @@ export const PORTAL_LANGUAGE_MAP = Object.freeze({
   guest: ['en', 'ta', 'hi'],
   patient: ['en', 'ta', 'hi'],
   doctor: ['en', 'ta', 'hi'],
-  hospitalAdmin: ['en'],
+  hospitalAdmin: ['en', 'ta', 'hi'],
   superAdmin: ['en']
 });
 

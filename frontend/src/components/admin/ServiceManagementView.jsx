@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
+import { formatCurrencyINR } from '../../utils/formatters';
 
 export default function ServiceManagementView({ onToast }) {
   const { t } = useTranslation();
@@ -266,7 +268,7 @@ export default function ServiceManagementView({ onToast }) {
                   </td>
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
-                      ₹{s.fee}
+                      {formatCurrencyINR(s.fee)}
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}> {t('admin.serviceManagement.perSession')} </div>
                   </td>
@@ -292,7 +294,7 @@ export default function ServiceManagementView({ onToast }) {
                         color: s.status === 'Active' ? '#15803D' : '#B83245'
                       }}
                     >
-                      ● {s.status}
+                      {'●'} {translateTerm(s.status)}
                     </span>
                   </td>
                   <td style={{ padding: '14px 18px' }}>

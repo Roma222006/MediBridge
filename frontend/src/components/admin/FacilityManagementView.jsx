@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
 
 export default function FacilityManagementView({ onToast }) {
   const { t } = useTranslation();
@@ -170,7 +171,7 @@ export default function FacilityManagementView({ onToast }) {
                       ot.status === 'Available' ? '#15803D' : ot.status === 'In Surgery' ? '#B83245' : '#B77A32'
                   }}
                 >
-                  ● {ot.status}
+                  {'●'} {translateTerm(ot.status)}
                 </span>
               </div>
 
@@ -265,7 +266,7 @@ export default function FacilityManagementView({ onToast }) {
                       b.status === 'Abundant' || b.status === 'Adequate' ? '#15803D' : '#B83245'
                   }}
                 >
-                  ● {b.status}
+                  {'●'} {translateTerm(b.status)}
                 </span>
               </div>
             </div>
@@ -311,7 +312,7 @@ export default function FacilityManagementView({ onToast }) {
                     color: amb.status === 'Available' ? '#15803D' : amb.status === 'In Transit' ? '#B77A32' : '#4338CA'
                   }}
                 >
-                  ● {amb.status}
+                  {'●'} {translateTerm(amb.status)}
                 </span>
               </div>
 
