@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { formatDate, formatTime } from '../utils/formatters';
 import { socket } from '../services/socket';
 import { useAuth } from '../context/AuthContext';
 import { generatePrescriptionPDF } from '../utils/prescriptionPdf';
@@ -98,7 +99,7 @@ export default function TeleconsultRoomPage() {
     const newMsg = {
       sender: isDoctor ? 'doctor' : 'patient',
       name: user?.fullName || (isDoctor ? 'Dr. Attending' : 'Patient'),
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      time: formatTime(new Date()),
       text: chatInput.trim()
     };
 
@@ -447,10 +448,10 @@ export default function TeleconsultRoomPage() {
               </h1>
               <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                 <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--status-success-solid)' }} />
-                <span>WebRTC Live</span>
+                <span>{t('doctor.teleconsult.webrtcLive')}</span>
               </span>
             </div>
-            <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.teleconsult.consultationWith')} <strong>{sessionData?.participantName}</strong> &bull; {sessionData?.hospitalName}
+            <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.teleconsult.consultationWith')} <strong lang="en">{sessionData?.participantName}</strong> {'•'} <span lang="en">{sessionData?.hospitalName}</span>
             </p>
           </div>
         </div>
@@ -505,8 +506,8 @@ export default function TeleconsultRoomPage() {
           }}
         >
           <span>{actionMsg.text}</span>
-          <button onClick={() => setActionMsg(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', fontWeight: '700' }}>
-            &times;
+          <button onClick={() => setActionMsg(null)} aria-label={t('common:actions.closeDialog')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', fontWeight: '700' }}>
+            {'×'}
           </button>
         </div>
       )}
@@ -543,7 +544,7 @@ export default function TeleconsultRoomPage() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '9999px', backdropFilter: 'blur(4px)', color: '#FFFFFF', fontSize: '0.7rem' }}>
                 <ShieldCheck size={13} style={{ color: 'var(--color-primary)' }} />
-                <span>E2EE 1080p HD &bull; WebRTC</span>
+                <span>{t('doctor.teleconsult.e2eeHdWebrtc')}</span>
               </div>
             </div>
 
@@ -601,7 +602,7 @@ export default function TeleconsultRoomPage() {
                   </div>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '12px', padding: '4px 12px', borderRadius: '9999px', backgroundColor: 'rgba(255,255,255,0.1)', fontSize: '0.75rem' }}>
                     <Activity size={14} style={{ color: '#477B67' }} />
-                    <span>Bitrate: 2.4 Mbps &bull; Latency: 18ms &bull; HD 1080p</span>
+                    <span>{t('doctor.teleconsult.videoTelemetry', { bitrate: '2.4 Mbps', latency: '18ms', resolution: 'HD 1080p' })}</span>
                   </div>
                 </div>
               )}
@@ -639,7 +640,7 @@ export default function TeleconsultRoomPage() {
               {(!videoEnabled || !streamActive) && (
                 <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', backgroundColor: '#3B2033', fontSize: '0.75rem', fontWeight: '700' }}>
                   <Stethoscope size={24} style={{ marginBottom: '4px', color: 'var(--color-primary)' }} />
-                  <span>Dr. Sundar M</span>
+                  <span lang="en">{'Dr. Sundar M'}</span>
                 </div>
               )}
               <div style={{ position: 'absolute', bottom: '4px', left: '6px', fontSize: '0.65rem', color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.6)', padding: '1px 6px', borderRadius: '4px' }}> {t('doctor.teleconsult.you')}{videoEnabled ? t('doctor.teleconsult.camOn') : t('doctor.teleconsult.camOff')})
@@ -967,15 +968,15 @@ export default function TeleconsultRoomPage() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8125rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.hospital')}</span>
-                      <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>Kovai Medical Center & Hospital (KMCH)</span>
+                      <span style={{ fontWeight: '700', color: 'var(--color-heading)' }} lang="en">{'Kovai Medical Center & Hospital (KMCH)'}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.councilRegNo')}</span>
-                      <span style={{ fontFamily: 'monospace', fontWeight: '700' }}>TNMC/2018/09283</span>
+                      <span style={{ fontFamily: 'monospace', fontWeight: '700' }} lang="en">{'TNMC/2018/09283'}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.degrees')}</span>
-                      <span style={{ fontWeight: '600' }}>MBBS, MD (Gen Med), DM (Cardiology), FACC</span>
+                      <span style={{ fontWeight: '600' }} lang="en">{'MBBS, MD (Gen Med), DM (Cardiology), FACC'}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.clinicRoom')}</span>
@@ -1016,7 +1017,7 @@ export default function TeleconsultRoomPage() {
                           rxNumber: sessionData?.referenceNumber || 'RX-202611-0491',
                           patientName: isDoctor ? sessionData?.participantName : (user?.fullName || 'Roma R'),
                           patientAge: '42 / Female',
-                          date: new Date().toLocaleDateString('en-GB'),
+                          date: formatDate(new Date(), { lng: 'en' }),
                           diagnosis: 'Coronary Artery Disease & Essential Hypertension',
                           medications: prescriptions.map((p) => ({
                             name: p.drug,
@@ -1063,7 +1064,7 @@ export default function TeleconsultRoomPage() {
                           {med.drug} ({med.dose})
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                          {med.freq} &bull; {med.duration}
+                          {med.freq} {'•'} {med.duration}
                         </div>
                       </div>
                       {isDoctor && (
@@ -1241,7 +1242,7 @@ export default function TeleconsultRoomPage() {
                   >
                     <div>
                       <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{doc.name}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{doc.type} &bull; {doc.date}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{doc.type} {'•'} {doc.date}</div>
                     </div>
                     <button
                       type="button"

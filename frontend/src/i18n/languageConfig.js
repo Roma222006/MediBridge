@@ -30,7 +30,7 @@ export const PSEUDO_LANGUAGE = Object.freeze({
 export const PORTAL_LANGUAGE_MAP = Object.freeze({
   guest: ['en', 'ta', 'hi'],
   patient: ['en', 'ta', 'hi'],
-  doctor: ['en'],
+  doctor: ['en', 'ta', 'hi'],
   hospitalAdmin: ['en'],
   superAdmin: ['en']
 });

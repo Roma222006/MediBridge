@@ -287,6 +287,9 @@
     "send": "Send",
     "patientDiagnosticHistory": "Patient Diagnostic History",
     "myHealthVaultDocuments": "My Health Vault Documents",
-    "view": "View"
+    "view": "View",
+    "webrtcLive": "WebRTC Live",
+    "e2eeHdWebrtc": "E2EE 1080p HD • WebRTC",
+    "videoTelemetry": "Bitrate: {{bitrate}} • Latency: {{latency}} • {{resolution}}"
   }
 }

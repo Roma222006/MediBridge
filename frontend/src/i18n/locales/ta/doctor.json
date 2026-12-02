@@ -287,6 +287,9 @@
     "send": "அனுப்பு",
     "patientDiagnosticHistory": "நோயாளர் பரிசோதனை வரலாறு",
     "myHealthVaultDocuments": "எனது சுகாதாரப் பெட்டக ஆவணங்கள்",
-    "view": "பார்க்க"
+    "view": "பார்க்க",
+    "webrtcLive": "WebRTC நேரலை",
+    "e2eeHdWebrtc": "E2EE 1080p HD • WebRTC",
+    "videoTelemetry": "பிட்ரேட்: {{bitrate}} • தாமதம்: {{latency}} • {{resolution}}"
   }
 }

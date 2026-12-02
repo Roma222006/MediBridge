@@ -287,6 +287,9 @@
     "send": "भेजें",
     "patientDiagnosticHistory": "रोगी नैदानिक इतिहास",
     "myHealthVaultDocuments": "मेरे स्वास्थ्य वॉल्ट दस्तावेज़",
-    "view": "देखें"
+    "view": "देखें",
+    "webrtcLive": "WebRTC लाइव",
+    "e2eeHdWebrtc": "E2EE 1080p HD • WebRTC",
+    "videoTelemetry": "बिटरेट: {{bitrate}} • लेटेंसी: {{latency}} • {{resolution}}"
   }
 }

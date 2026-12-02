@@ -54,6 +54,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../i18n/terms';
+import { formatDate } from '../utils/formatters';
 
 export default function DoctorPortalPage() {
   const { t } = useTranslation();
@@ -683,7 +684,7 @@ export default function DoctorPortalPage() {
                   <Check size={12} strokeWidth={2.5} /> {t('doctor.portal.verifiedDoctor')} </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-muted)' }}>
-                {translateTerm(doctorSettings.specialty)} &bull; {doctorSettings.hospitalName} &bull; {translateTerm(doctorSettings.department)}
+                {translateTerm(doctorSettings.specialty)} {'•'} {doctorSettings.hospitalName} {'•'} {translateTerm(doctorSettings.department)}
               </p>
             </div>
 
@@ -1296,7 +1297,7 @@ export default function DoctorPortalPage() {
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{rx.patientName}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{rx.patientAge} &bull; {rx.date}</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{rx.patientAge} {'•'} {rx.date}</div>
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
                         {rx.diagnosis}
@@ -1305,7 +1306,7 @@ export default function DoctorPortalPage() {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                           {rx.medications.map((m, idx) => (
                             <span key={idx} style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--color-heading)' }}>
-                              &bull; {m.name} ({m.dose}) - {m.freq}
+                              {'•'} {m.name} ({m.dose}) {'-'} {m.freq}
                             </span>
                           ))}
                         </div>
@@ -1728,7 +1729,7 @@ export default function DoctorPortalPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.registrationNumber')}</span>
-                  <span style={{ fontFamily: 'monospace', fontWeight: '800', color: 'var(--color-heading)' }}>TNMC-123456</span>
+                  <span style={{ fontFamily: 'monospace', fontWeight: '800', color: 'var(--color-heading)' }} lang="en">{'TNMC-123456'}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.registeredCouncil')}</span>
@@ -1736,7 +1737,7 @@ export default function DoctorPortalPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.recognizedQualifications')}</span>
-                  <span style={{ fontWeight: '600' }}>MBBS, MD (Gen Med), DM (Cardiology), FACC</span>
+                  <span style={{ fontWeight: '600' }} lang="en">{'MBBS, MD (Gen Med), DM (Cardiology), FACC'}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.clinicalVerificationStatus')}</span>
@@ -1744,7 +1745,7 @@ export default function DoctorPortalPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.verificationHash')}</span>
-                  <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--color-primary)' }}>SHA256: 8a7c6e5d4b3a2f1e...</span>
+                  <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--color-primary)' }} lang="en">{'SHA256: 8a7c6e5d4b3a2f1e...'}</span>
                 </div>
               </div>
             </div>
@@ -1776,7 +1777,7 @@ export default function DoctorPortalPage() {
                         {doc.name}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>
-                        &bull; {doc.date}
+                        {'•'} {doc.date}
                       </div>
                     </div>
                     <button
@@ -1860,7 +1861,7 @@ export default function DoctorPortalPage() {
                   <span className="badge badge-pill badge-success">{doctorSettings.verificationBadgeText || 'Verified Active'}</span>
                 </div>
                 <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--color-heading)', fontWeight: '600' }}>
-                  {translateTerm(doctorSettings.specialty)} {doctorSettings.subSpecialty ? `(${translateTerm(doctorSettings.subSpecialty)})` : ''} &bull; {doctorSettings.hospitalName}
+                  {translateTerm(doctorSettings.specialty)} {doctorSettings.subSpecialty ? `(${translateTerm(doctorSettings.subSpecialty)})` : ''} {'•'} {doctorSettings.hospitalName}
                 </p>
                 <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '6px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                   <span><strong>{t('doctor.portal.councilReg')}</strong> {doctorSettings.regNumber} ({doctorSettings.councilName})</span>
@@ -2347,9 +2348,9 @@ export default function DoctorPortalPage() {
                   className="form-select"
                   style={{ width: '100%', height: '42px', borderRadius: '10px' }}
                 >
-                  <option value="Dr. K. Sundaram (Consultant Cardiologist)">Dr. K. Sundaram ({translateTerm('Consultant Cardiologist')})</option>
-                  <option value="Dr. M. Revathi (Interventional Cardiology)">Dr. M. Revathi ({translateTerm('Interventional Cardiology')})</option>
-                  <option value="Dr. Prakash R (Orthopedics & Trauma)">Dr. Prakash R ({translateTerm('Orthopedics & Trauma')})</option>
+                  <option value="Dr. K. Sundaram (Consultant Cardiologist)">{'Dr. K. Sundaram ('}{translateTerm('Consultant Cardiologist')}{')'}</option>
+                  <option value="Dr. M. Revathi (Interventional Cardiology)">{'Dr. M. Revathi ('}{translateTerm('Interventional Cardiology')}{')'}</option>
+                  <option value="Dr. Prakash R (Orthopedics & Trauma)">{'Dr. Prakash R ('}{translateTerm('Orthopedics & Trauma')}{')'}</option>
                 </select>
               </div>
 
@@ -2450,7 +2451,7 @@ export default function DoctorPortalPage() {
                     </h3>
                     <span className="badge badge-pill badge-primary">{t('doctor.portal.opdToken', { num: '04' })}</span>
                   </div>
-                  <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.portal.k42YrsFemaleUhidKmch')} {activeDeskPatient.time} &bull; {translateTerm(activeDeskPatient.mode)}
+                  <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.portal.k42YrsFemaleUhidKmch')} {activeDeskPatient.time} {'•'} {translateTerm(activeDeskPatient.mode)}
                   </p>
                 </div>
               </div>
@@ -2477,11 +2478,11 @@ export default function DoctorPortalPage() {
             >
               <div>
                 <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.bloodPressure')}</span>
-                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>122/80 mmHg</div>
+                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>{'122/80 mmHg'}</div>
               </div>
               <div>
                 <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.heartRate')}</span>
-                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-primary)', marginTop: '2px' }}>72 bpm</div>
+                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-primary)', marginTop: '2px' }}>{'72 bpm'}</div>
               </div>
               <div>
                 <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>SpO2</span>
@@ -2489,11 +2490,11 @@ export default function DoctorPortalPage() {
               </div>
               <div>
                 <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.temp')}</span>
-                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>98.4 °F</div>
+                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>{'98.4 °F'}</div>
               </div>
               <div>
                 <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.weightBmi')}</span>
-                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>64 kg (24.2)</div>
+                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>{'64 kg (24.2)'}</div>
               </div>
             </div>
 
@@ -2574,7 +2575,7 @@ export default function DoctorPortalPage() {
                       rxNumber: `RX-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-0491`,
                       patientName: activeDeskPatient.patient,
                       patientAge: '42 / Female',
-                      date: new Date().toLocaleDateString('en-GB'),
+                      date: formatDate(new Date(), { lng: 'en' }),
                       diagnosis: 'Coronary Artery Disease & Essential Hypertension',
                       medications: [
                         { name: 'Tab Atorvastatin', dose: '20mg', freq: '0-0-1 (Night, After Food)', duration: '30 Days' },
@@ -2607,7 +2608,7 @@ export default function DoctorPortalPage() {
                       rxNumber: `RX-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-049${Math.floor(Math.random() * 80 + 10)}`,
                       patientName: activeDeskPatient.patient,
                       patientAge: '42 / Female',
-                      date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+                      date: formatDate(new Date()),
                       diagnosis: 'Coronary Artery Disease & Essential Hypertension',
                       status: 'Signed & Sent to Vault',
                       medications: [
@@ -2680,10 +2681,10 @@ export default function DoctorPortalPage() {
                 onChange={(e) => setRefDestination(e.target.value)}
                 style={{ width: '100%', height: '40px', borderRadius: '10px' }}
               >
-                <option value="Ganga Medical Center (Orthopedics & Spine)">Ganga Medical Center</option>
-                <option value="Sri Ramakrishna Hospital">Sri Ramakrishna Hospital</option>
-                <option value="PSG Institute of Medical Sciences">PSG Hospitals</option>
-                <option value="Aravind Eye Hospital">Aravind Eye Hospital</option>
+                <option value="Ganga Medical Center (Orthopedics & Spine)">{'Ganga Medical Center'}</option>
+                <option value="Sri Ramakrishna Hospital">{'Sri Ramakrishna Hospital'}</option>
+                <option value="PSG Institute of Medical Sciences">{'PSG Hospitals'}</option>
+                <option value="Aravind Eye Hospital">{'Aravind Eye Hospital'}</option>
               </select>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
