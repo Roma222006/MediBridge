@@ -208,9 +208,10 @@ export default function HospitalDetailsPage() {
           </div>
           <button
             onClick={() => setBookingSuccessMsg(null)}
+            aria-label={t('common:actions.closeDialog')}
             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', fontWeight: '700' }}
           >
-            &times;
+            {'×'}
           </button>
         </div>
       )}
@@ -273,12 +274,12 @@ export default function HospitalDetailsPage() {
                 <Phone size={14} style={{ color: 'var(--color-primary)' }} />
                 <span>{t('patient.hospitalDetails.generalPhone', { phone: hospital.phone })}</span>
               </span>
-              <span>&bull;</span>
+              <span>{'•'}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                 <Phone size={14} style={{ color: '#B83245' }} />
                 <span>{t('patient.hospitalDetails.emergencyPhone')} <strong>{hospital.emergencyPhone || '108'}</strong></span>
               </span>
-              <span>&bull;</span>
+              <span>{'•'}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                 <Mail size={14} style={{ color: 'var(--text-muted)' }} />
                 <span>{hospital.email}</span>
@@ -460,7 +461,7 @@ export default function HospitalDetailsPage() {
                         {srv.name}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        {translateTerm(srv.specialty)} &bull; {translateTerm(srv.category)}
+                        {translateTerm(srv.specialty)} {'•'} {translateTerm(srv.category)}
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #FAF6F7' }}>
                         <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>

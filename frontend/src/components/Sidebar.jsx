@@ -61,7 +61,7 @@ export default function Sidebar({ isOpen, onClose }) {
         />
       )}
 
-      <aside className={`sidebar ${isOpen ? 'open' : ''}`} aria-label="Main Navigation">
+      <aside className={`sidebar ${isOpen ? 'open' : ''}`} aria-label={t('common:nav.mainNavAria')}>
         {/* Brand Logo Header */}
         <div className="sidebar-brand">
           <Link to="/" className="brand-logo" onClick={onClose} style={{ textDecoration: 'none' }}>

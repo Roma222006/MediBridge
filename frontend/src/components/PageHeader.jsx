@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function PageHeader({
   breadcrumbs = [],
@@ -6,11 +7,12 @@ export default function PageHeader({
   subtitle,
   action = null
 }) {
+  const { t } = useTranslation();
   return (
     <div className="page-header">
       <div className="page-header-main">
         {breadcrumbs.length > 0 && (
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
+          <nav className="breadcrumbs" aria-label={t('common:nav.breadcrumbAria')}>
             <ol>
               {breadcrumbs.map((crumb, idx) => (
                 <li key={idx}>

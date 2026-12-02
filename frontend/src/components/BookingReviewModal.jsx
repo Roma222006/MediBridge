@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
+import { formatCurrencyINR, formatDate } from '../utils/formatters';
 import { useAuth } from '../context/AuthContext';
 import { CheckCircle2, AlertTriangle, X, Calendar, Clock, Hospital, User, FileText, Check } from 'lucide-react';
 import Button from './ui/Button';
@@ -238,10 +239,10 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                   >
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('patient.booking.dateTimeLabel')}</span>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--text)', marginTop: '2px' }}>
-                      {slot?.date}
+                      {slot?.date ? formatDate(slot.date, { timeZone: hospital?.ianaTimezone || 'Asia/Kolkata' }) || slot.date : ''}
                     </div>
                     <div style={{ fontSize: '0.875rem', color: 'var(--color-primary)', fontWeight: '700', marginTop: '2px' }}>
-                      {slot?.startTime} - {slot?.endTime}
+                      {slot?.startTime} {'-'} {slot?.endTime}
                     </div>
                   </div>
 
@@ -255,7 +256,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                   >
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('patient.booking.feeLabel')}</span>
                     <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>
-                      ₹{doctor?.consultationFee || service?.price || 500}
+                      {formatCurrencyINR(doctor?.consultationFee || service?.price || 500)}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: '#15803D', fontWeight: '600', marginTop: '2px' }}>
                       {t('patient.booking.noConvenienceCharges')}

@@ -72,7 +72,9 @@
     "reports": "அறிக்கைகள்",
     "systemSettings": "கணினி அமைப்புகள்",
     "doctor": "மருத்துவர்",
-    "user": "பயனர்"
+    "user": "பயனர்",
+    "breadcrumbAria": "வழிகாட்டிப் பாதை",
+    "mainNavAria": "முதன்மை வழிசெலுத்தல்"
   },
   "header": {
     "toggleMenu": "வழிசெலுத்தல் மெனுவை மாற்றுக",
@@ -91,7 +93,8 @@
     "userProfileAria": "பயனர் சுயவிவர வழிசெலுத்தல்",
     "logout": "வெளியேறுக",
     "logoutAria": "அமர்விலிருந்து வெளியேறுக",
-    "signIn": "உள்நுழைக"
+    "signIn": "உள்நுழைக",
+    "currentPortalAria": "தற்போதைய போர்டல்"
   },
   "footer": {
     "platformTitle": "MediBridge சுகாதார ஒருங்கிணைப்புத் தளம்",

@@ -72,7 +72,9 @@
     "reports": "रिपोर्ट",
     "systemSettings": "सिस्टम सेटिंग्स",
     "doctor": "डॉक्टर",
-    "user": "उपयोगकर्ता"
+    "user": "उपयोगकर्ता",
+    "breadcrumbAria": "ब्रेडक्रंब नेविगेशन",
+    "mainNavAria": "मुख्य नेविगेशन"
   },
   "header": {
     "toggleMenu": "नेविगेशन मेनू टॉगल करें",
@@ -91,7 +93,8 @@
     "userProfileAria": "उपयोगकर्ता प्रोफ़ाइल नेविगेशन",
     "logout": "लॉग आउट",
     "logoutAria": "सत्र से लॉग आउट करें",
-    "signIn": "साइन इन करें"
+    "signIn": "साइन इन करें",
+    "currentPortalAria": "वर्तमान पोर्टल"
   },
   "footer": {
     "platformTitle": "MediBridge स्वास्थ्य सेवा समन्वय प्लेटफ़ॉर्म",

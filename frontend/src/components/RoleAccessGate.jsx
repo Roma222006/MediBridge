@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import Button from './ui/Button';
 import {
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 
 export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
+  const { t } = useTranslation();
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const [switching, setSwitching] = useState(false);
@@ -179,7 +181,7 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
               </span>
             </div>
             <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-              Authentication & Role Verification Required
+              {t('auth:authRequiredSubtitle')}
             </p>
           </div>
         </div>
@@ -199,7 +201,7 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
             <ShieldAlert size={20} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '2px' }} />
             <div>
               <div style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)', marginBottom: '4px' }}>
-                Current Session: {user ? `${user.name || user.email} (${user.role.replace('_', ' ')})` : 'Unauthenticated (Guest)'}
+                {t('auth:currentSessionLabel')} {user ? `${user.name || user.email} (${user.role.replace('_', ' ')})` : t('auth:guestUnauthenticated')}
               </div>
               <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted)', lineHeight: '1.5' }}>
                 {portal.description}
@@ -241,10 +243,10 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
                 letterSpacing: '0.04em'
               }}
             >
-              Instant 1-Click Access ({portal.roleName} Demo Accounts)
+              {t('auth:instantAccessLabel', { role: portal.roleName })}
             </span>
             <span className="badge badge-pill badge-neutral" style={{ fontSize: '0.7rem' }}>
-              Pre-configured Roles
+              {t('auth:preconfiguredRoles')}
             </span>
           </div>
 
@@ -326,7 +328,7 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
           }}
         >
           <Button variant="outline" size="sm" onClick={() => navigate('/')}>
-            Return to Healthcare Discovery
+            {t('auth:returnToDiscovery')}
           </Button>
 
           <Button
@@ -334,7 +336,7 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
             size="sm"
             onClick={() => navigate('/login')}
           >
-            Custom Account Sign In
+            {t('auth:customAccountSignIn')}
           </Button>
         </div>
       </div>

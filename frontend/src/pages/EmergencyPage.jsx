@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
-import { Phone, AlertTriangle, MapPin, Bed, Activity, ShieldAlert, ArrowRight } from 'lucide-react';
+import { translateTerm } from '../i18n/terms';
+import { formatNumber, formatRelativeTime } from '../utils/formatters';
+import { Phone, AlertTriangle, MapPin } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Button from '../components/ui/Button';
 
@@ -35,13 +37,15 @@ export default function EmergencyPage() {
       const res = await api.get('/emergency/nearest', { params });
       if (res.data.success) {
         setHospitals(res.data.data);
-        setLastCachedTime(new Date());
+        const headerDate = res.headers?.date ? new Date(res.headers.date) : null;
+        setLastCachedTime(headerDate && !Number.isNaN(headerDate.getTime()) ? headerDate : new Date());
       }
     } catch (err) {
       console.warn('[Emergency] Network unavailable. Attempting offline bundle fallback...');
       try {
         const bundle = await api.get('/emergency/offline-bundle');
         if (bundle.data.centers) {
+          setLastCachedTime(bundle.data.generatedAt ? new Date(bundle.data.generatedAt) : new Date());
           setHospitals(
             bundle.data.centers.map((c) => ({
               id: c._id,
@@ -140,6 +144,11 @@ export default function EmergencyPage() {
           <AlertTriangle size={20} style={{ flexShrink: 0 }} />
           <span>
             <strong>{t('patient.emergency.offlineAlertTitle')}</strong> {t('patient.emergency.offlineAlertBody')}
+            {lastCachedTime && (
+              <>
+                {' '}({t('emergency:cachedUpdated', { ago: formatRelativeTime(lastCachedTime) })})
+              </>
+            )}
           </span>
         </div>
       )}
@@ -220,11 +229,11 @@ export default function EmergencyPage() {
                   </h3>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '6px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <MapPin size={14} /> {h.address?.city}, {h.address?.district}
+                      <MapPin size={14} /> {translateTerm(h.address?.city)}, {translateTerm(h.address?.district)}
                     </span>
                     {h.distanceKm && (
                       <span style={{ fontWeight: '700', color: 'var(--text)' }}>
-                        &bull; {t('patient.emergency.kmAway', { distance: h.distanceKm })}
+                        {'•'} {t('patient.emergency.kmAway', { distance: formatNumber(h.distanceKm) })}
                       </span>
                     )}
                   </div>

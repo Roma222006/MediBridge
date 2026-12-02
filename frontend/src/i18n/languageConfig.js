@@ -28,7 +28,7 @@ export const PSEUDO_LANGUAGE = Object.freeze({
  * Updated portal-by-portal across Phases 3–7.
  */
 export const PORTAL_LANGUAGE_MAP = Object.freeze({
-  guest: ['en'],
+  guest: ['en', 'ta', 'hi'],
   patient: ['en'],
   doctor: ['en'],
   hospitalAdmin: ['en'],

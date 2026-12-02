@@ -23,5 +23,6 @@
   "generalReported": "General Beds Reported",
   "openCount": "{{count}} Open",
   "reportedCapacityLabel": "Reported Capacity:",
-  "defaultDisclaimer": "Self-reported by facility. Confirm availability with casualty upon arrival."
+  "defaultDisclaimer": "Self-reported by facility. Confirm availability with casualty upon arrival.",
+  "cachedUpdated": "Cached facility snapshot updated {{ago}}"
 }

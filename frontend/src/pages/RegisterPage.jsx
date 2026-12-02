@@ -785,7 +785,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-                  {t('auth.demoMasterKey')} <code style={{ backgroundColor: '#F8DDE3', padding: '1px 4px', borderRadius: '4px' }}>MEDIBRIDGE_SUPERADMIN_SECURE_2026</code>
+                  {t('auth.demoMasterKey')} <code style={{ backgroundColor: '#F8DDE3', padding: '1px 4px', borderRadius: '4px' }}>{'MEDIBRIDGE_SUPERADMIN_SECURE_2026'}</code>
                 </div>
               </div>
             )}

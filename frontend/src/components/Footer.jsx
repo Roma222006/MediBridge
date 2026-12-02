@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n/config';
 
 export default function Footer() {
   const { t } = useTranslation();
+  const [showEnglishNotice, setShowEnglishNotice] = useState(false);
+  const currentLang = i18n.resolvedLanguage || i18n.language || 'en';
+  const isNonEnglish = currentLang !== 'en';
 
   return (
     <footer className="app-footer" style={{ borderTop: '1px solid var(--border)', backgroundColor: '#FFFFFF', padding: '18px 24px', marginTop: 'auto' }}>
@@ -10,16 +14,56 @@ export default function Footer() {
         <div className="footer-top" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <strong style={{ color: 'var(--color-heading)' }}>{t('common.footer.platformTitle')}</strong>
-            <span>&bull;</span>
+            <span aria-hidden="true">{'•'}</span>
             <span>{t('common.footer.networkSubtitle')}</span>
           </div>
           <div style={{ fontWeight: '600', color: 'var(--color-heading)' }}>
             {t('common.footer.copyright')}
           </div>
         </div>
-        <div className="footer-bottom" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: '1.5', borderTop: '1px solid #F0ECEE', paddingTop: '8px' }}>
-          <strong style={{ color: 'var(--color-heading)' }}>{t('common.footer.safetyLabel')}</strong> {t('common.footer.safetyBody')}
+        <div className="footer-bottom" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: '1.6', borderTop: '1px solid #F0ECEE', paddingTop: '8px' }}>
+          <strong style={{ color: 'var(--color-heading)' }}>{t('common.footer.safetyLabel')}</strong>{' '}
+          {t('common.footer.safetyBody')}
+          {isNonEnglish && (
+            <>
+              {' '}
+              <button
+                type="button"
+                onClick={() => setShowEnglishNotice((prev) => !prev)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  color: 'var(--color-primary)',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                  fontSize: '0.75rem'
+                }}
+              >
+                {t('legal:privacyNotice.readEnglishLink')}
+              </button>
+            </>
+          )}
         </div>
+        {isNonEnglish && showEnglishNotice && (
+          <div
+            lang="en"
+            style={{
+              backgroundColor: 'var(--color-pale-rose)',
+              border: '1px solid var(--border)',
+              borderRadius: '6px',
+              padding: '10px 12px',
+              fontSize: '0.75rem',
+              color: 'var(--text)',
+              lineHeight: '1.5'
+            }}
+          >
+            <strong>{i18n.t('legal:privacyNotice.title', { lng: 'en' })}:</strong>{' '}
+            {i18n.t('legal:privacyNotice.summary', { lng: 'en' })}{' '}
+            {i18n.t('legal:privacyNotice.emergencyDirective', { lng: 'en' })}
+          </div>
+        )}
       </div>
     </footer>
   );

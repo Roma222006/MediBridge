@@ -72,7 +72,9 @@
     "reports": "Reports",
     "systemSettings": "System Settings",
     "doctor": "Doctor",
-    "user": "User"
+    "user": "User",
+    "breadcrumbAria": "Breadcrumb",
+    "mainNavAria": "Main Navigation"
   },
   "header": {
     "toggleMenu": "Toggle navigation menu",
@@ -91,7 +93,8 @@
     "userProfileAria": "User Profile Navigation",
     "logout": "Logout",
     "logoutAria": "Logout from session",
-    "signIn": "Sign In"
+    "signIn": "Sign In",
+    "currentPortalAria": "Current Portal"
   },
   "footer": {
     "platformTitle": "MediBridge Healthcare Coordination Platform",

@@ -178,7 +178,7 @@ export default function Header({ onMenuClick }) {
         {/* Current Portal Badge (Locked to authenticated role) */}
         {user && (
           <div
-            aria-label="Current Portal"
+            aria-label={t('common:header.currentPortalAria')}
             style={{
               height: '34px',
               padding: '0 14px',

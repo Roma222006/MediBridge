@@ -13,9 +13,9 @@ export default function StatusBadge({ status, label = null }) {
   const { t } = useTranslation();
   const cleanStatus = (status || '').toUpperCase();
 
-  let variant = 'badge-neutral';
+  let variant;
   let displayLabel = label || (cleanStatus ? t(`common.status.${cleanStatus}`, { defaultValue: status }) : status);
-  let IconComponent = Info;
+  let IconComponent;
 
   switch (cleanStatus) {
     case 'CONFIRMED':
