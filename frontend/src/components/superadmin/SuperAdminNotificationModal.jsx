@@ -12,6 +12,7 @@ import {
   Check
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatTime } from '../../utils/formatters';
 
 export default function SuperAdminNotificationModal({ isOpen, onClose, onNavigate }) {
   const { t } = useTranslation();
@@ -159,7 +160,7 @@ export default function SuperAdminNotificationModal({ isOpen, onClose, onNavigat
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>
-                  <span>{new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  <span>{formatTime(n.createdAt)}</span>
                   {n.link && (
                     <button
                       type="button"

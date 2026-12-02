@@ -141,7 +141,8 @@
     "https": "https://...",
     "operatingHours": "कार्य समय",
     "savingChanges": "परिवर्तन सहेजे जा रहे हैं...",
-    "saveHospitalInformation": "अस्पताल जानकारी सहेजें"
+    "saveHospitalInformation": "अस्पताल जानकारी सहेजें",
+    "licensePrefix": "लाइसेंस:"
   },
   "platformMonitoring": {
     "failedToPollPlatformHealth": "प्लेटफ़ॉर्म स्वास्थ्य टेलीमेट्री प्राप्त करने में विफल।",
@@ -414,7 +415,8 @@
     "reg": "• पंजीकरण:",
     "platformUsers": "प्लेटफ़ॉर्म उपयोगकर्ता (",
     "role": "भूमिका:",
-    "status": "• स्थिति:"
+    "status": "• स्थिति:",
+    "hospitalFallback": "अस्पताल"
   },
   "systemSettings": {
     "failedToLoadSystemSettings": "सिस्टम सेटिंग्स लोड करने में विफल।",

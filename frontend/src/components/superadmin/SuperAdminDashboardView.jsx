@@ -17,6 +17,7 @@ import {
   Server
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatTime } from '../../utils/formatters';
 
 export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
   const { t } = useTranslation();
@@ -86,7 +87,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.updated')} {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.updated')} {formatTime(lastRefreshed, { includeSeconds: true })}
           </span>
           <button
             type="button"
@@ -553,15 +554,15 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
             ) : (
               data.recentActivity.slice(0, 6).map((act) => (
                 <div key={act._id} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <span style={{ color: 'var(--color-primary, #B83D83)', fontSize: '0.875rem', lineHeight: '1.4' }}>●</span>
+                  <span style={{ color: 'var(--color-primary, #B83D83)', fontSize: '0.875rem', lineHeight: '1.4' }}>{'●'}</span>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text, #29252A)' }}>
                       {act.action || act.eventType}
                       {act.hospitalId?.name && (
-                        <span style={{ fontWeight: '500', color: 'var(--text-muted, #702B59)' }}> &bull; {act.hospitalId.name}</span>
+                        <span style={{ fontWeight: '500', color: 'var(--text-muted, #702B59)' }}> {'•'} {act.hospitalId.name}</span>
                       )}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.actor')} {act.actorId?.email || act.actorRole || 'system'} &bull; {new Date(act.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.actor')} {act.actorId?.email || act.actorRole || 'system'} {'•'} {formatTime(act.timestamp)}
                     </div>
                   </div>
                 </div>

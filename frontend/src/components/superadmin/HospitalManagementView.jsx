@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '../../utils/formatters';
 
 export default function HospitalManagementView({ onToast }) {
   const { t } = useTranslation();
@@ -398,7 +399,7 @@ export default function HospitalManagementView({ onToast }) {
                         {hosp.name}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                        Lic: {hosp.licenseNumber} {t('superAdmin.hospitalManagement.id')} {hosp._id.toString().slice(-6)}
+                        {t('superAdmin.hospitalManagement.licensePrefix', { defaultValue: 'Lic:' })} {hosp.licenseNumber} {t('superAdmin.hospitalManagement.id')} {hosp._id.toString().slice(-6)}
                       </div>
                     </td>
 
@@ -756,7 +757,7 @@ export default function HospitalManagementView({ onToast }) {
                             <FileText size={18} style={{ color: 'var(--color-primary, #B83D83)' }} />
                             <div>
                               <div style={{ fontWeight: '700', fontSize: '0.8125rem', color: 'var(--color-heading, #702B59)' }}>{doc.title}</div>
-                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{doc.docType} {t('superAdmin.hospitalManagement.uploaded')} {new Date(doc.uploadedAt).toLocaleDateString()}</div>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{doc.docType} {t('superAdmin.hospitalManagement.uploaded')} {formatDate(doc.uploadedAt)}</div>
                             </div>
                           </div>
                           <span style={{ fontSize: '0.75rem', fontWeight: '700', padding: '2px 8px', borderRadius: '4px', backgroundColor: doc.status === 'VERIFIED' ? '#DCFCE7' : '#FEF3C7', color: doc.status === 'VERIFIED' ? '#15803D' : '#B77A32' }}>

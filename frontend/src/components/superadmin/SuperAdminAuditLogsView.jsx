@@ -17,6 +17,7 @@ import {
   FileText
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatDate, formatTime } from '../../utils/formatters';
 
 export default function SuperAdminAuditLogsView({ onToast }) {
   const { t } = useTranslation();
@@ -291,8 +292,8 @@ export default function SuperAdminAuditLogsView({ onToast }) {
                   >
                     {/* Timestamp */}
                     <td style={{ padding: '14px 16px', color: 'var(--text-muted, #702B59)' }}>
-                      <div>{new Date(log.timestamp).toLocaleDateString()}</div>
-                      <div style={{ fontSize: '0.7rem' }}>{new Date(log.timestamp).toLocaleTimeString()}</div>
+                      <div>{formatDate(log.timestamp)}</div>
+                      <div style={{ fontSize: '0.7rem' }}>{formatTime(log.timestamp, { includeSeconds: true })}</div>
                     </td>
 
                     {/* Action */}

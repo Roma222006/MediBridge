@@ -18,6 +18,7 @@ import {
   Info
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '../../utils/formatters';
 
 export default function HospitalApprovalsView({ onToast }) {
   const { t } = useTranslation();
@@ -334,7 +335,7 @@ export default function HospitalApprovalsView({ onToast }) {
                       {app.address?.city || 'Coimbatore'}, {app.address?.district || 'Tamil Nadu'}
                     </td>
                     <td style={{ padding: '14px 16px', color: 'var(--text-muted, #702B59)' }}>
-                      {new Date(app.createdAt).toLocaleDateString()}
+                      {formatDate(app.createdAt)}
                     </td>
                     <td style={{ padding: '14px 16px' }}>
                       <span
@@ -438,7 +439,7 @@ export default function HospitalApprovalsView({ onToast }) {
               <div>
                 <h2 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalApprovals.institutionalReview')} {selectedApp.name}
                 </h2>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.hospitalApprovals.applicationIdApp')}{selectedApp._id.toString().slice(-6).toUpperCase()} {t('superAdmin.hospitalApprovals.submitted2')} {new Date(selectedApp.createdAt).toLocaleDateString()}
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.hospitalApprovals.applicationIdApp')}{selectedApp._id.toString().slice(-6).toUpperCase()} {t('superAdmin.hospitalApprovals.submitted2')} {formatDate(selectedApp.createdAt)}
                 </div>
               </div>
               <button
@@ -496,7 +497,7 @@ export default function HospitalApprovalsView({ onToast }) {
                             {doc.title}
                           </div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                            {doc.docType} {t('superAdmin.hospitalApprovals.uploaded')} {new Date(doc.uploadedAt).toLocaleDateString()}
+                            {doc.docType} {t('superAdmin.hospitalApprovals.uploaded')} {formatDate(doc.uploadedAt)}
                           </div>
                         </div>
                       </div>

@@ -18,6 +18,7 @@ import {
   FileText
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatDate, formatTime } from '../../utils/formatters';
 
 export default function PlatformMonitoringView({ onToast }) {
   const { t } = useTranslation();
@@ -281,7 +282,7 @@ export default function PlatformMonitoringView({ onToast }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
           <div>
             <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.platformMonitoring.microservicesAvailabilityHealthChecks')} </h2>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.actualLiveEndpointProbesConducted')} {lastCheckTime.toLocaleTimeString()}
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.actualLiveEndpointProbesConducted')} {formatTime(lastCheckTime, { includeSeconds: true })}
             </div>
           </div>
         </div>
@@ -441,7 +442,7 @@ export default function PlatformMonitoringView({ onToast }) {
                     <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}>
                       {inc.description}
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.service')} {inc.service} {t('superAdmin.platformMonitoring.assigned')} {inc.assignedTo} {t('superAdmin.platformMonitoring.firstDetected')} {new Date(inc.firstDetectedAt).toLocaleDateString()} {new Date(inc.firstDetectedAt).toLocaleTimeString()}
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.service')} {inc.service} {t('superAdmin.platformMonitoring.assigned')} {inc.assignedTo} {t('superAdmin.platformMonitoring.firstDetected')} {formatDate(inc.firstDetectedAt)} {formatTime(inc.firstDetectedAt)}
                     </div>
                   </div>
 
@@ -579,7 +580,7 @@ export default function PlatformMonitoringView({ onToast }) {
                     {selectedIncident.internalNotes?.map((n, i) => (
                       <div key={i} style={{ fontSize: '0.8125rem', borderBottom: '1px solid rgba(0,0,0,0.05)', paddingBottom: '6px' }}>
                         <div style={{ color: 'var(--text, #29252A)' }}>{n.note}</div>
-                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '2px' }}> {t('superAdmin.platformMonitoring.by')} {n.authorName} &bull; {new Date(n.timestamp).toLocaleTimeString()}
+                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '2px' }}> {t('superAdmin.platformMonitoring.by')} {n.authorName} {'•'} {formatTime(n.timestamp)}
                         </div>
                       </div>
                     ))}

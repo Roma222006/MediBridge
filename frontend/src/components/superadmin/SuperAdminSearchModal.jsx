@@ -11,6 +11,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
 
 export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
   const { t } = useTranslation();
@@ -129,7 +130,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
           )}
 
           {!loading && query && totalResults === 0 && (
-            <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}> {t('superAdmin.superAdminSearch.noPlatformRecordsMatching')}<strong>{query}</strong>&rdquo;
+            <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}> {t('superAdmin.superAdminSearch.noPlatformRecordsMatching')}<strong>{query}</strong>{'”'}
             </div>
           )}
 
@@ -207,7 +208,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading, #702B59)' }}>{d.name}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                        {d.specialty} {t('superAdmin.superAdminSearch.reg')} {d.regNumber} &bull; {d.hospitalId?.name || 'Hospital'}
+                        {translateTerm(d.specialty)} {t('superAdmin.superAdminSearch.reg')} {d.regNumber} {'•'} {d.hospitalId?.name || t('superAdmin.superAdminSearch.hospitalFallback', { defaultValue: 'Hospital' })}
                       </div>
                     </div>
                     <span style={{ fontSize: '0.7rem', fontWeight: '800', padding: '2px 8px', borderRadius: '4px', backgroundColor: '#FAF5FF', color: '#6B21A8' }}>

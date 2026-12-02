@@ -21,6 +21,7 @@ import {
   ShieldAlert
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '../../utils/formatters';
 
 export default function UserManagementView({ onToast }) {
   const { t } = useTranslation();
@@ -340,7 +341,7 @@ export default function UserManagementView({ onToast }) {
                           {u.displayName || u.email}
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                          {u.email} &bull; {u.phone}
+                          {u.email} {'•'} {u.phone}
                         </div>
                       </td>
 
@@ -369,7 +370,7 @@ export default function UserManagementView({ onToast }) {
                         {u.hospitalId?.name ? (
                           <div>
                             <div style={{ fontWeight: '600' }}>{u.hospitalId.name}</div>
-                            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>Lic: {u.hospitalId.licenseNumber}</div>
+                            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.licensePrefix', { defaultValue: 'Lic:' })} {u.hospitalId.licenseNumber}</div>
                           </div>
                         ) : (
                           <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem' }}>{t('superAdmin.userManagement.globalStateNetwork')}</span>
@@ -378,7 +379,7 @@ export default function UserManagementView({ onToast }) {
 
                       {/* Registration Date */}
                       <td style={{ padding: '14px 16px', color: 'var(--text-muted, #702B59)' }}>
-                        {new Date(u.createdAt).toLocaleDateString()}
+                        {formatDate(u.createdAt)}
                       </td>
 
                       {/* Email Verified */}

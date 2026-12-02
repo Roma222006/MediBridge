@@ -141,7 +141,8 @@
     "https": "https://...",
     "operatingHours": "செயல்பாட்டு நேரங்கள்",
     "savingChanges": "மாற்றங்கள் சேமிக்கப்படுகின்றன...",
-    "saveHospitalInformation": "மருத்துவமனைத் தகவலைச் சேமி"
+    "saveHospitalInformation": "மருத்துவமனைத் தகவலைச் சேமி",
+    "licensePrefix": "உரிமம்:"
   },
   "platformMonitoring": {
     "failedToPollPlatformHealth": "தள சுகாதாரத் தொலைஅளவீட்டைப் பெற முடியவில்லை.",
@@ -414,7 +415,8 @@
     "reg": "• பதிவு:",
     "platformUsers": "தளப் பயனர்கள் (",
     "role": "பங்கு:",
-    "status": "• நிலை:"
+    "status": "• நிலை:",
+    "hospitalFallback": "மருத்துவமனை"
   },
   "systemSettings": {
     "failedToLoadSystemSettings": "கணினி அமைப்புகளை ஏற்ற முடியவில்லை.",

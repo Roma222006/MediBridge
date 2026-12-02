@@ -141,7 +141,8 @@
     "https": "https://...",
     "operatingHours": "Operating Hours",
     "savingChanges": "Saving Changes...",
-    "saveHospitalInformation": "Save Hospital Information"
+    "saveHospitalInformation": "Save Hospital Information",
+    "licensePrefix": "Lic:"
   },
   "platformMonitoring": {
     "failedToPollPlatformHealth": "Failed to poll platform health telemetry.",
@@ -414,7 +415,8 @@
     "reg": "• Reg:",
     "platformUsers": "Platform Users (",
     "role": "Role:",
-    "status": "• Status:"
+    "status": "• Status:",
+    "hospitalFallback": "Hospital"
   },
   "systemSettings": {
     "failedToLoadSystemSettings": "Failed to load system settings.",

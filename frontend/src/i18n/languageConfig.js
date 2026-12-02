@@ -32,7 +32,7 @@ export const PORTAL_LANGUAGE_MAP = Object.freeze({
   patient: ['en', 'ta', 'hi'],
   doctor: ['en', 'ta', 'hi'],
   hospitalAdmin: ['en', 'ta', 'hi'],
-  superAdmin: ['en']
+  superAdmin: ['en', 'ta', 'hi']
 });
 
 export const SUPPORTED_TIER1_CODES = TIER1_LANGUAGES.map((l) => l.code);

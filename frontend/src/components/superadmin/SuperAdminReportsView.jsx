@@ -212,7 +212,7 @@ export default function SuperAdminReportsView({ onToast }) {
                 </div>
               </div>
 
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}> {t('superAdmin.superAdminReports.accountHealth')} <strong style={{ color: '#15803D' }}>{u.active || 0} {t('superAdmin.superAdminReports.active')}</strong> &bull;{' '}
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}> {t('superAdmin.superAdminReports.accountHealth')} <strong style={{ color: '#15803D' }}>{u.active || 0} {t('superAdmin.superAdminReports.active')}</strong> {'•'}{' '}
                 <strong style={{ color: '#B83245' }}>{u.suspended || 0} {t('superAdmin.superAdminReports.suspended')}</strong>
               </div>
             </div>

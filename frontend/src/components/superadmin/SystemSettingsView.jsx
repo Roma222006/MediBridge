@@ -16,6 +16,7 @@ import {
   Info
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatDateTime } from '../../utils/formatters';
 
 export default function SystemSettingsView({ onToast }) {
   const { t } = useTranslation();
@@ -180,7 +181,7 @@ export default function SystemSettingsView({ onToast }) {
             <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
               <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem', fontWeight: '700' }}>{t('superAdmin.systemSettings.lastBackup')}</span>
               <div style={{ fontWeight: '700', color: 'var(--text, #29252A)', marginTop: '2px' }}>
-                {new Date(backupInfo.lastSuccessfulBackup).toLocaleDateString()} {new Date(backupInfo.lastSuccessfulBackup).toLocaleTimeString()}
+                {formatDateTime(backupInfo.lastSuccessfulBackup)}
               </div>
             </div>
             <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
