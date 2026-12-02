@@ -11,6 +11,7 @@ router.post('/logout', (req, res, next) => authController.logout(req, res, next)
 // Protected routes
 router.use(authMiddleware);
 router.get('/me', (req, res, next) => authController.getMe(req, res, next));
+router.patch('/preferred-language', (req, res, next) => authController.updatePreferredLanguage(req, res, next));
 router.post('/revoke-all-sessions', (req, res, next) => authController.revokeAllSessions(req, res, next));
 
 module.exports = router;

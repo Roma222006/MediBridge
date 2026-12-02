@@ -14,61 +14,64 @@ import {
   AlertCircle,
   Info
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n/config';
 
 const PERMISSION_CATALOG = [
   // Patient Permissions
-  { id: 'patient.dashboard.view', label: 'View Patient Dashboard', role: 'patient' },
-  { id: 'hospitals.discover', label: 'Search & Discover Hospitals', role: 'patient' },
-  { id: 'appointments.book', label: 'Book OPD Appointments', role: 'patient' },
-  { id: 'appointments.view_own', label: 'View Own Bookings', role: 'patient' },
-  { id: 'appointments.cancel_own', label: 'Cancel Own Bookings', role: 'patient' },
-  { id: 'vault.manage', label: 'Manage Health Vault Records', role: 'patient' },
-  { id: 'consent.grant_revoke', label: 'Grant & Revoke Doctor Consent', role: 'patient' },
-  { id: 'family.manage', label: 'Manage Family Profiles', role: 'patient' },
-  { id: 'referrals.view_own', label: 'View Own Tertiary Referrals', role: 'patient' },
-  { id: 'followups.view_own', label: 'View Clinical Follow-ups', role: 'patient' },
+  { id: 'patient.dashboard.view', label: i18n.t('superAdmin.roleManagement.viewPatientDashboard'), role: 'patient' },
+  { id: 'hospitals.discover', label: i18n.t('superAdmin.roleManagement.searchDiscoverHospitals'), role: 'patient' },
+  { id: 'appointments.book', label: i18n.t('superAdmin.roleManagement.bookOpdAppointments'), role: 'patient' },
+  { id: 'appointments.view_own', label: i18n.t('superAdmin.roleManagement.viewOwnBookings'), role: 'patient' },
+  { id: 'appointments.cancel_own', label: i18n.t('superAdmin.roleManagement.cancelOwnBookings'), role: 'patient' },
+  { id: 'vault.manage', label: i18n.t('superAdmin.roleManagement.manageHealthVaultRecords'), role: 'patient' },
+  { id: 'consent.grant_revoke', label: i18n.t('superAdmin.roleManagement.grantRevokeDoctorConsent'), role: 'patient' },
+  { id: 'family.manage', label: i18n.t('superAdmin.roleManagement.manageFamilyProfiles'), role: 'patient' },
+  { id: 'referrals.view_own', label: i18n.t('superAdmin.roleManagement.viewOwnTertiaryReferrals'), role: 'patient' },
+  { id: 'followups.view_own', label: i18n.t('superAdmin.roleManagement.viewClinicalFollowUps'), role: 'patient' },
 
   // Doctor Permissions
-  { id: 'doctor.dashboard.view', label: 'View Clinical Doctor Dashboard', role: 'doctor' },
-  { id: 'doctor.profile.edit', label: 'Edit Professional Bio & Qualifications', role: 'doctor' },
-  { id: 'doctor.credentials.submit', label: 'Submit State Medical Council Credentials', role: 'doctor' },
-  { id: 'availability.manage', label: 'Manage Clinical Schedule & Duty Hours', role: 'doctor' },
-  { id: 'appointments.view_assigned', label: 'View Assigned OPD Queue', role: 'doctor' },
-  { id: 'clinical_desk.manage', label: 'Execute Consultations & Teleconsult', role: 'doctor' },
-  { id: 'prescriptions.write', label: 'Generate & Sign Digital Prescriptions', role: 'doctor' },
-  { id: 'diagnostics.request', label: 'Order Diagnostic Tests', role: 'doctor' },
-  { id: 'referrals.initiate_accept', label: 'Initiate & Accept Referrals', role: 'doctor' },
-  { id: 'patient_records.view_consented', label: 'Read Consented Health Records', role: 'doctor' },
+  { id: 'doctor.dashboard.view', label: i18n.t('superAdmin.roleManagement.viewClinicalDoctorDashboard'), role: 'doctor' },
+  { id: 'doctor.profile.edit', label: i18n.t('superAdmin.roleManagement.editProfessionalBioQualifications'), role: 'doctor' },
+  { id: 'doctor.credentials.submit', label: i18n.t('superAdmin.roleManagement.submitStateMedicalCouncilCredentials'), role: 'doctor' },
+  { id: 'availability.manage', label: i18n.t('superAdmin.roleManagement.manageClinicalScheduleDutyHours'), role: 'doctor' },
+  { id: 'appointments.view_assigned', label: i18n.t('superAdmin.roleManagement.viewAssignedOpdQueue'), role: 'doctor' },
+  { id: 'clinical_desk.manage', label: i18n.t('superAdmin.roleManagement.executeConsultationsTeleconsult'), role: 'doctor' },
+  { id: 'prescriptions.write', label: i18n.t('superAdmin.roleManagement.generateSignDigitalPrescriptions'), role: 'doctor' },
+  { id: 'diagnostics.request', label: i18n.t('superAdmin.roleManagement.orderDiagnosticTests'), role: 'doctor' },
+  { id: 'referrals.initiate_accept', label: i18n.t('superAdmin.roleManagement.initiateAcceptReferrals'), role: 'doctor' },
+  { id: 'patient_records.view_consented', label: i18n.t('superAdmin.roleManagement.readConsentedHealthRecords'), role: 'doctor' },
 
   // Hospital Admin Permissions
-  { id: 'hospital.dashboard.view', label: 'View Hospital Administrative Dashboard', role: 'hospital_admin' },
-  { id: 'hospital.profile.manage', label: 'Update Hospital Profile & Facility Data', role: 'hospital_admin' },
-  { id: 'doctors.manage', label: 'Add & Manage Medical Staff', role: 'hospital_admin' },
-  { id: 'doctors.verify_hospital_stage', label: 'Stage 1 Hospital Credential Review', role: 'hospital_admin' },
-  { id: 'departments.manage', label: 'Manage Clinical Departments', role: 'hospital_admin' },
-  { id: 'services.manage', label: 'Manage Hospital Medical Services', role: 'hospital_admin' },
-  { id: 'slots.manage', label: 'Generate & Manage OPD Time Slots', role: 'hospital_admin' },
-  { id: 'appointments.coordinate', label: 'Coordinate Facility Appointments', role: 'hospital_admin' },
-  { id: 'cancellations.reassign', label: 'Execute Doctor Replacement Reassignments', role: 'hospital_admin' },
-  { id: 'beds.broadcast_capacity', label: 'Broadcast Live 108 Emergency Beds', role: 'hospital_admin' },
-  { id: 'referrals.coordinate', label: 'Coordinate Inbound & Outbound Patient Transfers', role: 'hospital_admin' },
-  { id: 'hospital.reports.view', label: 'Access Hospital Operational Analytics', role: 'hospital_admin' },
-  { id: 'hospital.audit.view', label: 'Review Institutional Audit Logs', role: 'hospital_admin' },
+  { id: 'hospital.dashboard.view', label: i18n.t('superAdmin.roleManagement.viewHospitalAdministrativeDashboard'), role: 'hospital_admin' },
+  { id: 'hospital.profile.manage', label: i18n.t('superAdmin.roleManagement.updateHospitalProfileFacilityData'), role: 'hospital_admin' },
+  { id: 'doctors.manage', label: i18n.t('superAdmin.roleManagement.addManageMedicalStaff'), role: 'hospital_admin' },
+  { id: 'doctors.verify_hospital_stage', label: i18n.t('superAdmin.roleManagement.stage1HospitalCredentialReview'), role: 'hospital_admin' },
+  { id: 'departments.manage', label: i18n.t('superAdmin.roleManagement.manageClinicalDepartments'), role: 'hospital_admin' },
+  { id: 'services.manage', label: i18n.t('superAdmin.roleManagement.manageHospitalMedicalServices'), role: 'hospital_admin' },
+  { id: 'slots.manage', label: i18n.t('superAdmin.roleManagement.generateManageOpdTimeSlots'), role: 'hospital_admin' },
+  { id: 'appointments.coordinate', label: i18n.t('superAdmin.roleManagement.coordinateFacilityAppointments'), role: 'hospital_admin' },
+  { id: 'cancellations.reassign', label: i18n.t('superAdmin.roleManagement.executeDoctorReplacementReassignments'), role: 'hospital_admin' },
+  { id: 'beds.broadcast_capacity', label: i18n.t('superAdmin.roleManagement.broadcastLive108EmergencyBeds'), role: 'hospital_admin' },
+  { id: 'referrals.coordinate', label: i18n.t('superAdmin.roleManagement.coordinateInboundOutboundPatientTransfers'), role: 'hospital_admin' },
+  { id: 'hospital.reports.view', label: i18n.t('superAdmin.roleManagement.accessHospitalOperationalAnalytics'), role: 'hospital_admin' },
+  { id: 'hospital.audit.view', label: i18n.t('superAdmin.roleManagement.reviewInstitutionalAuditLogs'), role: 'hospital_admin' },
 
   // Super Admin Permissions
-  { id: 'platform.dashboard.view', label: 'View Platform Overview Dashboard', role: 'super_admin' },
-  { id: 'hospitals.manage_all', label: 'Manage All Registered Healthcare Centers', role: 'super_admin' },
-  { id: 'hospitals.approve_reject', label: 'Approve & Reject Hospital Empanelments', role: 'super_admin' },
-  { id: 'users.manage_all', label: 'Manage All Platform Accounts & Sessions', role: 'super_admin' },
-  { id: 'roles.manage_matrix', label: 'Configure Role-Permission Matrix', role: 'super_admin' },
-  { id: 'monitoring.view_telemetry', label: 'Inspect Live Microservice Health & Latency', role: 'super_admin' },
-  { id: 'incidents.manage', label: 'Open, Triage & Resolve Operational Incidents', role: 'super_admin' },
-  { id: 'audit.view_platform_chain', label: 'Inspect Immutable Platform Audit Trail', role: 'super_admin' },
-  { id: 'reports.generate_statewide', label: 'Generate Statewide Healthcare Reports & CSV', role: 'super_admin' },
-  { id: 'system.configure_settings', label: 'Configure Governance & Security Policies', role: 'super_admin' }
+  { id: 'platform.dashboard.view', label: i18n.t('superAdmin.roleManagement.viewPlatformOverviewDashboard'), role: 'super_admin' },
+  { id: 'hospitals.manage_all', label: i18n.t('superAdmin.roleManagement.manageAllRegisteredHealthcareCenters'), role: 'super_admin' },
+  { id: 'hospitals.approve_reject', label: i18n.t('superAdmin.roleManagement.approveRejectHospitalEmpanelments'), role: 'super_admin' },
+  { id: 'users.manage_all', label: i18n.t('superAdmin.roleManagement.manageAllPlatformAccountsSessions'), role: 'super_admin' },
+  { id: 'roles.manage_matrix', label: i18n.t('superAdmin.roleManagement.configureRolePermissionMatrix'), role: 'super_admin' },
+  { id: 'monitoring.view_telemetry', label: i18n.t('superAdmin.roleManagement.inspectLiveMicroserviceHealthLatency'), role: 'super_admin' },
+  { id: 'incidents.manage', label: i18n.t('superAdmin.roleManagement.openTriageResolveOperationalIncidents'), role: 'super_admin' },
+  { id: 'audit.view_platform_chain', label: i18n.t('superAdmin.roleManagement.inspectImmutablePlatformAuditTrail'), role: 'super_admin' },
+  { id: 'reports.generate_statewide', label: i18n.t('superAdmin.roleManagement.generateStatewideHealthcareReportsCsv'), role: 'super_admin' },
+  { id: 'system.configure_settings', label: i18n.t('superAdmin.roleManagement.configureGovernanceSecurityPolicies'), role: 'super_admin' }
 ];
 
 export default function RoleManagementView({ onToast }) {
+  const { t } = useTranslation();
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeRole, setActiveRole] = useState('patient');
@@ -89,7 +92,7 @@ export default function RoleManagementView({ onToast }) {
       }
     } catch (err) {
       console.error('[Role Management] Error loading roles:', err);
-      if (onToast) onToast('Failed to load role permissions matrix.');
+      if (onToast) onToast(t('superAdmin.roleManagement.failedToLoadRolePermissions'));
     } finally {
       setLoading(false);
     }
@@ -110,7 +113,7 @@ export default function RoleManagementView({ onToast }) {
 
   const handleTogglePermission = (permId) => {
     if (activeRole === 'super_admin' && permId === 'platform.dashboard.view') {
-      if (onToast) onToast('Core platform dashboard permission cannot be removed from Super Administrator.');
+      if (onToast) onToast(t('superAdmin.roleManagement.corePlatformDashboardPermissionCannot'));
       return;
     }
 
@@ -159,12 +162,8 @@ export default function RoleManagementView({ onToast }) {
               fontWeight: '800',
               color: 'var(--color-heading, #702B59)'
             }}
-          >
-            Role & Permission Management
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}>
-            Central role-based access control (RBAC) governance matrix enforced across all API endpoints.
-          </p>
+          > {t('superAdmin.roleManagement.rolePermissionManagement')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.roleManagement.centralRoleBasedAccessControl')} </p>
         </div>
 
         <button
@@ -185,7 +184,7 @@ export default function RoleManagementView({ onToast }) {
           }}
         >
           <RefreshCw size={14} className={loading ? 'spin' : ''} />
-          <span>Reload Matrix</span>
+          <span>{t('superAdmin.roleManagement.reloadMatrix')}</span>
         </button>
       </div>
 
@@ -240,8 +239,7 @@ export default function RoleManagementView({ onToast }) {
                     {r.name}
                   </div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>
-                    {rDoc?.userCount || 0} active users
-                  </div>
+                    {rDoc?.userCount || 0} {t('superAdmin.roleManagement.activeUsers')} </div>
                 </div>
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', lineHeight: '1.4' }}>
@@ -265,19 +263,15 @@ export default function RoleManagementView({ onToast }) {
         {/* Panel Header with Save Button */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '16px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-              Permissions Matrix: {currentRoleDoc?.name || activeRole}
+            <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.roleManagement.permissionsMatrix')} {currentRoleDoc?.name || activeRole}
             </h2>
             <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-              {selectedPermissions.length} of {rolePermissionsList.length} permissions granted &bull; Enforced via backend RBAC middleware
-            </div>
+              {selectedPermissions.length} {t('superAdmin.roleManagement.of')} {rolePermissionsList.length} {t('superAdmin.roleManagement.permissionsGrantedEnforcedViaBackend')} </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             {hasChanges && (
-              <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#B77A32' }}>
-                Unsaved changes pending
-              </span>
+              <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#B77A32' }}> {t('superAdmin.roleManagement.unsavedChangesPending')} </span>
             )}
             <button
               type="button"
@@ -299,7 +293,7 @@ export default function RoleManagementView({ onToast }) {
               }}
             >
               <Save size={14} />
-              <span>{saving ? 'Enforcing...' : 'Save & Enforce Permissions'}</span>
+              <span>{saving ? t('superAdmin.roleManagement.enforcing') : t('superAdmin.roleManagement.saveEnforcePermissions')}</span>
             </button>
           </div>
         </div>
@@ -347,8 +341,7 @@ export default function RoleManagementView({ onToast }) {
         <div style={{ marginTop: '24px', padding: '14px 16px', borderRadius: '8px', backgroundColor: '#FAF6F7', border: '1px solid var(--border, #E8E3E5)', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Info size={18} style={{ color: 'var(--color-primary, #B83D83)', flexShrink: 0 }} />
           <span style={{ fontSize: '0.75rem', color: 'var(--color-heading, #702B59)', lineHeight: '1.45' }}>
-            <strong>Backend Security Protocol:</strong> Permission matrix updates are validated on the server. Unauthorized role elevation or attempting to strip core platform permissions is automatically rejected and logged in the immutable audit trail.
-          </span>
+            <strong>{t('superAdmin.roleManagement.backendSecurityProtocol')}</strong> {t('superAdmin.roleManagement.permissionMatrixUpdatesAreValidated')} </span>
         </div>
       </div>
     </div>

@@ -472,8 +472,9 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  height: 40px;
-  padding: 0 var(--space-4);
+  min-height: 40px;
+  height: auto;
+  padding: 6px var(--space-4);
   font-family: var(--font-body);
   font-size: var(--text-body-staff);
   font-weight: 600;
@@ -483,7 +484,9 @@ a:hover {
   transition: background-color var(--motion-duration) var(--motion-ease),
               border-color var(--motion-duration) var(--motion-ease),
               color var(--motion-duration) var(--motion-ease);
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
   text-decoration: none;
 }
 
@@ -1742,5 +1745,53 @@ tr.selected td {
     border-left: none;
     border-top: 1px solid var(--border, #E8E3E5);
     padding: 28px 20px;
+  }
+}
+
+/* Multilingual / Mobile Header & Card Wrapping Safeguards (360px - 1280px) */
+.app-header {
+  min-height: 64px;
+  height: auto !important;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+.header-search-wrap {
+  position: relative;
+  width: min(320px, 100%);
+  min-width: 160px;
+  flex: 1 1 200px;
+}
+
+.header-right {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.nav-link span {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    padding: 8px 12px !important;
+  }
+
+  .header-left {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .header-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px !important;
+  }
+
+  .header-user-name {
+    display: none;
   }
 }

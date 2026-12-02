@@ -13,8 +13,10 @@ import {
   FileText
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function ReferralManagementView({ onToast }) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [urgencyFilter, setUrgencyFilter] = useState('All');
@@ -139,7 +141,7 @@ export default function ReferralManagementView({ onToast }) {
     if (onToast) {
       onToast({
         type: 'success',
-        text: 'Patient transit confirmed. Case handed over to Emergency Trauma Triage.'
+        text: t('admin.referralManagement.patientTransitConfirmedCaseHanded')
       });
     }
   };
@@ -161,12 +163,8 @@ export default function ReferralManagementView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Cross-Hospital & Rural Referral Management
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Coordinate rural-to-city referrals, triage acute cases, reserve emergency beds, and monitor inbound ambulance transit.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.referralManagement.crossHospitalRuralReferralManagement')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.referralManagement.coordinateRuralToCityReferrals')} </p>
         </div>
         <div style={{ display: 'flex', gap: '10px' }}>
           <span
@@ -182,8 +180,7 @@ export default function ReferralManagementView({ onToast }) {
               gap: '6px'
             }}
           >
-            <AlertTriangle size={14} /> {referrals.filter((r) => r.status === 'Received').length} New Referrals Awaiting Triage
-          </span>
+            <AlertTriangle size={14} /> {referrals.filter((r) => r.status === 'Received').length} {t('admin.referralManagement.newReferralsAwaitingTriage')} </span>
         </div>
       </div>
 
@@ -204,7 +201,7 @@ export default function ReferralManagementView({ onToast }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search referral ID, patient, referring hospital, or clinical diagnosis..."
+            placeholder={t('admin.referralManagement.searchReferralIdPatientReferring')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -232,11 +229,11 @@ export default function ReferralManagementView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Referral Statuses ▾</option>
-          <option value="Received">Received / New</option>
-          <option value="Accepted">Accepted</option>
-          <option value="Patient Arrived">Patient Arrived</option>
-          <option value="Completed">Completed</option>
+          <option value="All">{t('admin.referralManagement.allReferralStatuses')}</option>
+          <option value="Received">{t('admin.referralManagement.receivedNew')}</option>
+          <option value="Accepted">{t('admin.referralManagement.accepted')}</option>
+          <option value="Patient Arrived">{t('admin.referralManagement.patientArrived')}</option>
+          <option value="Completed">{t('admin.referralManagement.completed')}</option>
         </select>
 
         <select
@@ -254,10 +251,10 @@ export default function ReferralManagementView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Triage Tiers ▾</option>
-          <option value="Emergency (Red)">Emergency (Red)</option>
-          <option value="Urgent (Amber)">Urgent (Amber)</option>
-          <option value="Routine (Green)">Routine (Green)</option>
+          <option value="All">{t('admin.referralManagement.allTriageTiers')}</option>
+          <option value="Emergency (Red)">{t('admin.referralManagement.emergencyRed')}</option>
+          <option value="Urgent (Amber)">{t('admin.referralManagement.urgentAmber')}</option>
+          <option value="Routine (Green)">{t('admin.referralManagement.routineGreen')}</option>
         </select>
       </div>
 
@@ -277,13 +274,13 @@ export default function ReferralManagementView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Referral ID & Patient</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Referring Facility</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Triage Urgency</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Clinical Summary</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Bed Allocation</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.referralIdPatient')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.referringFacility')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.triageUrgency')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.clinicalSummary')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.bedAllocation')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.status')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -294,7 +291,7 @@ export default function ReferralManagementView({ onToast }) {
                       {r.patientName}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      <strong>{r.id}</strong> &bull; {r.age} Yrs &bull; {r.gender}
+                      <strong>{r.id}</strong> &bull; {r.age} {t('admin.referralManagement.yrs')} {r.gender}
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
@@ -366,9 +363,7 @@ export default function ReferralManagementView({ onToast }) {
                             fontWeight: '700',
                             cursor: 'pointer'
                           }}
-                        >
-                          Accept Case
-                        </button>
+                        > {t('admin.referralManagement.acceptCase')} </button>
                       )}
                       {r.status === 'Accepted' && (
                         <button
@@ -384,9 +379,7 @@ export default function ReferralManagementView({ onToast }) {
                             fontWeight: '600',
                             cursor: 'pointer'
                           }}
-                        >
-                          Mark Arrived
-                        </button>
+                        > {t('admin.referralManagement.markArrived')} </button>
                       )}
                     </div>
                   </td>
@@ -407,42 +400,40 @@ export default function ReferralManagementView({ onToast }) {
           <form onSubmit={handleConfirmAccept} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ padding: '12px', backgroundColor: 'var(--surface-subtle)', borderRadius: 'var(--radius-sm)' }}>
               <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                {selectedRef.patientName} &bull; {selectedRef.age} Yrs &bull; {selectedRef.urgency}
+                {selectedRef.patientName} &bull; {selectedRef.age} {t('admin.referralManagement.yrs')} {selectedRef.urgency}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                From: {selectedRef.referringHospital} ({selectedRef.referringDoctor})
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.referralManagement.from')} {selectedRef.referringHospital} ({selectedRef.referringDoctor})
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text)', marginTop: '4px' }}>
-                Diagnosis: {selectedRef.clinicalBrief}
+              <div style={{ fontSize: '0.75rem', color: 'var(--text)', marginTop: '4px' }}> {t('admin.referralManagement.diagnosis')} {selectedRef.clinicalBrief}
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Receiving Department</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.referralManagement.receivingDepartment')}</label>
                 <select
                   value={targetDept}
                   onChange={(e) => setTargetDept(e.target.value)}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 >
-                  <option value="Cardiology">Cardiology (Cath Lab)</option>
-                  <option value="Neurology">Neurology (Stroke Triage)</option>
-                  <option value="Orthopedics">Orthopedics (Trauma Fixation)</option>
-                  <option value="General Surgery">General Surgery</option>
-                  <option value="Emergency & Trauma">Emergency Resuscitation</option>
+                  <option value="Cardiology">{t('admin.referralManagement.cardiologyCathLab')}</option>
+                  <option value="Neurology">{t('admin.referralManagement.neurologyStrokeTriage')}</option>
+                  <option value="Orthopedics">{t('admin.referralManagement.orthopedicsTraumaFixation')}</option>
+                  <option value="General Surgery">{t('admin.referralManagement.generalSurgery')}</option>
+                  <option value="Emergency & Trauma">{t('admin.referralManagement.emergencyResuscitation')}</option>
                 </select>
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Reserve Bed Allocation</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.referralManagement.reserveBedAllocation')}</label>
                 <select
                   value={reserveBedType}
                   onChange={(e) => setReserveBedType(e.target.value)}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 >
-                  <option value="ICU Bed">ICU Bed (Critical Care)</option>
-                  <option value="CCU Bed">CCU Bed (Cardiac Care)</option>
-                  <option value="Emergency Trauma Bay">Emergency Trauma Bay</option>
-                  <option value="General Ward Bed">General Ward Bed</option>
+                  <option value="ICU Bed">{t('admin.referralManagement.icuBedCriticalCare')}</option>
+                  <option value="CCU Bed">{t('admin.referralManagement.ccuBedCardiacCare')}</option>
+                  <option value="Emergency Trauma Bay">{t('admin.referralManagement.emergencyTraumaBay')}</option>
+                  <option value="General Ward Bed">{t('admin.referralManagement.generalWardBed')}</option>
                 </select>
               </div>
             </div>
@@ -452,15 +443,11 @@ export default function ReferralManagementView({ onToast }) {
                 type="button"
                 onClick={() => setShowAcceptModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.referralManagement.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Accept & Hold Bed
-              </button>
+              > {t('admin.referralManagement.acceptHoldBed')} </button>
             </div>
           </form>
         </Modal>

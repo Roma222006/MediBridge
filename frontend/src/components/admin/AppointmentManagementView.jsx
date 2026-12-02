@@ -17,8 +17,10 @@ import {
   FileText
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function AppointmentManagementView({ onToast, defaultPendingOnly = false }) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState(defaultPendingOnly ? 'Pending' : 'All');
   const [deptFilter, setDeptFilter] = useState('All');
@@ -84,7 +86,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     if (onToast) {
       onToast({
         type: 'success',
-        text: 'Appointment confirmed and slot locked. Notification sent to patient.'
+        text: t('admin.appointmentManagement.appointmentConfirmedAndSlotLocked')
       });
     }
   };
@@ -100,7 +102,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     if (onToast) {
       onToast({
         type: 'success',
-        text: 'Patient marked as Arrived. Token added to active OPD waiting room.'
+        text: t('admin.appointmentManagement.patientMarkedAsArrivedToken')
       });
     }
   };
@@ -140,7 +142,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     if (onToast) {
       onToast({
         type: 'error',
-        text: 'Appointment cancelled. Cancellation alert dispatched.'
+        text: t('admin.appointmentManagement.appointmentCancelledCancellationAlertDispatched')
       });
     }
   };
@@ -165,17 +167,15 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            {defaultPendingOnly ? 'Pending Appointment Confirmations' : 'Central Hospital Appointment Register'}
+            {defaultPendingOnly ? t('admin.appointmentManagement.pendingAppointmentConfirmations') : t('admin.appointmentManagement.centralHospitalAppointmentRegister')}
           </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Real-time outpatient consultation registry, patient arrival tracking, and slot coordination.
-          </p>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.appointmentManagement.realTimeOutpatientConsultationRegistry')} </p>
         </div>
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
             type="button"
             onClick={() => {
-              if (onToast) onToast({ type: 'success', text: 'Appointment register exported to CSV.' });
+              if (onToast) onToast({ type: 'success', text: t('admin.appointmentManagement.appointmentRegisterExportedToCsv') });
             }}
             style={{
               padding: '8px 18px',
@@ -190,8 +190,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
               cursor: 'pointer'
             }}
           >
-            <Download size={14} /> Export Register (CSV)
-          </button>
+            <Download size={14} /> {t('admin.appointmentManagement.exportRegisterCsv')} </button>
         </div>
       </div>
 
@@ -203,7 +202,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value" style={{ fontSize: '1.35rem' }}>{appointments.length}</span>
-            <span className="ref-metric-label">Total Scheduled</span>
+            <span className="ref-metric-label">{t('admin.appointmentManagement.totalScheduled')}</span>
           </div>
         </div>
 
@@ -213,7 +212,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value" style={{ fontSize: '1.35rem' }}>{appointments.filter((a) => a.mode === 'In-Person').length}</span>
-            <span className="ref-metric-label">In-Person OPD</span>
+            <span className="ref-metric-label">{t('admin.appointmentManagement.inPersonOpd')}</span>
           </div>
         </div>
 
@@ -223,7 +222,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value" style={{ fontSize: '1.35rem' }}>{appointments.filter((a) => a.mode === 'Online').length}</span>
-            <span className="ref-metric-label">Teleconsultations</span>
+            <span className="ref-metric-label">{t('admin.appointmentManagement.teleconsultations')}</span>
           </div>
         </div>
 
@@ -233,7 +232,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value" style={{ fontSize: '1.35rem' }}>{appointments.filter((a) => a.status === 'Pending').length}</span>
-            <span className="ref-metric-label">Pending Requests</span>
+            <span className="ref-metric-label">{t('admin.appointmentManagement.pendingRequests')}</span>
           </div>
         </div>
       </div>
@@ -285,7 +284,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search patient name, token number, doctor, or department..."
+            placeholder={t('admin.appointmentManagement.searchPatientNameTokenNumber')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -313,12 +312,12 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
             outline: 'none'
           }}
         >
-          <option value="All">All Departments ▾</option>
-          <option value="Cardiology">Cardiology</option>
-          <option value="Neurology">Neurology</option>
-          <option value="Orthopedics">Orthopedics</option>
-          <option value="General Medicine">General Medicine</option>
-          <option value="Pediatrics">Pediatrics</option>
+          <option value="All">{t('admin.appointmentManagement.allDepartments')}</option>
+          <option value="Cardiology">{t('admin.appointmentManagement.cardiology')}</option>
+          <option value="Neurology">{t('admin.appointmentManagement.neurology')}</option>
+          <option value="Orthopedics">{t('admin.appointmentManagement.orthopedics')}</option>
+          <option value="General Medicine">{t('admin.appointmentManagement.generalMedicine')}</option>
+          <option value="Pediatrics">{t('admin.appointmentManagement.pediatrics')}</option>
         </select>
 
         <select
@@ -336,9 +335,9 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
             outline: 'none'
           }}
         >
-          <option value="All">All Modes ▾</option>
-          <option value="In-Person">In-Person OPD</option>
-          <option value="Online">Online Video Teleconsult</option>
+          <option value="All">{t('admin.appointmentManagement.allModes')}</option>
+          <option value="In-Person">{t('admin.appointmentManagement.inPersonOpd')}</option>
+          <option value="Online">{t('admin.appointmentManagement.onlineVideoTeleconsult')}</option>
         </select>
       </div>
 
@@ -358,13 +357,13 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '220px' }}>Token & Patient</th>
-                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '190px' }}>Doctor & Department</th>
-                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '150px' }}>Date & Slot</th>
-                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '120px' }}>Mode</th>
-                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '200px' }}>Chief Complaint</th>
-                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '150px' }}>Status</th>
-                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '190px' }}>Actions</th>
+                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '220px' }}>{t('admin.appointmentManagement.tokenPatient')}</th>
+                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '190px' }}>{t('admin.appointmentManagement.doctorDepartment')}</th>
+                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '150px' }}>{t('admin.appointmentManagement.dateSlot')}</th>
+                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '120px' }}>{t('admin.appointmentManagement.mode')}</th>
+                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '200px' }}>{t('admin.appointmentManagement.chiefComplaint')}</th>
+                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '150px' }}>{t('admin.appointmentManagement.status')}</th>
+                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '190px' }}>{t('admin.appointmentManagement.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -393,7 +392,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                           {a.patientName}
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px', whiteSpace: 'nowrap' }}>
-                          {a.age} Yrs &bull; {a.gender} {a.phone ? `• ${a.phone}` : ''}
+                          {a.age} {t('admin.appointmentManagement.yrs')} {a.gender} {a.phone ? `• ${a.phone}` : ''}
                         </div>
                       </div>
                     </div>
@@ -489,9 +488,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                             cursor: 'pointer',
                             boxShadow: '0 1px 3px rgba(184, 61, 131, 0.2)'
                           }}
-                        >
-                          Confirm
-                        </button>
+                        > {t('admin.appointmentManagement.confirm')} </button>
                       )}
                       {a.status === 'Confirmed' && a.mode === 'In-Person' && (
                         <button
@@ -507,9 +504,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                             fontWeight: '700',
                             cursor: 'pointer'
                           }}
-                        >
-                          Mark Arrived
-                        </button>
+                        > {t('admin.appointmentManagement.markArrived')} </button>
                       )}
                       <button
                         type="button"
@@ -524,9 +519,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                           fontWeight: '600',
                           cursor: 'pointer'
                         }}
-                      >
-                        Reschedule
-                      </button>
+                      > {t('admin.appointmentManagement.reschedule')} </button>
                       {a.status !== 'Cancelled' && a.status !== 'Completed' && (
                         <button
                           type="button"
@@ -541,9 +534,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                             fontWeight: '600',
                             cursor: 'pointer'
                           }}
-                        >
-                          Cancel
-                        </button>
+                        > {t('admin.appointmentManagement.cancel')} </button>
                       )}
                     </div>
                   </td>
@@ -566,14 +557,13 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
               <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
                 {selectedApt.patientName} &bull; {selectedApt.token}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Doctor: {selectedApt.doctor} ({selectedApt.department})
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.appointmentManagement.doctor')} {selectedApt.doctor} ({selectedApt.department})
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>New Date</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.appointmentManagement.newDate')}</label>
                 <input
                   type="date"
                   value={newDate}
@@ -583,17 +573,17 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>New Slot Window</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.appointmentManagement.newSlotWindow')}</label>
                 <select
                   value={newTime}
                   onChange={(e) => setNewTime(e.target.value)}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 >
-                  <option value="09:30 AM">09:30 AM</option>
-                  <option value="10:30 AM">10:30 AM</option>
-                  <option value="11:45 AM">11:45 AM</option>
-                  <option value="02:30 PM">02:30 PM</option>
-                  <option value="04:00 PM">04:00 PM</option>
+                  <option value="09:30 AM">{t('admin.appointmentManagement.k0930Am')}</option>
+                  <option value="10:30 AM">{t('admin.appointmentManagement.k1030Am')}</option>
+                  <option value="11:45 AM">{t('admin.appointmentManagement.k1145Am')}</option>
+                  <option value="02:30 PM">{t('admin.appointmentManagement.k0230Pm')}</option>
+                  <option value="04:00 PM">{t('admin.appointmentManagement.k0400Pm')}</option>
                 </select>
               </div>
             </div>
@@ -603,15 +593,11 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                 type="button"
                 onClick={() => setShowRescheduleModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.appointmentManagement.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Confirm Rescheduled Slot
-              </button>
+              > {t('admin.appointmentManagement.confirmRescheduledSlot')} </button>
             </div>
           </form>
         </Modal>

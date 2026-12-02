@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowUpDown } from 'lucide-react';
 
 export function Table({
@@ -7,9 +8,11 @@ export function Table({
   keyField = '_id',
   selectedId = null,
   onRowClick = null,
-  emptyMessage = 'No records found.',
+  emptyMessage = null,
   className = ''
 }) {
+  const { t } = useTranslation();
+  const resolvedEmptyMessage = emptyMessage || t('common.actions.noRecordsFound');
   return (
     <div className={`table-container ${className}`.trim()}>
       <table>
@@ -32,7 +35,7 @@ export function Table({
           {data.length === 0 ? (
             <tr>
               <td colSpan={columns.length} style={{ textAlign: 'center', padding: '32px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>{emptyMessage}</span>
+                <span style={{ color: 'var(--text-muted)' }}>{resolvedEmptyMessage}</span>
               </td>
             </tr>
           ) : (

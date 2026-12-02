@@ -1,17 +1,19 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import Button from './Button';
 
 export function EmptyState({
   title = null,
   description = null,
-  message = 'No data available for this view.',
+  message = null,
   actionLabel = null,
   onAction = null,
   actionVariant = 'secondary',
   className = ''
 }) {
+  const { t } = useTranslation();
   const displayTitle = title;
-  const displayDesc = description || (title ? null : message);
+  const displayDesc = description || (title ? null : message || t('common.actions.noDataAvailable'));
 
   return (
     <div className={`empty-state ${className}`.trim()} style={{ textAlign: 'center', padding: '32px 16px' }}>
@@ -37,16 +39,18 @@ export function EmptyState({
 }
 
 export function ErrorState({
-  message = 'An unexpected error occurred while loading this view.',
+  message = null,
   onRetry = null,
   className = ''
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className={`error-state ${className}`.trim()} role="alert">
-      <p className="error-state-message">{message}</p>
+      <p className="error-state-message">{message || t('common.errorStateDefault')}</p>
       {onRetry && (
         <Button variant="secondary" size="sm" onClick={onRetry}>
-          Retry Action
+          {t('common.actions.retryAction')}
         </Button>
       )}
     </div>

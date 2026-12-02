@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
 import { socket } from '../services/socket';
 import { useAuth } from '../context/AuthContext';
@@ -22,6 +23,7 @@ import Button from '../components/ui/Button';
 
 export default function HospitalDetailsPage() {
   const { id } = useParams();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -119,7 +121,7 @@ export default function HospitalDetailsPage() {
     return (
       <div style={{ maxWidth: '1200px', margin: '40px auto', padding: '0 24px', textAlign: 'center' }}>
         <div className="spinner" style={{ width: '42px', height: '42px', border: '3px solid var(--border)', borderTopColor: 'var(--color-primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 16px' }} />
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.9375rem' }}>Loading hospital profile...</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.9375rem' }}>{t('patient.hospitalDetails.loading')}</p>
       </div>
     );
   }
@@ -127,8 +129,8 @@ export default function HospitalDetailsPage() {
   if (!data?.hospital) {
     return (
       <div style={{ maxWidth: '1200px', margin: '40px auto', padding: '32px 24px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-        <h3 style={{ color: 'var(--color-heading)', fontSize: '1.25rem', marginBottom: '8px' }}>Hospital Not Found</h3>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '20px' }}>The requested healthcare center is unavailable.</p>
+        <h3 style={{ color: 'var(--color-heading)', fontSize: '1.25rem', marginBottom: '8px' }}>{t('patient.hospitalDetails.notFoundTitle')}</h3>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '20px' }}>{t('patient.hospitalDetails.notFoundDesc')}</p>
         <Link
           to="/"
           style={{
@@ -142,7 +144,7 @@ export default function HospitalDetailsPage() {
             textDecoration: 'none'
           }}
         >
-          Return to Hospital Discovery
+          {t('patient.hospitalDetails.returnDiscovery')}
         </Link>
       </div>
     );
@@ -156,7 +158,7 @@ export default function HospitalDetailsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8125rem' }}>
           <Link to="/" style={{ color: 'var(--color-primary)', fontWeight: '600', textDecoration: 'none' }}>
-            Hospital Discovery
+            {t('patient.hospitalDetails.breadcrumbDiscovery')}
           </Link>
           <span style={{ color: 'var(--text-muted)' }}>/</span>
           <span style={{ color: 'var(--text)', fontWeight: '600' }}>{hospital.name}</span>
@@ -179,7 +181,7 @@ export default function HospitalDetailsPage() {
             boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
           }}
         >
-          <ArrowLeft size={14} /> Back to Discovery
+          <ArrowLeft size={14} /> {t('patient.hospitalDetails.backToDiscovery')}
         </Link>
       </div>
 
@@ -253,7 +255,7 @@ export default function HospitalDetailsPage() {
                   fontWeight: '600'
                 }}
               >
-                License: {hospital.licenseNumber || 'Verified Facility'}
+                {t('patient.hospitalDetails.license', { license: hospital.licenseNumber || t('patient.hospitalDetails.verifiedFacility') })}
               </span>
             </div>
 
@@ -268,12 +270,12 @@ export default function HospitalDetailsPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '18px', fontSize: '0.8125rem', color: 'var(--text)', flexWrap: 'wrap' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                 <Phone size={14} style={{ color: 'var(--color-primary)' }} />
-                <span>General: {hospital.phone}</span>
+                <span>{t('patient.hospitalDetails.generalPhone', { phone: hospital.phone })}</span>
               </span>
               <span>&bull;</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                 <Phone size={14} style={{ color: '#B83245' }} />
-                <span>Emergency: <strong>{hospital.emergencyPhone || '108'}</strong></span>
+                <span>{t('patient.hospitalDetails.emergencyPhone')} <strong>{hospital.emergencyPhone || '108'}</strong></span>
               </span>
               <span>&bull;</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
@@ -296,10 +298,10 @@ export default function HospitalDetailsPage() {
               }}
             >
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>
-                General Beds
+                {t('patient.hospitalDetails.generalBeds')}
               </div>
               <div style={{ fontWeight: '800', fontSize: '1.375rem', color: 'var(--color-heading)', marginTop: '4px' }}>
-                {hospital.bedCapacity?.general?.available ?? 48} Open
+                {t('patient.hospitalDetails.openCount', { count: hospital.bedCapacity?.general?.available ?? 48 })}
               </div>
             </div>
 
@@ -314,7 +316,7 @@ export default function HospitalDetailsPage() {
               }}
             >
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>
-                ICU Beds
+                {t('patient.hospitalDetails.icuBeds')}
               </div>
               <div
                 style={{
@@ -324,7 +326,7 @@ export default function HospitalDetailsPage() {
                   marginTop: '4px'
                 }}
               >
-                {hospital.bedCapacity?.icu?.available ?? 7} Open
+                {t('patient.hospitalDetails.openCount', { count: hospital.bedCapacity?.icu?.available ?? 7 })}
               </div>
             </div>
           </div>
@@ -347,16 +349,16 @@ export default function HospitalDetailsPage() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                Specialist Physicians
+                {t('patient.hospitalDetails.specialistsTitle')}
               </h3>
               <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {doctors.length} Available
+                {t('patient.hospitalDetails.availableCount', { count: doctors.length })}
               </span>
             </div>
 
             {doctors.length === 0 ? (
               <div style={{ padding: '20px', textAlign: 'center', backgroundColor: '#FAF6F7', borderRadius: '12px', color: 'var(--text-muted)', fontSize: '0.8125rem' }}>
-                No resident physicians listed currently.
+                {t('patient.hospitalDetails.noSpecialists')}
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -390,7 +392,7 @@ export default function HospitalDetailsPage() {
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #FAF6F7' }}>
                         <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                          Fee: ₹{doc.consultationFee || 800}
+                          {t('patient.hospitalDetails.feeLabel', { amount: doc.consultationFee || 800 })}
                         </span>
                         <span
                           style={{
@@ -399,7 +401,7 @@ export default function HospitalDetailsPage() {
                             color: isSelected ? 'var(--color-primary)' : 'var(--text-muted)'
                           }}
                         >
-                          {isSelected ? '✓ Selected' : 'Select'}
+                          {isSelected ? t('patient.hospitalDetails.selected') : t('patient.hospitalDetails.select')}
                         </span>
                       </div>
                     </div>
@@ -421,16 +423,16 @@ export default function HospitalDetailsPage() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                Diagnostic Procedures & Scans
+                {t('patient.hospitalDetails.diagnosticsTitle')}
               </h3>
               <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted)' }}>
-                {services.length} Listed
+                {t('patient.hospitalDetails.listedCount', { count: services.length })}
               </span>
             </div>
 
             {services.length === 0 ? (
               <div style={{ padding: '20px', textAlign: 'center', backgroundColor: '#FAF6F7', borderRadius: '12px', color: 'var(--text-muted)', fontSize: '0.8125rem' }}>
-                No outpatient diagnostic scans listed.
+                {t('patient.hospitalDetails.noDiagnostics')}
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -461,7 +463,7 @@ export default function HospitalDetailsPage() {
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #FAF6F7' }}>
                         <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                          Cost: ₹{srv.price || 4800}
+                          {t('patient.hospitalDetails.costLabel', { amount: srv.price || 4800 })}
                         </span>
                         <span
                           style={{
@@ -470,7 +472,7 @@ export default function HospitalDetailsPage() {
                             color: isSelected ? 'var(--color-primary)' : 'var(--text-muted)'
                           }}
                         >
-                          {isSelected ? '✓ Selected' : 'Select'}
+                          {isSelected ? t('patient.hospitalDetails.selected') : t('patient.hospitalDetails.select')}
                         </span>
                       </div>
                     </div>
@@ -496,10 +498,10 @@ export default function HospitalDetailsPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '14px', borderBottom: '1px solid var(--border)', paddingBottom: '16px' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Available Slots for {selectedDoctor?.name || selectedService?.name || 'Selected Provider'}
+                  {t('patient.hospitalDetails.slotsFor', { provider: selectedDoctor?.name || selectedService?.name || t('patient.hospitalDetails.selectedProviderFallback') })}
                 </h3>
                 <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                  Select a convenient appointment window for consultation.
+                  {t('patient.hospitalDetails.slotsSubtitle')}
                 </p>
               </div>
 
@@ -522,7 +524,7 @@ export default function HospitalDetailsPage() {
                     outline: 'none',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
                   }}
-                  aria-label="Select appointment date"
+                  aria-label={t('patient.hospitalDetails.selectDateAria')}
                 />
               </div>
             </div>
@@ -530,15 +532,15 @@ export default function HospitalDetailsPage() {
             {slotsLoading ? (
               <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
                 <div className="spinner" style={{ width: '32px', height: '32px', border: '3px solid var(--border)', borderTopColor: 'var(--color-primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
-                <span>Checking available time slots...</span>
+                <span>{t('patient.hospitalDetails.checkingSlots')}</span>
               </div>
             ) : slots.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '36px 20px', backgroundColor: '#FAF6F7', borderRadius: '14px' }}>
                 <p style={{ color: 'var(--color-heading)', fontWeight: '700', fontSize: '0.9375rem', margin: '0 0 4px 0' }}>
-                  No open slots found for this date.
+                  {t('patient.hospitalDetails.noSlotsTitle')}
                 </p>
                 <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                  Please choose another date on the calendar above.
+                  {t('patient.hospitalDetails.noSlotsDesc')}
                 </span>
               </div>
             ) : (
@@ -546,7 +548,7 @@ export default function HospitalDetailsPage() {
                 {/* Morning Slots */}
                 <div style={{ marginBottom: '20px' }}>
                   <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '10px' }}>
-                    Morning Consultations
+                    {t('patient.hospitalDetails.morningSlots')}
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '10px' }}>
                     {slots
@@ -588,7 +590,7 @@ export default function HospitalDetailsPage() {
                               {slot.startTime}
                             </span>
                             <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                              to {slot.endTime}
+                              {t('patient.hospitalDetails.toTime', { endTime: slot.endTime })}
                             </span>
                             <span
                               style={{
@@ -602,7 +604,7 @@ export default function HospitalDetailsPage() {
                                 marginTop: '2px'
                               }}
                             >
-                              {isAvail ? 'Available' : slot.status}
+                              {isAvail ? t('patient.hospitalDetails.available') : t(`common.status.${slot.status}`, { defaultValue: slot.status })}
                             </span>
                           </button>
                         );
@@ -613,7 +615,7 @@ export default function HospitalDetailsPage() {
                 {/* Afternoon Slots */}
                 <div>
                   <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '10px' }}>
-                    Afternoon Consultations
+                    {t('patient.hospitalDetails.afternoonSlots')}
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '10px' }}>
                     {slots
@@ -655,7 +657,7 @@ export default function HospitalDetailsPage() {
                               {slot.startTime}
                             </span>
                             <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                              to {slot.endTime}
+                              {t('patient.hospitalDetails.toTime', { endTime: slot.endTime })}
                             </span>
                             <span
                               style={{
@@ -669,7 +671,7 @@ export default function HospitalDetailsPage() {
                                 marginTop: '2px'
                               }}
                             >
-                              {isAvail ? 'Available' : slot.status}
+                              {isAvail ? t('patient.hospitalDetails.available') : t(`common.status.${slot.status}`, { defaultValue: slot.status })}
                             </span>
                           </button>
                         );
@@ -692,7 +694,7 @@ export default function HospitalDetailsPage() {
           onClose={() => setActiveBookingSlot(null)}
           onBookingSuccess={(booking) => {
             setActiveBookingSlot(null);
-            setBookingSuccessMsg(`Appointment booked successfully! Reference: ${booking?.referenceNumber || 'Confirmed'}.`);
+            setBookingSuccessMsg(t('patient.hospitalDetails.bookingSuccess', { ref: booking?.referenceNumber || t('patient.hospitalDetails.confirmedStatus') }));
             fetchSlots();
           }}
         />

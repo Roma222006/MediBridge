@@ -16,8 +16,10 @@ import {
   Users
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function CancellationReplacementView({ onToast, defaultTab = 'cancellations' }) {
+  const { t } = useTranslation();
   const [activeSubTab, setActiveSubTab] = useState(defaultTab);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -335,7 +337,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
   const handleCompleteCoverage = (id) => {
     const updated = replacements.map((r) => (r.id === id ? { ...r, status: 'Coverage Completed' } : r));
     persistReplacements(updated);
-    if (onToast) onToast({ type: 'success', text: 'Clinical replacement coverage marked as Completed.' });
+    if (onToast) onToast({ type: 'success', text: t('admin.cancellationReplacement.clinicalReplacementCoverageMarkedAs') });
   };
 
   const filteredCancellations = cancellations.filter((c) => {
@@ -353,12 +355,8 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Cancellation & Replacement Doctor Management
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Coordinate doctor emergency absences, match replacement specialists, and view active coverage pairings.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.cancellationReplacement.cancellationReplacementDoctorManagement')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.cancellationReplacement.coordinateDoctorEmergencyAbsencesMatch')} </p>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
           <span
@@ -374,8 +372,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
               gap: '6px'
             }}
           >
-            <AlertTriangle size={14} /> {cancellations.filter((c) => c.status === 'Action Required').length} Pending Reassignments
-          </span>
+            <AlertTriangle size={14} /> {cancellations.filter((c) => c.status === 'Action Required').length} {t('admin.cancellationReplacement.pendingReassignments')} </span>
         </div>
       </div>
 
@@ -394,8 +391,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
             fontWeight: '700',
             cursor: 'pointer'
           }}
-        >
-          Cancellation Requests ({cancellations.length})
+        > {t('admin.cancellationReplacement.cancellationRequests')}{cancellations.length})
         </button>
         <button
           type="button"
@@ -410,8 +406,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
             fontWeight: '700',
             cursor: 'pointer'
           }}
-        >
-          Replacement Doctor Engine & Pairings ({replacements.length})
+        > {t('admin.cancellationReplacement.replacementDoctorEnginePairings')}{replacements.length})
         </button>
       </div>
 
@@ -432,12 +427,12 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
                 <tr>
-                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Token & Patient</th>
-                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Original Doctor</th>
-                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Scheduled Slot</th>
-                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Cancellation Reason</th>
-                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.cancellationReplacement.tokenPatient')}</th>
+                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.cancellationReplacement.originalDoctor')}</th>
+                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.cancellationReplacement.scheduledSlot')}</th>
+                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.cancellationReplacement.cancellationReason')}</th>
+                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.cancellationReplacement.status')}</th>
+                  <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.cancellationReplacement.action')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -476,8 +471,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                       <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
                         {c.scheduledTime}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                        Reported {c.requestDate}
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}> {t('admin.cancellationReplacement.reported')} {c.requestDate}
                       </div>
                     </td>
                     <td style={{ padding: '14px 18px', fontSize: '0.8125rem', color: '#B83245', fontWeight: '600' }}>
@@ -500,8 +494,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                         {c.status === 'Replaced' ? <Check size={12} strokeWidth={2.5} /> : '●'} {c.status}
                       </span>
                       {c.assignedReplacement && (
-                        <div style={{ fontSize: '0.7rem', color: '#15803D', fontWeight: '700', marginTop: '4px' }}>
-                          Reassigned to {c.assignedReplacement}
+                        <div style={{ fontSize: '0.7rem', color: '#15803D', fontWeight: '700', marginTop: '4px' }}> {t('admin.cancellationReplacement.reassignedTo')} {c.assignedReplacement}
                         </div>
                       )}
                     </td>
@@ -524,12 +517,9 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                             cursor: 'pointer'
                           }}
                         >
-                          <RefreshCw size={12} /> Assign Replacement
-                        </button>
+                          <RefreshCw size={12} /> {t('admin.cancellationReplacement.assignReplacement')} </button>
                       ) : (
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                          Resolved
-                        </span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.cancellationReplacement.resolved')} </span>
                       )}
                     </td>
                   </tr>
@@ -557,12 +547,8 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
           >
             <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Active Doctor Replacements & Coverage Register
-                </h3>
-                <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                  Detailed record of which absent doctor is being covered by which replacement specialist.
-                </p>
+                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.cancellationReplacement.activeDoctorReplacementsCoverageRegister')} </h3>
+                <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('admin.cancellationReplacement.detailedRecordOfWhichAbsent')} </p>
               </div>
               <button
                 type="button"
@@ -581,21 +567,20 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                   cursor: 'pointer'
                 }}
               >
-                <PlusCircle size={15} /> + Assign Replacement Pairing
-              </button>
+                <PlusCircle size={15} /> {t('admin.cancellationReplacement.assignReplacementPairing')} </button>
             </div>
 
             <div className="table-container" style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
                   <tr>
-                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '180px' }}>Absent Doctor</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '180px' }}>{t('admin.cancellationReplacement.absentDoctor')}</th>
                     <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '40px', textAlign: 'center' }}></th>
-                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '200px' }}>Replaced By (Covering Doctor)</th>
-                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '180px' }}>Patient & Token Covered</th>
-                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '160px' }}>Absence Reason</th>
-                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '130px' }}>Coverage Status</th>
-                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '110px' }}>Action</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '200px' }}>{t('admin.cancellationReplacement.replacedByCoveringDoctor')}</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '180px' }}>{t('admin.cancellationReplacement.patientTokenCovered')}</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '160px' }}>{t('admin.cancellationReplacement.absenceReason')}</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '130px' }}>{t('admin.cancellationReplacement.coverageStatus')}</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '110px' }}>{t('admin.cancellationReplacement.action')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -654,9 +639,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                           {r.status === 'Active Coverage' ? <Check size={12} strokeWidth={2.5} /> : '●'} {r.status}
                         </span>
                         {r.patientNotified && (
-                          <div style={{ fontSize: '0.7rem', color: '#0369A1', marginTop: '2px' }}>
-                            SMS Notification Sent
-                          </div>
+                          <div style={{ fontSize: '0.7rem', color: '#0369A1', marginTop: '2px' }}> {t('admin.cancellationReplacement.smsNotificationSent')} </div>
                         )}
                       </td>
                       <td style={{ padding: '14px 18px' }}>
@@ -674,11 +657,9 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                               fontWeight: '600',
                               cursor: 'pointer'
                             }}
-                          >
-                            Mark Done
-                          </button>
+                          > {t('admin.cancellationReplacement.markDone')} </button>
                         ) : (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Archived</span>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('admin.cancellationReplacement.archived')}</span>
                         )}
                       </td>
                     </tr>
@@ -691,12 +672,8 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
           {/* Section 2: Certified On-Duty Replacement Pool */}
           <div>
             <div style={{ marginBottom: '14px' }}>
-              <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                Certified On-Duty Replacement Pool
-              </h3>
-              <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                Verified specialists currently in clinic with open outpatient slot buffers available for immediate failover.
-              </p>
+              <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.cancellationReplacement.certifiedOnDutyReplacementPool')} </h3>
+              <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('admin.cancellationReplacement.verifiedSpecialistsCurrentlyInClinic')} </p>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
@@ -732,24 +709,21 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                         color: '#15803D'
                       }}
                     >
-                      <ShieldCheck size={12} /> Verified
-                    </span>
+                      <ShieldCheck size={12} /> {t('admin.cancellationReplacement.verified')} </span>
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8125rem', marginBottom: '14px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Duty Station:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('admin.cancellationReplacement.dutyStation')}</span>
                       <span style={{ fontWeight: '600', color: 'var(--color-heading)' }}>{doc.dutyStatus}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Available Buffer:</span>
-                      <span style={{ fontWeight: '700', color: '#15803D' }}>{doc.availableSlots} Open Slots</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('admin.cancellationReplacement.availableBuffer')}</span>
+                      <span style={{ fontWeight: '700', color: '#15803D' }}>{doc.availableSlots} {t('admin.cancellationReplacement.openSlots')}</span>
                     </div>
                   </div>
 
-                  <div style={{ padding: '8px 12px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', fontSize: '0.75rem', color: 'var(--text)' }}>
-                    Ready for cross-specialty coverage.
-                  </div>
+                  <div style={{ padding: '8px 12px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', fontSize: '0.75rem', color: 'var(--text)' }}> {t('admin.cancellationReplacement.readyForCrossSpecialtyCoverage')} </div>
                 </div>
               ))}
             </div>
@@ -768,26 +742,20 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
             {/* Patient & Incident Info */}
             <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <span style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                  Patient: {selectedCan.patientName} ({selectedCan.phone})
+                <span style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('admin.cancellationReplacement.patient')} {selectedCan.patientName} ({selectedCan.phone})
                 </span>
-                <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#B83245' }}>
-                  Slot: {selectedCan.scheduledTime}
+                <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#B83245' }}> {t('admin.cancellationReplacement.slot')} {selectedCan.scheduledTime}
                 </span>
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Absent Doctor: <strong>{selectedCan.originalDoctor}</strong> ({selectedCan.department})
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.cancellationReplacement.absentDoctor2')} <strong>{selectedCan.originalDoctor}</strong> ({selectedCan.department})
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#B83245', marginTop: '4px' }}>
-                Reason: {selectedCan.reason}
+              <div style={{ fontSize: '0.75rem', color: '#B83245', marginTop: '4px' }}> {t('admin.cancellationReplacement.reason')} {selectedCan.reason}
               </div>
             </div>
 
             {/* Select Replacement Doctor */}
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
-                Select Covering Replacement Specialist
-              </label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '6px' }}> {t('admin.cancellationReplacement.selectCoveringReplacementSpecialist')} </label>
               <select
                 value={chosenReplacementDoctor}
                 onChange={(e) => setChosenReplacementDoctor(e.target.value)}
@@ -795,17 +763,14 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
               >
                 {availableReplacements.map((doc) => (
                   <option key={doc.id} value={doc.name}>
-                    {doc.name} ({doc.specialty} - {doc.availableSlots} buffer slots available)
-                  </option>
+                    {doc.name} ({doc.specialty} - {doc.availableSlots} {t('admin.cancellationReplacement.bufferSlotsAvailable')} </option>
                 ))}
               </select>
             </div>
 
             {/* Notification Note */}
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
-                Automated SMS & WhatsApp Notification to Patient
-              </label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '6px' }}> {t('admin.cancellationReplacement.automatedSmsWhatsappNotificationTo')} </label>
               <textarea
                 rows={2}
                 value={replacementNote}
@@ -820,9 +785,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                 type="button"
                 onClick={() => setShowMatchModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.cancellationReplacement.cancel')} </button>
               <button
                 type="submit"
                 style={{
@@ -835,9 +798,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                   cursor: 'pointer',
                   boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
                 }}
-              >
-                Confirm & Reassign Patient
-              </button>
+              > {t('admin.cancellationReplacement.confirmReassignPatient')} </button>
             </div>
           </form>
         </Modal>
@@ -848,12 +809,12 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
         <Modal
           isOpen={showNewPairModal}
           onClose={() => setShowNewPairModal(false)}
-          title="Create Doctor Coverage Replacement Pairing"
+          title={t('admin.cancellationReplacement.createDoctorCoverageReplacementPairing')}
         >
           <form onSubmit={handleCreateNewPair} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Absent Doctor</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.cancellationReplacement.absentDoctor')}</label>
                 <select
                   value={newPairForm.absentDoctor}
                   onChange={(e) => setNewPairForm({ ...newPairForm, absentDoctor: e.target.value })}
@@ -867,14 +828,14 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Covering Replacement Doctor</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.cancellationReplacement.coveringReplacementDoctor')}</label>
                 <select
                   value={newPairForm.coveringDoctor}
                   onChange={(e) => setNewPairForm({ ...newPairForm, coveringDoctor: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                 >
                   <option value="Dr. Sundar M (Cardiology)">Dr. Sundar M (Cardiology)</option>
-                  <option value="Dr. Anand K (General Medicine)">Dr. Anand K (General Medicine)</option>
+                  <option value="Dr. Anand K (General Medicine)">{t('admin.cancellationReplacement.drAnandKGeneralMedicine')}</option>
                   <option value="Dr. Prakash R (Orthopedics)">Dr. Prakash R (Orthopedics)</option>
                   <option value="Dr. Priya Dharshini (Pediatrics)">Dr. Priya Dharshini (Pediatrics)</option>
                 </select>
@@ -883,7 +844,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
 
             <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Patient Name</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.cancellationReplacement.patientName')}</label>
                 <input
                   type="text"
                   value={newPairForm.patientName}
@@ -894,7 +855,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Token #</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.cancellationReplacement.token')}</label>
                 <input
                   type="text"
                   value={newPairForm.token}
@@ -908,23 +869,23 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Slot Time</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.cancellationReplacement.slotTime')}</label>
                 <input
                   type="text"
                   value={newPairForm.slot}
                   onChange={(e) => setNewPairForm({ ...newPairForm, slot: e.target.value })}
-                  placeholder="e.g. 11:00 AM (Today)"
+                  placeholder={t('admin.cancellationReplacement.eG1100Am')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                   required
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Reason</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.cancellationReplacement.reason2')}</label>
                 <input
                   type="text"
                   value={newPairForm.reason}
                   onChange={(e) => setNewPairForm({ ...newPairForm, reason: e.target.value })}
-                  placeholder="e.g. Specialist Out-of-Office"
+                  placeholder={t('admin.cancellationReplacement.eGSpecialistOutOf')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                   required
                 />
@@ -936,9 +897,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                 type="button"
                 onClick={() => setShowNewPairModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.cancellationReplacement.cancel')} </button>
               <button
                 type="submit"
                 style={{
@@ -950,9 +909,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                   fontWeight: '700',
                   cursor: 'pointer'
                 }}
-              >
-                Confirm Replacement Pairing
-              </button>
+              > {t('admin.cancellationReplacement.confirmReplacementPairing')} </button>
             </div>
           </form>
         </Modal>

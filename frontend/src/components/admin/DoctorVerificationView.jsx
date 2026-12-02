@@ -15,8 +15,10 @@ import {
   Info
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
@@ -323,12 +325,8 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Doctor Credentials & Verification Hub
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Review state medical council registrations, post-graduate degrees, and grant hospital practicing privileges.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.doctorVerification.doctorCredentialsVerificationHub')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.doctorVerification.reviewStateMedicalCouncilRegistrations')} </p>
         </div>
         <div style={{ display: 'flex', gap: '10px' }}>
           <span
@@ -344,8 +342,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
               gap: '6px'
             }}
           >
-            <Clock size={14} /> {verificationQueue.filter((v) => v.status === 'Under Verification').length} Pending Review
-          </span>
+            <Clock size={14} /> {verificationQueue.filter((v) => v.status === 'Under Verification').length} {t('admin.doctorVerification.pendingReview')} </span>
         </div>
       </div>
 
@@ -366,7 +363,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by doctor name, specialty, or TNMC registration number..."
+            placeholder={t('admin.doctorVerification.searchByDoctorNameSpecialty')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -394,11 +391,11 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Verification Statuses ▾</option>
-          <option value="Under Verification">Under Verification</option>
-          <option value="Info Requested">Info Requested</option>
-          <option value="Verified">Verified</option>
-          <option value="Rejected">Rejected</option>
+          <option value="All">{t('admin.doctorVerification.allVerificationStatuses')}</option>
+          <option value="Under Verification">{t('admin.doctorVerification.underVerification')}</option>
+          <option value="Info Requested">{t('admin.doctorVerification.infoRequested')}</option>
+          <option value="Verified">{t('admin.doctorVerification.verified')}</option>
+          <option value="Rejected">{t('admin.doctorVerification.rejected')}</option>
         </select>
       </div>
 
@@ -418,12 +415,12 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Doctor & Specialty</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Medical Council Reg #</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Qualifications</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Verification Stage</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorVerification.doctorSpecialty')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorVerification.medicalCouncilReg')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorVerification.qualifications')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorVerification.verificationStage')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorVerification.status')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorVerification.action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -434,8 +431,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                       {item.doctorName}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      {item.specialty} &bull; {item.experienceYears} Years Exp
-                    </div>
+                      {item.specialty} &bull; {item.experienceYears} {t('admin.doctorVerification.yearsExp')} </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)' }}>
@@ -514,9 +510,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                     <button
                       className="btn-action-view"
                       onClick={() => handleOpenReview(item)}
-                    >
-                      Review
-                    </button>
+                    > {t('admin.doctorVerification.review')} </button>
                   </td>
                 </tr>
               ))}
@@ -546,10 +540,10 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
               }}
             >
               {[
-                { step: 1, label: 'Profile Completed' },
-                { step: 2, label: 'Documents Uploaded' },
-                { step: 3, label: 'Under Verification' },
-                { step: 4, label: 'Verified' }
+                { step: 1, label: t('admin.doctorVerification.profileCompleted') },
+                { step: 2, label: t('admin.doctorVerification.documentsUploaded') },
+                { step: 3, label: t('admin.doctorVerification.underVerification') },
+                { step: 4, label: t('admin.doctorVerification.verified') }
               ].map((s, idx) => {
                 const isPassed = s.step < selectedDoc.currentStep || selectedDoc.status === 'Verified';
                 const isCurrent = s.step === selectedDoc.currentStep && selectedDoc.status !== 'Verified';
@@ -583,12 +577,12 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
             {/* Doctor Info Card */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', padding: '16px', backgroundColor: 'var(--surface-subtle)', borderRadius: 'var(--radius-sm)' }}>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>Doctor & Department</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>{t('admin.doctorVerification.doctorDepartment')}</span>
                 <span style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>{selectedDoc.doctorName}</span>
                 <div style={{ fontSize: '0.8125rem', color: 'var(--text)' }}>{selectedDoc.specialty} ({selectedDoc.department})</div>
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>Council Registration #</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>{t('admin.doctorVerification.councilRegistration')}</span>
                 <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}>{selectedDoc.regNumber}</span>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{selectedDoc.medicalCouncil}</div>
               </div>
@@ -596,9 +590,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
 
             {/* Uploaded Documents List */}
             <div>
-              <h4 style={{ margin: '0 0 10px 0', fontSize: '0.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                Uploaded Credential Documents & Integrity Checks
-              </h4>
+              <h4 style={{ margin: '0 0 10px 0', fontSize: '0.875rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.doctorVerification.uploadedCredentialDocumentsIntegrityChecks')} </h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {selectedDoc.documents.map((doc, idx) => (
                   <div
@@ -620,8 +612,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                           {doc.name}
                         </span>
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'monospace', marginTop: '2px' }}>
-                        SHA-256: {doc.hash}
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'monospace', marginTop: '2px' }}> {t('admin.doctorVerification.sha256')} {doc.hash}
                       </div>
                     </div>
                     <span
@@ -643,7 +634,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
 
             {/* Notes / Instructions */}
             <div style={{ padding: '12px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}>
-              <strong>Internal Verification Note:</strong> {selectedDoc.adminNotes}
+              <strong>{t('admin.doctorVerification.internalVerificationNote')}</strong> {selectedDoc.adminNotes}
             </div>
 
             {/* Actions */}
@@ -661,9 +652,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                   fontWeight: '700',
                   cursor: 'pointer'
                 }}
-              >
-                Reject Application
-              </button>
+              > {t('admin.doctorVerification.rejectApplication')} </button>
               <button
                 type="button"
                 onClick={() => setShowInfoModal(true)}
@@ -677,9 +666,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                   fontWeight: '700',
                   cursor: 'pointer'
                 }}
-              >
-                Request Additional Info
-              </button>
+              > {t('admin.doctorVerification.requestAdditionalInfo')} </button>
               <button
                 type="button"
                 onClick={() => handleApprove(selectedDoc.id)}
@@ -694,9 +681,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                   cursor: 'pointer',
                   boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
                 }}
-              >
-                ✓ Approve Verification
-              </button>
+              > {t('admin.doctorVerification.approveVerification')} </button>
             </div>
           </div>
         </Modal>
@@ -710,14 +695,12 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
           title={`Request Clarification from ${selectedDoc.doctorName}`}
         >
           <form onSubmit={handleRequestInfoSubmit}>
-            <p style={{ margin: '0 0 12px 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-              Specify the clarification or missing document required from the doctor before hospital credentials can be approved.
-            </p>
+            <p style={{ margin: '0 0 12px 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.doctorVerification.specifyTheClarificationOrMissing')} </p>
             <textarea
               rows={4}
               value={actionReason}
               onChange={(e) => setActionReason(e.target.value)}
-              placeholder="e.g. Please provide an updated Medical Council Good Standing certificate or latest fellowship completion log..."
+              placeholder={t('admin.doctorVerification.eGPleaseProvideAn')}
               style={{
                 width: '100%',
                 padding: '10px 12px',
@@ -733,15 +716,11 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                 type="button"
                 onClick={() => setShowInfoModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.doctorVerification.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Send Request to Doctor
-              </button>
+              > {t('admin.doctorVerification.sendRequestToDoctor')} </button>
             </div>
           </form>
         </Modal>
@@ -755,14 +734,12 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
           title={`Reject Verification: ${selectedDoc.doctorName}`}
         >
           <form onSubmit={handleRejectSubmit}>
-            <p style={{ margin: '0 0 12px 0', fontSize: '0.875rem', color: '#B83245' }}>
-              Are you sure you want to decline this doctor credential application? Please provide an institutional reason.
-            </p>
+            <p style={{ margin: '0 0 12px 0', fontSize: '0.875rem', color: '#B83245' }}> {t('admin.doctorVerification.areYouSureYouWant')} </p>
             <textarea
               rows={4}
               value={actionReason}
               onChange={(e) => setActionReason(e.target.value)}
-              placeholder="e.g. Expired council registration, credential mismatch with hospital clinical guidelines..."
+              placeholder={t('admin.doctorVerification.eGExpiredCouncilRegistration')}
               style={{
                 width: '100%',
                 padding: '10px 12px',
@@ -778,15 +755,11 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                 type="button"
                 onClick={() => setShowRejectModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.doctorVerification.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: '#B83245', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Confirm Rejection
-              </button>
+              > {t('admin.doctorVerification.confirmRejection')} </button>
             </div>
           </form>
         </Modal>

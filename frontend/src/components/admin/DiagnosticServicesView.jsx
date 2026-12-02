@@ -12,8 +12,10 @@ import {
   FileText
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function DiagnosticServicesView({ onToast }) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [deptFilter, setDeptFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -64,7 +66,7 @@ export default function DiagnosticServicesView({ onToast }) {
     if (onToast) {
       onToast({
         type: 'success',
-        text: 'Equipment operational status updated and broadcasted to triage.'
+        text: t('admin.diagnosticServices.equipmentOperationalStatusUpdatedAnd')
       });
     }
   };
@@ -104,12 +106,8 @@ export default function DiagnosticServicesView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Diagnostic Modalities & Imaging Center
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Manage diagnostic scan equipment, daily scan slot capacities, equipment calibration, and emergency scan readiness.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.diagnosticServices.diagnosticModalitiesImagingCenter')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.diagnosticServices.manageDiagnosticScanEquipmentDaily')} </p>
         </div>
         <button
           type="button"
@@ -129,8 +127,7 @@ export default function DiagnosticServicesView({ onToast }) {
             boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
           }}
         >
-          <PlusCircle size={16} /> + Add Diagnostic Modality
-        </button>
+          <PlusCircle size={16} /> {t('admin.diagnosticServices.addDiagnosticModality')} </button>
       </div>
 
       {/* Filter Bar */}
@@ -150,7 +147,7 @@ export default function DiagnosticServicesView({ onToast }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search diagnostic scan, modality code, or hardware model..."
+            placeholder={t('admin.diagnosticServices.searchDiagnosticScanModalityCode')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -178,11 +175,11 @@ export default function DiagnosticServicesView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Departments ▾</option>
-          <option value="Radiology">Radiology</option>
-          <option value="Cardiology">Cardiology</option>
-          <option value="Pathology Lab">Pathology Lab</option>
-          <option value="Pulmonology">Pulmonology</option>
+          <option value="All">{t('admin.diagnosticServices.allDepartments')}</option>
+          <option value="Radiology">{t('admin.diagnosticServices.radiology')}</option>
+          <option value="Cardiology">{t('admin.diagnosticServices.cardiology')}</option>
+          <option value="Pathology Lab">{t('admin.diagnosticServices.pathologyLab')}</option>
+          <option value="Pulmonology">{t('admin.diagnosticServices.pulmonology')}</option>
         </select>
 
         <select
@@ -200,10 +197,10 @@ export default function DiagnosticServicesView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Equipment Statuses ▾</option>
-          <option value="Operational">Operational</option>
-          <option value="Calibrating">Calibrating</option>
-          <option value="Maintenance">Maintenance</option>
+          <option value="All">{t('admin.diagnosticServices.allEquipmentStatuses')}</option>
+          <option value="Operational">{t('admin.diagnosticServices.operational')}</option>
+          <option value="Calibrating">{t('admin.diagnosticServices.calibrating')}</option>
+          <option value="Maintenance">{t('admin.diagnosticServices.maintenance')}</option>
         </select>
       </div>
 
@@ -223,13 +220,13 @@ export default function DiagnosticServicesView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Modality & Equipment</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Department</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Procedure Fee</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Capacity & Bookings</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Report TAT</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Hardware Status</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.diagnosticServices.modalityEquipment')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.diagnosticServices.department')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.diagnosticServices.procedureFee')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.diagnosticServices.capacityBookings')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.diagnosticServices.reportTat')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.diagnosticServices.hardwareStatus')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.diagnosticServices.action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -253,8 +250,7 @@ export default function DiagnosticServicesView({ onToast }) {
                   </td>
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                      {d.bookedToday} / {d.dailyCapacity} Booked
-                    </div>
+                      {d.bookedToday} / {d.dailyCapacity} {t('admin.diagnosticServices.booked')} </div>
                     <div style={{ width: '80px', height: '5px', backgroundColor: '#E8E3E5', borderRadius: '9999px', marginTop: '4px', overflow: 'hidden' }}>
                       <div
                         style={{
@@ -302,7 +298,7 @@ export default function DiagnosticServicesView({ onToast }) {
                         cursor: 'pointer'
                       }}
                     >
-                      {d.status === 'Operational' ? 'Schedule Service' : 'Mark Online'}
+                      {d.status === 'Operational' ? t('admin.diagnosticServices.scheduleService') : t('admin.diagnosticServices.markOnline')}
                     </button>
                   </td>
                 </tr>
@@ -317,16 +313,16 @@ export default function DiagnosticServicesView({ onToast }) {
         <Modal
           isOpen={showAddModal}
           onClose={() => setShowAddModal(false)}
-          title="Add Diagnostic Equipment Modality"
+          title={t('admin.diagnosticServices.addDiagnosticEquipmentModality')}
         >
           <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Diagnostic Procedure Name</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.diagnosticServices.diagnosticProcedureName')}</label>
               <input
                 type="text"
                 value={newDiag.name}
                 onChange={(e) => setNewDiag({ ...newDiag, name: e.target.value })}
-                placeholder="e.g. High-Resolution CT Chest (HRCT)"
+                placeholder={t('admin.diagnosticServices.eGHighResolutionCt')}
                 style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 required
               />
@@ -334,45 +330,45 @@ export default function DiagnosticServicesView({ onToast }) {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Hardware Model</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.diagnosticServices.hardwareModel')}</label>
                 <input
                   type="text"
                   value={newDiag.equipment}
                   onChange={(e) => setNewDiag({ ...newDiag, equipment: e.target.value })}
-                  placeholder="e.g. Siemens Somatom Force"
+                  placeholder={t('admin.diagnosticServices.eGSiemensSomatomForce')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Department</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.diagnosticServices.department')}</label>
                 <select
                   value={newDiag.department}
                   onChange={(e) => setNewDiag({ ...newDiag, department: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 >
-                  <option value="Radiology">Radiology</option>
-                  <option value="Cardiology">Cardiology</option>
-                  <option value="Pathology Lab">Pathology Lab</option>
-                  <option value="Pulmonology">Pulmonology</option>
+                  <option value="Radiology">{t('admin.diagnosticServices.radiology')}</option>
+                  <option value="Cardiology">{t('admin.diagnosticServices.cardiology')}</option>
+                  <option value="Pathology Lab">{t('admin.diagnosticServices.pathologyLab')}</option>
+                  <option value="Pulmonology">{t('admin.diagnosticServices.pulmonology')}</option>
                 </select>
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Modality Code</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.diagnosticServices.modalityCode')}</label>
                 <input
                   type="text"
                   value={newDiag.code}
                   onChange={(e) => setNewDiag({ ...newDiag, code: e.target.value.toUpperCase() })}
-                  placeholder="e.g. MOD-HRCT"
+                  placeholder={t('admin.diagnosticServices.eGModHrct')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Procedure Fee (₹)</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.diagnosticServices.procedureFee2')}</label>
                 <input
                   type="number"
                   min="0"
@@ -383,7 +379,7 @@ export default function DiagnosticServicesView({ onToast }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Daily Scan Capacity</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.diagnosticServices.dailyScanCapacity')}</label>
                 <input
                   type="number"
                   min="1"
@@ -400,15 +396,11 @@ export default function DiagnosticServicesView({ onToast }) {
                 type="button"
                 onClick={() => setShowAddModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.diagnosticServices.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Add Equipment
-              </button>
+              > {t('admin.diagnosticServices.addEquipment')} </button>
             </div>
           </form>
         </Modal>

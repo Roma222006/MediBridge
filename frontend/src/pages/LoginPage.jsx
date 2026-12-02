@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { getApiErrorMessage } from '../services/api';
 import {
   Hospital,
   AlertCircle,
@@ -15,9 +17,11 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import hospitalBg from '../assets/hospital-login-bg.jpg';
+import LanguageSelector from '../components/LanguageSelector';
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -49,7 +53,7 @@ export default function LoginPage() {
         navigate('/');
       }
     } catch (err) {
-      setError(err.response?.data?.error?.message || 'Invalid email or password. Please verify your credentials and try again.');
+      setError(getApiErrorMessage(err, 'errors.INVALID_CREDENTIALS'));
     } finally {
       setSubmitting(false);
     }
@@ -114,6 +118,11 @@ export default function LoginPage() {
         }}
       >
         <div>
+          {/* Language Selector Row */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
+            <LanguageSelector compact />
+          </div>
+
           {/* Logo & Subtitle matching Screen 1 */}
           <div style={{ textAlign: 'center', marginBottom: '14px' }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
@@ -143,7 +152,7 @@ export default function LoginPage() {
               </span>
             </div>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted, #702B59)', fontWeight: '600' }}>
-              Hospital Healthcare Coordination Platform
+              {t('common.appTagline')}
             </div>
           </div>
 
@@ -158,10 +167,10 @@ export default function LoginPage() {
                 color: 'var(--color-heading, #702B59)'
               }}
             >
-              Welcome Back
+              {t('auth.welcomeBack')}
             </h1>
             <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>
-              Sign in to access your healthcare portal.
+              {t('auth.signInSubtitle')}
             </p>
           </div>
 
@@ -182,7 +191,7 @@ export default function LoginPage() {
               }}
             >
               <CheckCircle2 size={15} style={{ flexShrink: 0 }} />
-              <span>Registration completed successfully! Please sign in with your credentials.</span>
+              <span>{t('auth.registeredSuccess')}</span>
             </div>
           )}
 
@@ -221,7 +230,7 @@ export default function LoginPage() {
                   marginBottom: '4px'
                 }}
               >
-                Email Address
+                {t('auth.emailLabel')}
               </label>
               <div style={{ position: 'relative' }}>
                 <Mail
@@ -238,7 +247,7 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   required
                   style={{
                     width: '100%',
@@ -269,7 +278,7 @@ export default function LoginPage() {
                   marginBottom: '4px'
                 }}
               >
-                Password
+                {t('auth.passwordLabel')}
               </label>
               <div style={{ position: 'relative' }}>
                 <Lock
@@ -286,7 +295,7 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={t('auth.passwordPlaceholder')}
                   required
                   style={{
                     width: '100%',
@@ -306,7 +315,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   style={{
                     position: 'absolute',
                     right: '10px',
@@ -343,18 +352,18 @@ export default function LoginPage() {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   style={{ accentColor: 'var(--color-primary, #B83D83)' }}
                 />
-                <span>Remember me</span>
+                <span>{t('auth.rememberMe')}</span>
               </label>
 
               <a
                 href="#forgot"
                 onClick={(e) => {
                   e.preventDefault();
-                  alert('Password recovery link has been dispatched to your verified email or mobile number.');
+                  alert(t('auth.forgotPasswordAlert'));
                 }}
                 style={{ color: 'var(--color-primary, #B83D83)', fontWeight: '600', textDecoration: 'none' }}
               >
-                Forgot Password?
+                {t('auth.forgotPassword')}
               </a>
             </div>
 
@@ -364,7 +373,8 @@ export default function LoginPage() {
               disabled={submitting}
               style={{
                 width: '100%',
-                height: '38px',
+                minHeight: '38px',
+                padding: '8px 12px',
                 borderRadius: '8px',
                 backgroundColor: 'var(--color-primary, #B83D83)',
                 color: '#FFFFFF',
@@ -382,13 +392,13 @@ export default function LoginPage() {
                 if (!submitting) e.currentTarget.style.backgroundColor = 'var(--color-primary, #B83D83)';
               }}
             >
-              {submitting ? 'Signing In...' : 'Sign In'}
+              {submitting ? t('auth.signingIn') : t('auth.signIn')}
             </button>
           </form>
 
           {/* Registration Navigation Link */}
           <div style={{ textAlign: 'center', marginTop: '10px', fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-            Don't have an account?{' '}
+            {t('auth.noAccount')}{' '}
             <Link
               to="/register"
               style={{
@@ -397,7 +407,7 @@ export default function LoginPage() {
                 textDecoration: 'none'
               }}
             >
-              Register
+              {t('auth.registerLink')}
             </Link>
           </div>
 
@@ -413,7 +423,7 @@ export default function LoginPage() {
                 letterSpacing: '0.04em'
               }}
             >
-              Instant Demo Access
+              {t('auth.instantDemoAccess')}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
               <button
@@ -434,7 +444,7 @@ export default function LoginPage() {
                 }}
               >
                 <UserCheck size={13} style={{ color: 'var(--color-primary, #B83D83)' }} />
-                <span>Patient</span>
+                <span>{t('auth.roles.patient')}</span>
               </button>
               <button
                 type="button"
@@ -454,7 +464,7 @@ export default function LoginPage() {
                 }}
               >
                 <Stethoscope size={13} style={{ color: 'var(--color-primary, #B83D83)' }} />
-                <span>Doctor</span>
+                <span>{t('auth.roles.doctor')}</span>
               </button>
               <button
                 type="button"
@@ -474,7 +484,7 @@ export default function LoginPage() {
                 }}
               >
                 <Building2 size={13} style={{ color: 'var(--color-primary, #B83D83)' }} />
-                <span>Hospital Admin</span>
+                <span>{t('auth.roles.hospital_admin')}</span>
               </button>
               <button
                 type="button"
@@ -494,7 +504,7 @@ export default function LoginPage() {
                 }}
               >
                 <ShieldCheck size={13} style={{ color: 'var(--color-primary, #B83D83)' }} />
-                <span>Super Admin</span>
+                <span>{t('auth.roles.super_admin')}</span>
               </button>
             </div>
           </div>
@@ -502,7 +512,7 @@ export default function LoginPage() {
 
         {/* Footer */}
         <div style={{ marginTop: '12px', textAlign: 'center', fontSize: '0.65rem', color: 'var(--text-muted, #702B59)' }}>
-          Protected under Digital Personal Data Protection (DPDP) Act 2023 &bull; Tamil Nadu Health Systems
+          {t('auth.dpdpFooter')}
         </div>
       </div>
     </div>

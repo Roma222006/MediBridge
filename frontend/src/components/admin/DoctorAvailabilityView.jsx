@@ -13,8 +13,10 @@ import {
   AlertCircle
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function DoctorAvailabilityView({ onToast }) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [dayFilter, setDayFilter] = useState('All');
   const [deptFilter, setDeptFilter] = useState('All');
@@ -101,7 +103,7 @@ export default function DoctorAvailabilityView({ onToast }) {
     if (onToast) {
       onToast({
         type: 'success',
-        text: 'Doctor duty window status updated successfully.'
+        text: t('admin.doctorAvailability.doctorDutyWindowStatusUpdated')
       });
     }
   };
@@ -141,12 +143,8 @@ export default function DoctorAvailabilityView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Doctor Availability & OPD Duty Management
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Configure outpatient clinic windows, telemedicine teleconsult sessions, and token capacities across departments.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.doctorAvailability.doctorAvailabilityOpdDutyManagement')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.doctorAvailability.configureOutpatientClinicWindowsTelemedicine')} </p>
         </div>
         <button
           type="button"
@@ -166,8 +164,7 @@ export default function DoctorAvailabilityView({ onToast }) {
             boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
           }}
         >
-          <PlusCircle size={16} /> + Add OPD Slot Window
-        </button>
+          <PlusCircle size={16} /> {t('admin.doctorAvailability.addOpdSlotWindow')} </button>
       </div>
 
       {/* Filter Bar */}
@@ -187,7 +184,7 @@ export default function DoctorAvailabilityView({ onToast }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by doctor name, department, or room..."
+            placeholder={t('admin.doctorAvailability.searchByDoctorNameDepartment')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -215,11 +212,11 @@ export default function DoctorAvailabilityView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Departments ▾</option>
-          <option value="Cardiology">Cardiology</option>
-          <option value="Neurology">Neurology</option>
-          <option value="Orthopedics">Orthopedics</option>
-          <option value="General Medicine">General Medicine</option>
+          <option value="All">{t('admin.doctorAvailability.allDepartments')}</option>
+          <option value="Cardiology">{t('admin.doctorAvailability.cardiology')}</option>
+          <option value="Neurology">{t('admin.doctorAvailability.neurology')}</option>
+          <option value="Orthopedics">{t('admin.doctorAvailability.orthopedics')}</option>
+          <option value="General Medicine">{t('admin.doctorAvailability.generalMedicine')}</option>
         </select>
       </div>
 
@@ -239,13 +236,13 @@ export default function DoctorAvailabilityView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Doctor & Department</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Days & Timing</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Consultation Mode</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Clinic / Room</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Token Capacity</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorAvailability.doctorDepartment')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorAvailability.daysTiming')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorAvailability.consultationMode')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorAvailability.clinicRoom')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorAvailability.tokenCapacity')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorAvailability.status')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.doctorAvailability.action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -334,7 +331,7 @@ export default function DoctorAvailabilityView({ onToast }) {
                         cursor: 'pointer'
                       }}
                     >
-                      {s.status === 'Active' ? 'Pause' : 'Activate'}
+                      {s.status === 'Active' ? t('admin.doctorAvailability.pause') : t('admin.doctorAvailability.activate')}
                     </button>
                   </td>
                 </tr>
@@ -349,11 +346,11 @@ export default function DoctorAvailabilityView({ onToast }) {
         <Modal
           isOpen={showAddModal}
           onClose={() => setShowAddModal(false)}
-          title="Add Outpatient Duty Slot Window"
+          title={t('admin.doctorAvailability.addOutpatientDutySlotWindow')}
         >
           <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Consulting Doctor</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.consultingDoctor')}</label>
               <select
                 value={newSchedule.doctorName}
                 onChange={(e) => {
@@ -377,23 +374,23 @@ export default function DoctorAvailabilityView({ onToast }) {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Days of Week</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.daysOfWeek')}</label>
                 <input
                   type="text"
                   value={newSchedule.days}
                   onChange={(e) => setNewSchedule({ ...newSchedule, days: e.target.value })}
-                  placeholder="e.g. Monday - Friday"
+                  placeholder={t('admin.doctorAvailability.eGMondayFriday')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Time Window</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.timeWindow')}</label>
                 <input
                   type="text"
                   value={newSchedule.time}
                   onChange={(e) => setNewSchedule({ ...newSchedule, time: e.target.value })}
-                  placeholder="e.g. 09:00 AM - 01:00 PM"
+                  placeholder={t('admin.doctorAvailability.eG0900Am')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
@@ -402,23 +399,23 @@ export default function DoctorAvailabilityView({ onToast }) {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Consultation Mode</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.consultationMode')}</label>
                 <select
                   value={newSchedule.mode}
                   onChange={(e) => setNewSchedule({ ...newSchedule, mode: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 >
-                  <option value="In-Person OPD">In-Person OPD</option>
-                  <option value="Teleconsultation">Teleconsultation (WebRTC)</option>
+                  <option value="In-Person OPD">{t('admin.doctorAvailability.inPersonOpd')}</option>
+                  <option value="Teleconsultation">{t('admin.doctorAvailability.teleconsultationWebrtc')}</option>
                 </select>
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Clinic / OPD Room</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.clinicOpdRoom')}</label>
                 <input
                   type="text"
                   value={newSchedule.room}
                   onChange={(e) => setNewSchedule({ ...newSchedule, room: e.target.value })}
-                  placeholder="e.g. OPD Room 204"
+                  placeholder={t('admin.doctorAvailability.eGOpdRoom204')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
@@ -426,7 +423,7 @@ export default function DoctorAvailabilityView({ onToast }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Maximum Patient Token Capacity</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.maximumPatientTokenCapacity')}</label>
               <input
                 type="number"
                 min="5"
@@ -443,15 +440,11 @@ export default function DoctorAvailabilityView({ onToast }) {
                 type="button"
                 onClick={() => setShowAddModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.doctorAvailability.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Publish OPD Window
-              </button>
+              > {t('admin.doctorAvailability.publishOpdWindow')} </button>
             </div>
           </form>
         </Modal>

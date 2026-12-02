@@ -105,6 +105,18 @@ class AuthController {
       next(err);
     }
   }
+
+  async updatePreferredLanguage(req, res, next) {
+    try {
+      const result = await authService.updatePreferredLanguage(req.user._id, req.body?.preferredLanguage);
+      res.json({
+        success: true,
+        data: result
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 module.exports = new AuthController();

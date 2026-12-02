@@ -14,8 +14,10 @@ import {
   Hospital,
   AlertTriangle
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function HospitalProfileView({ onToast }) {
+  const { t } = useTranslation();
   const [profile, setProfile] = useState(() => {
     const saved = localStorage.getItem('medibridge_hospital_profile');
     if (saved) {
@@ -82,7 +84,7 @@ export default function HospitalProfileView({ onToast }) {
       if (onToast) {
         onToast({
           type: 'success',
-          text: 'Hospital Profile and institutional credentials updated successfully.'
+          text: t('admin.hospitalProfile.hospitalProfileAndInstitutionalCredentials')
         });
       }
     }, 400);
@@ -93,12 +95,8 @@ export default function HospitalProfileView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Hospital Profile & Institutional Governance
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Manage hospital registration credentials, emergency contact routing, facilities, and insurance affiliations.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.hospitalProfile.hospitalProfileInstitutionalGovernance')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.hospitalProfile.manageHospitalRegistrationCredentialsEmergency')} </p>
         </div>
         <button
           type="button"
@@ -120,7 +118,7 @@ export default function HospitalProfileView({ onToast }) {
           }}
         >
           <Save size={16} />
-          {isSaving ? 'Saving...' : 'Save Profile Changes'}
+          {isSaving ? t('admin.hospitalProfile.saving') : t('admin.hospitalProfile.saveProfileChanges')}
         </button>
       </div>
 
@@ -172,10 +170,8 @@ export default function HospitalProfileView({ onToast }) {
                       color: '#15803D'
                     }}
                   >
-                    <Check size={12} strokeWidth={2.5} /> Active Provider
-                  </span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                    License: <strong>{profile.licenseNumber}</strong>
+                    <Check size={12} strokeWidth={2.5} /> {t('admin.hospitalProfile.activeProvider')} </span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalProfile.license')} <strong>{profile.licenseNumber}</strong>
                   </span>
                 </div>
               </div>
@@ -183,9 +179,7 @@ export default function HospitalProfileView({ onToast }) {
 
             <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                  Hospital Legal Name
-                </label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.hospitalLegalName')} </label>
                 <input
                   type="text"
                   value={profile.name}
@@ -203,9 +197,7 @@ export default function HospitalProfileView({ onToast }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                    Registration / License #
-                  </label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.registrationLicense')} </label>
                   <input
                     type="text"
                     value={profile.licenseNumber}
@@ -221,9 +213,7 @@ export default function HospitalProfileView({ onToast }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                    Institutional Code
-                  </label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.institutionalCode')} </label>
                   <input
                     type="text"
                     value={profile.code}
@@ -242,9 +232,7 @@ export default function HospitalProfileView({ onToast }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                    Accreditation Status
-                  </label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.accreditationStatus')} </label>
                   <input
                     type="text"
                     value={profile.nabhLevel}
@@ -259,9 +247,7 @@ export default function HospitalProfileView({ onToast }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                    Trauma Tier Level
-                  </label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.traumaTierLevel')} </label>
                   <select
                     value={profile.traumaLevel}
                     onChange={(e) => setProfile({ ...profile, traumaLevel: e.target.value })}
@@ -274,9 +260,9 @@ export default function HospitalProfileView({ onToast }) {
                       backgroundColor: '#FFFFFF'
                     }}
                   >
-                    <option value="Level 1 Comprehensive Trauma Center">Level 1 Comprehensive Trauma Center</option>
-                    <option value="Level 2 Major Trauma Center">Level 2 Major Trauma Center</option>
-                    <option value="Level 3 General Trauma Facility">Level 3 General Trauma Facility</option>
+                    <option value="Level 1 Comprehensive Trauma Center">{t('admin.hospitalProfile.level1ComprehensiveTraumaCenter')}</option>
+                    <option value="Level 2 Major Trauma Center">{t('admin.hospitalProfile.level2MajorTraumaCenter')}</option>
+                    <option value="Level 3 General Trauma Facility">{t('admin.hospitalProfile.level3GeneralTraumaFacility')}</option>
                   </select>
                 </div>
               </div>
@@ -294,15 +280,11 @@ export default function HospitalProfileView({ onToast }) {
               boxShadow: 'var(--shadow-card)'
             }}
           >
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-              Address & Emergency Dispatch Routing
-            </h3>
+            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('admin.hospitalProfile.addressEmergencyDispatchRouting')} </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                  Street Address
-                </label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.streetAddress')} </label>
                 <input
                   type="text"
                   value={profile.address}
@@ -319,9 +301,7 @@ export default function HospitalProfileView({ onToast }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                    City & State
-                  </label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.cityState')} </label>
                   <input
                     type="text"
                     value={`${profile.city}, ${profile.state}`}
@@ -339,9 +319,7 @@ export default function HospitalProfileView({ onToast }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                    PIN Code
-                  </label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.pinCode')} </label>
                   <input
                     type="text"
                     value={profile.pincode}
@@ -359,9 +337,7 @@ export default function HospitalProfileView({ onToast }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                    Main Hospital Phone
-                  </label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.mainHospitalPhone')} </label>
                   <input
                     type="text"
                     value={profile.phone}
@@ -376,9 +352,7 @@ export default function HospitalProfileView({ onToast }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#B83245', display: 'block', marginBottom: '6px' }}>
-                    Emergency 108 Hotline
-                  </label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#B83245', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.emergency108Hotline')} </label>
                   <input
                     type="text"
                     value={profile.emergencyPhone}
@@ -399,9 +373,7 @@ export default function HospitalProfileView({ onToast }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                    Official Email
-                  </label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.officialEmail')} </label>
                   <input
                     type="email"
                     value={profile.email}
@@ -416,9 +388,7 @@ export default function HospitalProfileView({ onToast }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}>
-                    Website Portal
-                  </label>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.websitePortal')} </label>
                   <input
                     type="text"
                     value={profile.website}
@@ -450,20 +420,18 @@ export default function HospitalProfileView({ onToast }) {
               boxShadow: 'var(--shadow-card)'
             }}
           >
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-              Institutional Clinical Capabilities
-            </h3>
+            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('admin.hospitalProfile.institutionalClinicalCapabilities')} </h3>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               {[
-                { key: 'cathLab', label: 'Advanced Cath Lab', desc: 'Interventional Cardiology' },
-                { key: 'bloodBank', label: 'Licensed Blood Bank', desc: 'Component separation' },
-                { key: 'pharmacy24x7', label: '24x7 Pharmacy', desc: 'Hospital inpatient depot' },
-                { key: 'dialysisUnit', label: 'Hemodialysis Unit', desc: '20 Station capacity' },
-                { key: 'neonatalIcu', label: 'Level III NICU', desc: 'Neonatal critical care' },
-                { key: 'organTransplant', label: 'Organ Transplant Unit', desc: 'Kidney, Liver & Heart' },
-                { key: 'telemedicineDesk', label: 'Telemedicine Desk', desc: 'WebRTC Remote OPD' },
-                { key: 'roboticSurgery', label: 'Robotic Surgery Suite', desc: 'Da Vinci Surgical Xi' }
+                { key: 'cathLab', label: t('admin.hospitalProfile.advancedCathLab'), desc: 'Interventional Cardiology' },
+                { key: 'bloodBank', label: t('admin.hospitalProfile.licensedBloodBank'), desc: 'Component separation' },
+                { key: 'pharmacy24x7', label: t('admin.hospitalProfile.k24x7Pharmacy'), desc: 'Hospital inpatient depot' },
+                { key: 'dialysisUnit', label: t('admin.hospitalProfile.hemodialysisUnit'), desc: '20 Station capacity' },
+                { key: 'neonatalIcu', label: t('admin.hospitalProfile.levelIiiNicu'), desc: 'Neonatal critical care' },
+                { key: 'organTransplant', label: t('admin.hospitalProfile.organTransplantUnit'), desc: 'Kidney, Liver & Heart' },
+                { key: 'telemedicineDesk', label: t('admin.hospitalProfile.telemedicineDesk'), desc: 'WebRTC Remote OPD' },
+                { key: 'roboticSurgery', label: t('admin.hospitalProfile.roboticSurgerySuite'), desc: 'Da Vinci Surgical Xi' }
               ].map((item) => (
                 <div
                   key={item.key}
@@ -515,9 +483,7 @@ export default function HospitalProfileView({ onToast }) {
               boxShadow: 'var(--shadow-card)'
             }}
           >
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-              Empanelled Government & Private Insurance Schemes
-            </h3>
+            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('admin.hospitalProfile.empanelledGovernmentPrivateInsuranceSchemes')} </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {profile.insuranceSchemes.map((scheme, idx) => (
@@ -548,9 +514,7 @@ export default function HospitalProfileView({ onToast }) {
                       backgroundColor: '#DCFCE7',
                       color: '#15803D'
                     }}
-                  >
-                    Cashless Active
-                  </span>
+                  > {t('admin.hospitalProfile.cashlessActive')} </span>
                 </div>
               ))}
             </div>

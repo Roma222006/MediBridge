@@ -12,8 +12,10 @@ import {
   ShieldCheck,
   Radio
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function NotificationsView({ onToast }) {
+  const { t } = useTranslation();
   const [filterCategory, setFilterCategory] = useState('All');
 
   const [notifications, setNotifications] = useState(() => {
@@ -27,8 +29,8 @@ export default function NotificationsView({ onToast }) {
       {
         id: 'notif-1',
         category: 'Critical 108 Alerts',
-        title: 'Emergency 108 Acute Trauma Inbound Dispatch',
-        message: 'Ambulance ALS-02 en route from Pollachi Road with acute multi-trauma patient. Triage Bay 2 requested.',
+        title: t('admin.notifications.emergency108AcuteTraumaInbound'),
+        message: t('admin.notifications.ambulanceAls02EnRoute'),
         time: '8 mins ago',
         read: false,
         urgency: 'high'
@@ -36,8 +38,8 @@ export default function NotificationsView({ onToast }) {
       {
         id: 'notif-2',
         category: 'Doctor Verification',
-        title: 'New Doctor Credential Submission',
-        message: 'Dr. Lavanya S (Neurology) submitted State Medical Council permanent registration certificate for review.',
+        title: t('admin.notifications.newDoctorCredentialSubmission'),
+        message: t('admin.notifications.drLavanyaSNeurologySubmitted'),
         time: '25 mins ago',
         read: false,
         urgency: 'medium'
@@ -45,8 +47,8 @@ export default function NotificationsView({ onToast }) {
       {
         id: 'notif-3',
         category: 'Doctor Verification',
-        title: 'Additional Certificate Uploaded',
-        message: 'Dr. Priya Dharshini (Pediatrics) uploaded post-graduate degree certificate and fellowship credential.',
+        title: t('admin.notifications.additionalCertificateUploaded'),
+        message: t('admin.notifications.drPriyaDharshiniPediatricsUploaded'),
         time: '1 hour ago',
         read: true,
         urgency: 'medium'
@@ -54,8 +56,8 @@ export default function NotificationsView({ onToast }) {
       {
         id: 'notif-4',
         category: 'Appointment Updates',
-        title: 'Doctor Out-of-Office Leave Submitted',
-        message: 'Dr. M. Revathi applied for CME Conference Leave on 24-25 Dec 2026 with Dr. Sundar M covering.',
+        title: t('admin.notifications.doctorOutOfOfficeLeave'),
+        message: t('admin.notifications.drMRevathiAppliedFor'),
         time: '2 hours ago',
         read: false,
         urgency: 'medium'
@@ -63,8 +65,8 @@ export default function NotificationsView({ onToast }) {
       {
         id: 'notif-5',
         category: 'Appointment Updates',
-        title: 'Replacement Specialist Reassigned',
-        message: 'Patient Karthik S (T-104) successfully matched with Dr. Prakash R following emergency OT call.',
+        title: t('admin.notifications.replacementSpecialistReassigned'),
+        message: t('admin.notifications.patientKarthikST104'),
         time: '3 hours ago',
         read: true,
         urgency: 'low'
@@ -72,8 +74,8 @@ export default function NotificationsView({ onToast }) {
       {
         id: 'notif-6',
         category: 'Facility Warnings',
-        title: 'ICU Bed Capacity Threshold Alert',
-        message: 'ICU available beds dipped to 5 beds. Emergency 3-bed reserve hold automatically activated.',
+        title: t('admin.notifications.icuBedCapacityThresholdAlert'),
+        message: t('admin.notifications.icuAvailableBedsDippedTo'),
         time: '4 hours ago',
         read: true,
         urgency: 'high'
@@ -89,7 +91,7 @@ export default function NotificationsView({ onToast }) {
   const handleMarkAllRead = () => {
     const updated = notifications.map((n) => ({ ...n, read: true }));
     persistNotifications(updated);
-    if (onToast) onToast({ type: 'success', text: 'All hospital operational notifications marked as read.' });
+    if (onToast) onToast({ type: 'success', text: t('admin.notifications.allHospitalOperationalNotificationsMarked') });
   };
 
   const handleToggleRead = (id) => {
@@ -115,12 +117,8 @@ export default function NotificationsView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Hospital Operational Notification Center
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Real-time critical alerts, doctor credential submissions, appointment cancellations, and facility thresholds.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.notifications.hospitalOperationalNotificationCenter')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.notifications.realTimeCriticalAlertsDoctor')} </p>
         </div>
         <button
           type="button"
@@ -134,19 +132,17 @@ export default function NotificationsView({ onToast }) {
             fontWeight: '700',
             cursor: 'pointer'
           }}
-        >
-          Mark All as Read
-        </button>
+        > {t('admin.notifications.markAllAsRead')} </button>
       </div>
 
       {/* Filter Tabs */}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         {[
           { key: 'All', label: `All Alerts (${notifications.length})` },
-          { key: 'Critical 108 Alerts', label: 'Critical 108 Alerts' },
-          { key: 'Doctor Verification', label: 'Doctor Verification' },
-          { key: 'Appointment Updates', label: 'Appointment Updates' },
-          { key: 'Facility Warnings', label: 'Facility Warnings' }
+          { key: 'Critical 108 Alerts', label: t('admin.notifications.critical108Alerts') },
+          { key: 'Doctor Verification', label: t('admin.notifications.doctorVerification') },
+          { key: 'Appointment Updates', label: t('admin.notifications.appointmentUpdates') },
+          { key: 'Facility Warnings', label: t('admin.notifications.facilityWarnings') }
         ].map((tab) => (
           <button
             key={tab.key}
@@ -254,7 +250,7 @@ export default function NotificationsView({ onToast }) {
                   cursor: 'pointer'
                 }}
               >
-                {n.read ? 'Mark Unread' : 'Mark Read'}
+                {n.read ? t('admin.notifications.markUnread') : t('admin.notifications.markRead')}
               </button>
               <button
                 type="button"

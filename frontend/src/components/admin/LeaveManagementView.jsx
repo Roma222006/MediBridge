@@ -14,8 +14,10 @@ import {
   AlertCircle
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function LeaveManagementView({ onToast }) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
@@ -89,7 +91,7 @@ export default function LeaveManagementView({ onToast }) {
     if (onToast) {
       onToast({
         type: 'success',
-        text: 'Doctor leave request approved. Outpatient slots paused and covering doctor assigned.'
+        text: t('admin.leaveManagement.doctorLeaveRequestApprovedOutpatient')
       });
     }
   };
@@ -159,12 +161,8 @@ export default function LeaveManagementView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Doctor Leave & Replacement Management
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Review doctor out-of-office leave applications, verify covering specialists, and protect patient appointment continuity.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.leaveManagement.doctorLeaveReplacementManagement')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.leaveManagement.reviewDoctorOutOfOffice')} </p>
         </div>
         <div style={{ display: 'flex', gap: '10px' }}>
           <span
@@ -180,8 +178,7 @@ export default function LeaveManagementView({ onToast }) {
               gap: '6px'
             }}
           >
-            <Clock size={14} /> {leaveRequests.filter((l) => l.status === 'PENDING').length} Pending Approvals
-          </span>
+            <Clock size={14} /> {leaveRequests.filter((l) => l.status === 'PENDING').length} {t('admin.leaveManagement.pendingApprovals')} </span>
         </div>
       </div>
 
@@ -202,7 +199,7 @@ export default function LeaveManagementView({ onToast }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by doctor name, reason, or covering doctor..."
+            placeholder={t('admin.leaveManagement.searchByDoctorNameReason')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -230,10 +227,10 @@ export default function LeaveManagementView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Leave Statuses ▾</option>
-          <option value="PENDING">Pending Review</option>
-          <option value="APPROVED">Approved</option>
-          <option value="REJECTED">Rejected</option>
+          <option value="All">{t('admin.leaveManagement.allLeaveStatuses')}</option>
+          <option value="PENDING">{t('admin.leaveManagement.pendingReview')}</option>
+          <option value="APPROVED">{t('admin.leaveManagement.approved')}</option>
+          <option value="REJECTED">{t('admin.leaveManagement.rejected')}</option>
         </select>
       </div>
 
@@ -253,12 +250,12 @@ export default function LeaveManagementView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Doctor</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Leave Dates & Duration</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Type & Stated Reason</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Designated Covering Doctor</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Administrative Actions</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.leaveManagement.doctor')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.leaveManagement.leaveDatesDuration')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.leaveManagement.typeStatedReason')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.leaveManagement.designatedCoveringDoctor')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.leaveManagement.status')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.leaveManagement.administrativeActions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -296,8 +293,7 @@ export default function LeaveManagementView({ onToast }) {
                       </span>
                     </div>
                     {l.emergencyContact && (
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        Emergency: {l.emergencyContact}
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('admin.leaveManagement.emergency')} {l.emergencyContact}
                       </div>
                     )}
                   </td>
@@ -337,9 +333,7 @@ export default function LeaveManagementView({ onToast }) {
                               fontWeight: '700',
                               cursor: 'pointer'
                             }}
-                          >
-                            Approve
-                          </button>
+                          > {t('admin.leaveManagement.approve')} </button>
                           <button
                             type="button"
                             onClick={() => handleOpenReject(l)}
@@ -353,9 +347,7 @@ export default function LeaveManagementView({ onToast }) {
                               fontWeight: '700',
                               cursor: 'pointer'
                             }}
-                          >
-                            Reject
-                          </button>
+                          > {t('admin.leaveManagement.reject')} </button>
                         </>
                       )}
                       <button
@@ -371,9 +363,7 @@ export default function LeaveManagementView({ onToast }) {
                           fontWeight: '600',
                           cursor: 'pointer'
                         }}
-                      >
-                        Reassign Cover
-                      </button>
+                      > {t('admin.leaveManagement.reassignCover')} </button>
                     </div>
                   </td>
                 </tr>
@@ -391,24 +381,20 @@ export default function LeaveManagementView({ onToast }) {
           title={`Assign Covering Specialist for ${selectedLeave.doctorName || 'Doctor'}`}
         >
           <form onSubmit={handleConfirmReassign} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-              Select a certified specialist available during <strong>{selectedLeave.dates}</strong> to take over pending consultations and clinical triage.
-            </p>
+            <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.leaveManagement.selectACertifiedSpecialistAvailable')} <strong>{selectedLeave.dates}</strong> {t('admin.leaveManagement.toTakeOverPendingConsultations')} </p>
 
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
-                Designated Replacement Doctor
-              </label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '6px' }}> {t('admin.leaveManagement.designatedReplacementDoctor')} </label>
               <select
                 value={newCoveringDoctor}
                 onChange={(e) => setNewCoveringDoctor(e.target.value)}
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
               >
-                <option value="Dr. Sundar M (Cardiology)">Dr. Sundar M (Cardiology - Senior Consultant)</option>
-                <option value="Dr. M. Revathi (Cardiology)">Dr. M. Revathi (Cardiology - Associate Consultant)</option>
-                <option value="Dr. Lavanya S (Neurology)">Dr. Lavanya S (Neurology - Consultant)</option>
-                <option value="Dr. Prakash R (Orthopedics)">Dr. Prakash R (Orthopedics - Senior Consultant)</option>
-                <option value="Dr. Anand K (General Medicine)">Dr. Anand K (General Medicine - Consultant)</option>
+                <option value="Dr. Sundar M (Cardiology)">{t('admin.leaveManagement.drSundarMCardiologySenior')}</option>
+                <option value="Dr. M. Revathi (Cardiology)">{t('admin.leaveManagement.drMRevathiCardiologyAssociate')}</option>
+                <option value="Dr. Lavanya S (Neurology)">{t('admin.leaveManagement.drLavanyaSNeurologyConsultant')}</option>
+                <option value="Dr. Prakash R (Orthopedics)">{t('admin.leaveManagement.drPrakashROrthopedicsSenior')}</option>
+                <option value="Dr. Anand K (General Medicine)">{t('admin.leaveManagement.drAnandKGeneralMedicine')}</option>
               </select>
             </div>
 
@@ -417,15 +403,11 @@ export default function LeaveManagementView({ onToast }) {
                 type="button"
                 onClick={() => setShowReassignModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.leaveManagement.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Confirm Replacement Coverage
-              </button>
+              > {t('admin.leaveManagement.confirmReplacementCoverage')} </button>
             </div>
           </form>
         </Modal>
@@ -439,14 +421,12 @@ export default function LeaveManagementView({ onToast }) {
           title={`Decline Leave Request: ${selectedLeave.doctorName || 'Doctor'}`}
         >
           <form onSubmit={handleConfirmReject} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <p style={{ margin: 0, fontSize: '0.875rem', color: '#B83245' }}>
-              Please provide the administrative or clinical reason for rejecting this leave application.
-            </p>
+            <p style={{ margin: 0, fontSize: '0.875rem', color: '#B83245' }}> {t('admin.leaveManagement.pleaseProvideTheAdministrativeOr')} </p>
             <textarea
               rows={3}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="e.g. Critical patient caseload in ICU during this period, or lack of covering specialist..."
+              placeholder={t('admin.leaveManagement.eGCriticalPatientCaseload')}
               style={{ width: '100%', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid #FCA5A5' }}
               required
             />
@@ -455,15 +435,11 @@ export default function LeaveManagementView({ onToast }) {
                 type="button"
                 onClick={() => setShowRejectModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.leaveManagement.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: '#B83245', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Confirm Rejection
-              </button>
+              > {t('admin.leaveManagement.confirmRejection')} </button>
             </div>
           </form>
         </Modal>

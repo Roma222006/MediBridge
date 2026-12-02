@@ -13,8 +13,10 @@ import {
   Truck
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function PatientCoordinationView({ onToast }) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('All');
 
@@ -77,7 +79,7 @@ export default function PatientCoordinationView({ onToast }) {
     if (onToast) {
       onToast({
         type: 'success',
-        text: 'Patient assistance task marked as Completed.'
+        text: t('admin.patientCoordination.patientAssistanceTaskMarkedAs')
       });
     }
   };
@@ -97,12 +99,8 @@ export default function PatientCoordinationView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Patient Coordination & Special Assistance Desk
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Coordinate hospital orderlies, wheelchair transit, language translation services, and discharge logistics.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.patientCoordination.patientCoordinationSpecialAssistanceDesk')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.patientCoordination.coordinateHospitalOrderliesWheelchairTransit')} </p>
         </div>
         <button
           type="button"
@@ -122,8 +120,7 @@ export default function PatientCoordinationView({ onToast }) {
             boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
           }}
         >
-          <PlusCircle size={16} /> + Request Patient Assistance
-        </button>
+          <PlusCircle size={16} /> {t('admin.patientCoordination.requestPatientAssistance')} </button>
       </div>
 
       {/* Filter Bar */}
@@ -143,7 +140,7 @@ export default function PatientCoordinationView({ onToast }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search patient name, location, or coordinator..."
+            placeholder={t('admin.patientCoordination.searchPatientNameLocationOr')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -171,11 +168,11 @@ export default function PatientCoordinationView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Assistance Types ▾</option>
-          <option value="Wheelchair Assistance">Wheelchair Assistance</option>
-          <option value="Stretcher Transit">Stretcher Transit</option>
-          <option value="Multilingual Translator">Multilingual Translator</option>
-          <option value="Discharge Escort & Transport">Discharge Escort</option>
+          <option value="All">{t('admin.patientCoordination.allAssistanceTypes')}</option>
+          <option value="Wheelchair Assistance">{t('admin.patientCoordination.wheelchairAssistance')}</option>
+          <option value="Stretcher Transit">{t('admin.patientCoordination.stretcherTransit')}</option>
+          <option value="Multilingual Translator">{t('admin.patientCoordination.multilingualTranslator')}</option>
+          <option value="Discharge Escort & Transport">{t('admin.patientCoordination.dischargeEscort')}</option>
         </select>
       </div>
 
@@ -195,13 +192,13 @@ export default function PatientCoordinationView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Patient Name</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Service Requested</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Transit Route / Location</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Assigned Coordinator</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Logged</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCoordination.patientName')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCoordination.serviceRequested')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCoordination.transitRouteLocation')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCoordination.assignedCoordinator')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCoordination.logged')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCoordination.status')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCoordination.action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -212,8 +209,7 @@ export default function PatientCoordinationView({ onToast }) {
                       {r.patientName}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      {r.age} Years
-                    </div>
+                      {r.age} {t('admin.patientCoordination.years')} </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
                     <span
@@ -274,13 +270,9 @@ export default function PatientCoordinationView({ onToast }) {
                           fontWeight: '700',
                           cursor: 'pointer'
                         }}
-                      >
-                        Mark Done
-                      </button>
+                      > {t('admin.patientCoordination.markDone')} </button>
                     ) : (
-                      <span style={{ fontSize: '0.75rem', color: '#15803D', fontWeight: '700' }}>
-                        Completed
-                      </span>
+                      <span style={{ fontSize: '0.75rem', color: '#15803D', fontWeight: '700' }}> {t('admin.patientCoordination.completed')} </span>
                     )}
                   </td>
                 </tr>
@@ -295,23 +287,23 @@ export default function PatientCoordinationView({ onToast }) {
         <Modal
           isOpen={showAddModal}
           onClose={() => setShowAddModal(false)}
-          title="Dispatch Patient Assistance Request"
+          title={t('admin.patientCoordination.dispatchPatientAssistanceRequest')}
         >
           <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Patient Full Name</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.patientCoordination.patientFullName')}</label>
                 <input
                   type="text"
                   value={newRequest.patientName}
                   onChange={(e) => setNewRequest({ ...newRequest, patientName: e.target.value })}
-                  placeholder="e.g. Meenakshi Sundaram"
+                  placeholder={t('admin.patientCoordination.eGMeenakshiSundaram')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Age</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.patientCoordination.age')}</label>
                 <input
                   type="number"
                   min="1"
@@ -325,26 +317,26 @@ export default function PatientCoordinationView({ onToast }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Assistance Type</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.patientCoordination.assistanceType')}</label>
               <select
                 value={newRequest.type}
                 onChange={(e) => setNewRequest({ ...newRequest, type: e.target.value })}
                 style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
               >
-                <option value="Wheelchair Assistance">Wheelchair Assistance</option>
-                <option value="Stretcher Transit">Stretcher Transit (Emergency)</option>
-                <option value="Multilingual Translator">Multilingual Language Translator</option>
-                <option value="Discharge Escort & Transport">Discharge Escort & Transport</option>
+                <option value="Wheelchair Assistance">{t('admin.patientCoordination.wheelchairAssistance')}</option>
+                <option value="Stretcher Transit">{t('admin.patientCoordination.stretcherTransitEmergency')}</option>
+                <option value="Multilingual Translator">{t('admin.patientCoordination.multilingualLanguageTranslator')}</option>
+                <option value="Discharge Escort & Transport">{t('admin.patientCoordination.dischargeEscortTransport')}</option>
               </select>
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Pickup Location & Destination</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.patientCoordination.pickupLocationDestination')}</label>
               <input
                 type="text"
                 value={newRequest.location}
                 onChange={(e) => setNewRequest({ ...newRequest, location: e.target.value })}
-                placeholder="e.g. Ground Floor Reception to Radiology Wing B"
+                placeholder={t('admin.patientCoordination.eGGroundFloorReception')}
                 style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 required
               />
@@ -355,15 +347,11 @@ export default function PatientCoordinationView({ onToast }) {
                 type="button"
                 onClick={() => setShowAddModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.patientCoordination.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Dispatch Orderly
-              </button>
+              > {t('admin.patientCoordination.dispatchOrderly')} </button>
             </div>
           </form>
         </Modal>

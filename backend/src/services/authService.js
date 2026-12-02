@@ -8,6 +8,14 @@ const Doctor = require('../models/Doctor');
 const Hospital = require('../models/Hospital');
 const AuditLog = require('../models/AuditLog');
 
+const SUPPORTED_LANGUAGES = ['en', 'ta', 'hi', 'te', 'kn', 'ml'];
+
+function normalizePreferredLanguage(code) {
+  if (!code || typeof code !== 'string') return 'en';
+  const short = code.trim().toLowerCase().split('-')[0];
+  return SUPPORTED_LANGUAGES.includes(short) ? short : 'en';
+}
+
 class AuthService {
   async generateTokens(user, familyId = null) {
     const famId = familyId || uuidv4();
@@ -68,7 +76,8 @@ class AuthService {
       phone,
       password,
       role,
-      hospitalId: (role === 'doctor' || role === 'hospital_admin') ? hospitalId : null
+      hospitalId: (role === 'doctor' || role === 'hospital_admin') ? hospitalId : null,
+      preferredLanguage: normalizePreferredLanguage(extra.preferredLanguage)
     });
 
     // Auto-create a self-profile if the user is a patient
@@ -191,7 +200,8 @@ class AuthService {
         email: user.email,
         phone: user.phone,
         role: user.role,
-        hospitalId: user.hospitalId
+        hospitalId: user.hospitalId,
+        preferredLanguage: user.preferredLanguage || 'en'
       },
       tokens
     };
@@ -279,7 +289,8 @@ class AuthService {
         email: user.email,
         phone: user.phone,
         role: user.role,
-        hospitalId: user.hospitalId
+        hospitalId: user.hospitalId,
+        preferredLanguage: user.preferredLanguage || 'en'
       },
       tokens
     };
@@ -387,6 +398,40 @@ class AuthService {
       throw err;
     }
     return user;
+  }
+
+  async updatePreferredLanguage(userId, preferredLanguage) {
+    if (!preferredLanguage || typeof preferredLanguage !== 'string') {
+      const err = new Error('preferredLanguage is required and must be a language code.');
+      err.code = 'INVALID_LANGUAGE';
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const short = preferredLanguage.trim().toLowerCase().split('-')[0];
+    if (!SUPPORTED_LANGUAGES.includes(short)) {
+      const err = new Error(`Unsupported language code "${preferredLanguage}". Allowed: ${SUPPORTED_LANGUAGES.join(', ')}`);
+      err.code = 'INVALID_LANGUAGE';
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const updated = await User.findByIdAndUpdate(
+      userId,
+      { $set: { preferredLanguage: short } },
+      { new: true }
+    ).select('-password');
+
+    if (!updated) {
+      const err = new Error('User not found.');
+      err.code = 'NOT_FOUND';
+      err.statusCode = 404;
+      throw err;
+    }
+
+    return {
+      preferredLanguage: updated.preferredLanguage || 'en'
+    };
   }
 }
 

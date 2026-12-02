@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2,
   Clock,
@@ -9,10 +10,11 @@ import {
 } from 'lucide-react';
 
 export default function StatusBadge({ status, label = null }) {
+  const { t } = useTranslation();
   const cleanStatus = (status || '').toUpperCase();
 
   let variant = 'badge-neutral';
-  let displayLabel = label || status;
+  let displayLabel = label || (cleanStatus ? t(`common.status.${cleanStatus}`, { defaultValue: status }) : status);
   let IconComponent = Info;
 
   switch (cleanStatus) {
@@ -29,7 +31,6 @@ export default function StatusBadge({ status, label = null }) {
 
     case 'REASSIGNMENT_PENDING':
       variant = 'badge-warning';
-      displayLabel = displayLabel || 'Reassignment Pending';
       IconComponent = AlertTriangle;
       break;
 
@@ -62,19 +63,17 @@ export default function StatusBadge({ status, label = null }) {
 
     case 'STALE_DATA':
       variant = 'badge-danger';
-      displayLabel = displayLabel || 'Stale data';
       IconComponent = AlertCircle;
       break;
 
     case 'NOT_COVERED':
       variant = 'badge-not-covered';
-      displayLabel = displayLabel || 'Not covered';
       IconComponent = XCircle;
       break;
 
     case 'DEMO_NOT_VERIFIED':
       variant = 'badge-demo';
-      displayLabel = 'Demo, not verified';
+      displayLabel = t('common.status.DEMO_NOT_VERIFIED');
       IconComponent = AlertTriangle;
       break;
 

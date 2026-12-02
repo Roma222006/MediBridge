@@ -12,8 +12,10 @@ import {
   PlusCircle
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function BedManagementView({ onToast }) {
+  const { t } = useTranslation();
   const [lastUpdated, setLastUpdated] = useState('4 mins ago');
   const [isBroadcasting, setIsBroadcasting] = useState(false);
 
@@ -90,7 +92,7 @@ export default function BedManagementView({ onToast }) {
       if (onToast) {
         onToast({
           type: 'error',
-          text: 'Occupied and reserved beds cannot exceed total configured capacity.'
+          text: t('admin.bedManagement.occupiedAndReservedBedsCannot')
         });
       }
       return;
@@ -126,16 +128,11 @@ export default function BedManagementView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Hospital Bed & Critical Care Capacity Management
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Live ward occupancy register, ICU critical care reserves, and emergency 108 ambulance dispatch synchronization.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.bedManagement.hospitalBedCriticalCareCapacity')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.bedManagement.liveWardOccupancyRegisterIcu')} </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Last verified: <strong>{lastUpdated}</strong>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.bedManagement.lastVerified')} <strong>{lastUpdated}</strong>
           </span>
           <button
             type="button"
@@ -156,7 +153,7 @@ export default function BedManagementView({ onToast }) {
               boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
             }}
           >
-            <Radio size={16} /> {isBroadcasting ? 'Broadcasting...' : 'Broadcast to 108 Network'}
+            <Radio size={16} /> {isBroadcasting ? t('admin.bedManagement.broadcasting') : t('admin.bedManagement.broadcastTo108Network')}
           </button>
         </div>
       </div>
@@ -169,7 +166,7 @@ export default function BedManagementView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{totalCapacity}</span>
-            <span className="ref-metric-label">Total Licensed Beds</span>
+            <span className="ref-metric-label">{t('admin.bedManagement.totalLicensedBeds')}</span>
           </div>
         </div>
 
@@ -179,7 +176,7 @@ export default function BedManagementView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{totalAvailable}</span>
-            <span className="ref-metric-label">Available Beds</span>
+            <span className="ref-metric-label">{t('admin.bedManagement.availableBeds')}</span>
           </div>
         </div>
 
@@ -189,7 +186,7 @@ export default function BedManagementView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{availableIcuBeds} / {totalIcuBeds}</span>
-            <span className="ref-metric-label">Available ICU Beds</span>
+            <span className="ref-metric-label">{t('admin.bedManagement.availableIcuBeds')}</span>
           </div>
         </div>
 
@@ -199,7 +196,7 @@ export default function BedManagementView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{Math.round((totalOccupied / totalCapacity) * 100)}%</span>
-            <span className="ref-metric-label">Hospital Occupancy Rate</span>
+            <span className="ref-metric-label">{t('admin.bedManagement.hospitalOccupancyRate')}</span>
           </div>
         </div>
       </div>
@@ -220,14 +217,14 @@ export default function BedManagementView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Ward Name & Location</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Ward Classification</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Total Capacity</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Occupied</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Reserved 108</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Available Beds</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Occupancy</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.wardNameLocation')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.wardClassification')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.totalCapacity')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.occupied')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.reserved108')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.availableBeds')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.occupancy')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -259,8 +256,7 @@ export default function BedManagementView({ onToast }) {
                       </span>
                     </td>
                     <td style={{ padding: '14px 18px', fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                      {w.total} Beds
-                    </td>
+                      {w.total} {t('admin.bedManagement.beds')} </td>
                     <td style={{ padding: '14px 18px', fontSize: '0.875rem', fontWeight: '600', color: 'var(--text)' }}>
                       {w.occupied}
                     </td>
@@ -281,8 +277,7 @@ export default function BedManagementView({ onToast }) {
                           color: w.available > 3 ? '#15803D' : '#B83245'
                         }}
                       >
-                        {w.available} Open
-                      </span>
+                        {w.available} {t('admin.bedManagement.open')} </span>
                     </td>
                     <td style={{ padding: '14px 18px' }}>
                       <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading)' }}>
@@ -316,8 +311,7 @@ export default function BedManagementView({ onToast }) {
                           cursor: 'pointer'
                         }}
                       >
-                        <Edit2 size={12} /> Update
-                      </button>
+                        <Edit2 size={12} /> {t('admin.bedManagement.update')} </button>
                     </td>
                   </tr>
                 );
@@ -340,13 +334,13 @@ export default function BedManagementView({ onToast }) {
                 {selectedWard.name} ({selectedWard.code})
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                {selectedWard.floor} &bull; Classification: {selectedWard.type}
+                {selectedWard.floor} {t('admin.bedManagement.classification')} {selectedWard.type}
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Total Beds</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.bedManagement.totalBeds')}</label>
                 <input
                   type="number"
                   min="1"
@@ -357,7 +351,7 @@ export default function BedManagementView({ onToast }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Occupied Beds</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.bedManagement.occupiedBeds')}</label>
                 <input
                   type="number"
                   min="0"
@@ -368,7 +362,7 @@ export default function BedManagementView({ onToast }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Reserved for 108</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.bedManagement.reservedFor108')}</label>
                 <input
                   type="number"
                   min="0"
@@ -381,12 +375,8 @@ export default function BedManagementView({ onToast }) {
             </div>
 
             <div style={{ padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                Calculated Available Capacity: {Math.max(0, Number(editTotal) - Number(editOccupied) - Number(editReserved))} Beds
-              </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                Validation rule: Occupied + Reserved must not exceed Total Capacity.
-              </div>
+              <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.bedManagement.calculatedAvailableCapacity')} {Math.max(0, Number(editTotal) - Number(editOccupied) - Number(editReserved))} {t('admin.bedManagement.beds')} </div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}> {t('admin.bedManagement.validationRuleOccupiedReservedMust')} </div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
@@ -394,15 +384,11 @@ export default function BedManagementView({ onToast }) {
                 type="button"
                 onClick={() => setShowEditModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.bedManagement.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Save & Broadcast Update
-              </button>
+              > {t('admin.bedManagement.saveBroadcastUpdate')} </button>
             </div>
           </form>
         </Modal>

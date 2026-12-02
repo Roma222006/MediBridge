@@ -12,8 +12,10 @@ import {
   ChevronRight
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function PatientCheckinView({ onToast }) {
+  const { t } = useTranslation();
   const [searchToken, setSearchToken] = useState('');
   const [filterStatus, setFilterStatus] = useState('All');
 
@@ -113,12 +115,8 @@ export default function PatientCheckinView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Reception Desk Patient Check-in & Triage
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Real-time patient arrival verification, baseline vital signs capture, and OPD clinic room routing.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.patientCheckin.receptionDeskPatientCheckIn')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.patientCheckin.realTimePatientArrivalVerification')} </p>
         </div>
       </div>
 
@@ -139,7 +137,7 @@ export default function PatientCheckinView({ onToast }) {
             type="text"
             value={searchToken}
             onChange={(e) => setSearchToken(e.target.value)}
-            placeholder="Search patient name, token number, or consulting doctor..."
+            placeholder={t('admin.patientCheckin.searchPatientNameTokenNumber')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -167,12 +165,12 @@ export default function PatientCheckinView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Check-in Statuses ▾</option>
-          <option value="Not Arrived">Not Arrived</option>
-          <option value="Checked In">Checked In</option>
-          <option value="Waiting Lounge">Waiting Lounge</option>
-          <option value="In Consultation">In Consultation</option>
-          <option value="Completed">Completed</option>
+          <option value="All">{t('admin.patientCheckin.allCheckInStatuses')}</option>
+          <option value="Not Arrived">{t('admin.patientCheckin.notArrived')}</option>
+          <option value="Checked In">{t('admin.patientCheckin.checkedIn')}</option>
+          <option value="Waiting Lounge">{t('admin.patientCheckin.waitingLounge')}</option>
+          <option value="In Consultation">{t('admin.patientCheckin.inConsultation')}</option>
+          <option value="Completed">{t('admin.patientCheckin.completed')}</option>
         </select>
       </div>
 
@@ -192,12 +190,12 @@ export default function PatientCheckinView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Token & Patient</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Consultant & Room</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Scheduled Slot</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Triage Vitals</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Current Stage</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Reception Action</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCheckin.tokenPatient')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCheckin.consultantRoom')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCheckin.scheduledSlot')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCheckin.triageVitals')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCheckin.currentStage')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.patientCheckin.receptionAction')}</th>
               </tr>
             </thead>
             <tbody>
@@ -235,18 +233,17 @@ export default function PatientCheckinView({ onToast }) {
                     <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
                       {c.slot}
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                      Arrived: {c.arrivalTime}
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}> {t('admin.patientCheckin.arrived')} {c.arrivalTime}
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
                     {c.vitals ? (
                       <div style={{ fontSize: '0.75rem', color: 'var(--text)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        <span>BP: <strong>{c.vitals.bp}</strong> mmHg</span>
-                        <span>Pulse: <strong>{c.vitals.pulse}</strong> bpm &bull; SpO2: <strong>{c.vitals.spo2}</strong></span>
+                        <span>{t('admin.patientCheckin.bp')} <strong>{c.vitals.bp}</strong> {t('admin.patientCheckin.mmhg')}</span>
+                        <span>{t('admin.patientCheckin.pulse')} <strong>{c.vitals.pulse}</strong> {t('admin.patientCheckin.bpmSpo2')} <strong>{c.vitals.spo2}</strong></span>
                       </div>
                     ) : (
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Pending Triage</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('admin.patientCheckin.pendingTriage')}</span>
                     )}
                   </td>
                   <td style={{ padding: '14px 18px' }}>
@@ -300,9 +297,7 @@ export default function PatientCheckinView({ onToast }) {
                             fontWeight: '700',
                             cursor: 'pointer'
                           }}
-                        >
-                          Check In & Vitals
-                        </button>
+                        > {t('admin.patientCheckin.checkInVitals')} </button>
                       ) : c.status !== 'Completed' ? (
                         <button
                           type="button"
@@ -320,13 +315,10 @@ export default function PatientCheckinView({ onToast }) {
                             gap: '4px',
                             cursor: 'pointer'
                           }}
-                        >
-                          Next Stage <ChevronRight size={13} />
+                        > {t('admin.patientCheckin.nextStage')} <ChevronRight size={13} />
                         </button>
                       ) : (
-                        <span style={{ fontSize: '0.75rem', color: '#15803D', fontWeight: '700' }}>
-                          ✓ Done
-                        </span>
+                        <span style={{ fontSize: '0.75rem', color: '#15803D', fontWeight: '700' }}> {t('admin.patientCheckin.done')} </span>
                       )}
                     </div>
                   </td>
@@ -346,17 +338,15 @@ export default function PatientCheckinView({ onToast }) {
         >
           <form onSubmit={handleConfirmVitals} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ padding: '12px', backgroundColor: 'var(--surface-subtle)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                Consultation with {selectedPatient.doctor} ({selectedPatient.department})
+              <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('admin.patientCheckin.consultationWith')} {selectedPatient.doctor} ({selectedPatient.department})
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Designated Room: <strong>{selectedPatient.room}</strong> &bull; Slot: {selectedPatient.slot}
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.patientCheckin.designatedRoom')} <strong>{selectedPatient.room}</strong> {t('admin.patientCheckin.slot')} {selectedPatient.slot}
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Blood Pressure (mmHg)</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.patientCheckin.bloodPressureMmhg')}</label>
                 <input
                   type="text"
                   value={bp}
@@ -367,7 +357,7 @@ export default function PatientCheckinView({ onToast }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Pulse Rate (bpm)</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.patientCheckin.pulseRateBpm')}</label>
                 <input
                   type="number"
                   value={pulse}
@@ -381,7 +371,7 @@ export default function PatientCheckinView({ onToast }) {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>SpO2 Oxygen (%)</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.patientCheckin.spo2Oxygen')}</label>
                 <input
                   type="number"
                   value={spo2}
@@ -392,7 +382,7 @@ export default function PatientCheckinView({ onToast }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Temperature (°F)</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.patientCheckin.temperatureF')}</label>
                 <input
                   type="text"
                   value={temp}
@@ -409,15 +399,11 @@ export default function PatientCheckinView({ onToast }) {
                 type="button"
                 onClick={() => setShowVitalsModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.patientCheckin.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Confirm Arrival & Send to Waiting Lounge
-              </button>
+              > {t('admin.patientCheckin.confirmArrivalSendToWaiting')} </button>
             </div>
           </form>
         </Modal>

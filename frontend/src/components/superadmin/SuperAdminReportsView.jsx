@@ -15,8 +15,10 @@ import {
   CheckCircle,
   Clock
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function SuperAdminReportsView({ onToast }) {
+  const { t } = useTranslation();
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [dateRange, setDateRange] = useState('30d');
@@ -30,7 +32,7 @@ export default function SuperAdminReportsView({ onToast }) {
       }
     } catch (err) {
       console.error('[Reports] Error loading reports:', err);
-      if (onToast) onToast('Failed to generate platform report aggregates.');
+      if (onToast) onToast(t('superAdmin.superAdminReports.failedToGeneratePlatformReport'));
     } finally {
       setLoading(false);
     }
@@ -71,7 +73,7 @@ export default function SuperAdminReportsView({ onToast }) {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    if (onToast) onToast('Platform report exported successfully as CSV.');
+    if (onToast) onToast(t('superAdmin.superAdminReports.platformReportExportedSuccessfullyAs'));
   };
 
   const h = reportData?.hospitals || {};
@@ -93,18 +95,14 @@ export default function SuperAdminReportsView({ onToast }) {
               fontWeight: '800',
               color: 'var(--color-heading, #702B59)'
             }}
-          >
-            Statewide Platform Reports & Analytics
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}>
-            Comprehensive institutional onboarding trends, appointment volume, and referral flow.
-          </p>
+          > {t('superAdmin.superAdminReports.statewidePlatformReportsAnalytics')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminReports.comprehensiveInstitutionalOnboardingTrendsAppointment')} </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {/* Range Selector */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>Period:</span>
+            <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminReports.period')}</span>
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
@@ -119,10 +117,10 @@ export default function SuperAdminReportsView({ onToast }) {
                 fontWeight: '700'
               }}
             >
-              <option value="7d">Last 7 Days</option>
-              <option value="30d">Last 30 Days</option>
-              <option value="90d">Last 90 Days</option>
-              <option value="365d">Last 365 Days</option>
+              <option value="7d">{t('superAdmin.superAdminReports.last7Days')}</option>
+              <option value="30d">{t('superAdmin.superAdminReports.last30Days')}</option>
+              <option value="90d">{t('superAdmin.superAdminReports.last90Days')}</option>
+              <option value="365d">{t('superAdmin.superAdminReports.last365Days')}</option>
             </select>
           </div>
 
@@ -145,15 +143,13 @@ export default function SuperAdminReportsView({ onToast }) {
             }}
           >
             <Download size={14} />
-            <span>Export CSV</span>
+            <span>{t('superAdmin.superAdminReports.exportCsv')}</span>
           </button>
         </div>
       </div>
 
       {loading ? (
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '60px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}>
-          Generating real aggregated analytics...
-        </div>
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '60px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminReports.generatingRealAggregatedAnalytics')} </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* 1. Hospitals & Users Aggregates */}
@@ -162,28 +158,26 @@ export default function SuperAdminReportsView({ onToast }) {
             <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '24px', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
                 <Building2 size={20} style={{ color: 'var(--color-primary, #B83D83)' }} />
-                <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                  Hospital Onboarding & Accreditation
-                </h2>
+                <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminReports.hospitalOnboardingAccreditation')} </h2>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
                 <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>Total Registered</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminReports.totalRegistered')}</div>
                   <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{h.total || 0}</div>
                 </div>
                 <div style={{ padding: '12px', backgroundColor: '#DCFCE7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.75rem', color: '#15803D' }}>Empanelled</div>
+                  <div style={{ fontSize: '0.75rem', color: '#15803D' }}>{t('superAdmin.superAdminReports.empanelled')}</div>
                   <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#15803D' }}>{h.approved || 0}</div>
                 </div>
                 <div style={{ padding: '12px', backgroundColor: '#FEF3C7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.75rem', color: '#B77A32' }}>Pending Review</div>
+                  <div style={{ fontSize: '0.75rem', color: '#B77A32' }}>{t('superAdmin.superAdminReports.pendingReview')}</div>
                   <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#B77A32' }}>{h.pending || 0}</div>
                 </div>
               </div>
 
               <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}>
-                <strong>Facility Distribution:</strong>{' '}
+                <strong>{t('superAdmin.superAdminReports.facilityDistribution')}</strong>{' '}
                 {h.distribution?.map((d, i) => (
                   <span key={i} style={{ marginRight: '10px' }}>
                     {d._id?.replace('_', ' ') || 'General'}: <strong>{d.count}</strong>
@@ -196,33 +190,30 @@ export default function SuperAdminReportsView({ onToast }) {
             <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '24px', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
                 <Users size={20} style={{ color: 'var(--color-primary, #B83D83)' }} />
-                <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                  Platform Demographics & Adoption
-                </h2>
+                <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminReports.platformDemographicsAdoption')} </h2>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '16px' }}>
                 <div style={{ padding: '10px', backgroundColor: '#FAF6F7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>Total Users</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminReports.totalUsers')}</div>
                   <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{u.total || 0}</div>
                 </div>
                 <div style={{ padding: '10px', backgroundColor: '#FAF6F7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>Patients</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminReports.patients')}</div>
                   <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-primary, #B83D83)' }}>{u.patients || 0}</div>
                 </div>
                 <div style={{ padding: '10px', backgroundColor: '#FAF6F7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>Doctors</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminReports.doctors')}</div>
                   <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#6B21A8' }}>{u.doctors || 0}</div>
                 </div>
                 <div style={{ padding: '10px', backgroundColor: '#FAF6F7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>Admins</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminReports.admins')}</div>
                   <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#1E40AF' }}>{u.hospitalAdmins || 0}</div>
                 </div>
               </div>
 
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}>
-                Account Health: <strong style={{ color: '#15803D' }}>{u.active || 0} Active</strong> &bull;{' '}
-                <strong style={{ color: '#B83245' }}>{u.suspended || 0} Suspended</strong>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}> {t('superAdmin.superAdminReports.accountHealth')} <strong style={{ color: '#15803D' }}>{u.active || 0} {t('superAdmin.superAdminReports.active')}</strong> &bull;{' '}
+                <strong style={{ color: '#B83245' }}>{u.suspended || 0} {t('superAdmin.superAdminReports.suspended')}</strong>
               </div>
             </div>
           </div>
@@ -233,30 +224,27 @@ export default function SuperAdminReportsView({ onToast }) {
             <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '24px', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
                 <Calendar size={20} style={{ color: 'var(--color-primary, #B83D83)' }} />
-                <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                  OPD & Teleconsultation Operations
-                </h2>
+                <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminReports.opdTeleconsultationOperations')} </h2>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
                 <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>Consultations</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminReports.consultations')}</div>
                   <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{a.total || 0}</div>
                 </div>
                 <div style={{ padding: '12px', backgroundColor: '#DCFCE7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.75rem', color: '#15803D' }}>Confirmed</div>
+                  <div style={{ fontSize: '0.75rem', color: '#15803D' }}>{t('superAdmin.superAdminReports.confirmed')}</div>
                   <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#15803D' }}>{a.confirmed || 0}</div>
                 </div>
                 <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>In-Person / Online</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminReports.inPersonOnline')}</div>
                   <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-primary, #B83D83)', marginTop: '4px' }}>
                     {a.inPerson || 0} / {a.teleconsult || 0}
                   </div>
                 </div>
               </div>
 
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>
-                Cancellation rate: {a.total > 0 ? ((a.cancelled / a.total) * 100).toFixed(1) : 0}% &bull; Completed appointments: {a.completed || 0}
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminReports.cancellationRate')} {a.total > 0 ? ((a.cancelled / a.total) * 100).toFixed(1) : 0}{t('superAdmin.superAdminReports.completedAppointments')} {a.completed || 0}
               </div>
             </div>
 
@@ -264,28 +252,25 @@ export default function SuperAdminReportsView({ onToast }) {
             <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '24px', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
                 <Send size={20} style={{ color: 'var(--color-primary, #B83D83)' }} />
-                <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                  Inter-Hospital Tertiary Referrals
-                </h2>
+                <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminReports.interHospitalTertiaryReferrals')} </h2>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
                 <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>Total Dispatched</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminReports.totalDispatched')}</div>
                   <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{r.total || 0}</div>
                 </div>
                 <div style={{ padding: '12px', backgroundColor: '#DCFCE7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.75rem', color: '#15803D' }}>Accepted</div>
+                  <div style={{ fontSize: '0.75rem', color: '#15803D' }}>{t('superAdmin.superAdminReports.accepted')}</div>
                   <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#15803D' }}>{r.accepted || 0}</div>
                 </div>
                 <div style={{ padding: '12px', backgroundColor: '#FEF3C7', borderRadius: '8px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.75rem', color: '#B77A32' }}>In Transit / Triage</div>
+                  <div style={{ fontSize: '0.75rem', color: '#B77A32' }}>{t('superAdmin.superAdminReports.inTransitTriage')}</div>
                   <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#B77A32' }}>{r.pending || 0}</div>
                 </div>
               </div>
 
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>
-                Transfers completed with destination hospital admission: <strong>{r.completed || 0}</strong>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminReports.transfersCompletedWithDestinationHospital')} <strong>{r.completed || 0}</strong>
               </div>
             </div>
           </div>

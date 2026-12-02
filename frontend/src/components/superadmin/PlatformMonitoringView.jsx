@@ -17,8 +17,10 @@ import {
   X,
   FileText
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function PlatformMonitoringView({ onToast }) {
+  const { t } = useTranslation();
   const [telemetry, setTelemetry] = useState(null);
   const [incidents, setIncidents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -63,7 +65,7 @@ export default function PlatformMonitoringView({ onToast }) {
       }
     } catch (err) {
       console.error('[Platform Monitoring] Error:', err);
-      if (onToast) onToast('Failed to poll platform health telemetry.');
+      if (onToast) onToast(t('superAdmin.platformMonitoring.failedToPollPlatformHealth'));
     } finally {
       setLoading(false);
     }
@@ -76,7 +78,7 @@ export default function PlatformMonitoringView({ onToast }) {
   const handleOpenIncidentSubmit = async (e) => {
     e.preventDefault();
     if (!newIncident.title.trim() || !newIncident.description.trim()) {
-      if (onToast) onToast('Please provide an incident title and description.');
+      if (onToast) onToast(t('superAdmin.platformMonitoring.pleaseProvideAnIncidentTitle'));
       return;
     }
 
@@ -138,11 +140,11 @@ export default function PlatformMonitoringView({ onToast }) {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'OPERATIONAL':
-        return { label: 'Operational', bg: '#DCFCE7', color: '#15803D', icon: CheckCircle };
+        return { label: t('superAdmin.platformMonitoring.operational'), bg: '#DCFCE7', color: '#15803D', icon: CheckCircle };
       case 'DEGRADED':
-        return { label: 'Degraded', bg: '#FEF3C7', color: '#B77A32', icon: AlertTriangle };
+        return { label: t('superAdmin.platformMonitoring.degraded'), bg: '#FEF3C7', color: '#B77A32', icon: AlertTriangle };
       case 'UNAVAILABLE':
-        return { label: 'Unavailable', bg: '#FEE2E2', color: '#B83245', icon: XCircle };
+        return { label: t('superAdmin.platformMonitoring.unavailable'), bg: '#FEE2E2', color: '#B83245', icon: XCircle };
       default:
         return { label: status, bg: '#F3F4F6', color: '#4B5563', icon: Activity };
     }
@@ -176,12 +178,8 @@ export default function PlatformMonitoringView({ onToast }) {
               fontWeight: '800',
               color: 'var(--color-heading, #702B59)'
             }}
-          >
-            Platform Health & Operations Monitoring
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}>
-            Real-time microservice availability, connection latencies, and operational incident response.
-          </p>
+          > {t('superAdmin.platformMonitoring.platformHealthOperationsMonitoring')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.realTimeMicroserviceAvailabilityConnection')} </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -203,7 +201,7 @@ export default function PlatformMonitoringView({ onToast }) {
             }}
           >
             <PlusCircle size={14} />
-            <span>Open Incident</span>
+            <span>{t('superAdmin.platformMonitoring.openIncident')}</span>
           </button>
 
           <button
@@ -224,7 +222,7 @@ export default function PlatformMonitoringView({ onToast }) {
             }}
           >
             <RefreshCw size={14} className={loading ? 'spin' : ''} />
-            <span>Poll Telemetry</span>
+            <span>{t('superAdmin.platformMonitoring.pollTelemetry')}</span>
           </button>
         </div>
       </div>
@@ -238,44 +236,35 @@ export default function PlatformMonitoringView({ onToast }) {
         }}
       >
         <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>SYSTEM STATUS</div>
+          <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.systemStatus')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#15803D', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#15803D' }} />
             {telemetry?.metrics?.overallStatus || 'OPERATIONAL'}
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-            Tamil Nadu Gateway cluster online
-          </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.tamilNaduGatewayClusterOnline')} </div>
         </div>
 
         <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>AVG API LATENCY</div>
+          <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.avgApiLatency')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', marginTop: '4px' }}>
-            {telemetry?.metrics?.averageResponseTimeMs || 12} ms
-          </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-            Database ping: {telemetry?.metrics?.dbLatencyMs || 2} ms
-          </div>
+            {telemetry?.metrics?.averageResponseTimeMs || 12} {t('superAdmin.platformMonitoring.ms')} </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.databasePing')} {telemetry?.metrics?.dbLatencyMs || 2} {t('superAdmin.platformMonitoring.ms')} </div>
         </div>
 
         <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>ERROR RATE</div>
+          <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.errorRate')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: telemetry?.metrics?.errorRatePercent > 2 ? '#B83245' : '#15803D', marginTop: '4px' }}>
             {telemetry?.metrics?.errorRatePercent || '0.00'}%
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-            Evaluated over total platform events
-          </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.evaluatedOverTotalPlatformEvents')} </div>
         </div>
 
         <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>ACTIVE SESSIONS</div>
+          <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.activeSessions')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', marginTop: '4px' }}>
             {telemetry?.metrics?.activeSessions || 0}
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-            Active verified JWT refresh families
-          </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.activeVerifiedJwtRefreshFamilies')} </div>
         </div>
       </div>
 
@@ -291,11 +280,8 @@ export default function PlatformMonitoringView({ onToast }) {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-              Microservices Availability & Health Checks
-            </h2>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-              Actual live endpoint probes conducted at {lastCheckTime.toLocaleTimeString()}
+            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.platformMonitoring.microservicesAvailabilityHealthChecks')} </h2>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.actualLiveEndpointProbesConducted')} {lastCheckTime.toLocaleTimeString()}
             </div>
           </div>
         </div>
@@ -304,18 +290,16 @@ export default function PlatformMonitoringView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8125rem' }}>
             <thead>
               <tr style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border, #E8E3E5)' }}>
-                <th style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>SERVICE NAME</th>
-                <th style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>OPERATIONAL STATE</th>
-                <th style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>RESPONSE LATENCY</th>
-                <th style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>DIAGNOSTIC STATUS</th>
+                <th style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.platformMonitoring.serviceName')}</th>
+                <th style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.platformMonitoring.operationalState')}</th>
+                <th style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.platformMonitoring.responseLatency')}</th>
+                <th style={{ padding: '12px 14px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.platformMonitoring.diagnosticStatus')}</th>
               </tr>
             </thead>
             <tbody>
               {(!telemetry?.services || telemetry.services.length === 0) ? (
                 <tr>
-                  <td colSpan={4} style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}>
-                    Polling microservice telemetry...
-                  </td>
+                  <td colSpan={4} style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.pollingMicroserviceTelemetry')} </td>
                 </tr>
               ) : (
                 telemetry.services.map((svc, idx) => {
@@ -345,8 +329,7 @@ export default function PlatformMonitoringView({ onToast }) {
                         </span>
                       </td>
                       <td style={{ padding: '12px 14px', fontFamily: 'monospace', color: 'var(--text, #29252A)' }}>
-                        {svc.responseTimeMs} ms
-                      </td>
+                        {svc.responseTimeMs} {t('superAdmin.platformMonitoring.ms')} </td>
                       <td style={{ padding: '12px 14px', color: 'var(--text-muted, #702B59)' }}>
                         {svc.details}
                       </td>
@@ -371,16 +354,13 @@ export default function PlatformMonitoringView({ onToast }) {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-              Operational Incident Management ({incidents.length})
+            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.platformMonitoring.operationalIncidentManagement')}{incidents.length})
             </h2>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-              Track, triage, acknowledge, and resolve platform service failures
-            </div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.trackTriageAcknowledgeAndResolve')} </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>Filter:</span>
+            <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.filter')}</span>
             <select
               value={incidentFilter}
               onChange={(e) => setIncidentFilter(e.target.value)}
@@ -393,20 +373,18 @@ export default function PlatformMonitoringView({ onToast }) {
                 backgroundColor: '#FFFFFF'
               }}
             >
-              <option value="ALL">All Incidents</option>
-              <option value="OPEN">Open</option>
-              <option value="INVESTIGATING">Investigating</option>
-              <option value="ACKNOWLEDGED">Acknowledged</option>
-              <option value="RESOLVED">Resolved</option>
-              <option value="CLOSED">Closed</option>
+              <option value="ALL">{t('superAdmin.platformMonitoring.allIncidents')}</option>
+              <option value="OPEN">{t('superAdmin.platformMonitoring.open')}</option>
+              <option value="INVESTIGATING">{t('superAdmin.platformMonitoring.investigating')}</option>
+              <option value="ACKNOWLEDGED">{t('superAdmin.platformMonitoring.acknowledged')}</option>
+              <option value="RESOLVED">{t('superAdmin.platformMonitoring.resolved')}</option>
+              <option value="CLOSED">{t('superAdmin.platformMonitoring.closed')}</option>
             </select>
           </div>
         </div>
 
         {incidents.length === 0 ? (
-          <div style={{ padding: '28px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}>
-            No operational incidents found.
-          </div>
+          <div style={{ padding: '28px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}> {t('superAdmin.platformMonitoring.noOperationalIncidentsFound')} </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {incidents.map((inc) => {
@@ -463,8 +441,7 @@ export default function PlatformMonitoringView({ onToast }) {
                     <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}>
                       {inc.description}
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-                      Service: {inc.service} &bull; Assigned: {inc.assignedTo} &bull; First detected {new Date(inc.firstDetectedAt).toLocaleDateString()} {new Date(inc.firstDetectedAt).toLocaleTimeString()}
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.service')} {inc.service} {t('superAdmin.platformMonitoring.assigned')} {inc.assignedTo} {t('superAdmin.platformMonitoring.firstDetected')} {new Date(inc.firstDetectedAt).toLocaleDateString()} {new Date(inc.firstDetectedAt).toLocaleTimeString()}
                     </div>
                   </div>
 
@@ -482,9 +459,7 @@ export default function PlatformMonitoringView({ onToast }) {
                         fontWeight: '700',
                         cursor: 'pointer'
                       }}
-                    >
-                      Manage Incident
-                    </button>
+                    > {t('superAdmin.platformMonitoring.manageIncident')} </button>
                   </div>
                 </div>
               );
@@ -500,9 +475,7 @@ export default function PlatformMonitoringView({ onToast }) {
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
           <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', maxWidth: '560px', width: '100%', padding: '28px', position: 'relative', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
-              <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                Log Operational Incident
-              </h2>
+              <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.platformMonitoring.logOperationalIncident')} </h2>
               <button type="button" onClick={() => setShowOpenModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
                 <X size={20} />
               </button>
@@ -512,63 +485,55 @@ export default function PlatformMonitoringView({ onToast }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                      Affected Service *
-                    </label>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.platformMonitoring.affectedService')} </label>
                     <select
                       value={newIncident.service}
                       onChange={(e) => setNewIncident({ ...newIncident, service: e.target.value })}
                       style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', fontSize: '0.8125rem' }}
                     >
-                      <option value="Teleconsultation WebRTC Gateway">Teleconsultation WebRTC Gateway</option>
-                      <option value="Notification Delivery Service">Notification Delivery Service</option>
-                      <option value="Appointment & Slot Service">Appointment & Slot Service</option>
-                      <option value="Database Connection (MongoDB)">Database Connection (MongoDB)</option>
-                      <option value="Hospital Discovery & Spatial Index">Hospital Discovery & Spatial Index</option>
-                      <option value="Authentication & Session Service">Authentication & Session Service</option>
+                      <option value="Teleconsultation WebRTC Gateway">{t('superAdmin.platformMonitoring.teleconsultationWebrtcGateway')}</option>
+                      <option value="Notification Delivery Service">{t('superAdmin.platformMonitoring.notificationDeliveryService')}</option>
+                      <option value="Appointment & Slot Service">{t('superAdmin.platformMonitoring.appointmentSlotService')}</option>
+                      <option value="Database Connection (MongoDB)">{t('superAdmin.platformMonitoring.databaseConnectionMongodb')}</option>
+                      <option value="Hospital Discovery & Spatial Index">{t('superAdmin.platformMonitoring.hospitalDiscoverySpatialIndex')}</option>
+                      <option value="Authentication & Session Service">{t('superAdmin.platformMonitoring.authenticationSessionService')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                      Severity *
-                    </label>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.platformMonitoring.severity')} </label>
                     <select
                       value={newIncident.severity}
                       onChange={(e) => setNewIncident({ ...newIncident, severity: e.target.value })}
                       style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', fontSize: '0.8125rem' }}
                     >
-                      <option value="LOW">Low (Cosmetic/Latency)</option>
-                      <option value="MEDIUM">Medium (Degraded Performance)</option>
-                      <option value="HIGH">High (Partial Service Interruption)</option>
-                      <option value="CRITICAL">Critical (Service Down)</option>
+                      <option value="LOW">{t('superAdmin.platformMonitoring.lowCosmeticLatency')}</option>
+                      <option value="MEDIUM">{t('superAdmin.platformMonitoring.mediumDegradedPerformance')}</option>
+                      <option value="HIGH">{t('superAdmin.platformMonitoring.highPartialServiceInterruption')}</option>
+                      <option value="CRITICAL">{t('superAdmin.platformMonitoring.criticalServiceDown')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                    Incident Title *
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.platformMonitoring.incidentTitle')} </label>
                   <input
                     type="text"
                     value={newIncident.title}
                     onChange={(e) => setNewIncident({ ...newIncident, title: e.target.value })}
-                    placeholder="e.g. Teleconsultation Audio Stream Packets Dropping on PHC Routers"
+                    placeholder={t('superAdmin.platformMonitoring.eGTeleconsultationAudioStream')}
                     required
                     style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', fontSize: '0.8125rem' }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                    Detailed Operational Description *
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.platformMonitoring.detailedOperationalDescription')} </label>
                   <textarea
                     rows={3}
                     value={newIncident.description}
                     onChange={(e) => setNewIncident({ ...newIncident, description: e.target.value })}
-                    placeholder="Provide diagnostic symptoms, affected hospital nodes, or error log traces..."
+                    placeholder={t('superAdmin.platformMonitoring.provideDiagnosticSymptomsAffectedHospital')}
                     required
                     style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', fontSize: '0.8125rem', resize: 'vertical' }}
                   />
@@ -576,11 +541,9 @@ export default function PlatformMonitoringView({ onToast }) {
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
-                <button type="button" onClick={() => setShowOpenModal(false)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '700' }}>
-                  Cancel
-                </button>
+                <button type="button" onClick={() => setShowOpenModal(false)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '700' }}> {t('superAdmin.platformMonitoring.cancel')} </button>
                 <button type="submit" disabled={submittingIncident} style={{ padding: '8px 18px', borderRadius: '8px', backgroundColor: 'var(--color-primary, #B83D83)', color: '#FFFFFF', border: 'none', fontSize: '0.8125rem', fontWeight: '800' }}>
-                  {submittingIncident ? 'Logging...' : 'Create Platform Incident'}
+                  {submittingIncident ? t('superAdmin.platformMonitoring.logging') : t('superAdmin.platformMonitoring.createPlatformIncident')}
                 </button>
               </div>
             </form>
@@ -596,8 +559,7 @@ export default function PlatformMonitoringView({ onToast }) {
           <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px', position: 'relative', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                  Manage Incident: {selectedIncident.incidentNumber}
+                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.platformMonitoring.manageIncident2')} {selectedIncident.incidentNumber}
                 </h2>
                 <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)', marginTop: '2px' }}>
                   {selectedIncident.title}
@@ -612,15 +574,12 @@ export default function PlatformMonitoringView({ onToast }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {/* Incident History Notes */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', marginBottom: '8px', textTransform: 'uppercase' }}>
-                    Incident Internal Timeline
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', marginBottom: '8px', textTransform: 'uppercase' }}> {t('superAdmin.platformMonitoring.incidentInternalTimeline')} </label>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '160px', overflowY: 'auto', backgroundColor: '#FAF6F7', padding: '12px', borderRadius: '8px' }}>
                     {selectedIncident.internalNotes?.map((n, i) => (
                       <div key={i} style={{ fontSize: '0.8125rem', borderBottom: '1px solid rgba(0,0,0,0.05)', paddingBottom: '6px' }}>
                         <div style={{ color: 'var(--text, #29252A)' }}>{n.note}</div>
-                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '2px' }}>
-                          By: {n.authorName} &bull; {new Date(n.timestamp).toLocaleTimeString()}
+                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '2px' }}> {t('superAdmin.platformMonitoring.by')} {n.authorName} &bull; {new Date(n.timestamp).toLocaleTimeString()}
                         </div>
                       </div>
                     ))}
@@ -629,9 +588,7 @@ export default function PlatformMonitoringView({ onToast }) {
 
                 {/* Status Transition Selector */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '6px' }}>
-                    Lifecycle Status Transition *
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '6px' }}> {t('superAdmin.platformMonitoring.lifecycleStatusTransition')} </label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
                     {['ACKNOWLEDGED', 'INVESTIGATING', 'RESOLVED', 'CLOSED'].map((st) => (
                       <button
@@ -657,14 +614,12 @@ export default function PlatformMonitoringView({ onToast }) {
 
                 {/* Add Internal Triage Note */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                    Add Internal Note
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.platformMonitoring.addInternalNote')} </label>
                   <input
                     type="text"
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
-                    placeholder="e.g. Switched to secondary TURN relay server node."
+                    placeholder={t('superAdmin.platformMonitoring.eGSwitchedToSecondary')}
                     style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', fontSize: '0.8125rem' }}
                   />
                 </div>
@@ -672,14 +627,12 @@ export default function PlatformMonitoringView({ onToast }) {
                 {/* Resolution Details (if marking resolved or closed) */}
                 {(manageStatus === 'RESOLVED' || manageStatus === 'CLOSED') && (
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#15803D', marginBottom: '4px' }}>
-                      Resolution Summary & Post-Mortem Actions *
-                    </label>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#15803D', marginBottom: '4px' }}> {t('superAdmin.platformMonitoring.resolutionSummaryPostMortemActions')} </label>
                     <textarea
                       rows={2}
                       value={resolutionDetails}
                       onChange={(e) => setResolutionDetails(e.target.value)}
-                      placeholder="Explain how the incident was recovered (e.g. Traffic re-routed via alternative ISP gateway; zero dropped sessions)."
+                      placeholder={t('superAdmin.platformMonitoring.explainHowTheIncidentWas')}
                       required
                       style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #86EFAC', fontSize: '0.8125rem' }}
                     />
@@ -688,11 +641,9 @@ export default function PlatformMonitoringView({ onToast }) {
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
-                <button type="button" onClick={() => setShowManageModal(false)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '700' }}>
-                  Cancel
-                </button>
+                <button type="button" onClick={() => setShowManageModal(false)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '700' }}> {t('superAdmin.platformMonitoring.cancel')} </button>
                 <button type="submit" disabled={updatingIncident} style={{ padding: '8px 18px', borderRadius: '8px', backgroundColor: 'var(--color-primary, #B83D83)', color: '#FFFFFF', border: 'none', fontSize: '0.8125rem', fontWeight: '800' }}>
-                  {updatingIncident ? 'Updating...' : `Save ${manageStatus} Status`}
+                  {updatingIncident ? t('superAdmin.platformMonitoring.updating') : `Save ${manageStatus} Status`}
                 </button>
               </div>
             </form>

@@ -11,8 +11,10 @@ import {
   ExternalLink,
   Check
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function SuperAdminNotificationModal({ isOpen, onClose, onNavigate }) {
+  const { t } = useTranslation();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -92,9 +94,7 @@ export default function SuperAdminNotificationModal({ isOpen, onClose, onNavigat
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid var(--border, #E8E3E5)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Bell size={18} style={{ color: 'var(--color-primary, #B83D83)' }} />
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-              Platform Notifications
-            </h3>
+            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminNotification.platformNotifications')} </h3>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -109,9 +109,7 @@ export default function SuperAdminNotificationModal({ isOpen, onClose, onNavigat
                 color: 'var(--color-primary, #B83D83)',
                 cursor: 'pointer'
               }}
-            >
-              Mark all read
-            </button>
+            > {t('superAdmin.superAdminNotification.markAllRead')} </button>
             <button
               type="button"
               onClick={onClose}
@@ -125,13 +123,9 @@ export default function SuperAdminNotificationModal({ isOpen, onClose, onNavigat
         {/* List */}
         <div style={{ padding: '12px', overflowY: 'auto', flex: 1, maxHeight: '65vh', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {loading ? (
-            <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.8125rem' }}>
-              Loading platform notifications...
-            </div>
+            <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.8125rem' }}> {t('superAdmin.superAdminNotification.loadingPlatformNotifications')} </div>
           ) : notifications.length === 0 ? (
-            <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.8125rem' }}>
-              No notifications at this time.
-            </div>
+            <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.8125rem' }}> {t('superAdmin.superAdminNotification.noNotificationsAtThisTime')} </div>
           ) : (
             notifications.map((n) => (
               <div
@@ -152,7 +146,7 @@ export default function SuperAdminNotificationModal({ isOpen, onClose, onNavigat
                     <button
                       type="button"
                       onClick={() => handleMarkAsRead(n._id)}
-                      title="Mark as read"
+                      title={t('superAdmin.superAdminNotification.markAsRead')}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-primary, #B83D83)', padding: 0 }}
                     >
                       <Check size={14} />
@@ -181,9 +175,7 @@ export default function SuperAdminNotificationModal({ isOpen, onClose, onNavigat
                         cursor: 'pointer',
                         padding: 0
                       }}
-                    >
-                      Open Module &rarr;
-                    </button>
+                    > {t('superAdmin.superAdminNotification.openModule')} </button>
                   )}
                 </div>
               </div>

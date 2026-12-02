@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import i18n from '../i18n/config';
 import Button from './ui/Button';
 
 export class ErrorBoundary extends React.Component {
@@ -45,10 +46,10 @@ export class ErrorBoundary extends React.Component {
               <AlertTriangle size={28} />
             </div>
             <h2 style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 8px 0' }}>
-              Something went wrong loading this view
+              {i18n.t('common.errorBoundary.title')}
             </h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', maxWidth: '500px', margin: '0 auto 20px auto', lineHeight: '1.5' }}>
-              An unexpected error occurred while rendering this page component. You can try refreshing the page or navigating back to the home discovery portal.
+              {i18n.t('common.errorBoundary.description')}
             </p>
             {this.state.error && (
               <pre
@@ -69,10 +70,10 @@ export class ErrorBoundary extends React.Component {
             )}
             <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
               <Button variant="secondary" size="sm" onClick={this.handleGoHome} icon={<Home size={14} />}>
-                Return to Home
+                {i18n.t('common.actions.returnHome')}
               </Button>
               <Button variant="primary" size="sm" onClick={this.handleReload} icon={<RefreshCw size={14} />}>
-                Reload Page
+                {i18n.t('common.actions.reloadPage')}
               </Button>
             </div>
           </div>

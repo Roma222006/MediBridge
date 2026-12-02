@@ -13,8 +13,10 @@ import {
   RefreshCw
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function FacilityManagementView({ onToast }) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('theatres');
 
   // Operation Theatres
@@ -80,7 +82,7 @@ export default function FacilityManagementView({ onToast }) {
     });
     setTheatres(updated);
     localStorage.setItem('medibridge_facilities_theatres', JSON.stringify(updated));
-    if (onToast) onToast({ type: 'success', text: 'Operation theatre readiness status updated.' });
+    if (onToast) onToast({ type: 'success', text: t('admin.facilityManagement.operationTheatreReadinessStatusUpdated') });
   };
 
   const handleToggleAmbulance = (id) => {
@@ -93,7 +95,7 @@ export default function FacilityManagementView({ onToast }) {
     });
     setAmbulances(updated);
     localStorage.setItem('medibridge_facilities_ambulance', JSON.stringify(updated));
-    if (onToast) onToast({ type: 'success', text: 'Ambulance vehicle dispatch status updated.' });
+    if (onToast) onToast({ type: 'success', text: t('admin.facilityManagement.ambulanceVehicleDispatchStatusUpdated') });
   };
 
   return (
@@ -101,12 +103,8 @@ export default function FacilityManagementView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Hospital Facilities & Emergency Operational Readiness
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Real-time tracking of Operation Theatres, Blood Bank reserves, and 108 Emergency Ambulance Fleet.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.facilityManagement.hospitalFacilitiesEmergencyOperationalReadiness')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.facilityManagement.realTimeTrackingOfOperation')} </p>
         </div>
       </div>
 
@@ -178,17 +176,17 @@ export default function FacilityManagementView({ onToast }) {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8125rem', marginBottom: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Current Status:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('admin.facilityManagement.currentStatus')}</span>
                   <span style={{ fontWeight: '600', color: 'var(--color-heading)' }}>{ot.procedure}</span>
                 </div>
                 {ot.status === 'In Surgery' && (
                   <>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Lead Surgeon:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('admin.facilityManagement.leadSurgeon')}</span>
                       <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{ot.surgeon}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Estimated Completion:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('admin.facilityManagement.estimatedCompletion')}</span>
                       <span style={{ fontWeight: '700', color: '#B83245' }}>{ot.estimatedEnd}</span>
                     </div>
                   </>
@@ -210,7 +208,7 @@ export default function FacilityManagementView({ onToast }) {
                     cursor: 'pointer'
                   }}
                 >
-                  {ot.status === 'Available' ? 'Mark for Sterilization' : 'Mark OT Ready'}
+                  {ot.status === 'Available' ? t('admin.facilityManagement.markForSterilization') : t('admin.facilityManagement.markOtReady')}
                 </button>
               </div>
             </div>
@@ -249,7 +247,7 @@ export default function FacilityManagementView({ onToast }) {
                   <span style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                     {b.units}
                   </span>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Units</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{t('admin.facilityManagement.units')}</div>
                 </div>
               </div>
 
@@ -319,15 +317,14 @@ export default function FacilityManagementView({ onToast }) {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8125rem', marginBottom: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Driver Hotline:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('admin.facilityManagement.driverHotline')}</span>
                   <span style={{ fontWeight: '600', color: 'var(--color-heading)' }}>{amb.driver}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Live Location:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('admin.facilityManagement.liveLocation')}</span>
                   <span style={{ fontWeight: '600', color: 'var(--color-heading)' }}>{amb.location}</span>
                 </div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Equipment: {amb.equipment}
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('admin.facilityManagement.equipment')} {amb.equipment}
                 </div>
               </div>
 
@@ -346,7 +343,7 @@ export default function FacilityManagementView({ onToast }) {
                     cursor: 'pointer'
                   }}
                 >
-                  {amb.status === 'Available' ? 'Dispatch Vehicle' : 'Mark Back in Bay'}
+                  {amb.status === 'Available' ? t('admin.facilityManagement.dispatchVehicle') : t('admin.facilityManagement.markBackInBay')}
                 </button>
               </div>
             </div>

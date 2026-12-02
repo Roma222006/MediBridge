@@ -52,8 +52,10 @@ import {
   CheckSquare,
   MessageSquare
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function DoctorPortalPage() {
+  const { t } = useTranslation();
   const { user, updateUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -157,7 +159,7 @@ export default function DoctorPortalPage() {
     localStorage.removeItem('medibridge_doctor_pending_requests');
     localStorage.removeItem('medibridge_doctor_confirmed_count');
     localStorage.removeItem('medibridge_doctor_cancelled_count');
-    setMsg({ type: 'success', text: 'Reset pending demo appointment requests.' });
+    setMsg({ type: 'success', text: t('doctor.portal.resetPendingDemoAppointmentRequests') });
   };
 
   // ==========================================================================
@@ -224,7 +226,7 @@ export default function DoctorPortalPage() {
   const handleRequestLeave = (e) => {
     if (e && e.preventDefault) e.preventDefault();
     if (!leaveStartDate || !leaveEndDate) {
-      setMsg({ type: 'error', text: 'Please select both start date and end date.' });
+      setMsg({ type: 'error', text: t('doctor.portal.pleaseSelectBothStartDate') });
       return;
     }
 
@@ -336,7 +338,7 @@ export default function DoctorPortalPage() {
       id: 'fol-1',
       patientName: 'Anitha K',
       age: '38 / Female',
-      title: 'Post-Angioplasty Stent Recovery Review',
+      title: t('doctor.portal.postAngioplastyStentRecoveryReview'),
       date: '28 Nov 2026, 10:30 AM',
       mode: 'Online',
       priority: 'High Priority',
@@ -347,7 +349,7 @@ export default function DoctorPortalPage() {
       id: 'fol-2',
       patientName: 'Karthik S',
       age: '45 / Male',
-      title: 'Hypertension & Lipid Titration Review',
+      title: t('doctor.portal.hypertensionLipidTitrationReview'),
       date: '05 Dec 2026, 11:15 AM',
       mode: 'In-Person',
       priority: 'Routine',
@@ -358,7 +360,7 @@ export default function DoctorPortalPage() {
       id: 'fol-3',
       patientName: 'Suresh V',
       age: '52 / Male',
-      title: '3-Month Post-CABG Review',
+      title: t('doctor.portal.k3MonthPostCabgReview'),
       date: '12 Dec 2026, 02:00 PM',
       mode: 'Online',
       priority: 'Routine',
@@ -369,7 +371,7 @@ export default function DoctorPortalPage() {
       id: 'fol-4',
       patientName: 'Meena M',
       age: '49 / Female',
-      title: 'Cardiovascular Risk Stratification',
+      title: t('doctor.portal.cardiovascularRiskStratification'),
       date: '18 Nov 2026',
       mode: 'In-Person',
       priority: 'Routine',
@@ -430,41 +432,41 @@ export default function DoctorPortalPage() {
     {
       id: 'notif-1',
       type: 'CRITICAL',
-      title: 'Level 1 Trauma Emergency Divert - 108 Ambulance En Route',
+      title: t('doctor.portal.level1TraumaEmergencyDivert'),
       time: '5 mins ago',
-      message: 'Patient with severe cardiac trauma diverted to KMCH Casualty. Trauma ICU team on alert.',
+      message: t('doctor.portal.patientWithSevereCardiacTrauma'),
       read: false
     },
     {
       id: 'notif-2',
       type: 'URGENT',
-      title: 'New Inter-Hospital Referral: Sri Ramakrishna Hospital',
+      title: t('doctor.portal.newInterHospitalReferralSri'),
       time: '20 mins ago',
-      message: 'Patient Rajesh Kumar (58 M) referred for refractory angina evaluation and clinical review.',
+      message: t('doctor.portal.patientRajeshKumar58M'),
       read: false
     },
     {
       id: 'notif-3',
       type: 'APPOINTMENT',
-      title: 'New Teleconsultation Booked',
+      title: t('doctor.portal.newTeleconsultationBooked'),
       time: '1 hour ago',
-      message: 'Anitha K confirmed online video consultation slot for 28 Nov 2026 at 10:30 AM.',
+      message: t('doctor.portal.anithaKConfirmedOnlineVideo'),
       read: true
     },
     {
       id: 'notif-4',
       type: 'LAB_ALERT',
-      title: 'Siemens 3T MRI Brain Scan Report Available',
+      title: t('doctor.portal.siemens3tMriBrainScan'),
       time: '3 hours ago',
-      message: 'Axial scan report uploaded for patient Inpatient #KMCH-8921. SHA-256 verified.',
+      message: t('doctor.portal.axialScanReportUploadedFor'),
       read: true
     },
     {
       id: 'notif-5',
       type: 'SYSTEM',
-      title: 'Weekly Clinical Schedule Finalized',
+      title: t('doctor.portal.weeklyClinicalScheduleFinalized'),
       time: 'Yesterday',
-      message: 'OPD consultation slots for next week have been broadcast across MediBridge network.',
+      message: t('doctor.portal.opdConsultationSlotsForNext'),
       read: true
     }
   ]);
@@ -598,7 +600,7 @@ export default function DoctorPortalPage() {
       setSavingSettings(false);
       setMsg({
         type: 'success',
-        text: 'Doctor profile, practice settings, and consultation credentials updated successfully!'
+        text: t('doctor.portal.doctorProfilePracticeSettingsAnd')
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -674,12 +676,10 @@ export default function DoctorPortalPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Welcome, {doctorSettings.fullName}
+                <h1 style={{ margin: 0, fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.welcome')} {doctorSettings.fullName}
                 </h1>
                 <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <Check size={12} strokeWidth={2.5} /> Verified Doctor
-                </span>
+                  <Check size={12} strokeWidth={2.5} /> {t('doctor.portal.verifiedDoctor')} </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-muted)' }}>
                 {doctorSettings.specialty} &bull; {doctorSettings.hospitalName} &bull; {doctorSettings.department}
@@ -694,7 +694,7 @@ export default function DoctorPortalPage() {
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
               >
                 <Calendar size={14} />
-                <span>Request Leave</span>
+                <span>{t('doctor.portal.requestLeave')}</span>
               </button>
               <button
                 type="button"
@@ -703,7 +703,7 @@ export default function DoctorPortalPage() {
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
               >
                 <PlusCircle size={14} />
-                <span>Dispatch Referral</span>
+                <span>{t('doctor.portal.dispatchReferral')}</span>
               </button>
             </div>
           </div>
@@ -717,9 +717,7 @@ export default function DoctorPortalPage() {
                   <Calendar size={18} />
                 </div>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}>
-                Today's Appointments
-              </div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.todaySAppointments')} </div>
             </div>
 
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '18px', padding: '22px 26px', boxShadow: 'var(--shadow-card)' }}>
@@ -731,9 +729,7 @@ export default function DoctorPortalPage() {
                   <Clock size={18} />
                 </div>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}>
-                Pending Requests
-              </div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.pendingRequests')} </div>
             </div>
 
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '18px', padding: '22px 26px', boxShadow: 'var(--shadow-card)' }}>
@@ -745,9 +741,7 @@ export default function DoctorPortalPage() {
                   <CheckCircle size={18} />
                 </div>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}>
-                Confirmed Appointments
-              </div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.confirmedAppointments')} </div>
             </div>
 
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '18px', padding: '22px 26px', boxShadow: 'var(--shadow-card)' }}>
@@ -759,9 +753,7 @@ export default function DoctorPortalPage() {
                   <RefreshCw size={18} />
                 </div>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}>
-                Cancellation Requests
-              </div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.cancellationRequests')} </div>
             </div>
           </div>
 
@@ -787,12 +779,9 @@ export default function DoctorPortalPage() {
               }}
             >
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Pending Appointment Requests ({pendingRequests.length})
+                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.pendingAppointmentRequests')}{pendingRequests.length})
                 </h3>
-                <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                  Review and confirm or decline incoming patient consultation requests
-                </p>
+                <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.portal.reviewAndConfirmOrDecline')} </p>
               </div>
 
               {pendingRequests.length === 0 ? (
@@ -800,16 +789,12 @@ export default function DoctorPortalPage() {
                   type="button"
                   onClick={handleResetRequests}
                   style={{ background: 'none', border: 'none', color: 'var(--color-primary)', fontWeight: '700', fontSize: '0.8125rem', cursor: 'pointer' }}
-                >
-                  Reload Demo Requests
-                </button>
+                > {t('doctor.portal.reloadDemoRequests')} </button>
               ) : (
                 <Link
                   to="/doctor-portal?tab=desk"
                   style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-primary)', textDecoration: 'none' }}
-                >
-                  View All &rarr;
-                </Link>
+                > {t('doctor.portal.viewAll')} </Link>
               )}
             </div>
 
@@ -817,19 +802,17 @@ export default function DoctorPortalPage() {
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
                   <tr>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Patient</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Date & Time</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Mode</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Reason</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.dateTime')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.mode')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.reason')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.action')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {pendingRequests.length === 0 ? (
                     <tr>
-                      <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-                        All pending consultation requests have been accepted or processed.
-                      </td>
+                      <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)', fontSize: '0.875rem' }}> {t('doctor.portal.allPendingConsultationRequestsHave')} </td>
                     </tr>
                   ) : (
                     pendingRequests.map((req) => (
@@ -865,17 +848,13 @@ export default function DoctorPortalPage() {
                               onClick={() => handleAcceptRequest(req)}
                               className="btn btn-sm btn-primary"
                               style={{ padding: '5px 14px', fontSize: '0.75rem' }}
-                            >
-                              Accept
-                            </button>
+                            > {t('doctor.portal.accept')} </button>
                             <button
                               type="button"
                               onClick={() => handleRejectRequest(req)}
                               className="btn btn-sm btn-outline"
                               style={{ padding: '5px 14px', fontSize: '0.75rem', color: '#C44752', borderColor: '#C44752' }}
-                            >
-                              Reject
-                            </button>
+                            > {t('doctor.portal.reject')} </button>
                           </div>
                         </td>
                       </tr>
@@ -911,14 +890,10 @@ export default function DoctorPortalPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Appointments & Clinical Desk
-                </h1>
-                <span className="badge badge-pill badge-primary">Unified Clinical Desk</span>
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.appointmentsClinicalDesk')} </h1>
+                <span className="badge badge-pill badge-primary">{t('doctor.portal.unifiedClinicalDesk')}</span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Integrated patient consultation queue, clinical consultation management, and appointment scheduler.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.integratedPatientConsultationQueueClinical')} </p>
             </div>
           </div>
 
@@ -927,8 +902,8 @@ export default function DoctorPortalPage() {
             {[
               { id: 'today', label: `Today's Queue (${screen5Appointments.length})` },
               { id: 'pending', label: `Pending Requests (${pendingRequests.length})` },
-              { id: 'teleconsult', label: 'Online Teleconsultations (4)' },
-              { id: 'history', label: 'Past Consultations (12)' }
+              { id: 'teleconsult', label: t('doctor.portal.onlineTeleconsultations4') },
+              { id: 'history', label: t('doctor.portal.pastConsultations12') }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -969,12 +944,12 @@ export default function DoctorPortalPage() {
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
                     <tr>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Time</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Patient</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Mode</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Reason</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.time')}</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.mode')}</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.reason')}</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.status')}</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.action')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1025,7 +1000,7 @@ export default function DoctorPortalPage() {
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
                               >
                                 <Video size={13} />
-                                <span>Join Video Consult</span>
+                                <span>{t('doctor.portal.joinVideoConsult')}</span>
                               </Link>
                             ) : (
                               <button
@@ -1035,7 +1010,7 @@ export default function DoctorPortalPage() {
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                               >
                                 <Stethoscope size={13} />
-                                <span>Open Desk</span>
+                                <span>{t('doctor.portal.openDesk')}</span>
                               </button>
                             )}
                           </td>
@@ -1064,19 +1039,17 @@ export default function DoctorPortalPage() {
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
                     <tr>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Patient</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Date & Time</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Mode</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Reason</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.dateTime')}</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.mode')}</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.reason')}</th>
+                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.action')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pendingRequests.length === 0 ? (
                       <tr>
-                        <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                          No pending requests at this time.
-                        </td>
+                        <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}> {t('doctor.portal.noPendingRequestsAtThis')} </td>
                       </tr>
                     ) : (
                       pendingRequests.map((req) => (
@@ -1111,17 +1084,13 @@ export default function DoctorPortalPage() {
                                 type="button"
                                 onClick={() => handleAcceptRequest(req)}
                                 className="btn btn-sm btn-primary"
-                              >
-                                Accept
-                              </button>
+                              > {t('doctor.portal.accept')} </button>
                               <button
                                 type="button"
                                 onClick={() => handleRejectRequest(req)}
                                 className="btn btn-sm btn-outline"
                                 style={{ color: '#C44752', borderColor: '#C44752' }}
-                              >
-                                Reject
-                              </button>
+                              > {t('doctor.portal.reject')} </button>
                             </div>
                           </td>
                         </tr>
@@ -1158,16 +1127,12 @@ export default function DoctorPortalPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Clinical Availability & Duty Schedule
-                </h1>
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.clinicalAvailabilityDutySchedule')} </h1>
                 <span className={`badge badge-pill ${isDoctorAvailable ? 'badge-success' : 'badge-danger'}`}>
-                  {isDoctorAvailable ? 'Available on Duty' : 'Off Duty / On Leave'}
+                  {isDoctorAvailable ? t('doctor.portal.availableOnDuty') : t('doctor.portal.offDutyOnLeave')}
                 </span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Configure OPD hospital timings, telemedicine consultation windows, and leave requests.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.configureOpdHospitalTimingsTelemedicine')} </p>
             </div>
 
             <div style={{ display: 'flex', gap: '10px' }}>
@@ -1175,16 +1140,12 @@ export default function DoctorPortalPage() {
                 type="button"
                 onClick={() => setIsDoctorAvailable(!isDoctorAvailable)}
                 className="btn btn-sm btn-outline"
-              >
-                Toggle Duty Status
-              </button>
+              > {t('doctor.portal.toggleDutyStatus')} </button>
               <button
                 type="button"
                 onClick={() => setShowLeaveModal(true)}
                 className="btn btn-sm btn-primary"
-              >
-                + Request Leave
-              </button>
+              > {t('doctor.portal.requestLeave2')} </button>
             </div>
           </div>
 
@@ -1231,20 +1192,18 @@ export default function DoctorPortalPage() {
             }}
           >
             <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border)' }}>
-              <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                Scheduled Leaves & Out-of-Office Records
-              </h3>
+              <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.scheduledLeavesOutOfOffice')} </h3>
             </div>
             <div className="table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
                   <tr>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Dates</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Duration</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Leave Type</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Handover Physician</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Reason & Justification</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Approval Status</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.dates')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.duration')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.leaveType')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.handoverPhysician')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.reasonJustification')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.approvalStatus')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1291,23 +1250,18 @@ export default function DoctorPortalPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Digital Prescriptions & Medication Orders ({prescriptionsList.length})
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.digitalPrescriptionsMedicationOrders')}{prescriptionsList.length})
                 </h1>
-                <span className="badge badge-pill badge-success">ABDM Signed</span>
+                <span className="badge badge-pill badge-success">{t('doctor.portal.abdmSigned')}</span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Certified e-Prescriptions cryptographically bound and synced with patient private health vaults.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.certifiedEPrescriptionsCryptographicallyBound')} </p>
             </div>
 
             <button
               type="button"
               onClick={() => setShowAddRxModal(true)}
               className="btn btn-primary"
-            >
-              + Write New Prescription
-            </button>
+            > {t('doctor.portal.writeNewPrescription')} </button>
           </div>
 
           <div
@@ -1325,12 +1279,12 @@ export default function DoctorPortalPage() {
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
                   <tr>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Rx Reference</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Patient Details</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Diagnosis</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Medications List</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.rxReference')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patientDetails')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.diagnosis')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.medicationsList')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.status')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.action')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1369,7 +1323,7 @@ export default function DoctorPortalPage() {
                           style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                         >
                           <Download size={13} />
-                          <span>PDF</span>
+                          <span>{t('doctor.portal.pdf')}</span>
                         </button>
                       </td>
                     </tr>
@@ -1403,14 +1357,11 @@ export default function DoctorPortalPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Doctor's Patient Follow-up Tracker ({followupsList.length})
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.doctorSPatientFollowUp')}{followupsList.length})
                 </h1>
-                <span className="badge badge-pill badge-primary">Active Care Plans</span>
+                <span className="badge badge-pill badge-primary">{t('doctor.portal.activeCarePlans')}</span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Track recovery milestones, vital parameter logs, and scheduled clinical re-evaluations.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.trackRecoveryMilestonesVitalParameter')} </p>
             </div>
           </div>
 
@@ -1441,7 +1392,7 @@ export default function DoctorPortalPage() {
                       {fol.status}
                     </span>
                     {fol.priority === 'High Priority' && (
-                      <span className="badge badge-pill badge-danger">High Priority</span>
+                      <span className="badge badge-pill badge-danger">{t('doctor.portal.highPriority')}</span>
                     )}
                   </div>
                   <div style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-primary)', marginTop: '4px' }}>
@@ -1457,8 +1408,7 @@ export default function DoctorPortalPage() {
                     <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                       {fol.date}
                     </div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Mode: {fol.mode}
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('doctor.portal.mode2')} {fol.mode}
                     </span>
                   </div>
 
@@ -1469,7 +1419,7 @@ export default function DoctorPortalPage() {
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
                     >
                       <Video size={14} />
-                      <span>Start Video Consult</span>
+                      <span>{t('doctor.portal.startVideoConsult')}</span>
                     </Link>
                   )}
                   {fol.status !== 'Completed' && (
@@ -1480,9 +1430,7 @@ export default function DoctorPortalPage() {
                         setMsg({ type: 'success', text: `Marked follow-up completed for ${fol.patientName}.` });
                       }}
                       className="btn btn-sm btn-outline"
-                    >
-                      Mark Completed
-                    </button>
+                    > {t('doctor.portal.markCompleted')} </button>
                   )}
                 </div>
               </div>
@@ -1513,22 +1461,17 @@ export default function DoctorPortalPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Inter-Hospital Specialty Referrals ({referralsList.length})
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.interHospitalSpecialtyReferrals')}{referralsList.length})
                 </h1>
-                <span className="badge badge-pill badge-primary">SLA Enforced</span>
+                <span className="badge badge-pill badge-primary">{t('doctor.portal.slaEnforced')}</span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Cross-hospital patient handovers with statutory turnaround time tracking.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.crossHospitalPatientHandoversWith')} </p>
             </div>
             <button
               type="button"
               onClick={() => setShowCreateRefModal(true)}
               className="btn btn-primary"
-            >
-              + Dispatch Referral
-            </button>
+            > {t('doctor.portal.dispatchReferral2')} </button>
           </div>
 
           <div
@@ -1546,12 +1489,12 @@ export default function DoctorPortalPage() {
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
                   <tr>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Referral No</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Patient</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Referring Facility</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Destination</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Priority & SLA</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.referralNo')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.referringFacility')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.destination')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.prioritySla')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.status')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1608,26 +1551,21 @@ export default function DoctorPortalPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Clinical Notifications & Urgent Alerts ({notificationsList.length})
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.clinicalNotificationsUrgentAlerts')}{notificationsList.length})
                 </h1>
-                <span className="badge badge-pill badge-danger">Real-time Feed</span>
+                <span className="badge badge-pill badge-danger">{t('doctor.portal.realTimeFeed')}</span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Urgent hospital trauma diverts, diagnostic report arrivals, and teleconsultation updates.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.urgentHospitalTraumaDivertsDiagnostic')} </p>
             </div>
 
             <button
               type="button"
               onClick={() => {
                 setNotificationsList(notificationsList.map(n => ({ ...n, read: true })));
-                setMsg({ type: 'success', text: 'All clinical alerts marked as acknowledged.' });
+                setMsg({ type: 'success', text: t('doctor.portal.allClinicalAlertsMarkedAs') });
               }}
               className="btn btn-sm btn-outline"
-            >
-              Mark All as Read
-            </button>
+            > {t('doctor.portal.markAllAsRead')} </button>
           </div>
 
           {/* Filter Pills */}
@@ -1650,8 +1588,7 @@ export default function DoctorPortalPage() {
                   cursor: 'pointer'
                 }}
               >
-                {f} Alerts
-              </button>
+                {f} {t('doctor.portal.alerts')} </button>
             ))}
           </div>
 
@@ -1736,22 +1673,16 @@ export default function DoctorPortalPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Doctor Credentials & Verification
-                </h1>
-                <span className="badge badge-pill badge-success">Verified Medical Practitioner</span>
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.doctorCredentialsVerification')} </h1>
+                <span className="badge badge-pill badge-success">{t('doctor.portal.verifiedMedicalPractitioner')}</span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Medical council certifications, university degree documents, and hospital clinical privileges.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.medicalCouncilCertificationsUniversityDegree')} </p>
             </div>
             <button
               type="button"
               onClick={() => setShowUploadDocModal(true)}
               className="btn btn-primary"
-            >
-              + Upload Credential Document
-            </button>
+            > {t('doctor.portal.uploadCredentialDocument')} </button>
           </div>
 
           {/* Stepper Progress Bar (Screen 6) */}
@@ -1760,7 +1691,7 @@ export default function DoctorPortalPage() {
               <div className="ref-step-circle">
                 <Check size={16} strokeWidth={2.5} />
               </div>
-              <span className="ref-step-label">Profile Completed</span>
+              <span className="ref-step-label">{t('doctor.portal.profileCompleted')}</span>
               <div className="ref-step-line" />
             </div>
 
@@ -1768,7 +1699,7 @@ export default function DoctorPortalPage() {
               <div className="ref-step-circle">
                 <Check size={16} strokeWidth={2.5} />
               </div>
-              <span className="ref-step-label">Documents Uploaded</span>
+              <span className="ref-step-label">{t('doctor.portal.documentsUploaded')}</span>
               <div className="ref-step-line" />
             </div>
 
@@ -1776,7 +1707,7 @@ export default function DoctorPortalPage() {
               <div className="ref-step-circle">
                 <Check size={16} strokeWidth={2.5} />
               </div>
-              <span className="ref-step-label">Council Verified</span>
+              <span className="ref-step-label">{t('doctor.portal.councilVerified')}</span>
               <div className="ref-step-line" />
             </div>
 
@@ -1784,7 +1715,7 @@ export default function DoctorPortalPage() {
               <div className="ref-step-circle">
                 <Check size={16} strokeWidth={2.5} />
               </div>
-              <span className="ref-step-label">Verified & Privileged</span>
+              <span className="ref-step-label">{t('doctor.portal.verifiedPrivileged')}</span>
             </div>
           </div>
 
@@ -1792,28 +1723,26 @@ export default function DoctorPortalPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px' }}>
             {/* Card 1: Official Verification Details */}
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-                Medical Council Verification Details
-              </h3>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('doctor.portal.medicalCouncilVerificationDetails')} </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Registration Number:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.registrationNumber')}</span>
                   <span style={{ fontFamily: 'monospace', fontWeight: '800', color: 'var(--color-heading)' }}>TNMC-123456</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Registered Council:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.registeredCouncil')}</span>
                   <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>Tamil Nadu Medical Council</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Recognized Qualifications:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.recognizedQualifications')}</span>
                   <span style={{ fontWeight: '600' }}>MBBS, MD (Gen Med), DM (Cardiology), FACC</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Clinical Verification Status:</span>
-                  <span className="badge badge-pill badge-success">Verified Active</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.clinicalVerificationStatus')}</span>
+                  <span className="badge badge-pill badge-success">{t('doctor.portal.verifiedActive')}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Verification Hash:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.verificationHash')}</span>
                   <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--color-primary)' }}>SHA256: 8a7c6e5d4b3a2f1e...</span>
                 </div>
               </div>
@@ -1821,9 +1750,7 @@ export default function DoctorPortalPage() {
 
             {/* Card 2: Uploaded Certificates Table */}
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-                Uploaded Certificates & Accreditation Letters
-              </h3>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('doctor.portal.uploadedCertificatesAccreditationLetters')} </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {[
                   { name: 'Medical Registration Certificate (TNMC)', date: 'Verified 2024', file: 'TNMC_Registration_Certificate.pdf' },
@@ -1856,9 +1783,7 @@ export default function DoctorPortalPage() {
                       onClick={() => setMsg({ type: 'success', text: `Downloading verified file "${doc.file}"...` })}
                       className="btn btn-sm btn-outline"
                       style={{ fontSize: '0.75rem', padding: '4px 10px' }}
-                    >
-                      Download
-                    </button>
+                    > {t('doctor.portal.download')} </button>
                   </div>
                 ))}
               </div>
@@ -1930,16 +1855,16 @@ export default function DoctorPortalPage() {
                   <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                     {doctorSettings.fullName}
                   </h1>
-                  <span className="badge badge-pill badge-primary">Consultant Specialist</span>
+                  <span className="badge badge-pill badge-primary">{t('doctor.portal.consultantSpecialist')}</span>
                   <span className="badge badge-pill badge-success">{doctorSettings.verificationBadgeText || 'Verified Active'}</span>
                 </div>
                 <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--color-heading)', fontWeight: '600' }}>
                   {doctorSettings.specialty} {doctorSettings.subSpecialty ? `(${doctorSettings.subSpecialty})` : ''} &bull; {doctorSettings.hospitalName}
                 </p>
                 <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '6px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  <span><strong>Council Reg:</strong> {doctorSettings.regNumber} ({doctorSettings.councilName})</span>
-                  <span><strong>Qualifications:</strong> {doctorSettings.qualifications}</span>
-                  <span><strong>Clinic:</strong> {doctorSettings.department}</span>
+                  <span><strong>{t('doctor.portal.councilReg')}</strong> {doctorSettings.regNumber} ({doctorSettings.councilName})</span>
+                  <span><strong>{t('doctor.portal.qualifications')}</strong> {doctorSettings.qualifications}</span>
+                  <span><strong>{t('doctor.portal.clinic')}</strong> {doctorSettings.department}</span>
                 </div>
               </div>
             </div>
@@ -1952,7 +1877,7 @@ export default function DoctorPortalPage() {
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 22px' }}
             >
               <Save size={16} />
-              <span>{savingSettings ? 'Saving Settings...' : 'Save Profile & Settings'}</span>
+              <span>{savingSettings ? t('doctor.portal.savingSettings') : t('doctor.portal.saveProfileSettings')}</span>
             </button>
           </div>
 
@@ -1963,7 +1888,7 @@ export default function DoctorPortalPage() {
                 <Clock size={20} />
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Clinical Experience</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.clinicalExperience')}</span>
                 <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>{doctorSettings.experienceYears || '10+ Years'}</div>
               </div>
             </div>
@@ -1973,7 +1898,7 @@ export default function DoctorPortalPage() {
                 <UserCheck size={20} />
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Consultations</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.consultations')}</span>
                 <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>{doctorSettings.consultationsCount || 'Verified Consultations'}</div>
               </div>
             </div>
@@ -1983,8 +1908,8 @@ export default function DoctorPortalPage() {
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Council Standing</span>
-                <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--status-success-solid)' }}>Good Standing (NDHM)</div>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.councilStanding')}</span>
+                <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--status-success-solid)' }}>{t('doctor.portal.goodStandingNdhm')}</div>
               </div>
             </div>
 
@@ -1993,7 +1918,7 @@ export default function DoctorPortalPage() {
                 <Building2 size={20} />
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>OPD Location</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.opdLocation')}</span>
                 <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>{doctorSettings.department || 'Consultation OPD'}</div>
               </div>
             </div>
@@ -2002,10 +1927,10 @@ export default function DoctorPortalPage() {
           {/* Sub-Tabs Pills */}
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {[
-              { id: 'identity', label: '1. Professional Identity & Credentials' },
-              { id: 'fees', label: '2. Consultation Fees & OPD Rules' },
-              { id: 'contact', label: '3. Hospital Extensions & Communications' },
-              { id: 'alerts', label: '4. Practice Alerts & Security' }
+              { id: 'identity', label: t('doctor.portal.k1ProfessionalIdentityCredentials') },
+              { id: 'fees', label: t('doctor.portal.k2ConsultationFeesOpdRules') },
+              { id: 'contact', label: t('doctor.portal.k3HospitalExtensionsCommunications') },
+              { id: 'alerts', label: t('doctor.portal.k4PracticeAlertsSecurity') }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -2033,12 +1958,10 @@ export default function DoctorPortalPage() {
             {/* SUB-TAB 1: PROFESSIONAL IDENTITY */}
             {settingsTab === 'identity' && (
               <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
-                <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
-                  Professional Medical Credentials
-                </h3>
+                <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}> {t('doctor.portal.professionalMedicalCredentials')} </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Doctor Full Name & Honorific</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.doctorFullNameHonorific')}</label>
                     <input
                       type="text"
                       value={doctorSettings.fullName}
@@ -2049,7 +1972,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>State Medical Council Registration No.</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.stateMedicalCouncilRegistrationNo')}</label>
                     <input
                       type="text"
                       value={doctorSettings.regNumber}
@@ -2060,7 +1983,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>State Medical Council</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.stateMedicalCouncil')}</label>
                     <input
                       type="text"
                       value={doctorSettings.councilName}
@@ -2071,7 +1994,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Clinical Qualifications & Fellowships</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.clinicalQualificationsFellowships')}</label>
                     <input
                       type="text"
                       value={doctorSettings.qualifications}
@@ -2082,7 +2005,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Primary Specialty</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.primarySpecialty')}</label>
                     <input
                       type="text"
                       value={doctorSettings.specialty}
@@ -2093,7 +2016,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Sub-Specialty / Super-Specialization</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.subSpecialtySuperSpecialization')}</label>
                     <input
                       type="text"
                       value={doctorSettings.subSpecialty}
@@ -2103,7 +2026,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Affiliated Hospital Network</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.affiliatedHospitalNetwork')}</label>
                     <input
                       type="text"
                       value={doctorSettings.hospitalName}
@@ -2114,7 +2037,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Hospital Department & OPD Room</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.hospitalDepartmentOpdRoom')}</label>
                     <input
                       type="text"
                       value={doctorSettings.department}
@@ -2130,12 +2053,10 @@ export default function DoctorPortalPage() {
             {/* SUB-TAB 2: CONSULTATION FEES & PRICING */}
             {settingsTab === 'fees' && (
               <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
-                <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
-                  Consultation Pricing & Slot Rules
-                </h3>
+                <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}> {t('doctor.portal.consultationPricingSlotRules')} </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '18px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>In-Person OPD Consultation Fee (₹)</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.inPersonOpdConsultationFee')}</label>
                     <input
                       type="number"
                       value={doctorSettings.inPersonFee}
@@ -2146,7 +2067,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Online HD Teleconsultation Fee (₹)</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.onlineHdTeleconsultationFee')}</label>
                     <input
                       type="number"
                       value={doctorSettings.teleconsultFee}
@@ -2157,22 +2078,22 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>OPD Consultation Slot Duration</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.opdConsultationSlotDuration')}</label>
                     <select
                       className="form-select"
                       value={doctorSettings.slotDuration}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, slotDuration: e.target.value })}
                       style={{ width: '100%', height: '42px', borderRadius: '10px' }}
                     >
-                      <option value="15 mins">15 Minutes (Fast-Track / Follow-up)</option>
-                      <option value="20 mins">20 Minutes (Standard Review)</option>
-                      <option value="30 mins">30 Minutes (Comprehensive Cardiac Evaluation)</option>
-                      <option value="45 mins">45 Minutes (Initial Super-Specialty Workup)</option>
+                      <option value="15 mins">{t('doctor.portal.k15MinutesFastTrackFollow')}</option>
+                      <option value="20 mins">{t('doctor.portal.k20MinutesStandardReview')}</option>
+                      <option value="30 mins">{t('doctor.portal.k30MinutesComprehensiveCardiacEvaluation')}</option>
+                      <option value="45 mins">{t('doctor.portal.k45MinutesInitialSuperSpecialty')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Maximum Daily OPD Patient Quota</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.maximumDailyOpdPatientQuota')}</label>
                     <input
                       type="number"
                       value={doctorSettings.maxDailyPatients}
@@ -2188,12 +2109,10 @@ export default function DoctorPortalPage() {
             {/* SUB-TAB 3: HOSPITAL EXTENSIONS & COMMUNICATIONS */}
             {settingsTab === 'contact' && (
               <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
-                <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
-                  Hospital Internal Communications & Extensions
-                </h3>
+                <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}> {t('doctor.portal.hospitalInternalCommunicationsExtensions')} </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Official Clinical Email</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.officialClinicalEmail')}</label>
                     <input
                       type="email"
                       value={doctorSettings.officialEmail}
@@ -2204,7 +2123,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Clinical Desk Phone (EPABX)</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.clinicalDeskPhoneEpabx')}</label>
                     <input
                       type="text"
                       value={doctorSettings.deskPhone}
@@ -2215,7 +2134,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Emergency On-Call Mobile (Physician Handset)</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.emergencyOnCallMobilePhysician')}</label>
                     <input
                       type="text"
                       value={doctorSettings.emergencyPhone}
@@ -2226,7 +2145,7 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>Hospital Emergency Pager ID</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.hospitalEmergencyPagerId')}</label>
                     <input
                       type="text"
                       defaultValue="PGR-KMCH-CARDIO-04"
@@ -2241,14 +2160,12 @@ export default function DoctorPortalPage() {
             {/* SUB-TAB 4: PRACTICE ALERTS & SECURITY */}
             {settingsTab === 'alerts' && (
               <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
-                <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
-                  Practice Notifications & Clinical Safety Alerts
-                </h3>
+                <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}> {t('doctor.portal.practiceNotificationsClinicalSafetyAlerts')} </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
                     <div>
-                      <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>SMS Notifications for Urgent OPD Bookings</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Receive immediate SMS alerts on doctor handset when high-priority slots are requested</div>
+                      <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.smsNotificationsForUrgentOpd')}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.receiveImmediateSmsAlertsOn')}</div>
                     </div>
                     <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <input
@@ -2258,15 +2175,15 @@ export default function DoctorPortalPage() {
                         style={{ width: '18px', height: '18px', accentColor: 'var(--color-primary)' }}
                       />
                       <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: doctorSettings.smsAlerts ? 'var(--color-primary)' : 'var(--text-muted)' }}>
-                        {doctorSettings.smsAlerts ? 'Enabled' : 'Disabled'}
+                        {doctorSettings.smsAlerts ? t('doctor.portal.enabled') : t('doctor.portal.disabled')}
                       </span>
                     </label>
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
                     <div>
-                      <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>WhatsApp Direct Teleconsultation Room Link</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Receive direct encrypted WebRTC room bridge link on WhatsApp 10 minutes prior to online appointments</div>
+                      <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.whatsappDirectTeleconsultationRoomLink')}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.receiveDirectEncryptedWebrtcRoom')}</div>
                     </div>
                     <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <input
@@ -2276,15 +2193,15 @@ export default function DoctorPortalPage() {
                         style={{ width: '18px', height: '18px', accentColor: 'var(--color-primary)' }}
                       />
                       <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: doctorSettings.whatsappLinks ? 'var(--color-primary)' : 'var(--text-muted)' }}>
-                        {doctorSettings.whatsappLinks ? 'Enabled' : 'Disabled'}
+                        {doctorSettings.whatsappLinks ? t('doctor.portal.enabled') : t('doctor.portal.disabled')}
                       </span>
                     </label>
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
                     <div>
-                      <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>Critical Diagnostic Lab Panic Value Escalations</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Immediate push notification when high-risk laboratory reports (Troponin-I, Serum K+) are validated</div>
+                      <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.criticalDiagnosticLabPanicValue')}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.immediatePushNotificationWhenHigh')}</div>
                     </div>
                     <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <input
@@ -2294,17 +2211,17 @@ export default function DoctorPortalPage() {
                         style={{ width: '18px', height: '18px', accentColor: 'var(--color-primary)' }}
                       />
                       <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: doctorSettings.emergencyTriageAlerts ? 'var(--color-primary)' : 'var(--text-muted)' }}>
-                        {doctorSettings.emergencyTriageAlerts ? 'Enabled' : 'Disabled'}
+                        {doctorSettings.emergencyTriageAlerts ? t('doctor.portal.enabled') : t('doctor.portal.disabled')}
                       </span>
                     </label>
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px', border: '1px solid var(--border)' }}>
                     <div>
-                      <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>108 Emergency Divert Casualty Broadcasts</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Mandatory statutory alerts for inbound Level 1 cardiac trauma triage (Hospital Policy: Always Active)</div>
+                      <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.k108EmergencyDivertCasualtyBroadcasts')}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.mandatoryStatutoryAlertsForInbound')}</div>
                     </div>
-                    <span className="badge badge-pill badge-primary">Active</span>
+                    <span className="badge badge-pill badge-primary">{t('doctor.portal.active')}</span>
                   </div>
                 </div>
               </div>
@@ -2318,7 +2235,7 @@ export default function DoctorPortalPage() {
                 style={{ minWidth: '200px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
               >
                 <Save size={16} />
-                <span>{savingSettings ? 'Saving Settings...' : 'Save Profile & Settings'}</span>
+                <span>{savingSettings ? t('doctor.portal.savingSettings') : t('doctor.portal.saveProfileSettings')}</span>
               </button>
             </div>
           </form>
@@ -2330,7 +2247,7 @@ export default function DoctorPortalPage() {
         <Modal
           isOpen={showLeaveModal}
           onClose={() => setShowLeaveModal(false)}
-          title="Request Out-of-Office Leave"
+          title={t('doctor.portal.requestOutOfOfficeLeave')}
           maxWidth="640px"
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -2347,20 +2264,14 @@ export default function DoctorPortalPage() {
               }}
             >
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Annual Leave Allowance</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.annualLeaveAllowance')}</span>
                 <div style={{ display: 'flex', gap: '12px', marginTop: '4px' }}>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                    Casual: <strong style={{ color: 'var(--color-primary)' }}>{leaveBalances.casual}</strong> Days
-                  </span>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                    Sick: <strong style={{ color: 'var(--color-primary)' }}>{leaveBalances.sick}</strong> Days
-                  </span>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                    CME: <strong style={{ color: 'var(--color-primary)' }}>{leaveBalances.cme}</strong> Days
-                  </span>
+                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('doctor.portal.casual')} <strong style={{ color: 'var(--color-primary)' }}>{leaveBalances.casual}</strong> {t('doctor.portal.days')} </span>
+                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('doctor.portal.sick')} <strong style={{ color: 'var(--color-primary)' }}>{leaveBalances.sick}</strong> {t('doctor.portal.days')} </span>
+                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('doctor.portal.cme')} <strong style={{ color: 'var(--color-primary)' }}>{leaveBalances.cme}</strong> {t('doctor.portal.days')} </span>
                 </div>
               </div>
-              <span className="badge badge-pill badge-primary">KMCH Medical Staff</span>
+              <span className="badge badge-pill badge-primary">{t('doctor.portal.kmchMedicalStaff')}</span>
             </div>
 
             <form
@@ -2368,9 +2279,7 @@ export default function DoctorPortalPage() {
               style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
             >
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>
-                  Leave Type
-                </label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.leaveType')} </label>
                 <select
                   value={leaveType}
                   onChange={(e) => setLeaveType(e.target.value)}
@@ -2378,19 +2287,17 @@ export default function DoctorPortalPage() {
                   style={{ width: '100%', height: '42px', borderRadius: '10px' }}
                   required
                 >
-                  <option value="Casual / Personal Leave">Casual / Personal Leave (Remaining: {leaveBalances.casual} days)</option>
-                  <option value="Sick / Medical Leave">Sick / Medical Leave (Remaining: {leaveBalances.sick} days)</option>
-                  <option value="CME Conference Leave">CME & Academic Conference Leave (Remaining: {leaveBalances.cme} days)</option>
-                  <option value="Academic & Clinical Training">Academic & Clinical Training Duty</option>
-                  <option value="Emergency Personal Leave">Emergency Personal Leave</option>
+                  <option value="Casual / Personal Leave">{t('doctor.portal.casualPersonalLeaveRemaining')} {leaveBalances.casual} {t('doctor.portal.days2')}</option>
+                  <option value="Sick / Medical Leave">{t('doctor.portal.sickMedicalLeaveRemaining')} {leaveBalances.sick} {t('doctor.portal.days2')}</option>
+                  <option value="CME Conference Leave">{t('doctor.portal.cmeAcademicConferenceLeaveRemaining')} {leaveBalances.cme} {t('doctor.portal.days2')}</option>
+                  <option value="Academic & Clinical Training">{t('doctor.portal.academicClinicalTrainingDuty')}</option>
+                  <option value="Emergency Personal Leave">{t('doctor.portal.emergencyPersonalLeave')}</option>
                 </select>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>
-                    Start Date
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.startDate')} </label>
                   <input
                     type="date"
                     value={leaveStartDate}
@@ -2407,9 +2314,7 @@ export default function DoctorPortalPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>
-                    End Date
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.endDate')} </label>
                   <input
                     type="date"
                     value={leaveEndDate}
@@ -2430,15 +2335,11 @@ export default function DoctorPortalPage() {
               {/* Calculated duration preview badge */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
                 <Clock size={15} style={{ color: 'var(--color-primary)' }} />
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                  Calculated Duration: {calculateLeaveDays(leaveStartDate, leaveEndDate)} Days
-                </span>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('doctor.portal.calculatedDuration')} {calculateLeaveDays(leaveStartDate, leaveEndDate)} {t('doctor.portal.days')} </span>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>
-                  Covering / Relieving Physician (OPD Handover)
-                </label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.coveringRelievingPhysicianOpdHandover')} </label>
                 <select
                   value={coveringDoctor}
                   onChange={(e) => setCoveringDoctor(e.target.value)}
@@ -2452,14 +2353,12 @@ export default function DoctorPortalPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>
-                  Reason & Clinical Justification
-                </label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.reasonClinicalJustification')} </label>
                 <textarea
                   rows="3"
                   value={leaveReason}
                   onChange={(e) => setLeaveReason(e.target.value)}
-                  placeholder="State reason for absence or conference participation..."
+                  placeholder={t('doctor.portal.stateReasonForAbsenceOr')}
                   style={{
                     width: '100%',
                     padding: '10px 12px',
@@ -2473,9 +2372,7 @@ export default function DoctorPortalPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>
-                  Emergency Contact During Leave
-                </label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.emergencyContactDuringLeave')} </label>
                 <input
                   type="text"
                   value={emergencyLeaveContact}
@@ -2493,16 +2390,12 @@ export default function DoctorPortalPage() {
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
-                <Button type="button" variant="outline" onClick={() => setShowLeaveModal(false)}>
-                  Cancel
-                </Button>
+                <Button type="button" variant="outline" onClick={() => setShowLeaveModal(false)}> {t('doctor.portal.cancel')} </Button>
                 <Button
                   type="button"
                   variant="primary"
                   onClick={handleRequestLeave}
-                >
-                  Submit Leave Request
-                </Button>
+                > {t('doctor.portal.submitLeaveRequest')} </Button>
               </div>
             </form>
           </div>
@@ -2556,8 +2449,7 @@ export default function DoctorPortalPage() {
                     </h3>
                     <span className="badge badge-pill badge-primary">OPD Token #04</span>
                   </div>
-                  <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                    42 Yrs &bull; Female &bull; UHID: KMCH-UHID-884920 &bull; {activeDeskPatient.time} &bull; {activeDeskPatient.mode}
+                  <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.portal.k42YrsFemaleUhidKmch')} {activeDeskPatient.time} &bull; {activeDeskPatient.mode}
                   </p>
                 </div>
               </div>
@@ -2583,11 +2475,11 @@ export default function DoctorPortalPage() {
               }}
             >
               <div>
-                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Blood Pressure</span>
+                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.bloodPressure')}</span>
                 <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>122/80 mmHg</div>
               </div>
               <div>
-                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Heart Rate</span>
+                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.heartRate')}</span>
                 <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-primary)', marginTop: '2px' }}>72 bpm</div>
               </div>
               <div>
@@ -2595,11 +2487,11 @@ export default function DoctorPortalPage() {
                 <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--status-success-solid)', marginTop: '2px' }}>99%</div>
               </div>
               <div>
-                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Temp</span>
+                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.temp')}</span>
                 <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>98.4 °F</div>
               </div>
               <div>
-                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Weight / BMI</span>
+                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.weightBmi')}</span>
                 <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>64 kg (24.2)</div>
               </div>
             </div>
@@ -2607,9 +2499,7 @@ export default function DoctorPortalPage() {
             {/* Clinical Evaluation Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>
-                  Chief Complaints & Clinical Presentation
-                </label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.chiefComplaintsClinicalPresentation')} </label>
                 <textarea
                   rows="3"
                   defaultValue="Patient presents for follow-up review. Reports mild exertional dyspnea on ascending 2 flights of stairs. Zero chest pain at rest. Regular compliance with morning cardiac medications."
@@ -2618,18 +2508,14 @@ export default function DoctorPortalPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>
-                  Provisional Diagnosis (ICD-10)
-                </label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.provisionalDiagnosisIcd10')} </label>
                 <input
                   type="text"
                   defaultValue="I25.10 - Atherosclerotic heart disease of native coronary artery & Essential Hypertension"
                   style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.8125rem', fontWeight: '600' }}
                 />
                 <div style={{ marginTop: '8px' }}>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>
-                    Physical Examination Findings
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}> {t('doctor.portal.physicalExaminationFindings')} </label>
                   <input
                     type="text"
                     defaultValue="S1 S2 heard normal. Chest clear bilaterally. No peripheral ankle edema."
@@ -2644,9 +2530,9 @@ export default function DoctorPortalPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Stethoscope size={16} style={{ color: 'var(--color-primary)' }} />
-                  <span style={{ fontSize: '0.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>Prescribed Medications (Rx Pad)</span>
+                  <span style={{ fontSize: '0.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>{t('doctor.portal.prescribedMedicationsRxPad')}</span>
                 </div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Issued under Dr. M. Revathi (TNMC/2018/09283)</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.issuedUnderDrMRevathi')}</span>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -2699,14 +2585,10 @@ export default function DoctorPortalPage() {
                   );
                 }}
                 icon={Download}
-              >
-                Download Prescription PDF
-              </Button>
+              > {t('doctor.portal.downloadPrescriptionPdf')} </Button>
 
               <div style={{ display: 'flex', gap: '10px' }}>
-                <Button type="button" variant="tertiary" onClick={() => setActiveDeskPatient(null)}>
-                  Close Desk
-                </Button>
+                <Button type="button" variant="tertiary" onClick={() => setActiveDeskPatient(null)}> {t('doctor.portal.closeDesk')} </Button>
                 <Button
                   type="button"
                   variant="primary"
@@ -2744,9 +2626,7 @@ export default function DoctorPortalPage() {
                       text: `Consultation completed for ${activeDeskPatient.patient}. Medical prescription issued and certified PDF downloaded.`
                     });
                   }}
-                >
-                  Complete Visit & Issue Rx
-                </Button>
+                > {t('doctor.portal.completeVisitIssueRx')} </Button>
               </div>
             </div>
           </div>
@@ -2758,7 +2638,7 @@ export default function DoctorPortalPage() {
         <Modal
           isOpen={showCreateRefModal}
           onClose={() => setShowCreateRefModal(false)}
-          title="Dispatch Inter-Hospital Referral"
+          title={t('doctor.portal.dispatchInterHospitalReferral')}
         >
           <form
             onSubmit={(e) => {
@@ -2782,7 +2662,7 @@ export default function DoctorPortalPage() {
             style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
           >
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>Patient Name</label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.patientName')}</label>
               <Input
                 type="text"
                 placeholder="e.g. Anitha K"
@@ -2792,7 +2672,7 @@ export default function DoctorPortalPage() {
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>Destination Hospital</label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.destinationHospital')}</label>
               <select
                 className="form-select"
                 value={refDestination}
@@ -2807,11 +2687,11 @@ export default function DoctorPortalPage() {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>Target Specialty</label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.targetSpecialty')}</label>
                 <Input type="text" value={refSpecialty} onChange={(e) => setRefSpecialty(e.target.value)} required />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>Priority</label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.priority')}</label>
                 <select
                   className="form-select"
                   value={refPriority}
@@ -2824,7 +2704,7 @@ export default function DoctorPortalPage() {
                 </select>
               </div>
             </div>
-            <Button type="submit" variant="primary">Dispatch Referral Handover</Button>
+            <Button type="submit" variant="primary">{t('doctor.portal.dispatchReferralHandover')}</Button>
           </form>
         </Modal>
       )}
@@ -2834,7 +2714,7 @@ export default function DoctorPortalPage() {
         <Modal
           isOpen={showAddRxModal}
           onClose={() => setShowAddRxModal(false)}
-          title="Write Digital e-Prescription"
+          title={t('doctor.portal.writeDigitalEPrescription')}
         >
           <form
             onSubmit={(e) => {
@@ -2861,7 +2741,7 @@ export default function DoctorPortalPage() {
             style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
           >
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>Patient Name</label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.patientName')}</label>
               <Input
                 type="text"
                 placeholder="e.g. Suresh V"
@@ -2871,26 +2751,26 @@ export default function DoctorPortalPage() {
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>Clinical Diagnosis</label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.clinicalDiagnosis')}</label>
               <Input
                 type="text"
-                placeholder="e.g. Acute Coronary Syndrome"
+                placeholder={t('doctor.portal.eGAcuteCoronarySyndrome')}
                 value={newRxDiagnosis}
                 onChange={(e) => setNewRxDiagnosis(e.target.value)}
                 required
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>Primary Medication</label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.primaryMedication')}</label>
               <Input
                 type="text"
-                placeholder="e.g. Tab Atorvastatin 20mg"
+                placeholder={t('doctor.portal.eGTabAtorvastatin20mg')}
                 value={newRxDrug}
                 onChange={(e) => setNewRxDrug(e.target.value)}
                 required
               />
             </div>
-            <Button type="submit" variant="primary">Sign & Transmit e-Prescription</Button>
+            <Button type="submit" variant="primary">{t('doctor.portal.signTransmitEPrescription')}</Button>
           </form>
         </Modal>
       )}
@@ -2900,25 +2780,25 @@ export default function DoctorPortalPage() {
         <Modal
           isOpen={showUploadDocModal}
           onClose={() => setShowUploadDocModal(false)}
-          title="Upload Medical Credential Document"
+          title={t('doctor.portal.uploadMedicalCredentialDocument')}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>Document Category</label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.documentCategory')}</label>
               <select
                 className="form-select"
                 value={docUploadType}
                 onChange={(e) => setDocUploadType(e.target.value)}
                 style={{ width: '100%', height: '40px', borderRadius: '10px' }}
               >
-                <option value="registration_certificate">State Medical Council Registration Certificate</option>
-                <option value="degree_certificate">MBBS Degree Certificate</option>
-                <option value="specialization_certificate">Postgraduate Super-Specialty Degree</option>
-                <option value="hospital_privilege">Hospital Privilege / Clinical Fellowship</option>
+                <option value="registration_certificate">{t('doctor.portal.stateMedicalCouncilRegistrationCertificate')}</option>
+                <option value="degree_certificate">{t('doctor.portal.mbbsDegreeCertificate')}</option>
+                <option value="specialization_certificate">{t('doctor.portal.postgraduateSuperSpecialtyDegree')}</option>
+                <option value="hospital_privilege">{t('doctor.portal.hospitalPrivilegeClinicalFellowship')}</option>
               </select>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>Select PDF or Scanned Certificate</label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.selectPdfOrScannedCertificate')}</label>
               <input type="file" accept=".pdf,.png,.jpg" style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '10px' }} />
             </div>
             <Button
@@ -2926,11 +2806,9 @@ export default function DoctorPortalPage() {
               variant="primary"
               onClick={() => {
                 setShowUploadDocModal(false);
-                setMsg({ type: 'success', text: 'Document uploaded for hospital credential verification.' });
+                setMsg({ type: 'success', text: t('doctor.portal.documentUploadedForHospitalCredential') });
               }}
-            >
-              Upload Certificate
-            </Button>
+            > {t('doctor.portal.uploadCertificate')} </Button>
           </div>
         </Modal>
       )}

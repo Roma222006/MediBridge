@@ -13,8 +13,10 @@ import {
   CheckCircle,
   Clock
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function ReportsAnalyticsView({ onToast }) {
+  const { t } = useTranslation();
   const [reportType, setReportType] = useState('appointments');
   const [dateRange, setDateRange] = useState('This Month');
   const [deptFilter, setDeptFilter] = useState('All');
@@ -79,12 +81,8 @@ export default function ReportsAnalyticsView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Operational Reports & Institutional Analytics
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Real-world performance metrics, bed utilization records, outpatient footfall trends, and SLA audits.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.reportsAnalytics.operationalReportsInstitutionalAnalytics')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.reportsAnalytics.realWorldPerformanceMetricsBed')} </p>
         </div>
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
@@ -103,8 +101,7 @@ export default function ReportsAnalyticsView({ onToast }) {
               cursor: 'pointer'
             }}
           >
-            <Printer size={14} /> Print Summary
-          </button>
+            <Printer size={14} /> {t('admin.reportsAnalytics.printSummary')} </button>
           <button
             type="button"
             onClick={handleExportCSV}
@@ -123,18 +120,17 @@ export default function ReportsAnalyticsView({ onToast }) {
               boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
             }}
           >
-            <Download size={14} /> Export CSV
-          </button>
+            <Download size={14} /> {t('admin.reportsAnalytics.exportCsv')} </button>
         </div>
       </div>
 
       {/* Report Categories Tabs */}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         {[
-          { key: 'appointments', label: 'Outpatient Appointments & Telemedicine' },
-          { key: 'beds', label: 'Bed Capacity & ICU Reserve' },
-          { key: 'doctors', label: 'Doctor Availability & Verification SLA' },
-          { key: 'referrals', label: 'Rural Referral & 108 Emergency SLA' }
+          { key: 'appointments', label: t('admin.reportsAnalytics.outpatientAppointmentsTelemedicine') },
+          { key: 'beds', label: t('admin.reportsAnalytics.bedCapacityIcuReserve') },
+          { key: 'doctors', label: t('admin.reportsAnalytics.doctorAvailabilityVerificationSla') },
+          { key: 'referrals', label: t('admin.reportsAnalytics.ruralReferral108EmergencySla') }
         ].map((tab) => (
           <button
             key={tab.key}
@@ -173,10 +169,10 @@ export default function ReportsAnalyticsView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="Today">Today (24 Nov 2026)</option>
-          <option value="This Week">This Week</option>
-          <option value="This Month">This Month (November 2026)</option>
-          <option value="Last Quarter">Last Quarter (Q3 2026)</option>
+          <option value="Today">{t('admin.reportsAnalytics.today24Nov2026')}</option>
+          <option value="This Week">{t('admin.reportsAnalytics.thisWeek')}</option>
+          <option value="This Month">{t('admin.reportsAnalytics.thisMonthNovember2026')}</option>
+          <option value="Last Quarter">{t('admin.reportsAnalytics.lastQuarterQ32026')}</option>
         </select>
 
         <select
@@ -194,11 +190,11 @@ export default function ReportsAnalyticsView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Clinical Departments ▾</option>
-          <option value="Cardiology">Cardiology</option>
-          <option value="Neurology">Neurology</option>
-          <option value="Orthopedics">Orthopedics</option>
-          <option value="General Medicine">General Medicine</option>
+          <option value="All">{t('admin.reportsAnalytics.allClinicalDepartments')}</option>
+          <option value="Cardiology">{t('admin.reportsAnalytics.cardiology')}</option>
+          <option value="Neurology">{t('admin.reportsAnalytics.neurology')}</option>
+          <option value="Orthopedics">{t('admin.reportsAnalytics.orthopedics')}</option>
+          <option value="General Medicine">{t('admin.reportsAnalytics.generalMedicine')}</option>
         </select>
       </div>
 
@@ -262,11 +258,8 @@ export default function ReportsAnalyticsView({ onToast }) {
         }}
       >
         <div>
-          <strong>Institutional Record Seal:</strong> Reports computed from verified database transactions in compliance with Tamil Nadu Clinical Establishments Act and CERT-In health cybersecurity standards.
-        </div>
-        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>
-          Generated: 24-Nov-2026, 08:30 AM IST
-        </div>
+          <strong>{t('admin.reportsAnalytics.institutionalRecordSeal')}</strong> {t('admin.reportsAnalytics.reportsComputedFromVerifiedDatabase')} </div>
+        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.reportsAnalytics.generated24Nov202608')} </div>
       </div>
     </div>
   );

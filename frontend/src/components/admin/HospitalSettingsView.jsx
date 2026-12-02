@@ -14,8 +14,10 @@ import {
   Building2,
   HeartPulse
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function HospitalSettingsView({ onToast }) {
+  const { t } = useTranslation();
   const [settings, setSettings] = useState(() => {
     const saved = localStorage.getItem('medibridge_hospital_tenant_settings');
     if (saved) {
@@ -51,7 +53,7 @@ export default function HospitalSettingsView({ onToast }) {
       if (onToast) {
         onToast({
           type: 'success',
-          text: 'Hospital administrative policies and operational settings saved successfully.'
+          text: t('admin.hospitalSettings.hospitalAdministrativePoliciesAndOperational')
         });
       }
     }, 350);
@@ -62,12 +64,8 @@ export default function HospitalSettingsView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Hospital Operating Policies & Governance Settings
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Configure clinic timings, patient booking rules, 108 emergency safeguards, and SMS notification preferences.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.hospitalSettings.hospitalOperatingPoliciesGovernanceSettings')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.configureClinicTimingsPatientBooking')} </p>
         </div>
         <button
           type="button"
@@ -88,7 +86,7 @@ export default function HospitalSettingsView({ onToast }) {
             boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
           }}
         >
-          <Save size={16} /> {isSaving ? 'Saving...' : 'Save Settings'}
+          <Save size={16} /> {isSaving ? t('admin.hospitalSettings.saving') : t('admin.hospitalSettings.saveSettings')}
         </button>
       </div>
 
@@ -107,31 +105,23 @@ export default function HospitalSettingsView({ onToast }) {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
             <Building2 size={20} style={{ color: 'var(--color-primary)' }} />
-            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-              Hospital Hours & Direct Contacts
-            </h3>
+            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.hospitalSettings.hospitalHoursDirectContacts')} </h3>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}>
-                Outpatient Clinic (OPD) Working Hours
-              </label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.outpatientClinicOpdWorkingHours')} </label>
               <input
                 type="text"
                 value={settings.opdHours}
                 onChange={(e) => setSettings({ ...settings, opdHours: e.target.value })}
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
               />
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
-                Hours during which doctor consultation slots are available to patients.
-              </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.hoursDuringWhichDoctorConsultation')} </span>
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}>
-                Main Reception Phone Number
-              </label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.mainReceptionPhoneNumber')} </label>
               <input
                 type="text"
                 value={settings.receptionPhone}
@@ -141,18 +131,14 @@ export default function HospitalSettingsView({ onToast }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#B83245', display: 'block', marginBottom: '4px' }}>
-                Emergency 108 Direct Hotline
-              </label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#B83245', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.emergency108DirectHotline')} </label>
               <input
                 type="text"
                 value={settings.emergencyHotline}
                 onChange={(e) => setSettings({ ...settings, emergencyHotline: e.target.value })}
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid #FCA5A5', backgroundColor: '#FEF2F2', fontSize: '0.875rem', color: '#B83245', fontWeight: '700' }}
               />
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
-                Connected directly to 108 ambulance dispatch and emergency triage.
-              </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.connectedDirectlyTo108Ambulance')} </span>
             </div>
           </div>
         </div>
@@ -170,52 +156,40 @@ export default function HospitalSettingsView({ onToast }) {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
             <Calendar size={20} style={{ color: 'var(--color-primary)' }} />
-            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-              Outpatient Booking & Cancellation Rules
-            </h3>
+            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.hospitalSettings.outpatientBookingCancellationRules')} </h3>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}>
-                Time Allocated per Patient Consultation
-              </label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.timeAllocatedPerPatientConsultation')} </label>
               <select
                 value={settings.slotDuration}
                 onChange={(e) => setSettings({ ...settings, slotDuration: Number(e.target.value) })}
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
               >
-                <option value={15}>15 Minutes per patient (General checkup)</option>
-                <option value={20}>20 Minutes per patient (Recommended for Specialists)</option>
-                <option value={30}>30 Minutes per patient (Comprehensive Review)</option>
+                <option value={15}>{t('admin.hospitalSettings.k15MinutesPerPatientGeneral')}</option>
+                <option value={20}>{t('admin.hospitalSettings.k20MinutesPerPatientRecommended')}</option>
+                <option value={30}>{t('admin.hospitalSettings.k30MinutesPerPatientComprehensive')}</option>
               </select>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
-                Ensures adequate doctor time for patient history examination and prescription.
-              </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.ensuresAdequateDoctorTimeFor')} </span>
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}>
-                Free Patient Cancellation Window
-              </label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.freePatientCancellationWindow')} </label>
               <select
                 value={settings.cancellationWindow}
                 onChange={(e) => setSettings({ ...settings, cancellationWindow: Number(e.target.value) })}
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
               >
-                <option value={1}>Up to 1 hour before scheduled appointment</option>
-                <option value={2}>Up to 2 hours before scheduled appointment (Standard)</option>
-                <option value={4}>Up to 4 hours before scheduled appointment</option>
+                <option value={1}>{t('admin.hospitalSettings.upTo1HourBefore')}</option>
+                <option value={2}>{t('admin.hospitalSettings.upTo2HoursBefore')}</option>
+                <option value={4}>{t('admin.hospitalSettings.upTo4HoursBefore')}</option>
               </select>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
-                Allows slots to be safely reassigned to waiting patients when someone cancels.
-              </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.allowsSlotsToBeSafely')} </span>
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}>
-                Maximum Patient Tokens per Doctor Shift
-              </label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.maximumPatientTokensPerDoctor')} </label>
               <input
                 type="number"
                 min="10"
@@ -224,19 +198,13 @@ export default function HospitalSettingsView({ onToast }) {
                 onChange={(e) => setSettings({ ...settings, maxDoctorTokens: Number(e.target.value) })}
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
               />
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
-                Limits patient count per session to prevent doctor burnout and long waiting times.
-              </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.limitsPatientCountPerSession')} </span>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)' }}>
               <div>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}>
-                  Enable Telemedicine Video Consultations
-                </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Allows patients to book secure remote video follow-ups.
-                </span>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}> {t('admin.hospitalSettings.enableTelemedicineVideoConsultations')} </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.allowsPatientsToBookSecure')} </span>
               </div>
               <input
                 type="checkbox"
@@ -261,38 +229,28 @@ export default function HospitalSettingsView({ onToast }) {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
             <HeartPulse size={20} style={{ color: '#B83245' }} />
-            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-              Emergency 108 & ICU Safety Buffers
-            </h3>
+            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.hospitalSettings.emergency108IcuSafetyBuffers')} </h3>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}>
-                Reserved Critical Care (ICU) Beds
-              </label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.reservedCriticalCareIcuBeds')} </label>
               <select
                 value={settings.icuSafetyReserve}
                 onChange={(e) => setSettings({ ...settings, icuSafetyReserve: Number(e.target.value) })}
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
               >
-                <option value={2}>2 Beds (Alert when only 2 remain)</option>
-                <option value={3}>3 Beds (Standard Emergency ICU Hold)</option>
-                <option value={5}>5 Beds (High Trauma Readiness)</option>
+                <option value={2}>{t('admin.hospitalSettings.k2BedsAlertWhenOnly')}</option>
+                <option value={3}>{t('admin.hospitalSettings.k3BedsStandardEmergencyIcu')}</option>
+                <option value={5}>{t('admin.hospitalSettings.k5BedsHighTraumaReadiness')}</option>
               </select>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
-                These beds are never allocated to elective admissions and remain held for acute emergencies.
-              </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.theseBedsAreNeverAllocated')} </span>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)' }}>
               <div>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}>
-                  Auto-Alert 108 Ambulance Dispatch Network
-                </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Automatically informs 108 controllers if ICU availability dips below the safe reserve.
-                </span>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}> {t('admin.hospitalSettings.autoAlert108AmbulanceDispatch')} </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.automaticallyInforms108ControllersIf')} </span>
               </div>
               <input
                 type="checkbox"
@@ -317,20 +275,14 @@ export default function HospitalSettingsView({ onToast }) {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
             <MessageSquare size={20} style={{ color: 'var(--color-primary)' }} />
-            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-              Patient SMS & WhatsApp Alerts
-            </h3>
+            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.hospitalSettings.patientSmsWhatsappAlerts')} </h3>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)' }}>
               <div>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}>
-                  Instant SMS Booking Confirmation
-                </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Sends SMS with token number, doctor name, and clinic room.
-                </span>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}> {t('admin.hospitalSettings.instantSmsBookingConfirmation')} </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.sendsSmsWithTokenNumber')} </span>
               </div>
               <input
                 type="checkbox"
@@ -342,12 +294,8 @@ export default function HospitalSettingsView({ onToast }) {
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)' }}>
               <div>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}>
-                  WhatsApp Reminder (1 Hour Prior)
-                </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Reminds the patient 60 minutes before appointment.
-                </span>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}> {t('admin.hospitalSettings.whatsappReminder1HourPrior')} </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.remindsThePatient60Minutes')} </span>
               </div>
               <input
                 type="checkbox"
@@ -359,12 +307,8 @@ export default function HospitalSettingsView({ onToast }) {
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)' }}>
               <div>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}>
-                  Doctor Delay & Replacement Alerts
-                </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Immediately notifies patient if their doctor is in emergency surgery.
-                </span>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}> {t('admin.hospitalSettings.doctorDelayReplacementAlerts')} </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.immediatelyNotifiesPatientIfTheir')} </span>
               </div>
               <input
                 type="checkbox"
@@ -390,46 +334,26 @@ export default function HospitalSettingsView({ onToast }) {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
             <ShieldCheck size={20} style={{ color: '#15803D' }} />
-            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-              Hospital Accreditation & Government Quality Certifications
-            </h3>
+            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.hospitalSettings.hospitalAccreditationGovernmentQualityCertifications')} </h3>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
             <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}>
-                NABH 5th Edition Full Accreditation
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                National Accreditation Board for Hospitals & Healthcare Providers. Valid through December 2028.
-              </div>
-              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}>
-                ✓ Certified Active
-              </span>
+              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.nabh5thEditionFullAccreditation')} </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.nationalAccreditationBoardForHospitals')} </div>
+              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.certifiedActive')} </span>
             </div>
 
             <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}>
-                Tamil Nadu CMCHIS Empanelled
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Chief Minister's Comprehensive Health Insurance Scheme providing cashless treatment.
-              </div>
-              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}>
-                ✓ Empanelled Provider
-              </span>
+              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.tamilNaduCmchisEmpanelled')} </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.chiefMinisterSComprehensiveHealth')} </div>
+              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.empanelledProvider')} </span>
             </div>
 
             <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}>
-                Ayushman Bharat (PM-JAY) ABDM
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                National Health Authority Ayushman Bharat Digital Mission compliant.
-              </div>
-              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}>
-                ✓ Online & Synced
-              </span>
+              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.ayushmanBharatPmJayAbdm')} </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.nationalHealthAuthorityAyushmanBharat')} </div>
+              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.onlineSynced')} </span>
             </div>
           </div>
         </div>

@@ -1,6 +1,19 @@
 import axios from 'axios';
+import i18n from '../i18n/config';
 
 const API_BASE = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' && window.location.origin ? `${window.location.origin}/api/v1` : 'http://localhost:5000/api/v1');
+
+export function getApiErrorMessage(err, fallbackKey = 'errors.INTERNAL_SERVER_ERROR') {
+  const code = err?.response?.data?.error?.code;
+  const serverMsg = err?.response?.data?.error?.message;
+  if (code && i18n.exists(`errors.${code}`)) {
+    return i18n.t(`errors.${code}`);
+  }
+  if (!err?.response) {
+    return i18n.t('errors.NETWORK_ERROR');
+  }
+  return serverMsg || i18n.t(fallbackKey);
+}
 
 export const api = axios.create({
   baseURL: API_BASE,
@@ -94,3 +107,41 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+const dynamicTranslationCache = new Map();
+
+/**
+ * Translate dynamic hospital/scheme description text via optional backend Bhashini proxy.
+ * Automatically falls back to the original text if disabled, offline, or target is 'en'.
+ */
+export async function translateDynamicText(
+  text,
+  targetLanguage = i18n.resolvedLanguage || i18n.language || 'en',
+  context = 'general'
+) {
+  if (!text || typeof text !== 'string') return '';
+  const target = String(targetLanguage || 'en').trim().toLowerCase().split('-')[0];
+  if (!target || target === 'en') return text;
+
+  const cacheKey = `${target}|${text.trim()}`;
+  if (dynamicTranslationCache.has(cacheKey)) {
+    return dynamicTranslationCache.get(cacheKey);
+  }
+
+  try {
+    const res = await api.post('/translate', {
+      text,
+      sourceLanguage: 'en',
+      targetLanguage: target,
+      context
+    });
+    const translated = res?.data?.data?.translatedText;
+    if (typeof translated === 'string' && translated.trim()) {
+      dynamicTranslationCache.set(cacheKey, translated);
+      return translated;
+    }
+  } catch {
+    // Graceful English fallback
+  }
+  return text;
+}

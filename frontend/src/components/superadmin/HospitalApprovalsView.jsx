@@ -17,8 +17,10 @@ import {
   Send,
   Info
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function HospitalApprovalsView({ onToast }) {
+  const { t } = useTranslation();
   const [applications, setApplications] = useState([]);
   const [counts, setCounts] = useState({
     total: 0,
@@ -63,7 +65,7 @@ export default function HospitalApprovalsView({ onToast }) {
       }
     } catch (err) {
       console.error('[Approvals] Error loading applications:', err);
-      if (onToast) onToast('Failed to load hospital applications.');
+      if (onToast) onToast(t('superAdmin.hospitalApprovals.failedToLoadHospitalApplications'));
     } finally {
       setLoading(false);
     }
@@ -90,11 +92,11 @@ export default function HospitalApprovalsView({ onToast }) {
   const handleSubmitDecision = async (e) => {
     e.preventDefault();
     if (decisionType === 'REJECT' && !decisionReason.trim()) {
-      if (onToast) onToast('A specific reason is required to reject an institutional application.');
+      if (onToast) onToast(t('superAdmin.hospitalApprovals.aSpecificReasonIsRequired'));
       return;
     }
     if (decisionType === 'REQUEST_INFO' && !decisionComments.trim()) {
-      if (onToast) onToast('Please specify what documents or clarifications are needed.');
+      if (onToast) onToast(t('superAdmin.hospitalApprovals.pleaseSpecifyWhatDocumentsOr'));
       return;
     }
 
@@ -132,12 +134,8 @@ export default function HospitalApprovalsView({ onToast }) {
               fontWeight: '800',
               color: 'var(--color-heading, #702B59)'
             }}
-          >
-            Hospital Approvals & Empanelment
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}>
-            Statutory regulatory review, document verification, and accreditation approval workflow.
-          </p>
+          > {t('superAdmin.hospitalApprovals.hospitalApprovalsEmpanelment')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.hospitalApprovals.statutoryRegulatoryReviewDocumentVerification')} </p>
         </div>
 
         <button
@@ -158,7 +156,7 @@ export default function HospitalApprovalsView({ onToast }) {
           }}
         >
           <RefreshCw size={14} className={loading ? 'spin' : ''} />
-          <span>Refresh Queue</span>
+          <span>{t('superAdmin.hospitalApprovals.refreshQueue')}</span>
         </button>
       </div>
 
@@ -182,7 +180,7 @@ export default function HospitalApprovalsView({ onToast }) {
             cursor: 'pointer'
           }}
         >
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', fontWeight: '700' }}>TOTAL APPLICATIONS</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', fontWeight: '700' }}>{t('superAdmin.hospitalApprovals.totalApplications')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', marginTop: '4px' }}>
             {counts.total}
           </div>
@@ -200,7 +198,7 @@ export default function HospitalApprovalsView({ onToast }) {
             cursor: 'pointer'
           }}
         >
-          <div style={{ fontSize: '0.75rem', color: '#B77A32', fontWeight: '700' }}>PENDING REVIEW</div>
+          <div style={{ fontSize: '0.75rem', color: '#B77A32', fontWeight: '700' }}>{t('superAdmin.hospitalApprovals.pendingReview')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#B77A32', marginTop: '4px' }}>
             {counts.pending}
           </div>
@@ -218,7 +216,7 @@ export default function HospitalApprovalsView({ onToast }) {
             cursor: 'pointer'
           }}
         >
-          <div style={{ fontSize: '0.75rem', color: '#1E40AF', fontWeight: '700' }}>UNDER VERIFICATION</div>
+          <div style={{ fontSize: '0.75rem', color: '#1E40AF', fontWeight: '700' }}>{t('superAdmin.hospitalApprovals.underVerification')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#1E40AF', marginTop: '4px' }}>
             {counts.underReview}
           </div>
@@ -236,7 +234,7 @@ export default function HospitalApprovalsView({ onToast }) {
             cursor: 'pointer'
           }}
         >
-          <div style={{ fontSize: '0.75rem', color: '#92400E', fontWeight: '700' }}>INFO REQUIRED</div>
+          <div style={{ fontSize: '0.75rem', color: '#92400E', fontWeight: '700' }}>{t('superAdmin.hospitalApprovals.infoRequired')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#92400E', marginTop: '4px' }}>
             {counts.infoRequired}
           </div>
@@ -254,7 +252,7 @@ export default function HospitalApprovalsView({ onToast }) {
             cursor: 'pointer'
           }}
         >
-          <div style={{ fontSize: '0.75rem', color: '#15803D', fontWeight: '700' }}>APPROVED</div>
+          <div style={{ fontSize: '0.75rem', color: '#15803D', fontWeight: '700' }}>{t('superAdmin.hospitalApprovals.approved')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#15803D', marginTop: '4px' }}>
             {counts.approved}
           </div>
@@ -272,7 +270,7 @@ export default function HospitalApprovalsView({ onToast }) {
             cursor: 'pointer'
           }}
         >
-          <div style={{ fontSize: '0.75rem', color: '#B83245', fontWeight: '700' }}>REJECTED</div>
+          <div style={{ fontSize: '0.75rem', color: '#B83245', fontWeight: '700' }}>{t('superAdmin.hospitalApprovals.rejected')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#B83245', marginTop: '4px' }}>
             {counts.rejected}
           </div>
@@ -293,28 +291,24 @@ export default function HospitalApprovalsView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8125rem' }}>
             <thead>
               <tr style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border, #E8E3E5)' }}>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>APPLICATION ID</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>HOSPITAL NAME</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>REGISTRATION #</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>LOCATION</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>SUBMISSION DATE</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>DOCUMENTS</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>STATUS</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)', textAlign: 'right' }}>ACTION</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalApprovals.applicationId')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalApprovals.hospitalName')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalApprovals.registration')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalApprovals.location')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalApprovals.submissionDate')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalApprovals.documents')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalApprovals.status')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)', textAlign: 'right' }}>{t('superAdmin.hospitalApprovals.action')}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}>
-                    Loading pending applications...
-                  </td>
+                  <td colSpan={8} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.hospitalApprovals.loadingPendingApplications')} </td>
                 </tr>
               ) : applications.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}>
-                    No applications found matching the selected status.
-                  </td>
+                  <td colSpan={8} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.hospitalApprovals.noApplicationsFoundMatchingThe')} </td>
                 </tr>
               ) : (
                 applications.map((app) => (
@@ -327,8 +321,7 @@ export default function HospitalApprovalsView({ onToast }) {
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FAF6F7')}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                   >
-                    <td style={{ padding: '14px 16px', fontWeight: '700', color: 'var(--color-heading, #702B59)' }}>
-                      APP-{app._id.toString().slice(-6).toUpperCase()}
+                    <td style={{ padding: '14px 16px', fontWeight: '700', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalApprovals.app')}{app._id.toString().slice(-6).toUpperCase()}
                     </td>
                     <td style={{ padding: '14px 16px' }}>
                       <div style={{ fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{app.name}</div>
@@ -355,7 +348,7 @@ export default function HospitalApprovalsView({ onToast }) {
                         }}
                       >
                         <FileText size={14} />
-                        <span>{app.documents?.length || 0} Submitted</span>
+                        <span>{app.documents?.length || 0} {t('superAdmin.hospitalApprovals.submitted')}</span>
                       </span>
                     </td>
                     <td style={{ padding: '14px 16px' }}>
@@ -384,7 +377,7 @@ export default function HospitalApprovalsView({ onToast }) {
                               : '#B77A32'
                         }}
                       >
-                        {app.approvalStatus ? app.approvalStatus.replace(/_/g, ' ') : 'PENDING'}
+                        {app.approvalStatus ? app.approvalStatus.replace(/_/g, ' ') : t('superAdmin.hospitalApprovals.pending')}
                       </span>
                     </td>
                     <td style={{ padding: '14px 16px', textAlign: 'right' }}>
@@ -401,9 +394,7 @@ export default function HospitalApprovalsView({ onToast }) {
                           fontWeight: '700',
                           cursor: 'pointer'
                         }}
-                      >
-                        Review Application
-                      </button>
+                      > {t('superAdmin.hospitalApprovals.reviewApplication')} </button>
                     </td>
                   </tr>
                 ))
@@ -445,11 +436,9 @@ export default function HospitalApprovalsView({ onToast }) {
             {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '16px' }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                  Institutional Review: {selectedApp.name}
+                <h2 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalApprovals.institutionalReview')} {selectedApp.name}
                 </h2>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-                  Application ID: APP-{selectedApp._id.toString().slice(-6).toUpperCase()} &bull; Submitted {new Date(selectedApp.createdAt).toLocaleDateString()}
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.hospitalApprovals.applicationIdApp')}{selectedApp._id.toString().slice(-6).toUpperCase()} {t('superAdmin.hospitalApprovals.submitted2')} {new Date(selectedApp.createdAt).toLocaleDateString()}
                 </div>
               </div>
               <button
@@ -464,34 +453,27 @@ export default function HospitalApprovalsView({ onToast }) {
             {/* Application Details Summary */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', backgroundColor: '#FAF6F7', padding: '16px', borderRadius: '10px', marginBottom: '20px' }}>
               <div>
-                <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase' }}>Facility Details</div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}>
-                  Type: {selectedApp.type} &bull; License: {selectedApp.licenseNumber}
+                <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase' }}>{t('superAdmin.hospitalApprovals.facilityDetails')}</div>
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}> {t('superAdmin.hospitalApprovals.type')} {selectedApp.type} {t('superAdmin.hospitalApprovals.license')} {selectedApp.licenseNumber}
                 </div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}>
-                  Address: {selectedApp.address?.street}, {selectedApp.address?.city}
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}> {t('superAdmin.hospitalApprovals.address')} {selectedApp.address?.street}, {selectedApp.address?.city}
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase' }}>Administrator In-Charge</div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}>
-                  Email: {selectedApp.adminUser?.email || selectedApp.email}
+                <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase' }}>{t('superAdmin.hospitalApprovals.administratorInCharge')}</div>
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}> {t('superAdmin.hospitalApprovals.email')} {selectedApp.adminUser?.email || selectedApp.email}
                 </div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}>
-                  Phone: {selectedApp.adminUser?.phone || selectedApp.phone}
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}> {t('superAdmin.hospitalApprovals.phone')} {selectedApp.adminUser?.phone || selectedApp.phone}
                 </div>
               </div>
             </div>
 
             {/* Submitted Documents Inspection */}
             <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                Submitted Regulatory Documents ({selectedApp.documents?.length || 0})
+              <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalApprovals.submittedRegulatoryDocuments')}{selectedApp.documents?.length || 0})
               </h3>
               {(!selectedApp.documents || selectedApp.documents.length === 0) ? (
-                <div style={{ padding: '16px', backgroundColor: '#FFFBEB', borderRadius: '8px', color: '#92400E', fontSize: '0.8125rem' }}>
-                  No uploaded regulatory files attached with this registration.
-                </div>
+                <div style={{ padding: '16px', backgroundColor: '#FFFBEB', borderRadius: '8px', color: '#92400E', fontSize: '0.8125rem' }}> {t('superAdmin.hospitalApprovals.noUploadedRegulatoryFilesAttached')} </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {selectedApp.documents.map((doc, idx) => (
@@ -514,7 +496,7 @@ export default function HospitalApprovalsView({ onToast }) {
                             {doc.title}
                           </div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                            {doc.docType} &bull; Uploaded {new Date(doc.uploadedAt).toLocaleDateString()}
+                            {doc.docType} {t('superAdmin.hospitalApprovals.uploaded')} {new Date(doc.uploadedAt).toLocaleDateString()}
                           </div>
                         </div>
                       </div>
@@ -555,7 +537,7 @@ export default function HospitalApprovalsView({ onToast }) {
                           }}
                         >
                           <ExternalLink size={12} />
-                          <span>Inspect</span>
+                          <span>{t('superAdmin.hospitalApprovals.inspect')}</span>
                         </a>
                       </div>
                     </div>
@@ -566,17 +548,15 @@ export default function HospitalApprovalsView({ onToast }) {
 
             {/* Decision Submission Form */}
             <form onSubmit={handleSubmitDecision} style={{ borderTop: '1px solid var(--border, #E8E3E5)', paddingTop: '20px' }}>
-              <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                Regulatory Decision Action
-              </h3>
+              <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalApprovals.regulatoryDecisionAction')} </h3>
 
               {/* Decision Radio Selector */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '16px' }}>
                 {[
-                  { id: 'APPROVE', label: 'Approve Empanelment', color: '#15803D', bg: '#DCFCE7' },
-                  { id: 'UNDER_REVIEW', label: 'Mark Under Review', color: '#1E40AF', bg: '#EFF6FF' },
-                  { id: 'REQUEST_INFO', label: 'Request Documents', color: '#B77A32', bg: '#FEF3C7' },
-                  { id: 'REJECT', label: 'Reject Application', color: '#B83245', bg: '#FEE2E2' }
+                  { id: 'APPROVE', label: t('superAdmin.hospitalApprovals.approveEmpanelment'), color: '#15803D', bg: '#DCFCE7' },
+                  { id: 'UNDER_REVIEW', label: t('superAdmin.hospitalApprovals.markUnderReview'), color: '#1E40AF', bg: '#EFF6FF' },
+                  { id: 'REQUEST_INFO', label: t('superAdmin.hospitalApprovals.requestDocuments'), color: '#B77A32', bg: '#FEF3C7' },
+                  { id: 'REJECT', label: t('superAdmin.hospitalApprovals.rejectApplication'), color: '#B83245', bg: '#FEE2E2' }
                 ].map((opt) => (
                   <button
                     key={opt.id}
@@ -602,14 +582,12 @@ export default function HospitalApprovalsView({ onToast }) {
               {/* Dynamic Notes Field Based on Decision */}
               {decisionType === 'REJECT' && (
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: '#B83245', marginBottom: '6px' }}>
-                    Mandatory Regulatory Rejection Reason *
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: '#B83245', marginBottom: '6px' }}> {t('superAdmin.hospitalApprovals.mandatoryRegulatoryRejectionReason')} </label>
                   <textarea
                     rows={3}
                     value={decisionReason}
                     onChange={(e) => setDecisionReason(e.target.value)}
-                    placeholder="Specify why this hospital cannot be empanelled (e.g., lapsed Clinical Establishments Act license, missing NOC)..."
+                    placeholder={t('superAdmin.hospitalApprovals.specifyWhyThisHospitalCannot')}
                     required
                     style={{
                       width: '100%',
@@ -626,14 +604,12 @@ export default function HospitalApprovalsView({ onToast }) {
 
               {decisionType === 'REQUEST_INFO' && (
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: '#B77A32', marginBottom: '6px' }}>
-                    Specific Additional Documents or Clarifications Required *
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: '#B77A32', marginBottom: '6px' }}> {t('superAdmin.hospitalApprovals.specificAdditionalDocumentsOrClarifications')} </label>
                   <textarea
                     rows={3}
                     value={decisionComments}
                     onChange={(e) => setDecisionComments(e.target.value)}
-                    placeholder="Specify the exact statutory documents or physical verification items required from the hospital admin..."
+                    placeholder={t('superAdmin.hospitalApprovals.specifyTheExactStatutoryDocuments')}
                     required
                     style={{
                       width: '100%',
@@ -650,8 +626,7 @@ export default function HospitalApprovalsView({ onToast }) {
 
               {decisionType === 'APPROVE' && (
                 <div style={{ padding: '12px 16px', borderRadius: '8px', backgroundColor: '#DCFCE7', border: '1px solid #86EFAC', marginBottom: '16px', color: '#15803D', fontSize: '0.8125rem' }}>
-                  <strong>Empanelment Activation:</strong> Approving this hospital will grant operational credentials, enable live bed telemetry broadcast, and activate OPD doctor roster scheduling for this facility.
-                </div>
+                  <strong>{t('superAdmin.hospitalApprovals.empanelmentActivation')}</strong> {t('superAdmin.hospitalApprovals.approvingThisHospitalWillGrant')} </div>
               )}
 
               {/* Submit Buttons */}
@@ -669,9 +644,7 @@ export default function HospitalApprovalsView({ onToast }) {
                     fontWeight: '700',
                     cursor: 'pointer'
                   }}
-                >
-                  Cancel
-                </button>
+                > {t('superAdmin.hospitalApprovals.cancel')} </button>
 
                 <button
                   type="submit"
@@ -692,7 +665,7 @@ export default function HospitalApprovalsView({ onToast }) {
                     cursor: submitting ? 'not-allowed' : 'pointer'
                   }}
                 >
-                  {submitting ? 'Submitting...' : `Submit ${decisionType} Decision`}
+                  {submitting ? t('superAdmin.hospitalApprovals.submitting') : `Submit ${decisionType} Decision`}
                 </button>
               </div>
             </form>

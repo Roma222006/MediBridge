@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import {
   Hospital,
@@ -33,6 +34,7 @@ import {
 } from 'lucide-react';
 
 export default function Sidebar({ isOpen, onClose }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const location = useLocation();
 
@@ -73,7 +75,7 @@ export default function Sidebar({ isOpen, onClose }) {
             type="button"
             className="sidebar-close-btn"
             onClick={onClose}
-            aria-label="Close navigation sidebar"
+            aria-label={t('common.header.closeSidebar')}
           >
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -86,7 +88,7 @@ export default function Sidebar({ isOpen, onClose }) {
           {(!user || user.role === 'patient') && (
             <div className="nav-group">
               <span className="nav-group-label" style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                Patient Portal
+                {t('common.nav.patientPortal')}
               </span>
               <ul className="nav-list">
                 <li>
@@ -96,7 +98,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <LayoutDashboard size={17} strokeWidth={1.75} />
-                    <span>Dashboard</span>
+                    <span>{t('common.nav.dashboard')}</span>
                   </Link>
                 </li>
                 <li>
@@ -106,7 +108,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Building2 size={17} strokeWidth={1.75} />
-                    <span>Discover Hospitals</span>
+                    <span>{t('common.nav.discoverHospitals')}</span>
                   </Link>
                 </li>
                 <li>
@@ -116,7 +118,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Calendar size={17} strokeWidth={1.75} />
-                    <span>Appointments</span>
+                    <span>{t('common.nav.appointments')}</span>
                   </Link>
                 </li>
                 <li>
@@ -126,7 +128,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <FolderLock size={17} strokeWidth={1.75} />
-                    <span>Health Vault</span>
+                    <span>{t('common.nav.healthVault')}</span>
                   </Link>
                 </li>
                 <li>
@@ -136,7 +138,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Users size={17} strokeWidth={1.75} />
-                    <span>Family Profiles</span>
+                    <span>{t('common.nav.familyProfiles')}</span>
                   </Link>
                 </li>
                 <li>
@@ -146,7 +148,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Send size={17} strokeWidth={1.75} />
-                    <span>Referrals</span>
+                    <span>{t('common.nav.referrals')}</span>
                   </Link>
                 </li>
                 <li>
@@ -156,7 +158,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Clock size={17} strokeWidth={1.75} />
-                    <span>Follow-ups</span>
+                    <span>{t('common.nav.followups')}</span>
                   </Link>
                 </li>
                 <li>
@@ -167,7 +169,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     style={{ color: 'var(--status-critical-solid)' }}
                   >
                     <AlertTriangle size={17} strokeWidth={1.75} />
-                    <span>Emergency (108)</span>
+                    <span>{t('common.nav.emergency108')}</span>
                   </Link>
                 </li>
                 <li>
@@ -177,7 +179,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <UserCheck size={17} strokeWidth={1.75} />
-                    <span>My Profile</span>
+                    <span>{t('common.nav.myProfile')}</span>
                   </Link>
                 </li>
                 <li>
@@ -187,7 +189,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Settings size={17} strokeWidth={1.75} />
-                    <span>Settings</span>
+                    <span>{t('common.nav.settings')}</span>
                   </Link>
                 </li>
               </ul>
@@ -200,7 +202,7 @@ export default function Sidebar({ isOpen, onClose }) {
           {user?.role === 'doctor' && (
             <div className="nav-group">
               <span className="nav-group-label" style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                Doctor Portal
+                {t('common.nav.doctorPortal')}
               </span>
               <ul className="nav-list">
                 <li>
@@ -210,7 +212,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <LayoutDashboard size={17} strokeWidth={1.75} />
-                    <span>Dashboard</span>
+                    <span>{t('common.nav.dashboard')}</span>
                   </Link>
                 </li>
                 <li>
@@ -220,7 +222,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Stethoscope size={17} strokeWidth={1.75} />
-                    <span>Appointments & Clinical Desk</span>
+                    <span>{t('common.nav.clinicalDesk')}</span>
                   </Link>
                 </li>
                 <li>
@@ -230,7 +232,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <CalendarCheck size={17} strokeWidth={1.75} />
-                    <span>Availability</span>
+                    <span>{t('common.nav.availability')}</span>
                   </Link>
                 </li>
                 <li>
@@ -240,7 +242,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <FileText size={17} strokeWidth={1.75} />
-                    <span>Prescriptions</span>
+                    <span>{t('common.nav.prescriptions')}</span>
                   </Link>
                 </li>
                 <li>
@@ -250,7 +252,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Send size={17} strokeWidth={1.75} />
-                    <span>Referrals</span>
+                    <span>{t('common.nav.referrals')}</span>
                   </Link>
                 </li>
                 <li>
@@ -260,7 +262,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Clock size={17} strokeWidth={1.75} />
-                    <span>Follow-ups</span>
+                    <span>{t('common.nav.followups')}</span>
                   </Link>
                 </li>
                 <li>
@@ -270,7 +272,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Bell size={17} strokeWidth={1.75} />
-                    <span>Notifications</span>
+                    <span>{t('common.nav.notifications')}</span>
                   </Link>
                 </li>
                 <li>
@@ -280,7 +282,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <ShieldCheck size={17} strokeWidth={1.75} />
-                    <span>Credentials & Verification</span>
+                    <span>{t('common.nav.credentialsVerification')}</span>
                   </Link>
                 </li>
                 <li>
@@ -290,7 +292,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Settings size={17} strokeWidth={1.75} />
-                    <span>Profile & Settings</span>
+                    <span>{t('common.nav.profileSettings')}</span>
                   </Link>
                 </li>
               </ul>
@@ -305,7 +307,7 @@ export default function Sidebar({ isOpen, onClose }) {
               {/* GROUP 1: HOSPITAL OVERVIEW */}
               <div className="nav-group">
                 <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Hospital Overview
+                  {t('common.nav.hospitalOverview')}
                 </span>
                 <ul className="nav-list">
                   <li>
@@ -315,7 +317,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <LayoutDashboard size={17} strokeWidth={1.75} />
-                      <span>Dashboard</span>
+                      <span>{t('common.nav.dashboard')}</span>
                     </Link>
                   </li>
                   <li>
@@ -325,7 +327,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <Building2 size={17} strokeWidth={1.75} />
-                      <span>Hospital Profile</span>
+                      <span>{t('common.nav.hospitalProfile')}</span>
                     </Link>
                   </li>
                 </ul>
@@ -334,7 +336,7 @@ export default function Sidebar({ isOpen, onClose }) {
               {/* GROUP 2: DOCTOR MANAGEMENT */}
               <div className="nav-group">
                 <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Doctor Management
+                  {t('common.nav.doctorManagement')}
                 </span>
                 <ul className="nav-list">
                   <li>
@@ -344,7 +346,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <UserCheck size={17} strokeWidth={1.75} />
-                      <span>Doctor Management</span>
+                      <span>{t('common.nav.doctorManagement')}</span>
                     </Link>
                   </li>
                   <li>
@@ -354,7 +356,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <ShieldCheck size={17} strokeWidth={1.75} />
-                      <span>Doctor Verification</span>
+                      <span>{t('common.nav.doctorVerification')}</span>
                     </Link>
                   </li>
                   <li>
@@ -364,7 +366,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <CalendarCheck size={17} strokeWidth={1.75} />
-                      <span>Doctor Availability</span>
+                      <span>{t('common.nav.doctorAvailability')}</span>
                     </Link>
                   </li>
                   <li>
@@ -374,7 +376,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <CalendarX size={17} strokeWidth={1.75} />
-                      <span>Leave Management</span>
+                      <span>{t('common.nav.leaveManagement')}</span>
                     </Link>
                   </li>
                 </ul>
@@ -383,7 +385,7 @@ export default function Sidebar({ isOpen, onClose }) {
               {/* GROUP 3: HOSPITAL STRUCTURE */}
               <div className="nav-group">
                 <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Hospital Structure
+                  {t('common.nav.hospitalStructure')}
                 </span>
                 <ul className="nav-list">
                   <li>
@@ -393,7 +395,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <Layers size={17} strokeWidth={1.75} />
-                      <span>Department Management</span>
+                      <span>{t('common.nav.departmentManagement')}</span>
                     </Link>
                   </li>
                   <li>
@@ -403,7 +405,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <ClipboardList size={17} strokeWidth={1.75} />
-                      <span>Service Management</span>
+                      <span>{t('common.nav.serviceManagement')}</span>
                     </Link>
                   </li>
                   <li>
@@ -413,7 +415,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <Activity size={17} strokeWidth={1.75} />
-                      <span>Diagnostic Services</span>
+                      <span>{t('common.nav.diagnosticServices')}</span>
                     </Link>
                   </li>
                 </ul>
@@ -422,7 +424,7 @@ export default function Sidebar({ isOpen, onClose }) {
               {/* GROUP 4: APPOINTMENT OPERATIONS */}
               <div className="nav-group">
                 <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Appointment Operations
+                  {t('common.nav.appointmentOperations')}
                 </span>
                 <ul className="nav-list">
                   <li>
@@ -432,7 +434,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <Calendar size={17} strokeWidth={1.75} />
-                      <span>Appointment Management</span>
+                      <span>{t('common.nav.appointmentManagement')}</span>
                     </Link>
                   </li>
                   <li>
@@ -442,7 +444,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <Clock size={17} strokeWidth={1.75} />
-                      <span>Pending Appointments</span>
+                      <span>{t('common.nav.pendingAppointments')}</span>
                     </Link>
                   </li>
                   <li>
@@ -452,7 +454,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <AlertTriangle size={17} strokeWidth={1.75} />
-                      <span>Cancellation Requests</span>
+                      <span>{t('common.nav.cancellationRequests')}</span>
                     </Link>
                   </li>
                   <li>
@@ -462,7 +464,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <UserPlus size={17} strokeWidth={1.75} />
-                      <span>Replacement Doctor</span>
+                      <span>{t('common.nav.replacementDoctor')}</span>
                     </Link>
                   </li>
                 </ul>
@@ -471,7 +473,7 @@ export default function Sidebar({ isOpen, onClose }) {
               {/* GROUP 5: RESOURCE MANAGEMENT */}
               <div className="nav-group">
                 <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Resource Management
+                  {t('common.nav.resourceManagement')}
                 </span>
                 <ul className="nav-list">
                   <li>
@@ -481,7 +483,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <Bed size={17} strokeWidth={1.75} />
-                      <span>Bed Management</span>
+                      <span>{t('common.nav.bedManagement')}</span>
                     </Link>
                   </li>
                   <li>
@@ -491,7 +493,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <Hospital size={17} strokeWidth={1.75} />
-                      <span>Facility Availability</span>
+                      <span>{t('common.nav.facilityAvailability')}</span>
                     </Link>
                   </li>
                 </ul>
@@ -500,7 +502,7 @@ export default function Sidebar({ isOpen, onClose }) {
               {/* GROUP 6: PATIENT COORDINATION */}
               <div className="nav-group">
                 <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Patient Coordination
+                  {t('common.nav.patientCoordination')}
                 </span>
                 <ul className="nav-list">
                   <li>
@@ -510,7 +512,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <Send size={17} strokeWidth={1.75} />
-                      <span>Referral Management</span>
+                      <span>{t('common.nav.referralManagement')}</span>
                     </Link>
                   </li>
                   <li>
@@ -520,7 +522,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <UserCheck size={17} strokeWidth={1.75} />
-                      <span>Patient Check-in</span>
+                      <span>{t('common.nav.patientCheckin')}</span>
                     </Link>
                   </li>
                 </ul>
@@ -529,7 +531,7 @@ export default function Sidebar({ isOpen, onClose }) {
               {/* GROUP 7: REPORTS AND COMMUNICATION */}
               <div className="nav-group">
                 <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Reports & Communication
+                  {t('common.nav.reportsCommunication')}
                 </span>
                 <ul className="nav-list">
                   <li>
@@ -539,7 +541,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <BarChart3 size={17} strokeWidth={1.75} />
-                      <span>Operational Reports</span>
+                      <span>{t('common.nav.operationalReports')}</span>
                     </Link>
                   </li>
                   <li>
@@ -549,7 +551,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <Bell size={17} strokeWidth={1.75} />
-                      <span>Notifications</span>
+                      <span>{t('common.nav.notifications')}</span>
                     </Link>
                   </li>
                   <li>
@@ -559,7 +561,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <ScrollText size={17} strokeWidth={1.75} />
-                      <span>Audit Logs</span>
+                      <span>{t('common.nav.auditLogs')}</span>
                     </Link>
                   </li>
                 </ul>
@@ -568,7 +570,7 @@ export default function Sidebar({ isOpen, onClose }) {
               {/* GROUP 8: SETTINGS */}
               <div className="nav-group">
                 <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Settings
+                  {t('common.nav.settings')}
                 </span>
                 <ul className="nav-list">
                   <li>
@@ -578,7 +580,7 @@ export default function Sidebar({ isOpen, onClose }) {
                       onClick={onClose}
                     >
                       <Settings size={17} strokeWidth={1.75} />
-                      <span>Hospital Settings</span>
+                      <span>{t('common.nav.hospitalSettings')}</span>
                     </Link>
                   </li>
                 </ul>
@@ -592,7 +594,7 @@ export default function Sidebar({ isOpen, onClose }) {
           {user?.role === 'super_admin' && (
             <div className="nav-group">
               <span className="nav-group-label" style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                Super Admin
+                {t('common.nav.superAdmin')}
               </span>
               <ul className="nav-list">
                 <li>
@@ -602,7 +604,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <LayoutDashboard size={17} strokeWidth={1.75} />
-                    <span>Dashboard</span>
+                    <span>{t('common.nav.dashboard')}</span>
                   </Link>
                 </li>
                 <li>
@@ -612,7 +614,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Building2 size={17} strokeWidth={1.75} />
-                    <span>Hospital Management</span>
+                    <span>{t('common.nav.hospitalManagement')}</span>
                   </Link>
                 </li>
                 <li>
@@ -622,7 +624,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <CheckCircle size={17} strokeWidth={1.75} />
-                    <span>Hospital Approvals</span>
+                    <span>{t('common.nav.hospitalApprovals')}</span>
                   </Link>
                 </li>
                 <li>
@@ -632,7 +634,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Users size={17} strokeWidth={1.75} />
-                    <span>User Management</span>
+                    <span>{t('common.nav.userManagement')}</span>
                   </Link>
                 </li>
                 <li>
@@ -642,7 +644,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <ShieldCheck size={17} strokeWidth={1.75} />
-                    <span>Role Management</span>
+                    <span>{t('common.nav.roleManagement')}</span>
                   </Link>
                 </li>
                 <li>
@@ -652,7 +654,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Activity size={17} strokeWidth={1.75} />
-                    <span>Platform Monitoring</span>
+                    <span>{t('common.nav.platformMonitoring')}</span>
                   </Link>
                 </li>
                 <li>
@@ -662,7 +664,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <History size={17} strokeWidth={1.75} />
-                    <span>Audit Logs</span>
+                    <span>{t('common.nav.auditLogs')}</span>
                   </Link>
                 </li>
                 <li>
@@ -672,7 +674,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <FileText size={17} strokeWidth={1.75} />
-                    <span>Reports</span>
+                    <span>{t('common.nav.reports')}</span>
                   </Link>
                 </li>
                 <li>
@@ -682,7 +684,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     onClick={onClose}
                   >
                     <Settings size={17} strokeWidth={1.75} />
-                    <span>System Settings</span>
+                    <span>{t('common.nav.systemSettings')}</span>
                   </Link>
                 </li>
               </ul>

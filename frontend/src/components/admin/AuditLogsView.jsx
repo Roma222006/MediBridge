@@ -20,8 +20,10 @@ import {
   ChevronDown
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function AuditLogsView({ onToast }) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [dateFilter, setDateFilter] = useState('All');
@@ -219,7 +221,7 @@ export default function AuditLogsView({ onToast }) {
     link.click();
     document.body.removeChild(link);
 
-    if (onToast) onToast({ type: 'success', text: 'Hospital operations audit trail exported to CSV.' });
+    if (onToast) onToast({ type: 'success', text: t('admin.auditLogs.hospitalOperationsAuditTrailExported') });
   };
 
   const filteredLogs = logs.filter((log) => {
@@ -256,12 +258,8 @@ export default function AuditLogsView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Hospital Operations Audit Trail & Security Ledger
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Tamper-evident system activity ledger compliant with CERT-In health cyber-security safeguards and DPDP Act 2023.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.auditLogs.hospitalOperationsAuditTrailSecurity')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.auditLogs.tamperEvidentSystemActivityLedger')} </p>
         </div>
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
@@ -280,8 +278,7 @@ export default function AuditLogsView({ onToast }) {
               cursor: 'pointer'
             }}
           >
-            <Download size={14} /> Export Audit Trail (CSV)
-          </button>
+            <Download size={14} /> {t('admin.auditLogs.exportAuditTrailCsv')} </button>
         </div>
       </div>
 
@@ -293,7 +290,7 @@ export default function AuditLogsView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{logs.length}</span>
-            <span className="ref-metric-label">Logged Audit Events</span>
+            <span className="ref-metric-label">{t('admin.auditLogs.loggedAuditEvents')}</span>
           </div>
         </div>
 
@@ -303,7 +300,7 @@ export default function AuditLogsView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{logs.filter((l) => l.category === 'Doctor Credentialing').length}</span>
-            <span className="ref-metric-label">Doctor Credential Events</span>
+            <span className="ref-metric-label">{t('admin.auditLogs.doctorCredentialEvents')}</span>
           </div>
         </div>
 
@@ -313,7 +310,7 @@ export default function AuditLogsView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{logs.filter((l) => l.category.includes('Bed')).length}</span>
-            <span className="ref-metric-label">Bed Capacity Broadcasts</span>
+            <span className="ref-metric-label">{t('admin.auditLogs.bedCapacityBroadcasts')}</span>
           </div>
         </div>
 
@@ -322,8 +319,8 @@ export default function AuditLogsView({ onToast }) {
             <ShieldCheck size={22} strokeWidth={2} />
           </div>
           <div className="ref-metric-info">
-            <span className="ref-metric-value" style={{ color: '#15803D' }}>100% Verified</span>
-            <span className="ref-metric-label">Cryptographic Hash Chain</span>
+            <span className="ref-metric-value" style={{ color: '#15803D' }}>{t('admin.auditLogs.k100Verified')}</span>
+            <span className="ref-metric-label">{t('admin.auditLogs.cryptographicHashChain')}</span>
           </div>
         </div>
       </div>
@@ -332,11 +329,11 @@ export default function AuditLogsView({ onToast }) {
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         {[
           { key: 'All', label: `All Events (${logs.length})` },
-          { key: 'Doctor Credentialing', label: 'Doctor Credentialing' },
-          { key: 'Bed & Emergency Broadcast', label: 'Bed & Emergency' },
-          { key: 'Doctor Leave & Coverage', label: 'Doctor Coverage' },
-          { key: 'Referral Handover', label: 'Referrals' },
-          { key: 'Security & Compliance', label: 'Security & Hashes' }
+          { key: 'Doctor Credentialing', label: t('admin.auditLogs.doctorCredentialing') },
+          { key: 'Bed & Emergency Broadcast', label: t('admin.auditLogs.bedEmergency') },
+          { key: 'Doctor Leave & Coverage', label: t('admin.auditLogs.doctorCoverage') },
+          { key: 'Referral Handover', label: t('admin.auditLogs.referrals') },
+          { key: 'Security & Compliance', label: t('admin.auditLogs.securityHashes') }
         ].map((tab) => (
           <button
             key={tab.key}
@@ -376,7 +373,7 @@ export default function AuditLogsView({ onToast }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by event type, actor name, doctor, target record, or audit ID..."
+            placeholder={t('admin.auditLogs.searchByEventTypeActor')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -406,12 +403,12 @@ export default function AuditLogsView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '130px' }}>Timestamp</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '180px' }}>Event Category</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '180px' }}>Responsible Actor</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '260px' }}>Change Details & State Diff</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '140px' }}>Integrity Seal</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '90px' }}>Action</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '130px' }}>{t('admin.auditLogs.timestamp')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '180px' }}>{t('admin.auditLogs.eventCategory')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '180px' }}>{t('admin.auditLogs.responsibleActor')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '260px' }}>{t('admin.auditLogs.changeDetailsStateDiff')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '140px' }}>{t('admin.auditLogs.integritySeal')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '90px' }}>{t('admin.auditLogs.action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -475,9 +472,7 @@ export default function AuditLogsView({ onToast }) {
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                       <CheckCircle size={13} style={{ color: '#15803D' }} />
-                      <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#15803D' }}>
-                        CERT-In Verified
-                      </span>
+                      <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#15803D' }}> {t('admin.auditLogs.certInVerified')} </span>
                     </div>
                     <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontFamily: 'monospace', maxWidth: '130px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {log.hash}
@@ -489,9 +484,7 @@ export default function AuditLogsView({ onToast }) {
                       className="btn-action-view"
                       onClick={() => handleOpenDetail(log)}
                       style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                    >
-                      Inspect
-                    </button>
+                    > {t('admin.auditLogs.inspect')} </button>
                   </td>
                 </tr>
               ))}
@@ -517,48 +510,44 @@ export default function AuditLogsView({ onToast }) {
                   {selectedLog.timestamp}
                 </span>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text)' }}>
-                Target Record: <strong>{selectedLog.target}</strong>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text)' }}> {t('admin.auditLogs.targetRecord')} <strong>{selectedLog.target}</strong>
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.8125rem' }}>
               <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem' }}>Authenticated Actor</span>
+                <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem' }}>{t('admin.auditLogs.authenticatedActor')}</span>
                 <strong>{selectedLog.actor}</strong> ({selectedLog.actorRole})
               </div>
               <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem' }}>Terminal / Origin</span>
+                <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem' }}>{t('admin.auditLogs.terminalOrigin')}</span>
                 <span style={{ fontFamily: 'monospace' }}>{selectedLog.terminal}</span>
               </div>
             </div>
 
             <div>
-              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem', marginBottom: '4px' }}>Event Summary</span>
+              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem', marginBottom: '4px' }}>{t('admin.auditLogs.eventSummary')}</span>
               <div style={{ padding: '10px 12px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}>
                 {selectedLog.details}
               </div>
             </div>
 
             <div>
-              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem', marginBottom: '4px' }}>Cryptographic Hash Signature</span>
+              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.75rem', marginBottom: '4px' }}>{t('admin.auditLogs.cryptographicHashSignature')}</span>
               <div style={{ padding: '8px 12px', backgroundColor: '#F8FAFC', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.75rem', fontFamily: 'monospace', color: '#0F172A', wordBreak: 'break-all' }}>
                 {selectedLog.hash}
               </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#15803D', fontWeight: '700' }}>
-              <ShieldCheck size={16} /> Immutable append-only record verified against Tamil Nadu State Health Ledger.
-            </div>
+              <ShieldCheck size={16} /> {t('admin.auditLogs.immutableAppendOnlyRecordVerified')} </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
               <button
                 type="button"
                 onClick={() => setShowDetailModal(false)}
                 style={{ padding: '7px 18px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Close
-              </button>
+              > {t('admin.auditLogs.close')} </button>
             </div>
           </div>
         </Modal>

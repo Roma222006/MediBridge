@@ -16,8 +16,10 @@ import {
   Lock,
   FileText
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function SuperAdminAuditLogsView({ onToast }) {
+  const { t } = useTranslation();
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
@@ -51,7 +53,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
       }
     } catch (err) {
       console.error('[Audit Logs] Error:', err);
-      if (onToast) onToast('Failed to load platform audit trail.');
+      if (onToast) onToast(t('superAdmin.superAdminAuditLogs.failedToLoadPlatformAudit'));
     } finally {
       setLoading(false);
     }
@@ -77,10 +79,10 @@ export default function SuperAdminAuditLogsView({ onToast }) {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      if (onToast) onToast('Platform audit logs exported to CSV.');
+      if (onToast) onToast(t('superAdmin.superAdminAuditLogs.platformAuditLogsExportedTo'));
     } catch (err) {
       console.error('[Audit Export] Error:', err);
-      if (onToast) onToast('Failed to export audit logs.');
+      if (onToast) onToast(t('superAdmin.superAdminAuditLogs.failedToExportAuditLogs'));
     }
   };
 
@@ -97,12 +99,8 @@ export default function SuperAdminAuditLogsView({ onToast }) {
               fontWeight: '800',
               color: 'var(--color-heading, #702B59)'
             }}
-          >
-            Platform-Wide Audit Logs
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}>
-            Tamper-evident, immutable transaction trail recording all administrative, clinical, and security actions.
-          </p>
+          > {t('superAdmin.superAdminAuditLogs.platformWideAuditLogs')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminAuditLogs.tamperEvidentImmutableTransactionTrail')} </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -124,7 +122,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
             }}
           >
             <Download size={14} />
-            <span>Export CSV</span>
+            <span>{t('superAdmin.superAdminAuditLogs.exportCsv')}</span>
           </button>
 
           <button
@@ -145,7 +143,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
             }}
           >
             <RefreshCw size={14} className={loading ? 'spin' : ''} />
-            <span>Refresh</span>
+            <span>{t('superAdmin.superAdminAuditLogs.refresh')}</span>
           </button>
         </div>
       </div>
@@ -178,7 +176,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by action, event type, resource, or justification..."
+            placeholder={t('superAdmin.superAdminAuditLogs.searchByActionEventType')}
             style={{
               width: '100%',
               height: '38px',
@@ -193,7 +191,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
         </form>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>Actor Role:</span>
+          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.actorRole')}</span>
           <select
             value={filterRole}
             onChange={(e) => {
@@ -211,17 +209,17 @@ export default function SuperAdminAuditLogsView({ onToast }) {
               backgroundColor: '#FFFFFF'
             }}
           >
-            <option value="ALL">All Roles</option>
-            <option value="super_admin">Super Admin</option>
-            <option value="hospital_admin">Hospital Admin</option>
-            <option value="doctor">Doctor</option>
-            <option value="patient">Patient</option>
-            <option value="system">System Autopilot</option>
+            <option value="ALL">{t('superAdmin.superAdminAuditLogs.allRoles')}</option>
+            <option value="super_admin">{t('superAdmin.superAdminAuditLogs.superAdmin')}</option>
+            <option value="hospital_admin">{t('superAdmin.superAdminAuditLogs.hospitalAdmin')}</option>
+            <option value="doctor">{t('superAdmin.superAdminAuditLogs.doctor')}</option>
+            <option value="patient">{t('superAdmin.superAdminAuditLogs.patient')}</option>
+            <option value="system">{t('superAdmin.superAdminAuditLogs.systemAutopilot')}</option>
           </select>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>Result:</span>
+          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.result')}</span>
           <select
             value={filterStatus}
             onChange={(e) => {
@@ -239,11 +237,11 @@ export default function SuperAdminAuditLogsView({ onToast }) {
               backgroundColor: '#FFFFFF'
             }}
           >
-            <option value="ALL">All Outcomes</option>
-            <option value="EXECUTED">Executed</option>
-            <option value="ALLOWED">Allowed</option>
-            <option value="DENIED">Denied</option>
-            <option value="FAILED">Failed</option>
+            <option value="ALL">{t('superAdmin.superAdminAuditLogs.allOutcomes')}</option>
+            <option value="EXECUTED">{t('superAdmin.superAdminAuditLogs.executed')}</option>
+            <option value="ALLOWED">{t('superAdmin.superAdminAuditLogs.allowed')}</option>
+            <option value="DENIED">{t('superAdmin.superAdminAuditLogs.denied')}</option>
+            <option value="FAILED">{t('superAdmin.superAdminAuditLogs.failed')}</option>
           </select>
         </div>
       </div>
@@ -262,27 +260,23 @@ export default function SuperAdminAuditLogsView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8125rem' }}>
             <thead>
               <tr style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border, #E8E3E5)' }}>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>TIMESTAMP</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>EVENT / ACTION</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>ACTOR</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>TENANT</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>RESOURCE TARGET</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>STATUS</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)', textAlign: 'right' }}>INSPECT</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.timestamp')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.eventAction')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.actor')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.tenant')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.resourceTarget')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.status')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)', textAlign: 'right' }}>{t('superAdmin.superAdminAuditLogs.inspect')}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}>
-                    Loading immutable audit trail...
-                  </td>
+                  <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminAuditLogs.loadingImmutableAuditTrail')} </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}>
-                    No audit records match the selected filters.
-                  </td>
+                  <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminAuditLogs.noAuditRecordsMatchThe')} </td>
                 </tr>
               ) : (
                 logs.map((log) => (
@@ -343,8 +337,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
                         {log.resourceType}
                       </span>
                       {log.resourceId && (
-                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', fontFamily: 'monospace' }}>
-                          ID: {log.resourceId}
+                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', fontFamily: 'monospace' }}> {t('superAdmin.superAdminAuditLogs.id')} {log.resourceId}
                         </div>
                       )}
                     </td>
@@ -384,9 +377,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
                           fontWeight: '700',
                           cursor: 'pointer'
                         }}
-                      >
-                        Inspect
-                      </button>
+                      > {t('superAdmin.superAdminAuditLogs.inspect2')} </button>
                     </td>
                   </tr>
                 ))
@@ -408,7 +399,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
             color: 'var(--text-muted, #702B59)'
           }}
         >
-          <span>Showing {logs.length} of {totalCount} platform audit records</span>
+          <span>{t('superAdmin.superAdminAuditLogs.showing')} {logs.length} {t('superAdmin.superAdminAuditLogs.of')} {totalCount} {t('superAdmin.superAdminAuditLogs.platformAuditRecords')}</span>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
               type="button"
@@ -421,10 +412,8 @@ export default function SuperAdminAuditLogsView({ onToast }) {
                 backgroundColor: '#FFFFFF',
                 cursor: currentPage <= 1 ? 'not-allowed' : 'pointer'
               }}
-            >
-              Previous
-            </button>
-            <span style={{ display: 'inline-flex', alignItems: 'center', fontWeight: '700' }}>Page {currentPage}</span>
+            > {t('superAdmin.superAdminAuditLogs.previous')} </button>
+            <span style={{ display: 'inline-flex', alignItems: 'center', fontWeight: '700' }}>{t('superAdmin.superAdminAuditLogs.page')} {currentPage}</span>
             <button
               type="button"
               disabled={currentPage * pageSize >= totalCount}
@@ -436,9 +425,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
                 backgroundColor: '#FFFFFF',
                 cursor: currentPage * pageSize >= totalCount ? 'not-allowed' : 'pointer'
               }}
-            >
-              Next
-            </button>
+            > {t('superAdmin.superAdminAuditLogs.next')} </button>
           </div>
         </div>
       </div>
@@ -472,11 +459,8 @@ export default function SuperAdminAuditLogsView({ onToast }) {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '18px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                  Audit Event Inspection
-                </h2>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)', marginTop: '2px', fontFamily: 'monospace' }}>
-                  ID: {selectedAudit._id}
+                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminAuditLogs.auditEventInspection')} </h2>
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)', marginTop: '2px', fontFamily: 'monospace' }}> {t('superAdmin.superAdminAuditLogs.id')} {selectedAudit._id}
                 </div>
               </div>
               <button
@@ -491,33 +475,33 @@ export default function SuperAdminAuditLogsView({ onToast }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.8125rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', backgroundColor: '#FAF6F7', padding: '14px', borderRadius: '8px' }}>
                 <div>
-                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>EVENT TYPE:</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.eventType')}</span>
                   <div style={{ fontWeight: '700', color: 'var(--color-heading, #702B59)' }}>{selectedAudit.eventType}</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>ACTION:</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.action')}</span>
                   <div style={{ fontWeight: '700', color: 'var(--text, #29252A)' }}>{selectedAudit.action}</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>RESPONSIBLE ACTOR:</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.responsibleActor')}</span>
                   <div style={{ color: 'var(--text, #29252A)' }}>{selectedAudit.actorId?.email || selectedAudit.actorRole} ({selectedAudit.actorRole})</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>HOSPITAL TENANT:</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.superAdminAuditLogs.hospitalTenant')}</span>
                   <div style={{ color: 'var(--text, #29252A)' }}>{selectedAudit.hospitalId?.name || 'Global Platform'}</div>
                 </div>
               </div>
 
               {selectedAudit.reason && (
                 <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE' }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#1E40AF', display: 'block', marginBottom: '4px' }}>FORMAL JUSTIFICATION REASON</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#1E40AF', display: 'block', marginBottom: '4px' }}>{t('superAdmin.superAdminAuditLogs.formalJustificationReason')}</span>
                   <div style={{ color: '#1E40AF' }}>{selectedAudit.reason}</div>
                 </div>
               )}
 
               {selectedAudit.metadata && Object.keys(selectedAudit.metadata).length > 0 && (
                 <div>
-                  <span style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', display: 'block', marginBottom: '6px' }}>CHANGE METADATA & STATE TRANSITIONS</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', display: 'block', marginBottom: '6px' }}>{t('superAdmin.superAdminAuditLogs.changeMetadataStateTransitions')}</span>
                   <pre style={{ backgroundColor: '#1E1E1E', color: '#D4D4D4', padding: '12px', borderRadius: '8px', fontSize: '0.75rem', overflowX: 'auto' }}>
                     {JSON.stringify(selectedAudit.metadata, null, 2)}
                   </pre>
@@ -526,7 +510,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#DCFCE7', color: '#15803D', fontSize: '0.75rem', fontWeight: '700' }}>
                 <ShieldCheck size={16} />
-                <span>Cryptographically sealed record. Append-only retention enforced under DPDP Act 2023.</span>
+                <span>{t('superAdmin.superAdminAuditLogs.cryptographicallySealedRecordAppendOnly')}</span>
               </div>
             </div>
           </div>

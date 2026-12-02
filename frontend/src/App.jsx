@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -25,6 +26,7 @@ function getHomePathForRole(role) {
 
 function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading } = useAuth();
+  const { t } = useTranslation();
 
   if (loading) {
     return (
@@ -49,7 +51,7 @@ function ProtectedRoute({ children, allowedRoles }) {
           }}
         />
         <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontWeight: '600' }}>
-          Verifying security credentials...
+          {t('common.actions.verifyingCredentials')}
         </p>
       </div>
     );
@@ -151,10 +153,33 @@ function MainLayout() {
   );
 }
 
+function DocumentTitleSync() {
+  const { pathname } = useLocation();
+  const { t, i18n } = useTranslation();
+
+  useEffect(() => {
+    let titleKey = 'common.titles.default';
+    if (pathname === '/login') titleKey = 'common.titles.login';
+    else if (pathname === '/register') titleKey = 'common.titles.register';
+    else if (pathname === '/discover' || pathname === '/search') titleKey = 'common.titles.discover';
+    else if (pathname.startsWith('/hospital/')) titleKey = 'common.titles.hospitalDetails';
+    else if (pathname === '/emergency') titleKey = 'common.titles.emergency';
+    else if (pathname.startsWith('/patient-dashboard')) titleKey = 'common.titles.patientDashboard';
+    else if (pathname.startsWith('/doctor-portal')) titleKey = 'common.titles.doctorPortal';
+    else if (pathname.startsWith('/admin-console')) titleKey = 'common.titles.adminConsole';
+    else if (pathname.startsWith('/teleconsult/room/')) titleKey = 'common.titles.teleconsult';
+
+    document.title = t(titleKey);
+  }, [pathname, t, i18n.resolvedLanguage]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <DocumentTitleSync />
         <Routes>
           {/* Default Root / Route directly displays Login Page (or role dashboard if authenticated) */}
           <Route path="/" element={<RootRoute />} />

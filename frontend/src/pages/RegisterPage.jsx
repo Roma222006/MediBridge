@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { getApiErrorMessage } from '../services/api';
 import {
   Hospital,
   UserRound,
@@ -21,6 +23,7 @@ import {
 } from 'lucide-react';
 import hospitalBg from '../assets/hospital-login-bg.jpg';
 import { api } from '../services/api';
+import LanguageSelector from '../components/LanguageSelector';
 
 const ROLES = [
   { id: 'patient', label: 'Patient', icon: UserRound, desc: 'Personal & family health records' },
@@ -42,6 +45,7 @@ const SPECIALTY_OPTIONS = [
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   // Selected Role State
   const [selectedRole, setSelectedRole] = useState('patient');
@@ -78,38 +82,38 @@ export default function RegisterPage() {
 
     // Common Validation
     if (!fullName.trim() || !email.trim() || !phone.trim() || !password || !confirmPassword) {
-      setError('Please fill in all required fields.');
+      setError(t('validation.requiredFields'));
       return;
     }
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters in length.');
+      setError(t('validation.passwordMinLength'));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match. Please re-enter your password.');
+      setError(t('validation.passwordMismatch'));
       return;
     }
 
     // Role-Specific Validation
     if (selectedRole === 'doctor' && !regNumber.trim()) {
-      setError('Please provide your State Medical Council Registration Number (e.g., TNMC/2026/04818).');
+      setError(t('validation.doctorRegRequired'));
       return;
     }
 
     if (selectedRole === 'hospital_admin' && (!hospitalName.trim() || !licenseNumber.trim())) {
-      setError('Please provide both the Hospital Name and the Official Hospital License Number.');
+      setError(t('validation.hospitalFieldsRequired'));
       return;
     }
 
     if (selectedRole === 'super_admin') {
       if (!platformKey.trim()) {
-        setError('Master Platform Activation Key is required to register a Super Administrator account.');
+        setError(t('validation.platformKeyRequired'));
         return;
       }
       if (platformKey.trim() !== 'MEDIBRIDGE_SUPERADMIN_SECURE_2026') {
-        setError('Access Denied: The entered Master Platform Activation Key is invalid.');
+        setError(t('validation.platformKeyInvalid'));
         return;
       }
     }
@@ -143,13 +147,10 @@ export default function RegisterPage() {
         navigate('/login?registered=true');
       }
     } catch (err) {
-      const serverMsg = err.response?.data?.error?.message;
-      if (serverMsg) {
-        setError(serverMsg);
-      } else if (err.response?.status === 409) {
-        setError('An account with this email address already exists. Please sign in or use a different email.');
+      if (err.response?.status === 409) {
+        setError(t('errors.DUPLICATE_EMAIL'));
       } else {
-        setError('Registration could not be completed. Please verify your details and try again.');
+        setError(getApiErrorMessage(err, 'errors.REGISTRATION_FAILED'));
       }
     } finally {
       setSubmitting(false);
@@ -210,6 +211,11 @@ export default function RegisterPage() {
         }}
       >
         <div>
+          {/* Language Selector Row */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
+            <LanguageSelector compact />
+          </div>
+
           {/* Logo & Header */}
           <div style={{ textAlign: 'center', marginBottom: '20px' }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
@@ -239,7 +245,7 @@ export default function RegisterPage() {
               </span>
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', fontWeight: '600' }}>
-              Hospital Healthcare Coordination Platform
+              {t('common.appTagline')}
             </div>
           </div>
 
@@ -254,10 +260,10 @@ export default function RegisterPage() {
                 color: 'var(--color-heading, #702B59)'
               }}
             >
-              Create Account
+              {t('auth.createAccount')}
             </h1>
             <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>
-              Select your role and enroll in the state healthcare network.
+              {t('auth.registerSubtitle')}
             </p>
           </div>
 
@@ -274,7 +280,7 @@ export default function RegisterPage() {
                 marginBottom: '8px'
               }}
             >
-              Register As
+              {t('auth.registerAs')}
             </label>
             <div
               style={{
@@ -326,7 +332,7 @@ export default function RegisterPage() {
                         lineHeight: '1.2'
                       }}
                     >
-                      {r.label}
+                      {t(`auth.roles.${r.id}`)}
                     </span>
                   </button>
                 );
@@ -352,7 +358,7 @@ export default function RegisterPage() {
             >
               <Info size={16} style={{ flexShrink: 0, marginTop: '2px', color: '#9333EA' }} />
               <div>
-                <strong>Stage 2 Verification:</strong> Registered doctor accounts enter Credential Review before hospital clinical privileges and OPD teleconsultation are active.
+                <strong>{t('auth.doctorNoticeTitle')}</strong> {t('auth.doctorNoticeBody')}
               </div>
             </div>
           )}
@@ -374,7 +380,7 @@ export default function RegisterPage() {
             >
               <Info size={16} style={{ flexShrink: 0, marginTop: '2px', color: '#2563EB' }} />
               <div>
-                <strong>Hospital Empanelment Notice:</strong> Facility operations and 108 emergency bed capacity broadcasting require verification by the State Health Directorate.
+                <strong>{t('auth.hospitalNoticeTitle')}</strong> {t('auth.hospitalNoticeBody')}
               </div>
             </div>
           )}
@@ -396,7 +402,7 @@ export default function RegisterPage() {
             >
               <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: '2px', color: '#D97706' }} />
               <div>
-                <strong>Restricted Provisioning:</strong> Super Administrator platform access requires an authorized Master Activation Key issued by the Health Department.
+                <strong>{t('auth.superAdminNoticeTitle')}</strong> {t('auth.superAdminNoticeBody')}
               </div>
             </div>
           )}
@@ -437,12 +443,12 @@ export default function RegisterPage() {
                 }}
               >
                 {selectedRole === 'doctor'
-                  ? 'Doctor Full Name'
+                  ? t('auth.doctorFullNameLabel')
                   : selectedRole === 'hospital_admin'
-                  ? 'Administrator Full Name'
+                  ? t('auth.adminFullNameLabel')
                   : selectedRole === 'super_admin'
-                  ? 'Officer Full Name'
-                  : 'Full Name'}
+                  ? t('auth.officerFullNameLabel')
+                  : t('auth.fullNameLabel')}
               </label>
               <div style={{ position: 'relative' }}>
                 <User
@@ -461,10 +467,10 @@ export default function RegisterPage() {
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder={
                     selectedRole === 'doctor'
-                      ? 'Dr. Ramesh Kumar'
+                      ? t('auth.doctorNamePlaceholder')
                       : selectedRole === 'hospital_admin'
-                      ? 'Admin. Selvi Ananth'
-                      : 'e.g. Anandha Krishnan'
+                      ? t('auth.adminNamePlaceholder')
+                      : t('auth.fullNamePlaceholder')
                   }
                   required
                   style={{
@@ -497,10 +503,10 @@ export default function RegisterPage() {
                 }}
               >
                 {selectedRole === 'doctor'
-                  ? 'Professional Work Email'
+                  ? t('auth.workEmailLabel')
                   : selectedRole === 'hospital_admin'
-                  ? 'Official Hospital Email'
-                  : 'Email Address'}
+                  ? t('auth.hospitalEmailLabel')
+                  : t('auth.emailLabel')}
               </label>
               <div style={{ position: 'relative' }}>
                 <Mail
@@ -522,7 +528,7 @@ export default function RegisterPage() {
                       ? 'dr.name@hospital.org'
                       : selectedRole === 'hospital_admin'
                       ? 'admin@hospital.org'
-                      : 'name@example.com'
+                      : t('auth.emailPlaceholder')
                   }
                   required
                   style={{
@@ -554,7 +560,7 @@ export default function RegisterPage() {
                   marginBottom: '4px'
                 }}
               >
-                Mobile / Contact Phone
+                {t('auth.phoneLabel')}
               </label>
               <div style={{ position: 'relative' }}>
                 <Phone
@@ -571,7 +577,7 @@ export default function RegisterPage() {
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder={t('auth.phonePlaceholder')}
                   required
                   style={{
                     width: '100%',
@@ -604,7 +610,7 @@ export default function RegisterPage() {
                       marginBottom: '4px'
                     }}
                   >
-                    Clinical Specialty
+                    {t('auth.specialtyLabel')}
                   </label>
                   <select
                     value={specialty}
@@ -623,7 +629,7 @@ export default function RegisterPage() {
                   >
                     {SPECIALTY_OPTIONS.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {t(`auth.specialties.${s}`, { defaultValue: s })}
                       </option>
                     ))}
                   </select>
@@ -639,13 +645,13 @@ export default function RegisterPage() {
                       marginBottom: '4px'
                     }}
                   >
-                    Council Reg #
+                    {t('auth.councilRegLabel')}
                   </label>
                   <input
                     type="text"
                     value={regNumber}
                     onChange={(e) => setRegNumber(e.target.value)}
-                    placeholder="TNMC/2026/04818"
+                    placeholder={t('auth.councilRegPlaceholder')}
                     required
                     style={{
                       width: '100%',
@@ -676,13 +682,13 @@ export default function RegisterPage() {
                       marginBottom: '4px'
                     }}
                   >
-                    Hospital Name
+                    {t('auth.hospitalNameLabel')}
                   </label>
                   <input
                     type="text"
                     value={hospitalName}
                     onChange={(e) => setHospitalName(e.target.value)}
-                    placeholder="KMCH Coimbatore"
+                    placeholder={t('auth.hospitalNamePlaceholder')}
                     required
                     style={{
                       width: '100%',
@@ -708,13 +714,13 @@ export default function RegisterPage() {
                       marginBottom: '4px'
                     }}
                   >
-                    Hospital License #
+                    {t('auth.hospitalLicenseLabel')}
                   </label>
                   <input
                     type="text"
                     value={licenseNumber}
                     onChange={(e) => setLicenseNumber(e.target.value)}
-                    placeholder="LIC-TN-CBE-001"
+                    placeholder={t('auth.hospitalLicensePlaceholder')}
                     required
                     style={{
                       width: '100%',
@@ -744,7 +750,7 @@ export default function RegisterPage() {
                     marginBottom: '4px'
                   }}
                 >
-                  Master Platform Activation Key
+                  {t('auth.masterKeyLabel')}
                 </label>
                 <div style={{ position: 'relative' }}>
                   <KeyRound
@@ -761,7 +767,7 @@ export default function RegisterPage() {
                     type="password"
                     value={platformKey}
                     onChange={(e) => setPlatformKey(e.target.value)}
-                    placeholder="Enter Master Platform Activation Key"
+                    placeholder={t('auth.masterKeyPlaceholder')}
                     required
                     style={{
                       width: '100%',
@@ -779,7 +785,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-                  Demo Master Key: <code style={{ backgroundColor: '#F8DDE3', padding: '1px 4px', borderRadius: '4px' }}>MEDIBRIDGE_SUPERADMIN_SECURE_2026</code>
+                  {t('auth.demoMasterKey')} <code style={{ backgroundColor: '#F8DDE3', padding: '1px 4px', borderRadius: '4px' }}>MEDIBRIDGE_SUPERADMIN_SECURE_2026</code>
                 </div>
               </div>
             )}
@@ -796,7 +802,7 @@ export default function RegisterPage() {
                     marginBottom: '4px'
                   }}
                 >
-                  Password
+                  {t('auth.passwordLabel')}
                 </label>
                 <div style={{ position: 'relative' }}>
                   <Lock
@@ -813,7 +819,7 @@ export default function RegisterPage() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Min 8 chars"
+                    placeholder={t('auth.passwordMinPlaceholder')}
                     required
                     style={{
                       width: '100%',
@@ -830,7 +836,7 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                     style={{
                       position: 'absolute',
                       right: '10px',
@@ -858,7 +864,7 @@ export default function RegisterPage() {
                     marginBottom: '4px'
                   }}
                 >
-                  Confirm Password
+                  {t('auth.confirmPasswordLabel')}
                 </label>
                 <div style={{ position: 'relative' }}>
                   <Lock
@@ -875,7 +881,7 @@ export default function RegisterPage() {
                     type={showConfirmPassword ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter password"
+                    placeholder={t('auth.confirmPasswordPlaceholder')}
                     required
                     style={{
                       width: '100%',
@@ -892,7 +898,7 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                     style={{
                       position: 'absolute',
                       right: '10px',
@@ -917,7 +923,8 @@ export default function RegisterPage() {
               disabled={submitting}
               style={{
                 width: '100%',
-                height: '44px',
+                minHeight: '44px',
+                padding: '8px 14px',
                 borderRadius: '8px',
                 backgroundColor: 'var(--color-primary, #B83D83)',
                 color: '#FFFFFF',
@@ -935,13 +942,13 @@ export default function RegisterPage() {
                 if (!submitting) e.currentTarget.style.backgroundColor = 'var(--color-primary, #B83D83)';
               }}
             >
-              {submitting ? 'Creating Account...' : 'Complete Registration'}
+              {submitting ? t('auth.creatingAccount') : t('auth.completeRegistration')}
             </button>
           </form>
 
           {/* Already have an account? Sign In */}
           <div style={{ textAlign: 'center', marginTop: '18px', fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>
-            Already have an account?{' '}
+            {t('auth.alreadyHaveAccount')}{' '}
             <Link
               to="/login"
               style={{
@@ -950,14 +957,14 @@ export default function RegisterPage() {
                 textDecoration: 'none'
               }}
             >
-              Sign In
+              {t('auth.signIn')}
             </Link>
           </div>
         </div>
 
         {/* Footer */}
         <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>
-          Protected under Digital Personal Data Protection (DPDP) Act 2023 &bull; Tamil Nadu Health Systems
+          {t('auth.dpdpFooter')}
         </div>
       </div>
     </div>

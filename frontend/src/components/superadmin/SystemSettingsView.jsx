@@ -15,8 +15,10 @@ import {
   Database,
   Info
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function SystemSettingsView({ onToast }) {
+  const { t } = useTranslation();
   const [settings, setSettings] = useState([]);
   const [backupInfo, setBackupInfo] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -43,7 +45,7 @@ export default function SystemSettingsView({ onToast }) {
       }
     } catch (err) {
       console.error('[Settings] Error:', err);
-      if (onToast) onToast('Failed to load system settings.');
+      if (onToast) onToast(t('superAdmin.systemSettings.failedToLoadSystemSettings'));
     } finally {
       setLoading(false);
     }
@@ -99,12 +101,8 @@ export default function SystemSettingsView({ onToast }) {
               fontWeight: '800',
               color: 'var(--color-heading, #702B59)'
             }}
-          >
-            System Settings & Platform Governance
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}>
-            Statewide platform configuration, authentication security policies, maintenance windows, and backup integrity.
-          </p>
+          > {t('superAdmin.systemSettings.systemSettingsPlatformGovernance')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.systemSettings.statewidePlatformConfigurationAuthenticationSecurity')} </p>
         </div>
 
         <button
@@ -125,18 +123,18 @@ export default function SystemSettingsView({ onToast }) {
           }}
         >
           <RefreshCw size={14} className={loading ? 'spin' : ''} />
-          <span>Reload Settings</span>
+          <span>{t('superAdmin.systemSettings.reloadSettings')}</span>
         </button>
       </div>
 
       {/* Category Tabs */}
       <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '10px', overflowX: 'auto' }}>
         {[
-          { id: 'general', label: 'General Configuration', icon: Settings },
-          { id: 'security', label: 'Authentication & Security', icon: Shield },
-          { id: 'notification', label: 'Notification Policies', icon: Bell },
-          { id: 'maintenance', label: 'Platform Maintenance', icon: Lock },
-          { id: 'backup', label: 'Data Management & Backup', icon: Database }
+          { id: 'general', label: t('superAdmin.systemSettings.generalConfiguration'), icon: Settings },
+          { id: 'security', label: t('superAdmin.systemSettings.authenticationSecurity'), icon: Shield },
+          { id: 'notification', label: t('superAdmin.systemSettings.notificationPolicies'), icon: Bell },
+          { id: 'maintenance', label: t('superAdmin.systemSettings.platformMaintenance'), icon: Lock },
+          { id: 'backup', label: t('superAdmin.systemSettings.dataManagementBackup'), icon: Database }
         ].map((cat) => {
           const Icon = cat.icon;
           const isSelected = activeCategory === cat.id;
@@ -170,31 +168,29 @@ export default function SystemSettingsView({ onToast }) {
       {/* Backup Status Overview (Shown when in backup category) */}
       {activeCategory === 'backup' && backupInfo && (
         <div style={{ backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
-          <h2 style={{ margin: '0 0 12px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-            Database Backup & Storage Resilience
-          </h2>
+          <h2 style={{ margin: '0 0 12px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.systemSettings.databaseBackupStorageResilience')} </h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', fontSize: '0.8125rem' }}>
             <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
-              <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem', fontWeight: '700' }}>STATUS</span>
+              <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem', fontWeight: '700' }}>{t('superAdmin.systemSettings.status')}</span>
               <div style={{ fontWeight: '800', color: '#15803D', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <CheckCircle size={14} />
                 <span>{backupInfo.status}</span>
               </div>
             </div>
             <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
-              <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem', fontWeight: '700' }}>LAST BACKUP</span>
+              <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem', fontWeight: '700' }}>{t('superAdmin.systemSettings.lastBackup')}</span>
               <div style={{ fontWeight: '700', color: 'var(--text, #29252A)', marginTop: '2px' }}>
                 {new Date(backupInfo.lastSuccessfulBackup).toLocaleDateString()} {new Date(backupInfo.lastSuccessfulBackup).toLocaleTimeString()}
               </div>
             </div>
             <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
-              <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem', fontWeight: '700' }}>SNAPSHOT FREQUENCY</span>
+              <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem', fontWeight: '700' }}>{t('superAdmin.systemSettings.snapshotFrequency')}</span>
               <div style={{ fontWeight: '700', color: 'var(--text, #29252A)', marginTop: '2px' }}>
                 {backupInfo.backupFrequency}
               </div>
             </div>
             <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
-              <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem', fontWeight: '700' }}>PRIMARY STORAGE</span>
+              <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem', fontWeight: '700' }}>{t('superAdmin.systemSettings.primaryStorage')}</span>
               <div style={{ fontWeight: '700', color: 'var(--text, #29252A)', marginTop: '2px' }}>
                 {backupInfo.backupStorageLocation}
               </div>
@@ -206,13 +202,9 @@ export default function SystemSettingsView({ onToast }) {
       {/* Settings List for Active Category */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {loading ? (
-          <div style={{ backgroundColor: '#FFFFFF', padding: '40px', textAlign: 'center', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', color: 'var(--text-muted, #702B59)' }}>
-            Loading platform configuration parameters...
-          </div>
+          <div style={{ backgroundColor: '#FFFFFF', padding: '40px', textAlign: 'center', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.systemSettings.loadingPlatformConfigurationParameters')} </div>
         ) : currentCategorySettings.length === 0 ? (
-          <div style={{ backgroundColor: '#FFFFFF', padding: '40px', textAlign: 'center', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', color: 'var(--text-muted, #702B59)' }}>
-            No configurable parameters in this section.
-          </div>
+          <div style={{ backgroundColor: '#FFFFFF', padding: '40px', textAlign: 'center', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.systemSettings.noConfigurableParametersInThis')} </div>
         ) : (
           currentCategorySettings.map((setting) => {
             const isBool = typeof setting.value === 'boolean';
@@ -260,16 +252,14 @@ export default function SystemSettingsView({ onToast }) {
                     }}
                   >
                     <Save size={12} />
-                    <span>{isSaving ? 'Updating...' : 'Save Parameter'}</span>
+                    <span>{isSaving ? t('superAdmin.systemSettings.updating') : t('superAdmin.systemSettings.saveParameter')}</span>
                   </button>
                 </div>
 
                 {/* Input Control */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px', alignItems: 'center' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: '700', color: 'var(--text-muted, #702B59)', marginBottom: '4px' }}>
-                      CONFIGURED VALUE
-                    </label>
+                    <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: '700', color: 'var(--text-muted, #702B59)', marginBottom: '4px' }}> {t('superAdmin.systemSettings.configuredValue')} </label>
                     {isBool ? (
                       <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.875rem', fontWeight: '700' }}>
                         <input
@@ -278,7 +268,7 @@ export default function SystemSettingsView({ onToast }) {
                           onChange={(e) => handleValueChange(setting.key, e.target.checked)}
                           style={{ accentColor: 'var(--color-primary, #B83D83)', width: '18px', height: '18px' }}
                         />
-                        <span>{currentVal ? 'Enabled' : 'Disabled'}</span>
+                        <span>{currentVal ? t('superAdmin.systemSettings.enabled') : t('superAdmin.systemSettings.disabled')}</span>
                       </label>
                     ) : isNum ? (
                       <input
@@ -312,12 +302,10 @@ export default function SystemSettingsView({ onToast }) {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: '700', color: 'var(--text-muted, #702B59)', marginBottom: '4px' }}>
-                      JUSTIFICATION / REASON FOR MODIFICATION
-                    </label>
+                    <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: '700', color: 'var(--text-muted, #702B59)', marginBottom: '4px' }}> {t('superAdmin.systemSettings.justificationReasonForModification')} </label>
                     <input
                       type="text"
-                      placeholder="e.g. Directorate directive CBE/2026/SEC"
+                      placeholder={t('superAdmin.systemSettings.eGDirectorateDirectiveCbe')}
                       value={changeReasons[setting.key] || ''}
                       onChange={(e) => handleReasonChange(setting.key, e.target.value)}
                       style={{

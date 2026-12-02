@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
 import { socket } from '../services/socket';
 import {
@@ -18,6 +19,7 @@ import {
 import hospitalBg from '../assets/hospital-login-bg.jpg';
 
 export default function SearchPage() {
+  const { t } = useTranslation();
   const [hospitals, setHospitals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
@@ -98,10 +100,10 @@ export default function SearchPage() {
             fontFamily: 'var(--font-heading)'
           }}
         >
-          Discover Hospitals
+          {t('patient.search.title')}
         </h1>
         <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-          Find and book verified hospitals, specialists, and procedure slots near you.
+          {t('patient.search.subtitle')}
         </p>
       </div>
 
@@ -132,7 +134,7 @@ export default function SearchPage() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search hospital, doctor or medical specialty..."
+            placeholder={t('patient.search.placeholder')}
             style={{
               width: '100%',
               height: '46px',
@@ -182,9 +184,9 @@ export default function SearchPage() {
               boxShadow: '0 2px 6px rgba(0,0,0,0.03)'
             }}
           >
-            <option value="Coimbatore">Coimbatore</option>
-            <option value="Pollachi">Pollachi</option>
-            <option value="Tiruppur">Tiruppur</option>
+            <option value="Coimbatore">{t('patient.search.districts.Coimbatore')}</option>
+            <option value="Pollachi">{t('patient.search.districts.Pollachi')}</option>
+            <option value="Tiruppur">{t('patient.search.districts.Tiruppur')}</option>
           </select>
         </div>
 
@@ -192,8 +194,9 @@ export default function SearchPage() {
         <button
           type="submit"
           style={{
-            height: '46px',
-            padding: '0 24px',
+            minHeight: '46px',
+            height: 'auto',
+            padding: '8px 24px',
             borderRadius: '9999px',
             border: 'none',
             backgroundColor: 'var(--color-primary)',
@@ -208,7 +211,7 @@ export default function SearchPage() {
           }}
         >
           <SlidersHorizontal size={16} />
-          <span>Search</span>
+          <span>{t('patient.search.searchBtn')}</span>
         </button>
       </form>
 
@@ -216,13 +219,13 @@ export default function SearchPage() {
       {loading ? (
         <div style={{ padding: '48px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
           <div className="spinner" style={{ width: '36px', height: '36px', border: '3px solid var(--border)', borderTopColor: 'var(--color-primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
-          <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.875rem' }}>Searching hospitals across network...</p>
+          <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.875rem' }}>{t('patient.search.loading')}</p>
         </div>
       ) : hospitals.length === 0 ? (
         <div style={{ padding: '48px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
           <Building2 size={36} style={{ color: 'var(--text-muted)', margin: '0 auto 12px auto' }} />
-          <h3 style={{ margin: '0 0 4px 0', color: 'var(--color-heading)', fontSize: '1.125rem' }}>No hospitals found</h3>
-          <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.875rem' }}>Please select another city or change your search filter.</p>
+          <h3 style={{ margin: '0 0 4px 0', color: 'var(--color-heading)', fontSize: '1.125rem' }}>{t('patient.search.noHospitalsTitle')}</h3>
+          <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.875rem' }}>{t('patient.search.noHospitalsDesc')}</p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
@@ -278,7 +281,7 @@ export default function SearchPage() {
                     </h3>
 
                     <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                      {h.type === 'tertiary' ? 'Multispeciality Tertiary Care' : 'District Government Healthcare Center'}
+                      {h.type === 'tertiary' ? t('patient.search.tertiaryType') : t('patient.search.districtType')}
                     </div>
 
                     {/* Rating & Distance */}
@@ -289,7 +292,7 @@ export default function SearchPage() {
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <MapPin size={13} style={{ color: 'var(--color-primary)' }} />
-                        <span>{distance} km</span>
+                        <span>{distance} {t('patient.search.km')}</span>
                       </div>
                     </div>
 
@@ -306,7 +309,7 @@ export default function SearchPage() {
                             color: '#B83245'
                           }}
                         >
-                          24/7 Emergency
+                          {t('patient.search.emergency247')}
                         </span>
                       )}
 
@@ -320,7 +323,7 @@ export default function SearchPage() {
                           color: 'var(--color-heading)'
                         }}
                       >
-                        ICU ({h.bedCapacity?.icu?.available || 0} open)
+                        {t('patient.search.icuOpen', { count: h.bedCapacity?.icu?.available || 0 })}
                       </span>
 
                       <span
@@ -333,7 +336,7 @@ export default function SearchPage() {
                           color: '#15803D'
                         }}
                       >
-                        Diagnostic Lab
+                        {t('patient.search.diagnosticLab')}
                       </span>
                     </div>
                   </div>
@@ -358,7 +361,7 @@ export default function SearchPage() {
                       transition: 'all 0.15s ease'
                     }}
                   >
-                    View Details
+                    {t('patient.search.viewDetails')}
                   </Link>
                 </div>
               </div>

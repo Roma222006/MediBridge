@@ -34,8 +34,10 @@ import {
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Button from '../components/ui/Button';
+import { useTranslation } from 'react-i18next';
 
 export default function TeleconsultRoomPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -83,9 +85,9 @@ export default function TeleconsultRoomPage() {
 
   // Real-time In-Call Chat Messages
   const [chatMessages, setChatMessages] = useState([
-    { sender: 'doctor', name: 'Dr. M. Revathi', time: '10:00 AM', text: 'Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?' },
-    { sender: 'patient', name: 'Roma R', time: '10:01 AM', text: 'Good morning Doctor. Yes, audio and video are working perfectly.' },
-    { sender: 'doctor', name: 'Dr. M. Revathi', time: '10:02 AM', text: 'Excellent. I have reviewed your latest vitals. Your BP is 118/78 mmHg, which is well controlled.' }
+    { sender: 'doctor', name: 'Dr. M. Revathi', time: '10:00 AM', text: t('doctor.teleconsult.goodMorningWelcomeToYour') },
+    { sender: 'patient', name: 'Roma R', time: '10:01 AM', text: t('doctor.teleconsult.goodMorningDoctorYesAudio') },
+    { sender: 'doctor', name: 'Dr. M. Revathi', time: '10:02 AM', text: t('doctor.teleconsult.excellentIHaveReviewedYour') }
   ]);
   const [chatInput, setChatInput] = useState('');
 
@@ -193,7 +195,7 @@ export default function TeleconsultRoomPage() {
     socket.on('session_concluded', () => {
       setActionMsg({
         type: 'info',
-        text: 'The attending physician has concluded this clinical session.'
+        text: t('doctor.teleconsult.theAttendingPhysicianHasConcluded')
       });
     });
 
@@ -378,7 +380,7 @@ export default function TeleconsultRoomPage() {
   const handleSaveNotes = () => {
     localStorage.setItem(localDraftKey, notesContent);
     setSaveStatus('Saved');
-    setActionMsg({ type: 'success', text: 'Clinical consultation notes committed and synchronized.' });
+    setActionMsg({ type: 'success', text: t('doctor.teleconsult.clinicalConsultationNotesCommittedAnd') });
   };
 
   const handleEndSession = () => {
@@ -399,8 +401,8 @@ export default function TeleconsultRoomPage() {
     return (
       <div style={{ textAlign: 'center', padding: '80px 20px', minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ width: '40px', height: '40px', border: '3px solid var(--border)', borderTopColor: 'var(--color-primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', marginBottom: '16px' }} />
-        <h3 style={{ color: 'var(--color-heading)', margin: '0 0 6px 0' }}>Establishing WebRTC Teleconsultation Bridge...</h3>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Securing end-to-end encrypted DTLS-SRTP media channel</p>
+        <h3 style={{ color: 'var(--color-heading)', margin: '0 0 6px 0' }}>{t('doctor.teleconsult.establishingWebrtcTeleconsultationBridge')}</h3>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>{t('doctor.teleconsult.securingEndToEndEncrypted')}</p>
       </div>
     );
   }
@@ -441,16 +443,14 @@ export default function TeleconsultRoomPage() {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h1 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                Teleconsultation Room: {sessionData?.referenceNumber || 'TC-202611-8841'}
+              <h1 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.teleconsult.teleconsultationRoom')} {sessionData?.referenceNumber || 'TC-202611-8841'}
               </h1>
               <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                 <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--status-success-solid)' }} />
                 <span>WebRTC Live</span>
               </span>
             </div>
-            <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-              Consultation with <strong>{sessionData?.participantName}</strong> &bull; {sessionData?.hospitalName}
+            <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.teleconsult.consultationWith')} <strong>{sessionData?.participantName}</strong> &bull; {sessionData?.hospitalName}
             </p>
           </div>
         </div>
@@ -471,7 +471,7 @@ export default function TeleconsultRoomPage() {
             }}
           >
             <Clock size={15} style={{ color: 'var(--color-primary)' }} />
-            <span>Elapsed: {formatTimer(timerSeconds)}</span>
+            <span>{t('doctor.teleconsult.elapsed')} {formatTimer(timerSeconds)}</span>
           </div>
 
           <button
@@ -481,7 +481,7 @@ export default function TeleconsultRoomPage() {
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', height: '36px', borderRadius: '9999px', padding: '0 16px' }}
           >
             <PhoneOff size={15} />
-            <span>End Call</span>
+            <span>{t('doctor.teleconsult.endCall')}</span>
           </button>
         </div>
       </div>
@@ -538,7 +538,7 @@ export default function TeleconsultRoomPage() {
                   {peerName || sessionData?.participantName}
                 </span>
                 {remoteConnected && (
-                  <span style={{ color: '#A7F3D0', fontSize: '0.6875rem', fontWeight: '600' }}>(Live Peer)</span>
+                  <span style={{ color: '#A7F3D0', fontSize: '0.6875rem', fontWeight: '600' }}>{t('doctor.teleconsult.livePeer')}</span>
                 )}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '9999px', backdropFilter: 'blur(4px)', color: '#FFFFFF', fontSize: '0.7rem' }}>
@@ -597,7 +597,7 @@ export default function TeleconsultRoomPage() {
                     {peerName || sessionData?.participantName}
                   </div>
                   <div style={{ fontSize: '0.8125rem', color: '#E8E3E5', marginTop: '4px' }}>
-                    {peerName ? 'WebRTC Signal Negotiated &bull; Connecting Video Feed' : 'Waiting for attendee to join room...'}
+                    {peerName ? t('doctor.teleconsult.webrtcSignalNegotiatedBullConnecting') : t('doctor.teleconsult.waitingForAttendeeToJoin')}
                   </div>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '12px', padding: '4px 12px', borderRadius: '9999px', backgroundColor: 'rgba(255,255,255,0.1)', fontSize: '0.75rem' }}>
                     <Activity size={14} style={{ color: '#477B67' }} />
@@ -642,8 +642,7 @@ export default function TeleconsultRoomPage() {
                   <span>Dr. Sundar M</span>
                 </div>
               )}
-              <div style={{ position: 'absolute', bottom: '4px', left: '6px', fontSize: '0.65rem', color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.6)', padding: '1px 6px', borderRadius: '4px' }}>
-                You ({videoEnabled ? 'Cam ON' : 'Cam OFF'})
+              <div style={{ position: 'absolute', bottom: '4px', left: '6px', fontSize: '0.65rem', color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.6)', padding: '1px 6px', borderRadius: '4px' }}> {t('doctor.teleconsult.you')}{videoEnabled ? t('doctor.teleconsult.camOn') : t('doctor.teleconsult.camOff')})
               </div>
             </div>
 
@@ -678,7 +677,7 @@ export default function TeleconsultRoomPage() {
                   justifyContent: 'center',
                   cursor: 'pointer'
                 }}
-                title={audioEnabled ? 'Mute Microphone' : 'Unmute Microphone'}
+                title={audioEnabled ? t('doctor.teleconsult.muteMicrophone') : t('doctor.teleconsult.unmuteMicrophone')}
               >
                 {audioEnabled ? <Mic size={18} /> : <MicOff size={18} />}
               </button>
@@ -698,7 +697,7 @@ export default function TeleconsultRoomPage() {
                   justifyContent: 'center',
                   cursor: 'pointer'
                 }}
-                title={videoEnabled ? 'Stop Video' : 'Start Video'}
+                title={videoEnabled ? t('doctor.teleconsult.stopVideo') : t('doctor.teleconsult.startVideo')}
               >
                 {videoEnabled ? <Video size={18} /> : <VideoOff size={18} />}
               </button>
@@ -718,7 +717,7 @@ export default function TeleconsultRoomPage() {
                   justifyContent: 'center',
                   cursor: 'pointer'
                 }}
-                title={isScreenSharing ? 'Stop Screen Share' : 'Share Screen'}
+                title={isScreenSharing ? t('doctor.teleconsult.stopScreenShare') : t('doctor.teleconsult.shareScreen')}
               >
                 <Monitor size={18} />
               </button>
@@ -738,7 +737,7 @@ export default function TeleconsultRoomPage() {
                   justifyContent: 'center',
                   cursor: 'pointer'
                 }}
-                title="Conclude Visit"
+                title={t('doctor.teleconsult.concludeVisit')}
               >
                 <PhoneOff size={20} />
               </button>
@@ -762,25 +761,25 @@ export default function TeleconsultRoomPage() {
             }}
           >
             <div style={{ textAlign: 'center' }}>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Blood Pressure</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('doctor.teleconsult.bloodPressure')}</span>
               <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>
                 {sessionData?.vitals?.bp || '118/78 mmHg'}
               </div>
             </div>
             <div style={{ textAlign: 'center' }}>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Heart Rate</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('doctor.teleconsult.heartRate')}</span>
               <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-primary)', marginTop: '2px' }}>
                 {sessionData?.vitals?.pulse || '72 bpm'}
               </div>
             </div>
             <div style={{ textAlign: 'center' }}>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Oxygen SpO2</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('doctor.teleconsult.oxygenSpo2')}</span>
               <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--status-success-solid)', marginTop: '2px' }}>
                 {sessionData?.vitals?.spO2 || '99%'}
               </div>
             </div>
             <div style={{ textAlign: 'center' }}>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Temperature</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('doctor.teleconsult.temperature')}</span>
               <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>
                 {sessionData?.vitals?.temp || '98.4 °F'}
               </div>
@@ -820,9 +819,7 @@ export default function TeleconsultRoomPage() {
                   cursor: 'pointer',
                   whiteSpace: 'nowrap'
                 }}
-              >
-                SOAP Notes
-              </button>
+              > {t('doctor.teleconsult.soapNotes')} </button>
             ) : (
               <button
                 type="button"
@@ -839,9 +836,7 @@ export default function TeleconsultRoomPage() {
                   cursor: 'pointer',
                   whiteSpace: 'nowrap'
                 }}
-              >
-                Attending Physician
-              </button>
+              > {t('doctor.teleconsult.attendingPhysician')} </button>
             )}
 
             <button
@@ -859,8 +854,7 @@ export default function TeleconsultRoomPage() {
                 cursor: 'pointer',
                 whiteSpace: 'nowrap'
               }}
-            >
-              e-Prescription ({prescriptions.length})
+            > {t('doctor.teleconsult.ePrescription')}{prescriptions.length})
             </button>
 
             <button
@@ -878,8 +872,7 @@ export default function TeleconsultRoomPage() {
                 cursor: 'pointer',
                 whiteSpace: 'nowrap'
               }}
-            >
-              Live Chat ({chatMessages.length})
+            > {t('doctor.teleconsult.liveChat')}{chatMessages.length})
             </button>
 
             <button
@@ -898,7 +891,7 @@ export default function TeleconsultRoomPage() {
                 whiteSpace: 'nowrap'
               }}
             >
-              {isDoctor ? 'Patient Vault' : 'My Records'}
+              {isDoctor ? t('doctor.teleconsult.patientVault') : t('doctor.teleconsult.myRecords')}
             </button>
           </div>
 
@@ -907,12 +900,8 @@ export default function TeleconsultRoomPage() {
             {isDoctor && activeTab === 'notes' && (
               <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                    Physician Assessment & Progress Notes
-                  </span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '700' }}>
-                    Auto-saved &bull; DPDP Signed
-                  </span>
+                  <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.teleconsult.physicianAssessmentProgressNotes')} </span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '700' }}> {t('doctor.teleconsult.autoSavedDpdpSigned')} </span>
                 </div>
 
                 <textarea
@@ -941,7 +930,7 @@ export default function TeleconsultRoomPage() {
                       onChange={(e) => setRecommendInPerson(e.target.checked)}
                       style={{ accentColor: 'var(--color-primary)' }}
                     />
-                    <span>Flag for Physical Examination Follow-up (KMCH OPD Block)</span>
+                    <span>{t('doctor.teleconsult.flagForPhysicalExaminationFollow')}</span>
                   </label>
                 </div>
 
@@ -953,7 +942,7 @@ export default function TeleconsultRoomPage() {
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
                     <Save size={14} />
-                    <span>Commit Clinical Notes</span>
+                    <span>{t('doctor.teleconsult.commitClinicalNotes')}</span>
                   </button>
                 </div>
               </div>
@@ -971,41 +960,37 @@ export default function TeleconsultRoomPage() {
                       <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                         {sessionData?.participantName || 'Dr. M. Revathi'}
                       </h4>
-                      <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--color-primary)', fontWeight: '700' }}>
-                        Consultant Interventional Cardiologist
-                      </p>
+                      <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--color-primary)', fontWeight: '700' }}> {t('doctor.teleconsult.consultantInterventionalCardiologist')} </p>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8125rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Hospital:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.hospital')}</span>
                       <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>Kovai Medical Center & Hospital (KMCH)</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Council Reg No:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.councilRegNo')}</span>
                       <span style={{ fontFamily: 'monospace', fontWeight: '700' }}>TNMC/2018/09283</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Degrees:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.degrees')}</span>
                       <span style={{ fontWeight: '600' }}>MBBS, MD (Gen Med), DM (Cardiology), FACC</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Clinic Room:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.clinicRoom')}</span>
                       <span style={{ fontWeight: '700', color: 'var(--color-primary)' }}>Cardiology OPD Room 204</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Status:</span>
-                      <span className="badge badge-pill badge-success">Verified Active</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.status')}</span>
+                      <span className="badge badge-pill badge-success">{t('doctor.teleconsult.verifiedActive')}</span>
                     </div>
                   </div>
                 </div>
 
                 <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>Doctor's Clinical Instructions:</span>
-                  <p style={{ margin: '6px 0 0 0', fontSize: '0.8125rem', color: 'var(--text)', lineHeight: '1.5' }}>
-                    "Please keep your morning blood pressure readings and current prescription ready. If experiencing shortness of breath or dizziness, inform immediately during the video call."
-                  </p>
+                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>{t('doctor.teleconsult.doctorSClinicalInstructions')}</span>
+                  <p style={{ margin: '6px 0 0 0', fontSize: '0.8125rem', color: 'var(--text)', lineHeight: '1.5' }}> {t('doctor.teleconsult.pleaseKeepYourMorningBlood')} </p>
                 </div>
               </div>
             )}
@@ -1016,10 +1001,9 @@ export default function TeleconsultRoomPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                   <div>
                     <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                      {isDoctor ? 'Active Medication Regimen' : 'Prescribed Medications for This Visit'}
+                      {isDoctor ? t('doctor.teleconsult.activeMedicationRegimen') : t('doctor.teleconsult.prescribedMedicationsForThisVisit')}
                     </span>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Prescription Ref: {sessionData?.referenceNumber || 'RX-202611-0491'}
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('doctor.teleconsult.prescriptionRef')} {sessionData?.referenceNumber || 'RX-202611-0491'}
                     </div>
                   </div>
 
@@ -1049,13 +1033,13 @@ export default function TeleconsultRoomPage() {
                           department: 'Department of Cardiology (Room 204)'
                         }
                       );
-                      setActionMsg({ type: 'success', text: 'Downloaded official medical prescription PDF.' });
+                      setActionMsg({ type: 'success', text: t('doctor.teleconsult.downloadedOfficialMedicalPrescriptionPdf') });
                     }}
                     className="btn btn-sm btn-outline"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                   >
                     <Download size={13} />
-                    <span>Download Prescription PDF</span>
+                    <span>{t('doctor.teleconsult.downloadPrescriptionPdf')}</span>
                   </button>
                 </div>
 
@@ -1087,7 +1071,7 @@ export default function TeleconsultRoomPage() {
                           type="button"
                           onClick={() => handleRemoveMedication(med.id)}
                           style={{ background: 'none', border: 'none', color: 'var(--status-critical-solid)', cursor: 'pointer', padding: '4px' }}
-                          title="Remove Medication"
+                          title={t('doctor.teleconsult.removeMedication')}
                         >
                           <Trash2 size={14} />
                         </button>
@@ -1102,7 +1086,7 @@ export default function TeleconsultRoomPage() {
                     <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
                       <input
                         type="text"
-                        placeholder="Medication name (e.g. Tab Ramipril)"
+                        placeholder={t('doctor.teleconsult.medicationNameEGTab')}
                         value={newDrug}
                         onChange={(e) => setNewDrug(e.target.value)}
                         style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
@@ -1110,7 +1094,7 @@ export default function TeleconsultRoomPage() {
                       />
                       <input
                         type="text"
-                        placeholder="Dose (5mg)"
+                        placeholder={t('doctor.teleconsult.dose5mg')}
                         value={newDose}
                         onChange={(e) => setNewDose(e.target.value)}
                         style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
@@ -1123,15 +1107,15 @@ export default function TeleconsultRoomPage() {
                         onChange={(e) => setNewFreq(e.target.value)}
                         style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                       >
-                        <option value="1-0-0 (Morning)">1-0-0 (Morning)</option>
-                        <option value="0-0-1 (Night)">0-0-1 (Night)</option>
-                        <option value="1-0-1 (Morning & Night)">1-0-1 (Morning & Night)</option>
-                        <option value="1-1-1 (Thrice Daily)">1-1-1 (Thrice Daily)</option>
-                        <option value="SOS (When Needed)">SOS (When Needed)</option>
+                        <option value="1-0-0 (Morning)">{t('doctor.teleconsult.k100Morning')}</option>
+                        <option value="0-0-1 (Night)">{t('doctor.teleconsult.k001Night')}</option>
+                        <option value="1-0-1 (Morning & Night)">{t('doctor.teleconsult.k101MorningNight')}</option>
+                        <option value="1-1-1 (Thrice Daily)">{t('doctor.teleconsult.k111ThriceDaily')}</option>
+                        <option value="SOS (When Needed)">{t('doctor.teleconsult.sosWhenNeeded')}</option>
                       </select>
                       <input
                         type="text"
-                        placeholder="Duration (e.g. 30 Days)"
+                        placeholder={t('doctor.teleconsult.durationEG30Days')}
                         value={newDuration}
                         onChange={(e) => setNewDuration(e.target.value)}
                         style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
@@ -1144,7 +1128,7 @@ export default function TeleconsultRoomPage() {
                       style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                     >
                       <Plus size={14} />
-                      <span>Add to Prescription</span>
+                      <span>{t('doctor.teleconsult.addToPrescription')}</span>
                     </button>
                   </form>
                 )}
@@ -1152,12 +1136,12 @@ export default function TeleconsultRoomPage() {
                 {isDoctor && (
                   <button
                     type="button"
-                    onClick={() => setActionMsg({ type: 'success', text: 'Digital prescription signed and transferred to Patient Health Vault.' })}
+                    onClick={() => setActionMsg({ type: 'success', text: t('doctor.teleconsult.digitalPrescriptionSignedAndTransferred') })}
                     className="btn btn-sm btn-primary"
                     style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '6px' }}
                   >
                     <Send size={14} />
-                    <span>Sign & Transmit Rx to Patient Vault</span>
+                    <span>{t('doctor.teleconsult.signTransmitRxToPatient')}</span>
                   </button>
                 )}
               </div>
@@ -1167,10 +1151,8 @@ export default function TeleconsultRoomPage() {
             {activeTab === 'chat' && (
               <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: '320px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                    In-Consultation Secure Messaging
-                  </span>
-                  <span className="badge badge-pill badge-success">Encrypted</span>
+                  <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.teleconsult.inConsultationSecureMessaging')} </span>
+                  <span className="badge badge-pill badge-success">{t('doctor.teleconsult.encrypted')}</span>
                 </div>
 
                 <div
@@ -1218,7 +1200,7 @@ export default function TeleconsultRoomPage() {
                     type="text"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    placeholder="Type a clinical message..."
+                    placeholder={t('doctor.teleconsult.typeAClinicalMessage')}
                     style={{ flex: 1, height: '40px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                   />
                   <button
@@ -1227,7 +1209,7 @@ export default function TeleconsultRoomPage() {
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '0 16px' }}
                   >
                     <SendHorizontal size={14} />
-                    <span>Send</span>
+                    <span>{t('doctor.teleconsult.send')}</span>
                   </button>
                 </form>
               </div>
@@ -1237,7 +1219,7 @@ export default function TeleconsultRoomPage() {
             {activeTab === 'vault' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {isDoctor ? 'Patient Diagnostic History' : 'My Health Vault Documents'}
+                  {isDoctor ? t('doctor.teleconsult.patientDiagnosticHistory') : t('doctor.teleconsult.myHealthVaultDocuments')}
                 </span>
                 {[
                   { name: 'Comprehensive Lipid Profile.pdf', date: '20 Nov 2026', type: 'Lab Report' },
@@ -1266,9 +1248,7 @@ export default function TeleconsultRoomPage() {
                       onClick={() => setActionMsg({ type: 'success', text: `Opening "${doc.name}" in high-resolution viewer.` })}
                       className="btn btn-sm btn-outline"
                       style={{ fontSize: '0.75rem', padding: '4px 8px' }}
-                    >
-                      View
-                    </button>
+                    > {t('doctor.teleconsult.view')} </button>
                   </div>
                 ))}
               </div>

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '../services/api';
+import i18n, { LANGUAGE_STORAGE_KEY, normalizeLanguageCode } from '../i18n/config';
 
 const AuthContext = createContext(null);
 
@@ -18,11 +19,18 @@ export function AuthProvider({ children }) {
       try {
         const parsed = JSON.parse(storedUser);
         setUser(parsed);
+        const storedLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+        const preferred = parsed?.preferredLanguage || storedLang;
+        if (preferred) {
+          i18n.changeLanguage(normalizeLanguageCode(preferred));
+        }
         if (parsed.role === 'patient') {
           fetchPatientProfiles();
         }
       } catch (e) {
+        const keptLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
         localStorage.clear();
+        if (keptLang) localStorage.setItem(LANGUAGE_STORAGE_KEY, keptLang);
       }
     }
     setLoading(false);
@@ -60,6 +68,11 @@ export function AuthProvider({ children }) {
       localStorage.setItem('medibridge_refresh_token', tokens.refreshToken);
       localStorage.setItem('medibridge_user', JSON.stringify(userData));
       setUser(userData);
+      if (userData?.preferredLanguage) {
+        const nextLng = normalizeLanguageCode(userData.preferredLanguage);
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLng);
+        i18n.changeLanguage(nextLng);
+      }
 
       if (userData.role === 'patient') {
         await fetchPatientProfiles();
@@ -83,7 +96,11 @@ export function AuthProvider({ children }) {
     } catch (e) {
       // Ignore network errors on logout
     } finally {
+      const keptLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
       localStorage.clear();
+      if (keptLang) {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, keptLang);
+      }
       setUser(null);
       setProfiles([]);
       setActiveProfile(null);

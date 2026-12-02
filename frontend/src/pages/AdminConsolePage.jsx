@@ -74,8 +74,10 @@ import PlatformMonitoringView from '../components/superadmin/PlatformMonitoringV
 import SuperAdminAuditLogsView from '../components/superadmin/SuperAdminAuditLogsView';
 import SuperAdminReportsView from '../components/superadmin/SuperAdminReportsView';
 import SystemSettingsView from '../components/superadmin/SystemSettingsView';
+import { useTranslation } from 'react-i18next';
 
 export default function AdminConsolePage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -669,9 +671,7 @@ export default function AdminConsolePage() {
               <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
                 Kovai Medical Center & Hospital (KMCH)
               </h1>
-              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Hospital Admin Dashboard &bull; License: <strong>LIC-TN-CBE-001</strong> &bull; Level 1 Trauma Center
-              </p>
+              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.hospitalAdminDashboardLicense')} <strong>LIC-TN-CBE-001</strong> {t('admin.console.level1TraumaCenter')} </p>
             </div>
           </div>
 
@@ -687,45 +687,31 @@ export default function AdminConsolePage() {
               border: '1px solid var(--border)'
             }}
           >
-            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', alignSelf: 'center', marginRight: '6px' }}>
-              Quick Actions:
-            </span>
+            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', alignSelf: 'center', marginRight: '6px' }}> {t('admin.console.quickActions')} </span>
             <button
               onClick={() => navigate('/admin-console?tab=doctors')}
               style={{ padding: '6px 14px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
-            >
-              + Add Doctor
-            </button>
+            > {t('admin.console.addDoctor')} </button>
             <button
               onClick={() => navigate('/admin-console?tab=departments')}
               style={{ padding: '6px 14px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
-            >
-              + Add Department
-            </button>
+            > {t('admin.console.addDepartment')} </button>
             <button
               onClick={() => navigate('/admin-console?tab=services')}
               style={{ padding: '6px 14px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
-            >
-              + Add Service
-            </button>
+            > {t('admin.console.addService')} </button>
             <button
               onClick={() => navigate('/admin-console?tab=doctor-availability')}
               style={{ padding: '6px 14px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
-            >
-              Manage Availability
-            </button>
+            > {t('admin.console.manageAvailability')} </button>
             <button
               onClick={() => navigate('/admin-console?tab=appointments')}
               style={{ padding: '6px 14px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
-            >
-              View Appointments
-            </button>
+            > {t('admin.console.viewAppointments')} </button>
             <button
               onClick={() => navigate('/admin-console?tab=beds')}
               style={{ padding: '6px 14px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '700', cursor: 'pointer' }}
-            >
-              Update Bed Capacity
-            </button>
+            > {t('admin.console.updateBedCapacity')} </button>
           </div>
 
           {/* 8 Summary Metric Cards from Section 5 */}
@@ -736,7 +722,7 @@ export default function AdminConsolePage() {
               </div>
               <div className="ref-metric-info">
                 <span className="ref-metric-value">{dynamicMetrics.totalDoctors}</span>
-                <span className="ref-metric-label">Total Doctors</span>
+                <span className="ref-metric-label">{t('admin.console.totalDoctors')}</span>
               </div>
             </div>
 
@@ -746,7 +732,7 @@ export default function AdminConsolePage() {
               </div>
               <div className="ref-metric-info">
                 <span className="ref-metric-value">{dynamicMetrics.verifiedDoctors}</span>
-                <span className="ref-metric-label">Verified Doctors</span>
+                <span className="ref-metric-label">{t('admin.console.verifiedDoctors')}</span>
               </div>
             </div>
 
@@ -756,7 +742,7 @@ export default function AdminConsolePage() {
               </div>
               <div className="ref-metric-info">
                 <span className="ref-metric-value">{dynamicMetrics.todayAppointments}</span>
-                <span className="ref-metric-label">Today's Appointments</span>
+                <span className="ref-metric-label">{t('admin.console.todaySAppointments')}</span>
               </div>
             </div>
 
@@ -766,7 +752,7 @@ export default function AdminConsolePage() {
               </div>
               <div className="ref-metric-info">
                 <span className="ref-metric-value">{dynamicMetrics.pendingRequests}</span>
-                <span className="ref-metric-label">Pending Requests</span>
+                <span className="ref-metric-label">{t('admin.console.pendingRequests')}</span>
               </div>
             </div>
 
@@ -776,7 +762,7 @@ export default function AdminConsolePage() {
               </div>
               <div className="ref-metric-info">
                 <span className="ref-metric-value">{dynamicMetrics.genAvailable} / {dynamicMetrics.genTotal}</span>
-                <span className="ref-metric-label">Available General Beds</span>
+                <span className="ref-metric-label">{t('admin.console.availableGeneralBeds')}</span>
               </div>
             </div>
 
@@ -786,7 +772,7 @@ export default function AdminConsolePage() {
               </div>
               <div className="ref-metric-info">
                 <span className="ref-metric-value">{dynamicMetrics.icuAvailable} / {dynamicMetrics.icuTotal}</span>
-                <span className="ref-metric-label">Available ICU Beds</span>
+                <span className="ref-metric-label">{t('admin.console.availableIcuBeds')}</span>
               </div>
             </div>
 
@@ -796,7 +782,7 @@ export default function AdminConsolePage() {
               </div>
               <div className="ref-metric-info">
                 <span className="ref-metric-value">{dynamicMetrics.doctorVerificationsPending}</span>
-                <span className="ref-metric-label">Doctor Verifications</span>
+                <span className="ref-metric-label">{t('admin.console.doctorVerifications')}</span>
               </div>
             </div>
 
@@ -806,7 +792,7 @@ export default function AdminConsolePage() {
               </div>
               <div className="ref-metric-info">
                 <span className="ref-metric-value">{dynamicMetrics.cancellationsPending}</span>
-                <span className="ref-metric-label">Cancellations Pending</span>
+                <span className="ref-metric-label">{t('admin.console.cancellationsPending')}</span>
               </div>
             </div>
           </div>
@@ -816,8 +802,7 @@ export default function AdminConsolePage() {
             {/* Left Card: Pending Approvals */}
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Pending Approvals ({dynamicMetrics.doctorVerificationsPending + dynamicMetrics.cancellationsPending + dynamicMetrics.replacementRequests})
+                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.console.pendingApprovals')}{dynamicMetrics.doctorVerificationsPending + dynamicMetrics.cancellationsPending + dynamicMetrics.replacementRequests})
                 </h3>
               </div>
 
@@ -830,9 +815,7 @@ export default function AdminConsolePage() {
                     <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#F8DDE3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <UserCheck size={18} style={{ color: 'var(--color-primary)' }} />
                     </div>
-                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                      Doctor Verification
-                    </span>
+                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.doctorVerification')} </span>
                   </div>
                   <span style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                     {dynamicMetrics.doctorVerificationsPending}
@@ -847,9 +830,7 @@ export default function AdminConsolePage() {
                     <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#F8DDE3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <CalendarX size={18} style={{ color: 'var(--color-primary)' }} />
                     </div>
-                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                      Cancellation Requests
-                    </span>
+                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.cancellationRequests')} </span>
                   </div>
                   <span style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                     {dynamicMetrics.cancellationsPending}
@@ -864,9 +845,7 @@ export default function AdminConsolePage() {
                     <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#F8DDE3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <RefreshCw size={18} style={{ color: 'var(--color-primary)' }} />
                     </div>
-                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                      Replacement Requests
-                    </span>
+                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.replacementRequests')} </span>
                   </div>
                   <span style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                     {dynamicMetrics.replacementRequests}
@@ -878,12 +857,8 @@ export default function AdminConsolePage() {
             {/* Right Card: Bed Availability (Donut Chart) */}
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Bed Availability
-                </h3>
-                <Link to="/admin-console?tab=beds" style={{ fontSize: '0.8125rem', color: 'var(--color-primary)', fontWeight: '700', textDecoration: 'none' }}>
-                  Manage Beds &rarr;
-                </Link>
+                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.console.bedAvailability')} </h3>
+                <Link to="/admin-console?tab=beds" style={{ fontSize: '0.8125rem', color: 'var(--color-primary)', fontWeight: '700', textDecoration: 'none' }}> {t('admin.console.manageBeds')} </Link>
               </div>
 
               {(() => {
@@ -908,22 +883,22 @@ export default function AdminConsolePage() {
                       </svg>
                       <div className="ref-donut-center">
                         <span className="ref-donut-percent">{bedPercent}%</span>
-                        <span className="ref-donut-subtext">Available</span>
+                        <span className="ref-donut-subtext">{t('admin.console.available')}</span>
                       </div>
                     </div>
 
                     <div className="ref-donut-legend">
                       <div className="ref-legend-item">
                         <span className="ref-legend-dot" style={{ backgroundColor: '#477B67' }} />
-                        <span>Available ({dynamicMetrics.genAvailable})</span>
+                        <span>{t('admin.console.available2')}{dynamicMetrics.genAvailable})</span>
                       </div>
                       <div className="ref-legend-item">
                         <span className="ref-legend-dot" style={{ backgroundColor: '#B77A32' }} />
-                        <span>Occupied ({Math.max(0, dynamicMetrics.genTotal - dynamicMetrics.genAvailable)})</span>
+                        <span>{t('admin.console.occupied')}{Math.max(0, dynamicMetrics.genTotal - dynamicMetrics.genAvailable)})</span>
                       </div>
                       <div className="ref-legend-item">
                         <span className="ref-legend-dot" style={{ backgroundColor: '#9CA3AF' }} />
-                        <span>Maintenance (0)</span>
+                        <span>{t('admin.console.maintenance0')}</span>
                       </div>
                     </div>
                   </div>
@@ -951,12 +926,8 @@ export default function AdminConsolePage() {
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '16px' }}>
             <div>
-              <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-                Doctor Management
-              </h1>
-              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Add, verify and manage doctors in your hospital.
-              </p>
+              <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.console.doctorManagement')} </h1>
+              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.addVerifyAndManageDoctors')} </p>
             </div>
             <button
               type="button"
@@ -975,9 +946,7 @@ export default function AdminConsolePage() {
                 cursor: 'pointer',
                 boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
               }}
-            >
-              + Add Doctor
-            </button>
+            > {t('admin.console.addDoctor')} </button>
           </div>
 
           {/* Filter Bar */}
@@ -988,7 +957,7 @@ export default function AdminConsolePage() {
                 type="text"
                 value={doctorSearchQuery}
                 onChange={(e) => setDoctorSearchQuery(e.target.value)}
-                placeholder="Search doctor by name or specialty..."
+                placeholder={t('admin.console.searchDoctorByNameOr')}
                 style={{ width: '100%', padding: '9px 12px 9px 36px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.875rem', outline: 'none' }}
               />
             </div>
@@ -998,11 +967,11 @@ export default function AdminConsolePage() {
               onChange={(e) => setDoctorDeptFilter(e.target.value)}
               style={{ padding: '9px 16px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
             >
-              <option value="All">All Departments ▾</option>
-              <option value="Cardiology">Cardiology</option>
-              <option value="Neurology">Neurology</option>
-              <option value="Orthopedics">Orthopedics</option>
-              <option value="General Medicine">General Medicine</option>
+              <option value="All">{t('admin.console.allDepartments')}</option>
+              <option value="Cardiology">{t('admin.console.cardiology')}</option>
+              <option value="Neurology">{t('admin.console.neurology')}</option>
+              <option value="Orthopedics">{t('admin.console.orthopedics')}</option>
+              <option value="General Medicine">{t('admin.console.generalMedicine')}</option>
             </select>
 
             <select
@@ -1010,9 +979,9 @@ export default function AdminConsolePage() {
               onChange={(e) => setDoctorStatusFilter(e.target.value)}
               style={{ padding: '9px 16px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
             >
-              <option value="All">All Status ▾</option>
-              <option value="Verified">Verified</option>
-              <option value="Pending">Pending</option>
+              <option value="All">{t('admin.console.allStatus')}</option>
+              <option value="Verified">{t('admin.console.verified')}</option>
+              <option value="Pending">{t('admin.console.pending')}</option>
             </select>
           </div>
 
@@ -1022,11 +991,11 @@ export default function AdminConsolePage() {
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
                   <tr>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Doctor</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Specialty</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Verification</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Availability</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.doctor')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.specialty')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.verification')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.availability')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.action')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1050,9 +1019,7 @@ export default function AdminConsolePage() {
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                          <button className="btn-action-view" onClick={() => handleInspectDoctorDocs(doc)}>
-                            View
-                          </button>
+                          <button className="btn-action-view" onClick={() => handleInspectDoctorDocs(doc)}> {t('admin.console.view')} </button>
                           <button
                             className="btn-action-view"
                             style={{
@@ -1061,9 +1028,7 @@ export default function AdminConsolePage() {
                               backgroundColor: '#FAF6F7'
                             }}
                             onClick={() => handleOpenEditDoctorModal(doc)}
-                          >
-                            Edit
-                          </button>
+                          > {t('admin.console.edit')} </button>
                         </div>
                       </td>
                     </tr>
@@ -1222,13 +1187,13 @@ export default function AdminConsolePage() {
           ================================================================ */}
       {/* MODAL 1: ADD DOCTOR */}
       {showAddDoctorModal && (
-        <Modal isOpen={showAddDoctorModal} onClose={() => setShowAddDoctorModal(false)} title="Add Doctor to Hospital">
+        <Modal isOpen={showAddDoctorModal} onClose={() => setShowAddDoctorModal(false)} title={t('admin.console.addDoctorToHospital')}>
           <form onSubmit={handleAddDoctorSubmit}>
             <div style={{ marginBottom: '14px' }}>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Doctor Name</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.doctorName')}</label>
               <Input
                 type="text"
-                placeholder="e.g. Dr. Ramesh Kumar"
+                placeholder={t('admin.console.eGDrRameshKumar')}
                 value={newDoctorForm.name}
                 onChange={(e) => setNewDoctorForm({ ...newDoctorForm, name: e.target.value })}
                 required
@@ -1237,42 +1202,42 @@ export default function AdminConsolePage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Specialty</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.specialty')}</label>
                 <select
                   value={newDoctorForm.specialty}
                   onChange={(e) => setNewDoctorForm({ ...newDoctorForm, specialty: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FFFFFF' }}
                 >
-                  <option value="Cardiology">Cardiology</option>
-                  <option value="Neurology">Neurology</option>
-                  <option value="Orthopedics">Orthopedics</option>
-                  <option value="General Medicine">General Medicine</option>
-                  <option value="Pediatrics">Pediatrics</option>
+                  <option value="Cardiology">{t('admin.console.cardiology')}</option>
+                  <option value="Neurology">{t('admin.console.neurology')}</option>
+                  <option value="Orthopedics">{t('admin.console.orthopedics')}</option>
+                  <option value="General Medicine">{t('admin.console.generalMedicine')}</option>
+                  <option value="Pediatrics">{t('admin.console.pediatrics')}</option>
                 </select>
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Department</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.department')}</label>
                 <select
                   value={newDoctorForm.department}
                   onChange={(e) => setNewDoctorForm({ ...newDoctorForm, department: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FFFFFF' }}
                 >
-                  <option value="Cardiology">Cardiology</option>
-                  <option value="Neurology">Neurology</option>
-                  <option value="Orthopedics">Orthopedics</option>
-                  <option value="General Medicine">General Medicine</option>
-                  <option value="Pediatrics">Pediatrics</option>
+                  <option value="Cardiology">{t('admin.console.cardiology')}</option>
+                  <option value="Neurology">{t('admin.console.neurology')}</option>
+                  <option value="Orthopedics">{t('admin.console.orthopedics')}</option>
+                  <option value="General Medicine">{t('admin.console.generalMedicine')}</option>
+                  <option value="Pediatrics">{t('admin.console.pediatrics')}</option>
                 </select>
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Council Reg #</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.councilReg')}</label>
                 <Input
                   type="text"
-                  placeholder="e.g. TNMC-987654"
+                  placeholder={t('admin.console.eGTnmc987654')}
                   value={newDoctorForm.regNumber}
                   onChange={(e) => setNewDoctorForm({ ...newDoctorForm, regNumber: e.target.value })}
                   required
@@ -1280,10 +1245,10 @@ export default function AdminConsolePage() {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Qualifications</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.qualifications')}</label>
                 <Input
                   type="text"
-                  placeholder="e.g. MBBS, MD, DM"
+                  placeholder={t('admin.console.eGMbbsMdDm')}
                   value={newDoctorForm.qualifications}
                   onChange={(e) => setNewDoctorForm({ ...newDoctorForm, qualifications: e.target.value })}
                   required
@@ -1292,8 +1257,8 @@ export default function AdminConsolePage() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <Button variant="outline" type="button" onClick={() => setShowAddDoctorModal(false)}>Cancel</Button>
-              <Button variant="primary" type="submit">Submit Doctor Credentials</Button>
+              <Button variant="outline" type="button" onClick={() => setShowAddDoctorModal(false)}>{t('admin.console.cancel')}</Button>
+              <Button variant="primary" type="submit">{t('admin.console.submitDoctorCredentials')}</Button>
             </div>
           </form>
         </Modal>
@@ -1308,10 +1273,10 @@ export default function AdminConsolePage() {
         >
           <form onSubmit={handleEditDoctorSubmit}>
             <div style={{ marginBottom: '14px' }}>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Doctor Full Name</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.doctorFullName')}</label>
               <Input
                 type="text"
-                placeholder="Doctor name with title"
+                placeholder={t('admin.console.doctorNameWithTitle')}
                 value={editDoctorForm.name}
                 onChange={(e) => setEditDoctorForm({ ...editDoctorForm, name: e.target.value })}
                 required
@@ -1320,44 +1285,44 @@ export default function AdminConsolePage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Specialty</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.specialty')}</label>
                 <select
                   value={editDoctorForm.specialty}
                   onChange={(e) => setEditDoctorForm({ ...editDoctorForm, specialty: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FFFFFF' }}
                 >
-                  <option value="Cardiology">Cardiology</option>
-                  <option value="Neurology">Neurology</option>
-                  <option value="Orthopedics">Orthopedics</option>
-                  <option value="General Medicine">General Medicine</option>
-                  <option value="Pediatrics">Pediatrics</option>
-                  <option value="General Surgery">General Surgery</option>
+                  <option value="Cardiology">{t('admin.console.cardiology')}</option>
+                  <option value="Neurology">{t('admin.console.neurology')}</option>
+                  <option value="Orthopedics">{t('admin.console.orthopedics')}</option>
+                  <option value="General Medicine">{t('admin.console.generalMedicine')}</option>
+                  <option value="Pediatrics">{t('admin.console.pediatrics')}</option>
+                  <option value="General Surgery">{t('admin.console.generalSurgery')}</option>
                 </select>
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Department</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.department')}</label>
                 <select
                   value={editDoctorForm.department}
                   onChange={(e) => setEditDoctorForm({ ...editDoctorForm, department: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FFFFFF' }}
                 >
-                  <option value="Cardiology">Cardiology</option>
-                  <option value="Neurology">Neurology</option>
-                  <option value="Orthopedics">Orthopedics</option>
-                  <option value="General Medicine">General Medicine</option>
-                  <option value="Pediatrics">Pediatrics</option>
-                  <option value="General Surgery">General Surgery</option>
+                  <option value="Cardiology">{t('admin.console.cardiology')}</option>
+                  <option value="Neurology">{t('admin.console.neurology')}</option>
+                  <option value="Orthopedics">{t('admin.console.orthopedics')}</option>
+                  <option value="General Medicine">{t('admin.console.generalMedicine')}</option>
+                  <option value="Pediatrics">{t('admin.console.pediatrics')}</option>
+                  <option value="General Surgery">{t('admin.console.generalSurgery')}</option>
                 </select>
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Council Reg #</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.councilReg')}</label>
                 <Input
                   type="text"
-                  placeholder="e.g. TNMC/2018/12345"
+                  placeholder={t('admin.console.eGTnmc201812345')}
                   value={editDoctorForm.regNumber}
                   onChange={(e) => setEditDoctorForm({ ...editDoctorForm, regNumber: e.target.value })}
                   required
@@ -1365,10 +1330,10 @@ export default function AdminConsolePage() {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Qualifications</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.qualifications')}</label>
                 <Input
                   type="text"
-                  placeholder="e.g. MBBS, MD, DM"
+                  placeholder={t('admin.console.eGMbbsMdDm')}
                   value={editDoctorForm.qualifications}
                   onChange={(e) => setEditDoctorForm({ ...editDoctorForm, qualifications: e.target.value })}
                   required
@@ -1378,38 +1343,34 @@ export default function AdminConsolePage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '18px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Verification Status</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.verificationStatus')}</label>
                 <select
                   value={editDoctorForm.verification}
                   onChange={(e) => setEditDoctorForm({ ...editDoctorForm, verification: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FFFFFF' }}
                 >
-                  <option value="Verified">Verified</option>
-                  <option value="Pending">Pending</option>
+                  <option value="Verified">{t('admin.console.verified')}</option>
+                  <option value="Pending">{t('admin.console.pending')}</option>
                 </select>
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>Availability Status</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.availabilityStatus')}</label>
                 <select
                   value={editDoctorForm.availability}
                   onChange={(e) => setEditDoctorForm({ ...editDoctorForm, availability: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FFFFFF' }}
                 >
-                  <option value="Available">Available</option>
-                  <option value="Unavailable">Unavailable</option>
-                  <option value="On Leave">On Leave</option>
+                  <option value="Available">{t('admin.console.available')}</option>
+                  <option value="Unavailable">{t('admin.console.unavailable')}</option>
+                  <option value="On Leave">{t('admin.console.onLeave')}</option>
                 </select>
               </div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-              <Button variant="outline" type="button" onClick={() => { setShowEditDoctorModal(false); setEditingDoctor(null); }}>
-                Cancel
-              </Button>
-              <Button variant="primary" type="submit">
-                Save Changes
-              </Button>
+              <Button variant="outline" type="button" onClick={() => { setShowEditDoctorModal(false); setEditingDoctor(null); }}> {t('admin.console.cancel')} </Button>
+              <Button variant="primary" type="submit"> {t('admin.console.saveChanges')} </Button>
             </div>
           </form>
         </Modal>
@@ -1427,21 +1388,18 @@ export default function AdminConsolePage() {
               <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
                 {selectedDoctor.name} ({selectedDoctor.specialty})
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                Department: {selectedDoctor.department} &bull; Verification: <strong>{selectedDoctor.verification || 'Verified'}</strong>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('admin.console.department2')} {selectedDoctor.department} {t('admin.console.verification2')} <strong>{selectedDoctor.verification || 'Verified'}</strong>
               </div>
             </div>
 
             <div>
-              <h5 style={{ margin: '0 0 10px 0', fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                Uploaded Credential Documents & Integrity Hashes
-              </h5>
+              <h5 style={{ margin: '0 0 10px 0', fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.uploadedCredentialDocumentsIntegrityHashes')} </h5>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {selectedDoctorDocs.map((doc) => (
                   <div key={doc.id} style={{ padding: '10px 14px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                       <div style={{ fontWeight: '600', fontSize: '0.8125rem', color: 'var(--color-heading)' }}>{doc.fileName}</div>
-                      <div style={{ fontSize: '0.7rem', fontFamily: 'monospace', color: 'var(--text-muted)' }}>SHA-256: {doc.sha256}</div>
+                      <div style={{ fontSize: '0.7rem', fontFamily: 'monospace', color: 'var(--text-muted)' }}>{t('admin.console.sha256')} {doc.sha256}</div>
                     </div>
                     <span className="badge badge-pill badge-success" style={{ fontSize: '0.7rem' }}>{doc.status}</span>
                   </div>
@@ -1450,7 +1408,7 @@ export default function AdminConsolePage() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
-              <Button variant="outline" size="sm" onClick={() => setShowDocModal(false)}>Close</Button>
+              <Button variant="outline" size="sm" onClick={() => setShowDocModal(false)}>{t('admin.console.close')}</Button>
             </div>
           </div>
         </Modal>

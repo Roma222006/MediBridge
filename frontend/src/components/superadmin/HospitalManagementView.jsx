@@ -22,8 +22,10 @@ import {
   X
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function HospitalManagementView({ onToast }) {
+  const { t } = useTranslation();
   const [hospitals, setHospitals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
@@ -79,7 +81,7 @@ export default function HospitalManagementView({ onToast }) {
       }
     } catch (err) {
       console.error('[Hospitals] Error loading hospitals:', err);
-      if (onToast) onToast('Failed to load hospitals list.');
+      if (onToast) onToast(t('superAdmin.hospitalManagement.failedToLoadHospitalsList'));
     } finally {
       setLoading(false);
     }
@@ -106,7 +108,7 @@ export default function HospitalManagementView({ onToast }) {
       }
     } catch (err) {
       console.error('[Hospital Detail] Error loading details:', err);
-      if (onToast) onToast('Failed to load detailed hospital information.');
+      if (onToast) onToast(t('superAdmin.hospitalManagement.failedToLoadDetailedHospital'));
     } finally {
       setLoadingDetail(false);
     }
@@ -122,7 +124,7 @@ export default function HospitalManagementView({ onToast }) {
   const handleConfirmStatusChange = async (e) => {
     e.preventDefault();
     if (targetStatus === 'SUSPENDED' && !statusReason.trim()) {
-      if (onToast) onToast('A formal justification reason is required to suspend a hospital.');
+      if (onToast) onToast(t('superAdmin.hospitalManagement.aFormalJustificationReasonIs'));
       return;
     }
 
@@ -168,7 +170,7 @@ export default function HospitalManagementView({ onToast }) {
     try {
       const res = await api.put(`/super-admin/hospitals/${selectedHospital._id}`, editForm);
       if (res.data?.success) {
-        if (onToast) onToast('Hospital profile updated successfully.');
+        if (onToast) onToast(t('superAdmin.hospitalManagement.hospitalProfileUpdatedSuccessfully'));
         setShowEditModal(false);
         fetchHospitals();
       }
@@ -193,12 +195,8 @@ export default function HospitalManagementView({ onToast }) {
               fontWeight: '800',
               color: 'var(--color-heading, #702B59)'
             }}
-          >
-            Hospital Management
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}>
-            Central institutional directory, operational bed figures, and facility account controls.
-          </p>
+          > {t('superAdmin.hospitalManagement.hospitalManagement')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.hospitalManagement.centralInstitutionalDirectoryOperationalBed')} </p>
         </div>
 
         <button
@@ -219,7 +217,7 @@ export default function HospitalManagementView({ onToast }) {
           }}
         >
           <RefreshCw size={14} className={loading ? 'spin' : ''} />
-          <span>Refresh Directory</span>
+          <span>{t('superAdmin.hospitalManagement.refreshDirectory')}</span>
         </button>
       </div>
 
@@ -252,7 +250,7 @@ export default function HospitalManagementView({ onToast }) {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by hospital name, license number, city..."
+            placeholder={t('superAdmin.hospitalManagement.searchByHospitalNameLicense')}
             style={{
               width: '100%',
               height: '38px',
@@ -268,7 +266,7 @@ export default function HospitalManagementView({ onToast }) {
 
         {/* Approval Filter */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>Approval:</span>
+          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.approval')}</span>
           <select
             value={filterApproval}
             onChange={(e) => {
@@ -286,18 +284,18 @@ export default function HospitalManagementView({ onToast }) {
               backgroundColor: '#FFFFFF'
             }}
           >
-            <option value="ALL">All Approvals</option>
-            <option value="APPROVED">Approved</option>
-            <option value="PENDING">Pending Review</option>
-            <option value="UNDER_REVIEW">Under Review</option>
-            <option value="ADDITIONAL_INFO_REQUIRED">Info Required</option>
-            <option value="REJECTED">Rejected</option>
+            <option value="ALL">{t('superAdmin.hospitalManagement.allApprovals')}</option>
+            <option value="APPROVED">{t('superAdmin.hospitalManagement.approved')}</option>
+            <option value="PENDING">{t('superAdmin.hospitalManagement.pendingReview')}</option>
+            <option value="UNDER_REVIEW">{t('superAdmin.hospitalManagement.underReview')}</option>
+            <option value="ADDITIONAL_INFO_REQUIRED">{t('superAdmin.hospitalManagement.infoRequired')}</option>
+            <option value="REJECTED">{t('superAdmin.hospitalManagement.rejected')}</option>
           </select>
         </div>
 
         {/* Account Status Filter */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>Status:</span>
+          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.status')}</span>
           <select
             value={filterAccount}
             onChange={(e) => {
@@ -315,16 +313,16 @@ export default function HospitalManagementView({ onToast }) {
               backgroundColor: '#FFFFFF'
             }}
           >
-            <option value="ALL">All Account Status</option>
-            <option value="ACTIVE">Active</option>
-            <option value="SUSPENDED">Suspended</option>
-            <option value="INACTIVE">Inactive</option>
+            <option value="ALL">{t('superAdmin.hospitalManagement.allAccountStatus')}</option>
+            <option value="ACTIVE">{t('superAdmin.hospitalManagement.active')}</option>
+            <option value="SUSPENDED">{t('superAdmin.hospitalManagement.suspended')}</option>
+            <option value="INACTIVE">{t('superAdmin.hospitalManagement.inactive')}</option>
           </select>
         </div>
 
         {/* Facility Type Filter */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>Type:</span>
+          <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.type')}</span>
           <select
             value={filterType}
             onChange={(e) => {
@@ -342,11 +340,11 @@ export default function HospitalManagementView({ onToast }) {
               backgroundColor: '#FFFFFF'
             }}
           >
-            <option value="ALL">All Types</option>
-            <option value="tertiary">Tertiary Center</option>
-            <option value="district_hq">District Headquarters</option>
-            <option value="private">Private Facility</option>
-            <option value="phc">Primary Health Center</option>
+            <option value="ALL">{t('superAdmin.hospitalManagement.allTypes')}</option>
+            <option value="tertiary">{t('superAdmin.hospitalManagement.tertiaryCenter')}</option>
+            <option value="district_hq">{t('superAdmin.hospitalManagement.districtHeadquarters')}</option>
+            <option value="private">{t('superAdmin.hospitalManagement.privateFacility')}</option>
+            <option value="phc">{t('superAdmin.hospitalManagement.primaryHealthCenter')}</option>
           </select>
         </div>
       </div>
@@ -365,27 +363,23 @@ export default function HospitalManagementView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8125rem' }}>
             <thead>
               <tr style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border, #E8E3E5)' }}>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>HOSPITAL NAME & ID</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>FACILITY TYPE</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>LOCATION</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>BED CAPACITY</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>APPROVAL</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>STATUS</th>
-                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)', textAlign: 'right' }}>ACTIONS</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalManagement.hospitalNameId')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalManagement.facilityType')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalManagement.location')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalManagement.bedCapacity')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalManagement.approval2')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>{t('superAdmin.hospitalManagement.status2')}</th>
+                <th style={{ padding: '14px 16px', fontWeight: '800', color: 'var(--color-heading, #702B59)', textAlign: 'right' }}>{t('superAdmin.hospitalManagement.actions')}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}>
-                    Loading hospital directory...
-                  </td>
+                  <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.hospitalManagement.loadingHospitalDirectory')} </td>
                 </tr>
               ) : hospitals.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}>
-                    No hospitals found matching your filter criteria.
-                  </td>
+                  <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.hospitalManagement.noHospitalsFoundMatchingYour')} </td>
                 </tr>
               ) : (
                 hospitals.map((hosp) => (
@@ -404,7 +398,7 @@ export default function HospitalManagementView({ onToast }) {
                         {hosp.name}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                        Lic: {hosp.licenseNumber} &bull; ID: {hosp._id.toString().slice(-6)}
+                        Lic: {hosp.licenseNumber} {t('superAdmin.hospitalManagement.id')} {hosp._id.toString().slice(-6)}
                       </div>
                     </td>
 
@@ -421,7 +415,7 @@ export default function HospitalManagementView({ onToast }) {
                           fontWeight: '700'
                         }}
                       >
-                        {hosp.type ? hosp.type.replace('_', ' ') : 'General'}
+                        {hosp.type ? hosp.type.replace('_', ' ') : t('superAdmin.hospitalManagement.general')}
                       </span>
                     </td>
 
@@ -438,11 +432,9 @@ export default function HospitalManagementView({ onToast }) {
                     {/* Bed Capacity */}
                     <td style={{ padding: '14px 16px' }}>
                       <div style={{ fontWeight: '700', color: '#15803D' }}>
-                        {hosp.bedCapacity?.general?.available || 0} / {hosp.bedCapacity?.general?.total || 0} Gen
-                      </div>
+                        {hosp.bedCapacity?.general?.available || 0} / {hosp.bedCapacity?.general?.total || 0} {t('superAdmin.hospitalManagement.gen')} </div>
                       <div style={{ fontSize: '0.75rem', color: '#B83245' }}>
-                        {hosp.bedCapacity?.icu?.available || 0} / {hosp.bedCapacity?.icu?.total || 0} ICU
-                      </div>
+                        {hosp.bedCapacity?.icu?.available || 0} / {hosp.bedCapacity?.icu?.total || 0} {t('superAdmin.hospitalManagement.icu')} </div>
                     </td>
 
                     {/* Approval Status */}
@@ -515,9 +507,7 @@ export default function HospitalManagementView({ onToast }) {
                             fontWeight: '700',
                             cursor: 'pointer'
                           }}
-                        >
-                          View
-                        </button>
+                        > {t('superAdmin.hospitalManagement.view')} </button>
 
                         <button
                           type="button"
@@ -532,9 +522,7 @@ export default function HospitalManagementView({ onToast }) {
                             fontWeight: '700',
                             cursor: 'pointer'
                           }}
-                        >
-                          Edit
-                        </button>
+                        > {t('superAdmin.hospitalManagement.edit')} </button>
 
                         {hosp.accountStatus === 'SUSPENDED' ? (
                           <button
@@ -550,9 +538,7 @@ export default function HospitalManagementView({ onToast }) {
                               fontWeight: '700',
                               cursor: 'pointer'
                             }}
-                          >
-                            Reactivate
-                          </button>
+                          > {t('superAdmin.hospitalManagement.reactivate')} </button>
                         ) : (
                           <button
                             type="button"
@@ -567,9 +553,7 @@ export default function HospitalManagementView({ onToast }) {
                               fontWeight: '700',
                               cursor: 'pointer'
                             }}
-                          >
-                            Suspend
-                          </button>
+                          > {t('superAdmin.hospitalManagement.suspend')} </button>
                         )}
                       </div>
                     </td>
@@ -593,7 +577,7 @@ export default function HospitalManagementView({ onToast }) {
             color: 'var(--text-muted, #702B59)'
           }}
         >
-          <span>Showing {hospitals.length} of {totalCount} registered hospitals</span>
+          <span>{t('superAdmin.hospitalManagement.showing')} {hospitals.length} {t('superAdmin.hospitalManagement.of')} {totalCount} {t('superAdmin.hospitalManagement.registeredHospitals')}</span>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
               type="button"
@@ -606,10 +590,8 @@ export default function HospitalManagementView({ onToast }) {
                 backgroundColor: '#FFFFFF',
                 cursor: currentPage <= 1 ? 'not-allowed' : 'pointer'
               }}
-            >
-              Previous
-            </button>
-            <span style={{ display: 'inline-flex', alignItems: 'center', fontWeight: '700' }}>Page {currentPage}</span>
+            > {t('superAdmin.hospitalManagement.previous')} </button>
+            <span style={{ display: 'inline-flex', alignItems: 'center', fontWeight: '700' }}>{t('superAdmin.hospitalManagement.page')} {currentPage}</span>
             <button
               type="button"
               disabled={currentPage * pageSize >= totalCount}
@@ -621,9 +603,7 @@ export default function HospitalManagementView({ onToast }) {
                 backgroundColor: '#FFFFFF',
                 cursor: currentPage * pageSize >= totalCount ? 'not-allowed' : 'pointer'
               }}
-            >
-              Next
-            </button>
+            > {t('superAdmin.hospitalManagement.next')} </button>
           </div>
         </div>
       </div>
@@ -677,8 +657,7 @@ export default function HospitalManagementView({ onToast }) {
                     {selectedHospital.approvalStatus}
                   </span>
                 </div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-                  License: {selectedHospital.licenseNumber} &bull; Type: {selectedHospital.type}
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.hospitalManagement.license')} {selectedHospital.licenseNumber} {t('superAdmin.hospitalManagement.type2')} {selectedHospital.type}
                 </div>
               </div>
               <button
@@ -691,15 +670,13 @@ export default function HospitalManagementView({ onToast }) {
             </div>
 
             {loadingDetail ? (
-              <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}>
-                Loading hospital operational information...
-              </div>
+              <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.hospitalManagement.loadingHospitalOperationalInformation')} </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
                 {/* 1. Contact & Address Grid */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', backgroundColor: '#FAF6F7', padding: '16px', borderRadius: '10px' }}>
                   <div>
-                    <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase' }}>Location & Address</div>
+                    <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase' }}>{t('superAdmin.hospitalManagement.locationAddress')}</div>
                     <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}>
                       {selectedHospital.address?.street}, {selectedHospital.address?.area}
                     </div>
@@ -708,42 +685,38 @@ export default function HospitalManagementView({ onToast }) {
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase' }}>Communications</div>
-                    <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}>
-                      Phone: {selectedHospital.phone} &bull; Emergency: {selectedHospital.emergencyPhone || '108'}
+                    <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase' }}>{t('superAdmin.hospitalManagement.communications')}</div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}> {t('superAdmin.hospitalManagement.phone')} {selectedHospital.phone} {t('superAdmin.hospitalManagement.emergency')} {selectedHospital.emergencyPhone || '108'}
                     </div>
-                    <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}>
-                      Email: {selectedHospital.email || 'N/A'}
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)' }}> {t('superAdmin.hospitalManagement.email')} {selectedHospital.email || 'N/A'}
                     </div>
                   </div>
                 </div>
 
                 {/* 2. Operational Figures */}
                 <div>
-                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                    Live Operational Metrics
-                  </h3>
+                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalManagement.liveOperationalMetrics')} </h3>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
                     <div style={{ padding: '12px', border: '1px solid var(--border, #E8E3E5)', borderRadius: '8px', textAlign: 'center' }}>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>General Beds</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.generalBeds')}</div>
                       <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#15803D' }}>
                         {selectedHospital.bedCapacity?.general?.available || 0} / {selectedHospital.bedCapacity?.general?.total || 0}
                       </div>
                     </div>
                     <div style={{ padding: '12px', border: '1px solid var(--border, #E8E3E5)', borderRadius: '8px', textAlign: 'center' }}>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>ICU Beds</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.icuBeds')}</div>
                       <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#B83245' }}>
                         {selectedHospital.bedCapacity?.icu?.available || 0} / {selectedHospital.bedCapacity?.icu?.total || 0}
                       </div>
                     </div>
                     <div style={{ padding: '12px', border: '1px solid var(--border, #E8E3E5)', borderRadius: '8px', textAlign: 'center' }}>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>Active Doctors</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.activeDoctors')}</div>
                       <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
                         {detailData?.doctors?.length || 0}
                       </div>
                     </div>
                     <div style={{ padding: '12px', border: '1px solid var(--border, #E8E3E5)', borderRadius: '8px', textAlign: 'center' }}>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>Departments</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.departments')}</div>
                       <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
                         {detailData?.services?.length || 0}
                       </div>
@@ -753,17 +726,16 @@ export default function HospitalManagementView({ onToast }) {
 
                 {/* 3. Associated Administrators */}
                 <div>
-                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                    Authorized Hospital Administrators ({detailData?.admins?.length || 0})
+                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalManagement.authorizedHospitalAdministrators')}{detailData?.admins?.length || 0})
                   </h3>
                   {(!detailData?.admins || detailData.admins.length === 0) ? (
-                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>No administrator accounts bound yet.</div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.noAdministratorAccountsBoundYet')}</div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       {detailData.admins.map((adm) => (
                         <div key={adm._id} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '6px', border: '1px solid var(--border, #E8E3E5)', backgroundColor: '#FFFFFF' }}>
                           <span style={{ fontWeight: '700', color: 'var(--text, #29252A)' }}>{adm.email}</span>
-                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>Phone: {adm.phone} &bull; Status: {adm.accountStatus}</span>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.phone')} {adm.phone} {t('superAdmin.hospitalManagement.status3')} {adm.accountStatus}</span>
                         </div>
                       ))}
                     </div>
@@ -772,11 +744,10 @@ export default function HospitalManagementView({ onToast }) {
 
                 {/* 4. Submitted Documents */}
                 <div>
-                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                    Submitted Regulatory Documents ({selectedHospital.documents?.length || 0})
+                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalManagement.submittedRegulatoryDocuments')}{selectedHospital.documents?.length || 0})
                   </h3>
                   {(!selectedHospital.documents || selectedHospital.documents.length === 0) ? (
-                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>No regulatory documents uploaded.</div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.noRegulatoryDocumentsUploaded')}</div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       {selectedHospital.documents.map((doc, idx) => (
@@ -785,7 +756,7 @@ export default function HospitalManagementView({ onToast }) {
                             <FileText size={18} style={{ color: 'var(--color-primary, #B83D83)' }} />
                             <div>
                               <div style={{ fontWeight: '700', fontSize: '0.8125rem', color: 'var(--color-heading, #702B59)' }}>{doc.title}</div>
-                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{doc.docType} &bull; Uploaded {new Date(doc.uploadedAt).toLocaleDateString()}</div>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{doc.docType} {t('superAdmin.hospitalManagement.uploaded')} {new Date(doc.uploadedAt).toLocaleDateString()}</div>
                             </div>
                           </div>
                           <span style={{ fontSize: '0.75rem', fontWeight: '700', padding: '2px 8px', borderRadius: '4px', backgroundColor: doc.status === 'VERIFIED' ? '#DCFCE7' : '#FEF3C7', color: doc.status === 'VERIFIED' ? '#15803D' : '#B77A32' }}>
@@ -846,7 +817,7 @@ export default function HospitalManagementView({ onToast }) {
               </div>
               <div>
                 <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                  {targetStatus === 'SUSPENDED' ? 'Suspend Hospital Account' : 'Reactivate Hospital Account'}
+                  {targetStatus === 'SUSPENDED' ? t('superAdmin.hospitalManagement.suspendHospitalAccount') : t('superAdmin.hospitalManagement.reactivateHospitalAccount')}
                 </h2>
                 <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>
                   {statusTargetHospital.name}
@@ -857,17 +828,13 @@ export default function HospitalManagementView({ onToast }) {
             <form onSubmit={handleConfirmStatusChange}>
               {targetStatus === 'SUSPENDED' ? (
                 <div style={{ marginBottom: '16px' }}>
-                  <p style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', lineHeight: '1.5', margin: '0 0 12px 0' }}>
-                    Suspending this hospital account will immediately prevent new OPD booking and 108 emergency bed broadcasting. Existing appointments and medical records will be preserved for clinical safety.
-                  </p>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '6px' }}>
-                    Mandatory Operational / Regulatory Reason *
-                  </label>
+                  <p style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', lineHeight: '1.5', margin: '0 0 12px 0' }}> {t('superAdmin.hospitalManagement.suspendingThisHospitalAccountWill')} </p>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '6px' }}> {t('superAdmin.hospitalManagement.mandatoryOperationalRegulatoryReason')} </label>
                   <textarea
                     rows={3}
                     value={statusReason}
                     onChange={(e) => setStatusReason(e.target.value)}
-                    placeholder="e.g. Failure to comply with fire safety certificate renewal or temporary emergency decontamination protocol."
+                    placeholder={t('superAdmin.hospitalManagement.eGFailureToComply')}
                     required
                     style={{
                       width: '100%',
@@ -882,9 +849,7 @@ export default function HospitalManagementView({ onToast }) {
                   />
                 </div>
               ) : (
-                <p style={{ fontSize: '0.875rem', color: 'var(--text, #29252A)', margin: '0 0 20px 0' }}>
-                  Are you sure you want to reactivate <strong>{statusTargetHospital.name}</strong>? The facility will resume live OPD scheduling and hospital discovery.
-                </p>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text, #29252A)', margin: '0 0 20px 0' }}> {t('superAdmin.hospitalManagement.areYouSureYouWant')} <strong>{statusTargetHospital.name}</strong>{t('superAdmin.hospitalManagement.theFacilityWillResumeLive')} </p>
               )}
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
@@ -901,9 +866,7 @@ export default function HospitalManagementView({ onToast }) {
                     fontWeight: '700',
                     cursor: 'pointer'
                   }}
-                >
-                  Cancel
-                </button>
+                > {t('superAdmin.hospitalManagement.cancel')} </button>
 
                 <button
                   type="submit"
@@ -920,7 +883,7 @@ export default function HospitalManagementView({ onToast }) {
                   }}
                 >
                   {actionSubmitting
-                    ? 'Processing...'
+                    ? t('superAdmin.hospitalManagement.processing')
                     : targetStatus === 'SUSPENDED'
                     ? 'Confirm Suspension'
                     : 'Confirm Reactivation'}
@@ -959,9 +922,7 @@ export default function HospitalManagementView({ onToast }) {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
-              <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                Edit Approved Hospital Information
-              </h2>
+              <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalManagement.editApprovedHospitalInformation')} </h2>
               <button
                 type="button"
                 onClick={() => setShowEditModal(false)}
@@ -974,9 +935,7 @@ export default function HospitalManagementView({ onToast }) {
             <form onSubmit={handleSaveEdit}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                    Hospital Name
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.hospitalManagement.hospitalName')} </label>
                   <input
                     type="text"
                     value={editForm.name}
@@ -988,9 +947,7 @@ export default function HospitalManagementView({ onToast }) {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                      Primary Phone
-                    </label>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.hospitalManagement.primaryPhone')} </label>
                     <input
                       type="text"
                       value={editForm.phone}
@@ -1001,9 +958,7 @@ export default function HospitalManagementView({ onToast }) {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                      Emergency Hotline
-                    </label>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.hospitalManagement.emergencyHotline')} </label>
                     <input
                       type="text"
                       value={editForm.emergencyPhone}
@@ -1016,9 +971,7 @@ export default function HospitalManagementView({ onToast }) {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                      Official Email
-                    </label>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.hospitalManagement.officialEmail')} </label>
                     <input
                       type="email"
                       value={editForm.email}
@@ -1029,23 +982,19 @@ export default function HospitalManagementView({ onToast }) {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                      Official Website
-                    </label>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.hospitalManagement.officialWebsite')} </label>
                     <input
                       type="text"
                       value={editForm.website}
                       onChange={(e) => setEditForm({ ...editForm, website: e.target.value })}
-                      placeholder="https://..."
+                      placeholder={t('superAdmin.hospitalManagement.https')}
                       style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', fontSize: '0.8125rem' }}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
-                    Operating Hours
-                  </label>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}> {t('superAdmin.hospitalManagement.operatingHours')} </label>
                   <input
                     type="text"
                     value={editForm.operatingHours}
@@ -1070,9 +1019,7 @@ export default function HospitalManagementView({ onToast }) {
                     fontWeight: '700',
                     cursor: 'pointer'
                   }}
-                >
-                  Cancel
-                </button>
+                > {t('superAdmin.hospitalManagement.cancel')} </button>
 
                 <button
                   type="submit"
@@ -1088,7 +1035,7 @@ export default function HospitalManagementView({ onToast }) {
                     cursor: actionSubmitting ? 'not-allowed' : 'pointer'
                   }}
                 >
-                  {actionSubmitting ? 'Saving Changes...' : 'Save Hospital Information'}
+                  {actionSubmitting ? t('superAdmin.hospitalManagement.savingChanges') : t('superAdmin.hospitalManagement.saveHospitalInformation')}
                 </button>
               </div>
             </form>

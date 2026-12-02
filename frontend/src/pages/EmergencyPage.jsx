@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
 import { Phone, AlertTriangle, MapPin, Bed, Activity, ShieldAlert, ArrowRight } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Button from '../components/ui/Button';
 
 export default function EmergencyPage() {
+  const { t } = useTranslation();
   const [hospitals, setHospitals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [district, setDistrict] = useState('');
@@ -50,7 +52,7 @@ export default function EmergencyPage() {
               bedCapacity: {
                 general: c.bedCapacity.general,
                 icu: c.bedCapacity.icu,
-                disclaimer: 'Offline cached data. Confirm directly with casualty upon arrival.',
+                disclaimer: t('patient.emergency.offlineDisclaimer'),
                 isStale: true
               }
             }))
@@ -67,11 +69,11 @@ export default function EmergencyPage() {
   return (
     <div className="main-content emergency-mode-container" style={{ maxWidth: '960px', margin: '0 auto' }}>
       <PageHeader
-        title="Emergency Mode & Trauma Dispatch"
-        subtitle="Zero-auth critical access: triage routing, nearest trauma centers, and immediate 112 / 108 emergency response"
+        title={t('patient.emergency.title')}
+        subtitle={t('patient.emergency.subtitle')}
         breadcrumbs={[
-          { label: 'Platform', path: '/' },
-          { label: 'Emergency Mode' }
+          { label: t('patient.emergency.breadcrumbPlatform'), path: '/' },
+          { label: t('patient.emergency.breadcrumbMode') }
         ]}
       />
 
@@ -87,13 +89,13 @@ export default function EmergencyPage() {
         }}
       >
         <div style={{ fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: '700', opacity: 0.95 }}>
-          Life-Threatening Medical Emergency
+          {t('patient.emergency.bannerEyebrow')}
         </div>
         <h1 style={{ color: 'var(--surface)', fontSize: '2.5rem', fontWeight: '800', margin: '8px 0', lineHeight: 1.15 }}>
-          Dial 112 / 108 (Toll Free)
+          {t('patient.emergency.bannerTitle')}
         </h1>
         <p style={{ color: 'var(--surface)', fontSize: '0.9375rem', marginBottom: '20px', opacity: 0.9 }}>
-          Ambulance & Emergency Response Service &bull; Zero server dependency &bull; Instant dispatch
+          {t('patient.emergency.bannerSubtitle')}
         </p>
 
         <a
@@ -114,7 +116,7 @@ export default function EmergencyPage() {
             border: '2px solid var(--surface)'
           }}
         >
-          <Phone size={24} /> Tap to Dial 112 Now
+          <Phone size={24} /> {t('patient.emergency.dialNowBtn')}
         </a>
       </div>
 
@@ -137,7 +139,7 @@ export default function EmergencyPage() {
         >
           <AlertTriangle size={20} style={{ flexShrink: 0 }} />
           <span>
-            <strong>Offline Emergency Mode Active:</strong> You are currently disconnected from the network. Displaying local cached emergency facilities.
+            <strong>{t('patient.emergency.offlineAlertTitle')}</strong> {t('patient.emergency.offlineAlertBody')}
           </span>
         </div>
       )}
@@ -157,15 +159,15 @@ export default function EmergencyPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div>
             <div style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-              Nearest Trauma & Casualty Centers
+              {t('patient.emergency.centersHeading')}
             </div>
             <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-              No login, patient profile, or payment required. Immediate public admission.
+              {t('patient.emergency.centersSubheading')}
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '500' }}>Select District:</span>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '500' }}>{t('patient.emergency.selectDistrict')}</span>
             <select
               className="form-select"
               style={{
@@ -179,10 +181,10 @@ export default function EmergencyPage() {
               }}
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
-              aria-label="Filter emergency facilities by district"
+              aria-label={t('patient.emergency.filterAria')}
             >
-              <option value="">Coimbatore (GPS Default)</option>
-              <option value="Pollachi">Pollachi / Rural Taluk</option>
+              <option value="">{t('patient.emergency.districtDefault')}</option>
+              <option value="Pollachi">{t('patient.emergency.districtPollachi')}</option>
               <option value="Salem">Salem</option>
               <option value="Tiruppur">Tiruppur</option>
               <option value="Chennai">Chennai</option>
@@ -194,7 +196,7 @@ export default function EmergencyPage() {
       {/* Emergency Centers List */}
       {loading ? (
         <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)', fontSize: '0.9375rem' }}>
-          Locating nearest trauma centers...
+          {t('patient.emergency.locating')}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -222,7 +224,7 @@ export default function EmergencyPage() {
                     </span>
                     {h.distanceKm && (
                       <span style={{ fontWeight: '700', color: 'var(--text)' }}>
-                        &bull; {h.distanceKm} km away
+                        &bull; {t('patient.emergency.kmAway', { distance: h.distanceKm })}
                       </span>
                     )}
                   </div>
@@ -243,7 +245,7 @@ export default function EmergencyPage() {
                     textDecoration: 'none'
                   }}
                 >
-                  <Phone size={15} /> Call Casualty: {h.emergencyPhone || h.phone}
+                  <Phone size={15} /> {t('patient.emergency.callCasualty', { phone: h.emergencyPhone || h.phone })}
                 </a>
               </div>
 
@@ -263,7 +265,7 @@ export default function EmergencyPage() {
               >
                 <div>
                   <span style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    ICU Beds Reported
+                    {t('patient.emergency.icuReported')}
                   </span>
                   <div
                     style={{
@@ -276,21 +278,21 @@ export default function EmergencyPage() {
                           : 'var(--status-critical-text)'
                     }}
                   >
-                    {h.bedCapacity?.icu?.available || 0} Open
+                    {t('patient.emergency.openCount', { count: h.bedCapacity?.icu?.available || 0 })}
                   </div>
                 </div>
 
                 <div>
                   <span style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    General Beds Reported
+                    {t('patient.emergency.generalReported')}
                   </span>
                   <div style={{ fontWeight: '700', fontSize: '1.125rem', marginTop: '2px', color: 'var(--text)' }}>
-                    {h.bedCapacity?.general?.available || 0} Open
+                    {t('patient.emergency.openCount', { count: h.bedCapacity?.general?.available || 0 })}
                   </div>
                 </div>
 
                 <div style={{ fontSize: '0.75rem', color: 'var(--status-warning-text)', marginLeft: 'auto', maxWidth: '380px', lineHeight: '1.4' }}>
-                  <strong>Reported Capacity:</strong> {h.bedCapacity?.disclaimer || 'Self-reported by facility. Confirm availability with casualty upon arrival.'}
+                  <strong>{t('patient.emergency.reportedCapacityLabel')}</strong> {h.bedCapacity?.disclaimer || t('patient.emergency.defaultDisclaimer')}
                 </div>
               </div>
             </div>

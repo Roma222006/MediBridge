@@ -13,8 +13,10 @@ import {
   Layers
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function ServiceManagementView({ onToast }) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [deptFilter, setDeptFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState('All');
@@ -65,7 +67,7 @@ export default function ServiceManagementView({ onToast }) {
     if (onToast) {
       onToast({
         type: 'success',
-        text: 'Service availability status updated.'
+        text: t('admin.serviceManagement.serviceAvailabilityStatusUpdated')
       });
     }
   };
@@ -105,12 +107,8 @@ export default function ServiceManagementView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Medical Service & Consultation Catalog
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Configure clinical offerings, consultation fees, session durations, and token limits published to Patient Portal.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.serviceManagement.medicalServiceConsultationCatalog')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.serviceManagement.configureClinicalOfferingsConsultationFees')} </p>
         </div>
         <button
           type="button"
@@ -130,8 +128,7 @@ export default function ServiceManagementView({ onToast }) {
             boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
           }}
         >
-          <PlusCircle size={16} /> + Add Medical Service
-        </button>
+          <PlusCircle size={16} /> {t('admin.serviceManagement.addMedicalService')} </button>
       </div>
 
       {/* Filter Bar */}
@@ -151,7 +148,7 @@ export default function ServiceManagementView({ onToast }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search service by name, service code, or department..."
+            placeholder={t('admin.serviceManagement.searchServiceByNameService')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -179,13 +176,13 @@ export default function ServiceManagementView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Departments ▾</option>
-          <option value="Cardiology">Cardiology</option>
-          <option value="Neurology">Neurology</option>
-          <option value="Orthopedics">Orthopedics</option>
-          <option value="General Medicine">General Medicine</option>
-          <option value="Pediatrics">Pediatrics</option>
-          <option value="Emergency & Trauma">Emergency & Trauma</option>
+          <option value="All">{t('admin.serviceManagement.allDepartments')}</option>
+          <option value="Cardiology">{t('admin.serviceManagement.cardiology')}</option>
+          <option value="Neurology">{t('admin.serviceManagement.neurology')}</option>
+          <option value="Orthopedics">{t('admin.serviceManagement.orthopedics')}</option>
+          <option value="General Medicine">{t('admin.serviceManagement.generalMedicine')}</option>
+          <option value="Pediatrics">{t('admin.serviceManagement.pediatrics')}</option>
+          <option value="Emergency & Trauma">{t('admin.serviceManagement.emergencyTrauma')}</option>
         </select>
 
         <select
@@ -203,12 +200,12 @@ export default function ServiceManagementView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Service Types ▾</option>
-          <option value="Specialist Consultation">Specialist Consultation</option>
-          <option value="General Consultation">General Consultation</option>
-          <option value="Teleconsultation">Teleconsultation</option>
-          <option value="Emergency Service">Emergency Service</option>
-          <option value="Day Care Procedure">Day Care Procedure</option>
+          <option value="All">{t('admin.serviceManagement.allServiceTypes')}</option>
+          <option value="Specialist Consultation">{t('admin.serviceManagement.specialistConsultation')}</option>
+          <option value="General Consultation">{t('admin.serviceManagement.generalConsultation')}</option>
+          <option value="Teleconsultation">{t('admin.serviceManagement.teleconsultation')}</option>
+          <option value="Emergency Service">{t('admin.serviceManagement.emergencyService')}</option>
+          <option value="Day Care Procedure">{t('admin.serviceManagement.dayCareProcedure')}</option>
         </select>
       </div>
 
@@ -228,13 +225,13 @@ export default function ServiceManagementView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Service & Code</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Department</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Service Type</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Consultation Fee</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Duration & Capacity</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.serviceManagement.serviceCode')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.serviceManagement.department')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.serviceManagement.serviceType')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.serviceManagement.consultationFee')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.serviceManagement.durationCapacity')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.serviceManagement.status')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.serviceManagement.action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -244,8 +241,7 @@ export default function ServiceManagementView({ onToast }) {
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
                       {s.name}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Code: <strong>{s.code}</strong>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.serviceManagement.code')} <strong>{s.code}</strong>
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '0.8125rem', color: 'var(--text)', fontWeight: '600' }}>
@@ -272,16 +268,14 @@ export default function ServiceManagementView({ onToast }) {
                     <div style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
                       ₹{s.fee}
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                      Per Session
-                    </div>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}> {t('admin.serviceManagement.perSession')} </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)' }}>
                       {s.duration}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      {s.dailyCapacity > 100 ? '24x7 Emergency' : `${s.dailyCapacity} tokens / day`}
+                      {s.dailyCapacity > 100 ? t('admin.serviceManagement.k24x7Emergency') : `${s.dailyCapacity} tokens / day`}
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
@@ -316,7 +310,7 @@ export default function ServiceManagementView({ onToast }) {
                         cursor: 'pointer'
                       }}
                     >
-                      {s.status === 'Active' ? 'Disable' : 'Enable'}
+                      {s.status === 'Active' ? t('admin.serviceManagement.disable') : t('admin.serviceManagement.enable')}
                     </button>
                   </td>
                 </tr>
@@ -331,16 +325,16 @@ export default function ServiceManagementView({ onToast }) {
         <Modal
           isOpen={showAddModal}
           onClose={() => setShowAddModal(false)}
-          title="Add New Medical Service to Hospital Catalog"
+          title={t('admin.serviceManagement.addNewMedicalServiceTo')}
         >
           <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Service Name</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.serviceManagement.serviceName')}</label>
               <input
                 type="text"
                 value={newService.name}
                 onChange={(e) => setNewService({ ...newService, name: e.target.value })}
-                placeholder="e.g. Comprehensive Cardiac Echo Review"
+                placeholder={t('admin.serviceManagement.eGComprehensiveCardiacEcho')}
                 style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 required
               />
@@ -348,50 +342,50 @@ export default function ServiceManagementView({ onToast }) {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Service Code</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.serviceManagement.serviceCode2')}</label>
                 <input
                   type="text"
                   value={newService.code}
                   onChange={(e) => setNewService({ ...newService, code: e.target.value.toUpperCase() })}
-                  placeholder="e.g. SRV-ECHO-01"
+                  placeholder={t('admin.serviceManagement.eGSrvEcho01')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Department</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.serviceManagement.department')}</label>
                 <select
                   value={newService.department}
                   onChange={(e) => setNewService({ ...newService, department: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 >
-                  <option value="Cardiology">Cardiology</option>
-                  <option value="Neurology">Neurology</option>
-                  <option value="Orthopedics">Orthopedics</option>
-                  <option value="General Medicine">General Medicine</option>
-                  <option value="Pediatrics">Pediatrics</option>
-                  <option value="Emergency & Trauma">Emergency & Trauma</option>
+                  <option value="Cardiology">{t('admin.serviceManagement.cardiology')}</option>
+                  <option value="Neurology">{t('admin.serviceManagement.neurology')}</option>
+                  <option value="Orthopedics">{t('admin.serviceManagement.orthopedics')}</option>
+                  <option value="General Medicine">{t('admin.serviceManagement.generalMedicine')}</option>
+                  <option value="Pediatrics">{t('admin.serviceManagement.pediatrics')}</option>
+                  <option value="Emergency & Trauma">{t('admin.serviceManagement.emergencyTrauma')}</option>
                 </select>
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Service Type</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.serviceManagement.serviceType')}</label>
                 <select
                   value={newService.type}
                   onChange={(e) => setNewService({ ...newService, type: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 >
-                  <option value="Specialist Consultation">Specialist Consultation</option>
-                  <option value="General Consultation">General Consultation</option>
-                  <option value="Teleconsultation">Teleconsultation</option>
-                  <option value="Emergency Service">Emergency Service</option>
-                  <option value="Day Care Procedure">Day Care Procedure</option>
+                  <option value="Specialist Consultation">{t('admin.serviceManagement.specialistConsultation')}</option>
+                  <option value="General Consultation">{t('admin.serviceManagement.generalConsultation')}</option>
+                  <option value="Teleconsultation">{t('admin.serviceManagement.teleconsultation')}</option>
+                  <option value="Emergency Service">{t('admin.serviceManagement.emergencyService')}</option>
+                  <option value="Day Care Procedure">{t('admin.serviceManagement.dayCareProcedure')}</option>
                 </select>
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Fee (₹)</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.serviceManagement.fee')}</label>
                 <input
                   type="number"
                   min="0"
@@ -403,7 +397,7 @@ export default function ServiceManagementView({ onToast }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Daily Tokens</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.serviceManagement.dailyTokens')}</label>
                 <input
                   type="number"
                   min="1"
@@ -420,15 +414,11 @@ export default function ServiceManagementView({ onToast }) {
                 type="button"
                 onClick={() => setShowAddModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.serviceManagement.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Register Service
-              </button>
+              > {t('admin.serviceManagement.registerService')} </button>
             </div>
           </form>
         </Modal>

@@ -10,8 +10,10 @@ import {
   ArrowRight,
   ExternalLink
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState({
     hospitals: [],
@@ -99,7 +101,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search hospitals, doctors, users, departments across Tamil Nadu network..."
+            placeholder={t('superAdmin.superAdminSearch.searchHospitalsDoctorsUsersDepartments')}
             style={{
               width: '100%',
               border: 'none',
@@ -123,21 +125,16 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
         {/* Results Area */}
         <div style={{ padding: '20px', overflowY: 'auto', flex: 1, maxHeight: '60vh' }}>
           {loading && (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}>
-              Searching platform records...
-            </div>
+            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}> {t('superAdmin.superAdminSearch.searchingPlatformRecords')} </div>
           )}
 
           {!loading && query && totalResults === 0 && (
-            <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}>
-              No platform records matching &ldquo;<strong>{query}</strong>&rdquo;
+            <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}> {t('superAdmin.superAdminSearch.noPlatformRecordsMatching')}<strong>{query}</strong>&rdquo;
             </div>
           )}
 
           {!loading && !query && (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.8125rem' }}>
-              Type hospital name, license number, doctor specialty, or email to search statewide network.
-            </div>
+            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.8125rem' }}> {t('superAdmin.superAdminSearch.typeHospitalNameLicenseNumber')} </div>
           )}
 
           {/* 1. Hospitals Category */}
@@ -145,7 +142,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
             <div style={{ marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase', marginBottom: '8px' }}>
                 <Building2 size={14} style={{ color: 'var(--color-primary, #B83D83)' }} />
-                <span>Hospitals ({results.hospitals.length})</span>
+                <span>{t('superAdmin.superAdminSearch.hospitals')}{results.hospitals.length})</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {results.hospitals.map((h) => (
@@ -169,7 +166,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading, #702B59)' }}>{h.name}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                        {h.address?.city} &bull; Lic: {h.licenseNumber}
+                        {h.address?.city} {t('superAdmin.superAdminSearch.lic')} {h.licenseNumber}
                       </div>
                     </div>
                     <span style={{ fontSize: '0.7rem', fontWeight: '800', padding: '2px 8px', borderRadius: '4px', backgroundColor: '#DCFCE7', color: '#15803D' }}>
@@ -186,7 +183,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
             <div style={{ marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase', marginBottom: '8px' }}>
                 <Stethoscope size={14} style={{ color: '#6B21A8' }} />
-                <span>Clinical Doctors ({results.doctors.length})</span>
+                <span>{t('superAdmin.superAdminSearch.clinicalDoctors')}{results.doctors.length})</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {results.doctors.map((d) => (
@@ -210,7 +207,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading, #702B59)' }}>{d.name}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                        {d.specialty} &bull; Reg: {d.regNumber} &bull; {d.hospitalId?.name || 'Hospital'}
+                        {d.specialty} {t('superAdmin.superAdminSearch.reg')} {d.regNumber} &bull; {d.hospitalId?.name || 'Hospital'}
                       </div>
                     </div>
                     <span style={{ fontSize: '0.7rem', fontWeight: '800', padding: '2px 8px', borderRadius: '4px', backgroundColor: '#FAF5FF', color: '#6B21A8' }}>
@@ -227,7 +224,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
             <div style={{ marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase', marginBottom: '8px' }}>
                 <Users size={14} style={{ color: '#1E40AF' }} />
-                <span>Platform Users ({results.users.length})</span>
+                <span>{t('superAdmin.superAdminSearch.platformUsers')}{results.users.length})</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {results.users.map((u) => (
@@ -250,8 +247,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
                   >
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--text, #29252A)' }}>{u.email}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                        Role: {u.role} &bull; Status: {u.accountStatus || 'ACTIVE'}
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminSearch.role')} {u.role} {t('superAdmin.superAdminSearch.status')} {u.accountStatus || 'ACTIVE'}
                       </div>
                     </div>
                     <ArrowRight size={14} style={{ color: 'var(--color-primary, #B83D83)' }} />

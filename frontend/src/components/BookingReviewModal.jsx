@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { CheckCircle2, AlertTriangle, X, Calendar, Clock, Hospital, User, FileText, Check } from 'lucide-react';
 import Button from './ui/Button';
 
 export default function BookingReviewModal({ slot, hospital, doctor, service, onClose, onBookingSuccess }) {
+  const { t } = useTranslation();
   const { user, profiles, activeProfile } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [scheme, setScheme] = useState('none');
@@ -18,17 +20,17 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
   const calculateAge = (dob) => {
     if (!dob) return 'N/A';
     const diff = Date.now() - new Date(dob).getTime();
-    return Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25)) + ' yrs';
+    return `${Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25))} ${t('patient.booking.yrs')}`;
   };
 
   const handleConfirm = async () => {
     if (!user) {
-      setError('Please sign in to your MediBridge patient account to complete this booking.');
+      setError(t('patient.booking.signInRequired'));
       return;
     }
 
     if (!effectiveProfile?._id) {
-      setError('A patient profile is required to complete this booking. Please create or select a profile.');
+      setError(t('patient.booking.profileRequired'));
       return;
     }
 
@@ -66,11 +68,11 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
     } catch (err) {
       const errData = err.response?.data?.error;
       if (errData?.code === 'SLOT_TAKEN') {
-        setError('This slot was just claimed by another patient. Please select an alternative time slot.');
+        setError(t('patient.booking.slotTaken'));
       } else if (errData?.code === 'PATIENT_SCHEDULE_CONFLICT') {
-        setError(errData.message || 'You already have another appointment booked at this time.');
+        setError(errData.message || t('patient.booking.scheduleConflict'));
       } else {
-        setError(errData?.message || 'Booking could not be completed. Please try again.');
+        setError(errData?.message || t('patient.booking.bookingFailed'));
       }
     } finally {
       setSubmitting(false);
@@ -95,16 +97,16 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border)', paddingBottom: '14px' }}>
               <div>
                 <h2 id="modal-booking-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading)', margin: 0 }}>
-                  Confirm Appointment
+                  {t('patient.booking.confirmTitle')}
                 </h2>
                 <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                  Review your consultation details before finalizing
+                  {t('patient.booking.reviewSubtitle')}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close booking modal"
+                aria-label={t('patient.booking.closeModalAria')}
                 style={{
                   height: '32px',
                   width: '32px',
@@ -145,7 +147,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
             {!user ? (
               <div style={{ textAlign: 'center', padding: '24px 16px' }}>
                 <p style={{ fontSize: '0.9375rem', color: 'var(--text)', marginBottom: '18px' }}>
-                  Please sign in to your patient account to confirm and reserve this consultation.
+                  {t('patient.booking.signInPrompt')}
                 </p>
                 <Link
                   to="/login"
@@ -160,7 +162,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                     textDecoration: 'none'
                   }}
                 >
-                  Sign In to Book
+                  {t('patient.booking.signInToBook')}
                 </Link>
               </div>
             ) : (
@@ -175,7 +177,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                   }}
                 >
                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
-                    Patient
+                    {t('patient.booking.patientLabel')}
                   </span>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
                     <strong style={{ color: 'var(--color-heading)', fontSize: '0.9375rem' }}>
@@ -197,7 +199,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                       border: '1px solid var(--border)'
                     }}
                   >
-                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Hospital</span>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('patient.booking.hospitalLabel')}</span>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)', marginTop: '2px' }}>
                       {hospital?.name}
                     </div>
@@ -214,7 +216,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                       border: '1px solid var(--border)'
                     }}
                   >
-                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Consultant / Service</span>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('patient.booking.consultantLabel')}</span>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)', marginTop: '2px' }}>
                       {doctor?.name || service?.name}
                     </div>
@@ -234,7 +236,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                       border: '1px solid var(--border)'
                     }}
                   >
-                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Date & Time</span>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('patient.booking.dateTimeLabel')}</span>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--text)', marginTop: '2px' }}>
                       {slot?.date}
                     </div>
@@ -251,12 +253,12 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                       border: '1px solid var(--border)'
                     }}
                   >
-                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>Consultation Fee</span>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('patient.booking.feeLabel')}</span>
                     <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>
                       ₹{doctor?.consultationFee || service?.price || 500}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: '#15803D', fontWeight: '600', marginTop: '2px' }}>
-                      No convenience charges
+                      {t('patient.booking.noConvenienceCharges')}
                     </div>
                   </div>
                 </div>
@@ -264,7 +266,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                 {/* Insurance / Healthcare Scheme */}
                 <div>
                   <label htmlFor="booking-scheme" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', marginBottom: '6px' }}>
-                    Healthcare Scheme / Insurance
+                    {t('patient.booking.schemeLabel')}
                   </label>
                   <select
                     id="booking-scheme"
@@ -281,10 +283,10 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                       outline: 'none'
                     }}
                   >
-                    <option value="none">Direct Hospital Counter (No Scheme)</option>
-                    <option value="cmchis">Chief Minister Comprehensive Scheme (CMCHIS)</option>
-                    <option value="pmjay">Ayushman Bharat (PM-JAY)</option>
-                    <option value="private">Private Health Insurance Pre-Auth</option>
+                    <option value="none">{t('patient.booking.schemeNone')}</option>
+                    <option value="cmchis">{t('patient.booking.schemeCmchis')}</option>
+                    <option value="pmjay">{t('patient.booking.schemePmjay')}</option>
+                    <option value="private">{t('patient.booking.schemePrivate')}</option>
                   </select>
                 </div>
               </div>
@@ -307,7 +309,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                     cursor: 'pointer'
                   }}
                 >
-                  Cancel
+                  {t('common.actions.cancel')}
                 </button>
                 <button
                   type="button"
@@ -325,7 +327,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                     boxShadow: '0 2px 8px rgba(184, 61, 131, 0.25)'
                   }}
                 >
-                  {submitting ? 'Confirming...' : 'Confirm Appointment'}
+                  {submitting ? t('patient.booking.confirming') : t('patient.booking.confirmTitle')}
                 </button>
               </div>
             )}
@@ -349,10 +351,10 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
             </div>
 
             <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 6px 0' }}>
-              Appointment Confirmed
+              {t('patient.booking.confirmedTitle')}
             </h2>
             <p style={{ margin: '0 0 20px 0', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-              Your appointment slot has been confirmed and registered with the hospital.
+              {t('patient.booking.confirmedDesc')}
             </p>
 
             <div
@@ -366,13 +368,17 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
               }}
             >
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>
-                Booking Reference Number
+                {t('patient.booking.referenceLabel')}
               </div>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', letterSpacing: '1px', marginTop: '4px' }}>
                 {confirmedBooking.referenceNumber}
               </div>
               <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '8px' }}>
-                Date: <strong>{confirmedBooking.date}</strong> &bull; Time: <strong>{confirmedBooking.startTime} - {confirmedBooking.endTime}</strong>
+                {t('patient.booking.dateTimeSummary', {
+                  date: confirmedBooking.date,
+                  start: confirmedBooking.startTime,
+                  end: confirmedBooking.endTime
+                })}
               </div>
             </div>
 
@@ -392,7 +398,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                   textDecoration: 'none'
                 }}
               >
-                View in My Appointments
+                {t('patient.booking.viewAppointments')}
               </Link>
               <button
                 type="button"
@@ -408,7 +414,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                   cursor: 'pointer'
                 }}
               >
-                Done
+                {t('patient.booking.done')}
               </button>
             </div>
           </div>

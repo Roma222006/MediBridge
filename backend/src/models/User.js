@@ -55,6 +55,11 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true
     },
+    preferredLanguage: {
+      type: String,
+      enum: ['en', 'ta', 'hi', 'te', 'kn', 'ml'],
+      default: 'en'
+    },
     lastLoginAt: {
       type: Date,
       default: Date.now

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import {
   Menu,
@@ -14,8 +15,10 @@ import {
 } from 'lucide-react';
 import SuperAdminSearchModal from './superadmin/SuperAdminSearchModal';
 import SuperAdminNotificationModal from './superadmin/SuperAdminNotificationModal';
+import LanguageSelector from './LanguageSelector';
 
 export default function Header({ onMenuClick }) {
+  const { t } = useTranslation();
   const { user, profiles, activeProfile, switchProfile, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -76,14 +79,14 @@ export default function Header({ onMenuClick }) {
   const getRoleDisplayName = (role) => {
     switch (role) {
       case 'doctor':
-        return 'Doctor Portal';
+        return t('common.nav.doctorPortal');
       case 'hospital_admin':
-        return 'Hospital Admin';
+        return t('common.nav.hospitalAdmin');
       case 'super_admin':
-        return 'Super Admin';
+        return t('common.nav.superAdmin');
       case 'patient':
       default:
-        return 'Patient Portal';
+        return t('common.nav.patientPortal');
     }
   };
 
@@ -120,13 +123,13 @@ export default function Header({ onMenuClick }) {
           type="button"
           className="header-menu-btn"
           onClick={onMenuClick}
-          aria-label="Toggle navigation menu"
+          aria-label={t('common.header.toggleMenu')}
         >
           <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         {/* Global Search Pill Bar */}
-        <div style={{ position: 'relative', width: '320px' }}>
+        <div className="header-search-wrap" style={{ position: 'relative' }}>
           <Search
             size={16}
             style={{
@@ -149,7 +152,7 @@ export default function Header({ onMenuClick }) {
                 setShowSuperAdminSearch(true);
               }
             }}
-            placeholder={user?.role === 'super_admin' ? "Search platform hospitals, doctors, users... (Ctrl+K)" : "Search hospitals, doctors..."}
+            placeholder={user?.role === 'super_admin' ? t('common.header.superAdminSearchPlaceholder') : t('common.header.searchPlaceholder')}
             style={{
               width: '100%',
               height: '38px',
@@ -170,6 +173,8 @@ export default function Header({ onMenuClick }) {
       </div>
 
       <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <LanguageSelector />
+
         {/* Current Portal Badge (Locked to authenticated role) */}
         {user && (
           <div
@@ -188,7 +193,7 @@ export default function Header({ onMenuClick }) {
               whiteSpace: 'nowrap'
             }}
           >
-            <span>Portal: {getRoleDisplayName(user.role).replace(' Portal', '')}</span>
+            <span>{t('common.header.portalBadge', { role: getRoleDisplayName(user.role) })}</span>
           </div>
         )}
 
@@ -201,15 +206,16 @@ export default function Header({ onMenuClick }) {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
-            height: '34px',
+            minHeight: '34px',
+            height: 'auto',
             borderRadius: '9999px',
-            padding: '0 14px',
+            padding: '4px 14px',
             fontSize: '0.75rem',
             fontWeight: '700'
           }}
         >
           <PhoneCall size={14} strokeWidth={1.75} aria-hidden="true" />
-          <span>Emergency 112</span>
+          <span>{t('common.nav.emergency112')}</span>
         </Link>
 
         {/* Notification Bell */}
@@ -225,9 +231,10 @@ export default function Header({ onMenuClick }) {
                   setShowNotifications(!showNotifications);
                 }
               }}
-              aria-label="Notification Centre"
+              aria-label={t('common.header.notificationCentre')}
               style={{
                 width: '36px',
+                minHeight: '36px',
                 height: '36px',
                 borderRadius: '50%',
                 padding: 0,
@@ -271,18 +278,18 @@ export default function Header({ onMenuClick }) {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                    System Notifications
+                    {t('common.header.systemNotifications')}
                   </span>
                   <span className="badge badge-pill badge-neutral" style={{ fontSize: '0.6875rem' }}>
-                    Live
+                    {t('common.header.liveBadge')}
                   </span>
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
                   <div style={{ padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
-                    <strong style={{ color: 'var(--text)' }}>Bed Capacity Socket</strong>: Real-time broadcast active.
+                    <strong style={{ color: 'var(--text)' }}>{t('common.header.bedSocketTitle')}</strong>: {t('common.header.bedSocketNotice')}
                   </div>
                   <div style={{ padding: '6px 0' }}>
-                    <strong style={{ color: 'var(--text)' }}>DPDP Act 2023</strong>: Active consent enforcement enabled.
+                    <strong style={{ color: 'var(--text)' }}>{t('common.header.dpdpTitle')}</strong>: {t('common.header.dpdpNotice')}
                   </div>
                 </div>
               </div>
@@ -302,7 +309,7 @@ export default function Header({ onMenuClick }) {
             >
               {profiles.map((p) => (
                 <option key={p._id} value={p._id}>
-                  {p.fullName} ({p.relationship})
+                  {p.fullName} ({t(`common.relationship.${(p.relationship || 'other').toLowerCase()}`, { defaultValue: p.relationship })})
                 </option>
               ))}
             </select>
@@ -315,8 +322,8 @@ export default function Header({ onMenuClick }) {
             <button
               type="button"
               onClick={handleProfileNavigation}
-              title="Click to view profile & settings"
-              aria-label="User Profile Navigation"
+              title={t('common.header.viewProfileTooltip')}
+              aria-label={t('common.header.userProfileAria')}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -355,7 +362,7 @@ export default function Header({ onMenuClick }) {
               >
                 {getUserInitials()}
               </div>
-              <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
+              <div className="header-user-name" style={{ textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
                 <span
                   style={{
                     fontSize: '0.8125rem',
@@ -380,10 +387,11 @@ export default function Header({ onMenuClick }) {
               type="button"
               onClick={logout}
               className="btn btn-sm btn-secondary"
-              aria-label="Logout from session"
+              aria-label={t('common.header.logoutAria')}
               style={{
-                height: '34px',
-                padding: '0 10px',
+                minHeight: '34px',
+                height: 'auto',
+                padding: '4px 10px',
                 fontSize: '0.75rem',
                 borderRadius: '6px',
                 display: 'inline-flex',
@@ -392,16 +400,16 @@ export default function Header({ onMenuClick }) {
               }}
             >
               <LogOut size={13} strokeWidth={1.75} aria-hidden="true" />
-              <span>Logout</span>
+              <span>{t('common.header.logout')}</span>
             </button>
           </div>
         ) : (
           <Link
             to="/login"
             className="btn btn-sm btn-primary"
-            style={{ height: '34px', borderRadius: '9999px', padding: '0 16px', fontSize: '0.8125rem', fontWeight: '700' }}
+            style={{ minHeight: '34px', height: 'auto', borderRadius: '9999px', padding: '4px 16px', fontSize: '0.8125rem', fontWeight: '700' }}
           >
-            Sign In
+            {t('common.header.signIn')}
           </Link>
         )}
       </div>

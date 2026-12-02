@@ -55,6 +55,8 @@ import {
   Share2,
   Edit3
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import i18n, { SUPPORTED_LANGUAGES, LANGUAGE_STORAGE_KEY, normalizeLanguageCode } from '../i18n/config';
 
 // ============================================================================
 // COMPREHENSIVE CLINICAL DEMO DATASETS (For realistic patient experience)
@@ -124,7 +126,7 @@ const DEFAULT_FOLLOWUPS = [
     doctorName: 'Dr. Sundar M',
     specialty: 'Interventional Cardiology',
     hospitalName: 'Kovai Medical Center & Hospital (KMCH)',
-    title: 'Post-Angioplasty Stent Recovery & ECG Check',
+    title: i18n.t('patient.dashboard.postAngioplastyStentRecoveryEcg'),
     date: '28 Nov 2026',
     time: '10:30 AM',
     mode: 'teleconsult',
@@ -143,7 +145,7 @@ const DEFAULT_FOLLOWUPS = [
     doctorName: 'Dr. K. Sundaram',
     specialty: 'Cardiology OPD (Room 204)',
     hospitalName: 'Kovai Medical Center & Hospital (KMCH)',
-    title: 'Hypertension & Lipid Titration Review',
+    title: i18n.t('patient.dashboard.hypertensionLipidTitrationReview'),
     date: '05 Dec 2026',
     time: '11:15 AM',
     mode: 'in_person',
@@ -161,7 +163,7 @@ const DEFAULT_FOLLOWUPS = [
     doctorName: 'Dr. Prakash R',
     specialty: 'Senior Orthopedic Surgeon',
     hospitalName: 'Kovai Medical Center & Hospital (KMCH)',
-    title: 'Right Knee Arthroscopy 6-Week Post-Op',
+    title: i18n.t('patient.dashboard.rightKneeArthroscopy6Week'),
     date: '15 Nov 2026',
     time: '03:00 PM',
     mode: 'in_person',
@@ -241,6 +243,7 @@ const DEFAULT_FAMILY_MEMBERS = [
 ];
 
 export default function PatientDashboardPage() {
+  const { t } = useTranslation();
   const { user, activeProfile, profiles, switchProfile, refreshProfiles, updateUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -352,7 +355,7 @@ export default function PatientDashboardPage() {
   const [settingsDob, setSettingsDob] = useState('1998-08-14');
   const [settingsGender, setSettingsGender] = useState('Female');
   const [settingsBlood, setSettingsBlood] = useState('O+');
-  const [settingsLanguage, setSettingsLanguage] = useState('English');
+  const [settingsLanguage, setSettingsLanguage] = useState(() => normalizeLanguageCode(i18n.resolvedLanguage || i18n.language));
   const [settingsAddress, setSettingsAddress] = useState('42/1 Race Course Road, Coimbatore, Tamil Nadu 641018');
   const [settingsEmergencyName, setSettingsEmergencyName] = useState('Raghavan R');
   const [settingsEmergencyPhone, setSettingsEmergencyPhone] = useState('+91 94431 82910');
@@ -575,7 +578,7 @@ export default function PatientDashboardPage() {
       });
     } catch (err) {
       console.error('Error generating summary PDF:', err);
-      setMsg({ type: 'error', text: 'Failed to generate Clinical Summary PDF.' });
+      setMsg({ type: 'error', text: t('patient.dashboard.failedToGenerateClinicalSummary') });
     }
   };
 
@@ -673,7 +676,7 @@ export default function PatientDashboardPage() {
       setIsEditingPersonalDetails(false);
       setMsg({
         type: 'success',
-        text: 'Personal details updated successfully and synchronized with your medical records.'
+        text: t('patient.dashboard.personalDetailsUpdatedSuccessfullyAnd')
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -702,7 +705,7 @@ export default function PatientDashboardPage() {
       setSavingSettings(false);
       setMsg({
         type: 'success',
-        text: 'Settings preferences saved successfully! Notification channels and security controls are updated.'
+        text: t('patient.dashboard.settingsPreferencesSavedSuccessfullyNotification')
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 300);
@@ -711,11 +714,11 @@ export default function PatientDashboardPage() {
   const handleChangePassword = (e) => {
     e.preventDefault();
     if (!currentPassword || !newPassword) {
-      setMsg({ type: 'error', text: 'Please enter current and new password.' });
+      setMsg({ type: 'error', text: t('patient.dashboard.pleaseEnterCurrentAndNew') });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setMsg({ type: 'error', text: 'New password and confirmation do not match.' });
+      setMsg({ type: 'error', text: t('patient.dashboard.newPasswordAndConfirmationDo') });
       return;
     }
     setSavingPassword(true);
@@ -727,7 +730,7 @@ export default function PatientDashboardPage() {
       setConfirmPassword('');
       setMsg({
         type: 'success',
-        text: 'Password updated successfully. Next session login will require the updated password.'
+        text: t('patient.dashboard.passwordUpdatedSuccessfullyNextSession')
       });
     }, 400);
   };
@@ -791,7 +794,7 @@ export default function PatientDashboardPage() {
               display: 'flex',
               alignItems: 'center'
             }}
-            aria-label="Dismiss message"
+            aria-label={t('patient.dashboard.dismissMessage')}
           >
             <X size={16} />
           </button>
@@ -829,8 +832,7 @@ export default function PatientDashboardPage() {
                     color: 'var(--color-heading)',
                     fontFamily: 'var(--font-heading)'
                   }}
-                >
-                  Welcome, {activeProfile?.fullName || currentActiveMember?.fullName || user?.fullName || 'Patient'}
+                > {t('patient.dashboard.welcome')} {activeProfile?.fullName || currentActiveMember?.fullName || user?.fullName || 'Patient'}
                 </h1>
                 <span
                   style={{
@@ -846,9 +848,7 @@ export default function PatientDashboardPage() {
                   {activeProfile?.relationship || currentActiveMember?.relationship || 'Self'}
                 </span>
               </div>
-              <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-muted)' }}>
-                Manage your healthcare, appointments and medical records.
-              </p>
+              <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.manageYourHealthcareAppointmentsAnd')} </p>
             </div>
 
             {/* Doctor Profile Illustration Badge */}
@@ -906,9 +906,7 @@ export default function PatientDashboardPage() {
                   <Calendar size={18} strokeWidth={1.75} />
                 </div>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}>
-                Upcoming Appointments
-              </div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('patient.dashboard.upcomingAppointments')} </div>
             </div>
 
             {/* Card 2: Pending Request */}
@@ -941,9 +939,7 @@ export default function PatientDashboardPage() {
                   <Hourglass size={18} strokeWidth={1.75} />
                 </div>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}>
-                Pending Request
-              </div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('patient.dashboard.pendingRequest')} </div>
             </div>
 
             {/* Card 3: Medical Records */}
@@ -976,9 +972,7 @@ export default function PatientDashboardPage() {
                   <FileText size={18} strokeWidth={1.75} />
                 </div>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}>
-                Medical Records
-              </div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('patient.dashboard.medicalRecords')} </div>
             </div>
 
             {/* Card 4: Family Members */}
@@ -1011,9 +1005,7 @@ export default function PatientDashboardPage() {
                   <Users size={18} strokeWidth={1.75} />
                 </div>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}>
-                Family Members
-              </div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('patient.dashboard.familyMembers')} </div>
             </div>
           </div>
 
@@ -1043,9 +1035,7 @@ export default function PatientDashboardPage() {
                   fontWeight: '800',
                   color: 'var(--color-heading)'
                 }}
-              >
-                Next Appointment
-              </h3>
+              > {t('patient.dashboard.nextAppointment')} </h3>
 
               <div
                 style={{
@@ -1078,9 +1068,7 @@ export default function PatientDashboardPage() {
                   <div style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--color-heading)' }}>
                     Dr. Sundar M
                   </div>
-                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    Cardiologist &bull; Interventional Cardiology
-                  </div>
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.cardiologistInterventionalCardiology')} </div>
                   <div style={{ fontSize: '0.8125rem', color: 'var(--color-heading)', fontWeight: '600', marginTop: '6px' }}>
                     24 Nov 2026, 10:30 AM
                   </div>
@@ -1097,9 +1085,7 @@ export default function PatientDashboardPage() {
                         borderRadius: '8px',
                         textDecoration: 'none'
                       }}
-                    >
-                      View Details
-                    </Link>
+                    > {t('patient.dashboard.viewDetails')} </Link>
                   </div>
                 </div>
               </div>
@@ -1123,9 +1109,7 @@ export default function PatientDashboardPage() {
                   fontWeight: '800',
                   color: 'var(--color-heading)'
                 }}
-              >
-                Quick Actions
-              </h3>
+              > {t('patient.dashboard.quickActions')} </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <Link
@@ -1146,7 +1130,7 @@ export default function PatientDashboardPage() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <CalendarPlus size={18} style={{ color: 'var(--color-primary)' }} />
-                    <span>Book Appointment</span>
+                    <span>{t('patient.dashboard.bookAppointment')}</span>
                   </div>
                   <ChevronRight size={16} style={{ color: 'var(--text-muted)' }} />
                 </Link>
@@ -1169,7 +1153,7 @@ export default function PatientDashboardPage() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <Building2 size={18} style={{ color: 'var(--color-primary)' }} />
-                    <span>Find a Hospital</span>
+                    <span>{t('patient.dashboard.findAHospital')}</span>
                   </div>
                   <ChevronRight size={16} style={{ color: 'var(--text-muted)' }} />
                 </Link>
@@ -1194,7 +1178,7 @@ export default function PatientDashboardPage() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <Upload size={18} style={{ color: 'var(--color-primary)' }} />
-                    <span>Upload Medical Record</span>
+                    <span>{t('patient.dashboard.uploadMedicalRecord')}</span>
                   </div>
                   <ChevronRight size={16} style={{ color: 'var(--text-muted)' }} />
                 </button>
@@ -1217,7 +1201,7 @@ export default function PatientDashboardPage() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <AlertTriangle size={18} style={{ color: 'var(--status-critical-solid)' }} />
-                    <span>Emergency Access (108)</span>
+                    <span>{t('patient.dashboard.emergencyAccess108')}</span>
                   </div>
                   <ChevronRight size={16} style={{ color: 'var(--status-critical-solid)' }} />
                 </Link>
@@ -1244,28 +1228,23 @@ export default function PatientDashboardPage() {
         >
           <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                My Scheduled Consultations ({appointments.length || 2})
+              <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.myScheduledConsultations')}{appointments.length || 2})
               </h2>
-              <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                Active bookings, hospital visits and teleconsultation sessions
-              </p>
+              <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.activeBookingsHospitalVisitsAnd')} </p>
             </div>
-            <Link to="/" className="btn btn-sm btn-primary" style={{ textDecoration: 'none' }}>
-              Book New Appointment
-            </Link>
+            <Link to="/" className="btn btn-sm btn-primary" style={{ textDecoration: 'none' }}> {t('patient.dashboard.bookNewAppointment')} </Link>
           </div>
 
           <div className="table-container">
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead style={{ backgroundColor: 'var(--color-pale-rose)', borderBottom: '1px solid var(--border)' }}>
                 <tr>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Ref Number</th>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Doctor & Specialty</th>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Hospital Facility</th>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Slot & Mode</th>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.refNumber')}</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.doctorSpecialty')}</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.hospitalFacility')}</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.slotMode')}</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.status')}</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.action')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1284,9 +1263,7 @@ export default function PatientDashboardPage() {
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>24 Nov 2026 at 10:30 AM</div>
-                        <span className="badge badge-pill badge-primary" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}>
-                          Teleconsultation
-                        </span>
+                        <span className="badge badge-pill badge-primary" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}> {t('patient.dashboard.teleconsultation')} </span>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <span className="badge badge-pill badge-success">CONFIRMED</span>
@@ -1298,7 +1275,7 @@ export default function PatientDashboardPage() {
                           style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
                         >
                           <Video size={13} />
-                          <span>Join Video</span>
+                          <span>{t('patient.dashboard.joinVideo')}</span>
                         </Link>
                       </td>
                     </tr>
@@ -1315,9 +1292,7 @@ export default function PatientDashboardPage() {
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>05 Dec 2026 at 11:15 AM</div>
-                        <span className="badge badge-pill badge-neutral" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}>
-                          In-Person Visit
-                        </span>
+                        <span className="badge badge-pill badge-neutral" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}> {t('patient.dashboard.inPersonVisit')} </span>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <span className="badge badge-pill badge-success">CONFIRMED</span>
@@ -1341,7 +1316,7 @@ export default function PatientDashboardPage() {
                         {appt.hospitalId?.name || 'Medical Center'}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{appt.slotId?.date} at {appt.slotId?.startTime}</div>
+                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{appt.slotId?.date} {t('patient.dashboard.at')} {appt.slotId?.startTime}</div>
                         <span className="badge badge-pill badge-neutral" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}>
                           {(appt.slotId?.type || 'in-person').replace('_', ' ')}
                         </span>
@@ -1357,10 +1332,10 @@ export default function PatientDashboardPage() {
                             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
                           >
                             <Video size={13} />
-                            <span>Join Video</span>
+                            <span>{t('patient.dashboard.joinVideo')}</span>
                           </Link>
                         ) : (
-                          <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>View In-Person</span>
+                          <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.viewInPerson')}</span>
                         )}
                       </td>
                     </tr>
@@ -1395,45 +1370,42 @@ export default function PatientDashboardPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Private Health Vault ({allVaultRecords.length})
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.privateHealthVault')}{allVaultRecords.length})
                 </h1>
                 <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                   <ShieldCheck size={13} />
-                  <span>DPDP 2023 Verified</span>
+                  <span>{t('patient.dashboard.dpdp2023Verified')}</span>
                 </span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                End-to-end encrypted medical files with SHA-256 integrity verification and consent tracking.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.endToEndEncryptedMedical')} </p>
             </div>
             <Button variant="primary" onClick={() => setShowUploadModal(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <Upload size={16} />
-              <span>Upload Diagnostic Record</span>
+              <span>{t('patient.dashboard.uploadDiagnosticRecord')}</span>
             </Button>
           </div>
 
           {/* Metric Summary Strips */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>Total Diagnostic Files</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>{allVaultRecords.length} Documents</div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>AES-256 Encrypted</span>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.totalDiagnosticFiles')}</span>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>{allVaultRecords.length} {t('patient.dashboard.documents')}</div>
+              <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>{t('patient.dashboard.aes256Encrypted')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>Storage Consumption</span>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.storageConsumption')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>3.4 MB / 100 MB</div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>Active ABDM Locker</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>{t('patient.dashboard.activeAbdmLocker')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>Integrity Verification</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>100% Validated</div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>Zero Tamper Alerts</span>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.integrityVerification')}</span>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>{t('patient.dashboard.k100Validated')}</div>
+              <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>{t('patient.dashboard.zeroTamperAlerts')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>Authorized Hospital Access</span>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.authorizedHospitalAccess')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>KMCH &bull; PSG</div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>Revocable Any Time</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.revocableAnyTime')}</span>
             </div>
           </div>
 
@@ -1454,12 +1426,12 @@ export default function PatientDashboardPage() {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               {[
-                { id: 'all', label: 'All Records' },
-                { id: 'lab_report', label: 'Lab Reports' },
-                { id: 'radiology_scan', label: 'Radiology & Scans' },
-                { id: 'cardiology', label: 'Cardiology ECG' },
-                { id: 'discharge_summary', label: 'Discharge Summaries' },
-                { id: 'prescription', label: 'Prescriptions' }
+                { id: 'all', label: t('patient.dashboard.allRecords') },
+                { id: 'lab_report', label: t('patient.dashboard.labReports') },
+                { id: 'radiology_scan', label: t('patient.dashboard.radiologyScans') },
+                { id: 'cardiology', label: t('patient.dashboard.cardiologyEcg') },
+                { id: 'discharge_summary', label: t('patient.dashboard.dischargeSummaries') },
+                { id: 'prescription', label: t('patient.dashboard.prescriptions') }
               ].map((pill) => (
                 <button
                   key={pill.id}
@@ -1486,7 +1458,7 @@ export default function PatientDashboardPage() {
               <Search size={15} style={{ position: 'absolute', left: '12px', top: '10px', color: 'var(--text-muted)' }} />
               <input
                 type="text"
-                placeholder="Search file, doctor, facility..."
+                placeholder={t('patient.dashboard.searchFileDoctorFacility')}
                 value={vaultSearch}
                 onChange={(e) => setVaultSearch(e.target.value)}
                 style={{
@@ -1516,12 +1488,12 @@ export default function PatientDashboardPage() {
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead style={{ backgroundColor: 'var(--color-pale-rose)', borderBottom: '1px solid var(--border)' }}>
                   <tr>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Document Details</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Category</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Issuing Facility</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>File Size</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>SHA-256 Checksum</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Actions</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.documentDetails')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.category')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.issuingFacility')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.fileSize')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.sha256Checksum')}</th>
+                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1532,8 +1504,7 @@ export default function PatientDashboardPage() {
                           <FileText size={16} style={{ color: 'var(--color-primary)' }} />
                           <span>{r.title}</span>
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          Uploaded {new Date(r.createdAt).toLocaleDateString()} &bull; {r.doctorName || 'Dr. Sundar M'}
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.uploaded')} {new Date(r.createdAt).toLocaleDateString()} &bull; {r.doctorName || 'Dr. Sundar M'}
                         </div>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
@@ -1550,7 +1521,7 @@ export default function PatientDashboardPage() {
                       <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--color-primary)' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <ShieldCheck size={13} style={{ color: 'var(--status-success-solid)' }} />
-                          {r.sha256 ? `${r.sha256.substring(0, 14)}...` : 'Verified'}
+                          {r.sha256 ? `${r.sha256.substring(0, 14)}...` : t('patient.dashboard.verified')}
                         </span>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
@@ -1562,7 +1533,7 @@ export default function PatientDashboardPage() {
                             style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', fontSize: '0.75rem' }}
                           >
                             <Eye size={13} />
-                            <span>Preview</span>
+                            <span>{t('patient.dashboard.preview')}</span>
                           </button>
                           <button
                             type="button"
@@ -1571,7 +1542,7 @@ export default function PatientDashboardPage() {
                             style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', fontSize: '0.75rem' }}
                           >
                             <Download size={13} />
-                            <span>Download</span>
+                            <span>{t('patient.dashboard.download')}</span>
                           </button>
                         </div>
                       </td>
@@ -1607,47 +1578,36 @@ export default function PatientDashboardPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Doctor Follow-ups & Care Plans
-                </h1>
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.doctorFollowUpsCarePlans')} </h1>
                 <span className="badge badge-pill badge-primary">
-                  {followupsList.filter(f => f.status === 'Upcoming').length} Active
-                </span>
+                  {followupsList.filter(f => f.status === 'Upcoming').length} {t('patient.dashboard.active')} </span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Scheduled clinical reviews, post-op milestones and physician care instructions.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.scheduledClinicalReviewsPostOp')} </p>
             </div>
-            <Link to="/" className="btn btn-sm btn-primary" style={{ textDecoration: 'none' }}>
-              + Schedule Follow-up
-            </Link>
+            <Link to="/" className="btn btn-sm btn-primary" style={{ textDecoration: 'none' }}> {t('patient.dashboard.scheduleFollowUp')} </Link>
           </div>
 
           {/* Metric Summary Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>Active Follow-ups</span>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.activeFollowUps')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
-                {followupsList.filter(f => f.status === 'Upcoming').length} Scheduled
-              </div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>Post-procedure reviews</span>
+                {followupsList.filter(f => f.status === 'Upcoming').length} {t('patient.dashboard.scheduled')} </div>
+              <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>{t('patient.dashboard.postProcedureReviews')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>Completed Milestones</span>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.completedMilestones')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
-                {followupsList.filter(f => f.status === 'Completed').length} Completed
-              </div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>Full recovery recorded</span>
+                {followupsList.filter(f => f.status === 'Completed').length} {t('patient.dashboard.completed')} </div>
+              <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>{t('patient.dashboard.fullRecoveryRecorded')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>Care Plan Adherence</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--status-success-solid)', marginTop: '4px' }}>
-                94% Compliance
-              </div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>Medications & vitals logged</span>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.carePlanAdherence')}</span>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--status-success-solid)', marginTop: '4px' }}> {t('patient.dashboard.k94Compliance')} </div>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.medicationsVitalsLogged')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>Next Scheduled Review</span>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.nextScheduledReview')}</span>
               <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '6px' }}>
                 28 Nov 2026, 10:30 AM
               </div>
@@ -1728,7 +1688,7 @@ export default function PatientDashboardPage() {
                           {fol.status}
                         </span>
                         {fol.priority === 'HIGH_PRIORITY' && (
-                          <span className="badge badge-pill badge-danger">High Priority</span>
+                          <span className="badge badge-pill badge-danger">{t('patient.dashboard.highPriority')}</span>
                         )}
                       </div>
                       <div style={{ fontSize: '0.875rem', color: 'var(--color-heading)', fontWeight: '600', marginTop: '4px' }}>
@@ -1756,7 +1716,7 @@ export default function PatientDashboardPage() {
                         borderRadius: '9999px'
                       }}
                     >
-                      {fol.mode === 'teleconsult' ? 'Teleconsultation (HD Video)' : 'In-Person OPD Visit'}
+                      {fol.mode === 'teleconsult' ? t('patient.dashboard.teleconsultationHdVideo') : t('patient.dashboard.inPersonOpdVisit')}
                     </span>
                   </div>
                 </div>
@@ -1771,15 +1731,13 @@ export default function PatientDashboardPage() {
                     color: 'var(--color-heading)'
                   }}
                 >
-                  <span style={{ fontWeight: '700', color: 'var(--color-primary)' }}>Physician Instructions: </span>
+                  <span style={{ fontWeight: '700', color: 'var(--color-primary)' }}>{t('patient.dashboard.physicianInstructions')} </span>
                   {fol.instructions}
                 </div>
 
                 {/* Care Plan Goals */}
                 <div>
-                  <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: '700', color: 'var(--text-muted)' }}>
-                    Care Plan Recovery Milestones:
-                  </span>
+                  <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: '700', color: 'var(--text-muted)' }}> {t('patient.dashboard.carePlanRecoveryMilestones')} </span>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '8px', marginTop: '8px' }}>
                     {fol.carePlanGoals.map((goal, idx) => (
                       <div
@@ -1808,7 +1766,7 @@ export default function PatientDashboardPage() {
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
                     >
                       <Video size={14} />
-                      <span>Join Teleconsult Room</span>
+                      <span>{t('patient.dashboard.joinTeleconsultRoom')}</span>
                     </Link>
                   )}
                   {fol.mode === 'in_person' && fol.status === 'Upcoming' && (
@@ -1819,7 +1777,7 @@ export default function PatientDashboardPage() {
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                     >
                       <FileCheck size={14} />
-                      <span>View Hospital Route & Token</span>
+                      <span>{t('patient.dashboard.viewHospitalRouteToken')}</span>
                     </button>
                   )}
 
@@ -1831,7 +1789,7 @@ export default function PatientDashboardPage() {
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
                     <Download size={14} />
-                    <span>Download Clinical Summary</span>
+                    <span>{t('patient.dashboard.downloadClinicalSummary')}</span>
                   </button>
 
                   {/* Reschedule Slot Button (Functional Modal Opener) */}
@@ -1843,7 +1801,7 @@ export default function PatientDashboardPage() {
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                     >
                       <Clock size={14} />
-                      <span>Reschedule Slot</span>
+                      <span>{t('patient.dashboard.rescheduleSlot')}</span>
                     </button>
                   )}
                 </div>
@@ -1876,16 +1834,11 @@ export default function PatientDashboardPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Family Dependents & Healthcare Profiles ({familyMembers.length})
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.familyDependentsHealthcareProfiles')}{familyMembers.length})
                 </h1>
-                <span className="badge badge-pill badge-primary">
-                  Unified Account
-                </span>
+                <span className="badge badge-pill badge-primary"> {t('patient.dashboard.unifiedAccount')} </span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Centralized family health accounts with individual ABHA IDs, insurance policies, and diagnostic history.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.centralizedFamilyHealthAccountsWith')} </p>
             </div>
             <Button
               variant="primary"
@@ -1893,7 +1846,7 @@ export default function PatientDashboardPage() {
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
             >
               <UserPlus size={16} />
-              <span>+ Add Family Member</span>
+              <span>{t('patient.dashboard.addFamilyMember')}</span>
             </Button>
           </div>
 
@@ -1962,8 +1915,7 @@ export default function PatientDashboardPage() {
                               fontSize: '0.7rem',
                               fontWeight: '700'
                             }}
-                          >
-                            Blood: {member.bloodGroup || 'O+'}
+                          > {t('patient.dashboard.blood')} {member.bloodGroup || 'O+'}
                           </span>
                         </div>
                       </div>
@@ -1972,7 +1924,7 @@ export default function PatientDashboardPage() {
                     {isActive && (
                       <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <Check size={12} />
-                        <span>Active</span>
+                        <span>{t('patient.dashboard.active')}</span>
                       </span>
                     )}
                   </div>
@@ -1980,28 +1932,28 @@ export default function PatientDashboardPage() {
                   {/* Dependent Details List */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid var(--border)', paddingTop: '12px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>ABHA Health ID:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.abhaHealthId')}</span>
                       <span style={{ fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
                         {member.abhaId || '91-4528-9031-7721'}
                       </span>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Date of Birth:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.dateOfBirth')}</span>
                       <span style={{ fontWeight: '600', color: 'var(--color-heading)' }}>
                         {member.dateOfBirth} ({member.gender})
                       </span>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Insurance Scheme:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.insuranceScheme')}</span>
                       <span style={{ fontWeight: '600', color: 'var(--color-heading)', maxWidth: '180px', textAlign: 'right' }}>
                         {member.insurance}
                       </span>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Allergies / Conditions:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.allergiesConditions')}</span>
                       <span style={{ fontWeight: '600', color: member.conditions?.includes('Allergy') ? 'var(--status-critical-solid)' : 'var(--color-heading)' }}>
                         {member.conditions}
                       </span>
@@ -2022,24 +1974,20 @@ export default function PatientDashboardPage() {
                           fontWeight: '700',
                           color: 'var(--color-heading)'
                         }}
-                      >
-                        Currently Managing This Profile
-                      </div>
+                      > {t('patient.dashboard.currentlyManagingThisProfile')} </div>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleSwitchFamilyMember(member._id)}
                         className="btn btn-sm btn-primary"
                         style={{ width: '100%' }}
-                      >
-                        Switch to This Profile
-                      </button>
+                      > {t('patient.dashboard.switchToThisProfile')} </button>
                     )}
                     <button
                       type="button"
                       onClick={() => navigate('/patient-dashboard?tab=vault')}
                       className="btn btn-sm btn-outline"
-                      title="View Medical Vault"
+                      title={t('patient.dashboard.viewMedicalVault')}
                     >
                       <FileText size={15} />
                     </button>
@@ -2067,24 +2015,21 @@ export default function PatientDashboardPage() {
           }}
         >
           <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)' }}>
-            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-              Inter-Hospital Specialty Referrals ({referrals.length || 1})
+            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.interHospitalSpecialtyReferrals')}{referrals.length || 1})
             </h2>
-            <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-              Clinical handovers with statutory SLA response tracking
-            </p>
+            <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.clinicalHandoversWithStatutorySla')} </p>
           </div>
 
           <div className="table-container">
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead style={{ backgroundColor: 'var(--color-pale-rose)', borderBottom: '1px solid var(--border)' }}>
                 <tr>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Referral No</th>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Referring Facility</th>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Destination</th>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Specialty</th>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Priority</th>
-                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.referralNo')}</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.referringFacility')}</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.destination')}</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.specialty')}</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.priority')}</th>
+                  <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('patient.dashboard.status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2178,12 +2123,10 @@ export default function PatientDashboardPage() {
                   </span>
                   <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     <ShieldCheck size={13} />
-                    <span>DPDP Verified</span>
+                    <span>{t('patient.dashboard.dpdpVerified')}</span>
                   </span>
                 </div>
-                <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                  Primary Patient ID: <strong style={{ color: 'var(--color-heading)' }}>KMCH-{String(Math.abs((settingsName || 'Patient').split('').reduce((a, b) => a + b.charCodeAt(0), 100000))).slice(0, 6)}</strong> &bull; Registered Member
-                </p>
+                <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.primaryPatientId')} <strong style={{ color: 'var(--color-heading)' }}>KMCH-{String(Math.abs((settingsName || 'Patient').split('').reduce((a, b) => a + b.charCodeAt(0), 100000))).slice(0, 6)}</strong> {t('patient.dashboard.registeredMember')} </p>
               </div>
             </div>
 
@@ -2194,7 +2137,7 @@ export default function PatientDashboardPage() {
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
               >
                 <Edit3 size={15} />
-                <span>Edit Profile Details</span>
+                <span>{t('patient.dashboard.editProfileDetails')}</span>
               </Link>
             </div>
           </div>
@@ -2205,25 +2148,23 @@ export default function PatientDashboardPage() {
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '22px 24px', boxShadow: 'var(--shadow-card)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
                 <UserRound size={20} style={{ color: 'var(--color-primary)' }} />
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Demographic Details
-                </h3>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.demographicDetails')} </h3>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Date of Birth</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.dateOfBirth2')}</span>
                   <strong style={{ color: 'var(--color-heading)' }}>{settingsDob}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Gender</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.gender')}</span>
                   <strong style={{ color: 'var(--color-heading)' }}>{settingsGender}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Blood Group</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.bloodGroup')}</span>
                   <strong style={{ color: 'var(--color-primary)' }}>{settingsBlood}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Preferred Language</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.preferredLanguage')}</span>
                   <strong style={{ color: 'var(--color-heading)' }}>{settingsLanguage}</strong>
                 </div>
               </div>
@@ -2233,21 +2174,19 @@ export default function PatientDashboardPage() {
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '22px 24px', boxShadow: 'var(--shadow-card)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
                 <Phone size={20} style={{ color: 'var(--color-primary)' }} />
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Contact Information
-                </h3>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.contactInformation')} </h3>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Primary Phone</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.primaryPhone')}</span>
                   <strong style={{ color: 'var(--color-heading)' }}>{settingsPhone}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Email Address</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.emailAddress')}</span>
                   <strong style={{ color: 'var(--color-heading)' }}>{settingsEmail}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Residential Address</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.residentialAddress')}</span>
                   <strong style={{ color: 'var(--color-heading)', textAlign: 'right', maxWidth: '180px' }}>{settingsAddress}</strong>
                 </div>
               </div>
@@ -2257,25 +2196,23 @@ export default function PatientDashboardPage() {
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '22px 24px', boxShadow: 'var(--shadow-card)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
                 <ShieldCheck size={20} style={{ color: 'var(--color-primary)' }} />
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Digital Health & ABHA
-                </h3>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.digitalHealthAbha')} </h3>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>ABHA Number</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.abhaNumber')}</span>
                   <strong style={{ color: 'var(--color-heading)' }}>
                     {activeProfile?.abhaNumber || activeProfile?.abhaId || '91-4528-9031-7721'}
                   </strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>ABHA Address</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.abhaAddress')}</span>
                   <strong style={{ color: 'var(--color-heading)' }}>
                     {(settingsName || user?.fullName || 'patient').toLowerCase().replace(/\s+/g, '')}@abdm
                   </strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Insurance Coverage</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.insuranceCoverage')}</span>
                   <strong style={{ color: 'var(--color-heading)' }}>Star Health Family Optima</strong>
                 </div>
               </div>
@@ -2285,22 +2222,20 @@ export default function PatientDashboardPage() {
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '22px 24px', boxShadow: 'var(--shadow-card)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
                 <AlertTriangle size={20} style={{ color: 'var(--status-critical-solid)' }} />
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Emergency Nominee
-                </h3>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.emergencyNominee')} </h3>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Nominee Contact</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.nomineeContact')}</span>
                   <strong style={{ color: 'var(--color-heading)' }}>{settingsEmergencyName}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Emergency Phone</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.emergencyPhone')}</span>
                   <strong style={{ color: 'var(--color-heading)' }}>{settingsEmergencyPhone}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Statutory Ambulance</span>
-                  <span className="badge badge-pill badge-danger">Dial 108 Emergency</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.statutoryAmbulance')}</span>
+                  <span className="badge badge-pill badge-danger">{t('patient.dashboard.dial108Emergency')}</span>
                 </div>
               </div>
             </div>
@@ -2331,17 +2266,13 @@ export default function PatientDashboardPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  Account Settings & Preferences
-                </h1>
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.accountSettingsPreferences')} </h1>
                 <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                   <ShieldCheck size={13} />
-                  <span>DPDP 2023 Compliant</span>
+                  <span>{t('patient.dashboard.dpdp2023Compliant')}</span>
                 </span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                Configure your personal profile details, ABDM health credentials, notification channels, and privacy controls.
-              </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.configureYourPersonalProfileDetails')} </p>
             </div>
             <button
               type="button"
@@ -2351,7 +2282,7 @@ export default function PatientDashboardPage() {
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
             >
               <Check size={16} />
-              <span>{savingSettings ? 'Saving...' : 'Save Settings'}</span>
+              <span>{savingSettings ? t('patient.dashboard.saving') : t('patient.dashboard.saveSettings')}</span>
             </button>
           </div>
 
@@ -2369,12 +2300,8 @@ export default function PatientDashboardPage() {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                    1. Personal Information & Demographics
-                  </h3>
-                  <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                    Official patient identity and verified demographic details.
-                  </p>
+                  <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k1PersonalInformationDemographics')} </h3>
+                  <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.officialPatientIdentityAndVerified')} </p>
                 </div>
                 <button
                   type="button"
@@ -2383,7 +2310,7 @@ export default function PatientDashboardPage() {
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
                   <Edit3 size={14} />
-                  <span>{isEditingPersonalDetails ? 'Cancel Editing' : 'Edit Personal Details'}</span>
+                  <span>{isEditingPersonalDetails ? t('patient.dashboard.cancelEditing') : t('patient.dashboard.editPersonalDetails')}</span>
                 </button>
               </div>
 
@@ -2392,56 +2319,56 @@ export default function PatientDashboardPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
                     <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>Full Legal Name</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.fullLegalName')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsName}</strong>
                     </div>
 
                     <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>Primary Email Address</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.primaryEmailAddress')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsEmail}</strong>
                     </div>
 
                     <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>Mobile Phone Number</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.mobilePhoneNumber')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsPhone}</strong>
                     </div>
 
                     <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>Date of Birth</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.dateOfBirth2')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsDob}</strong>
                     </div>
 
                     <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>Gender</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.gender')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsGender}</strong>
                     </div>
 
                     <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>Blood Group</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.bloodGroup')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-primary)' }}>{settingsBlood}</strong>
                     </div>
 
                     <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>Preferred Language</span>
-                      <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsLanguage}</strong>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.preferredLanguage')}</span>
+                      <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
+                        {SUPPORTED_LANGUAGES.find((l) => l.code === normalizeLanguageCode(i18n.resolvedLanguage || settingsLanguage))?.nativeLabel || settingsLanguage}
+                      </strong>
                     </div>
 
                     <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>Emergency Nominee</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.emergencyNominee')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsEmergencyName} ({settingsEmergencyPhone})</strong>
                     </div>
                   </div>
 
                   <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>Residential Address</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.residentialAddress')}</span>
                     <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsAddress}</strong>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', backgroundColor: 'var(--color-blush-pink)', borderRadius: '10px' }}>
                     <ShieldCheck size={16} style={{ color: 'var(--color-primary)' }} />
-                    <span style={{ fontSize: '0.8125rem', color: 'var(--color-heading)', fontWeight: '600' }}>
-                      Identity and health demographics are cryptographically verified under the DPDP Act 2023.
-                    </span>
+                    <span style={{ fontSize: '0.8125rem', color: 'var(--color-heading)', fontWeight: '600' }}> {t('patient.dashboard.identityAndHealthDemographicsAre')} </span>
                   </div>
                 </div>
               ) : (
@@ -2449,9 +2376,7 @@ export default function PatientDashboardPage() {
                 <form onSubmit={handleSavePersonalDetails} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                        Full Legal Name
-                      </label>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.fullLegalName')} </label>
                       <Input
                         type="text"
                         value={settingsName}
@@ -2461,9 +2386,7 @@ export default function PatientDashboardPage() {
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                        Primary Email Address
-                      </label>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.primaryEmailAddress')} </label>
                       <Input
                         type="email"
                         value={settingsEmail}
@@ -2473,9 +2396,7 @@ export default function PatientDashboardPage() {
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                        Mobile Phone Number
-                      </label>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.mobilePhoneNumber')} </label>
                       <Input
                         type="text"
                         value={settingsPhone}
@@ -2485,9 +2406,7 @@ export default function PatientDashboardPage() {
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                        Date of Birth
-                      </label>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.dateOfBirth2')} </label>
                       <Input
                         type="date"
                         value={settingsDob}
@@ -2497,64 +2416,63 @@ export default function PatientDashboardPage() {
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                        Gender
-                      </label>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.gender')} </label>
                       <select
                         className="form-select"
                         value={settingsGender}
                         onChange={(e) => setSettingsGender(e.target.value)}
                         style={{ width: '100%', height: '42px', borderRadius: '12px' }}
                       >
-                        <option value="Female">Female</option>
-                        <option value="Male">Male</option>
-                        <option value="Other">Other</option>
+                        <option value="Female">{t('patient.dashboard.female')}</option>
+                        <option value="Male">{t('patient.dashboard.male')}</option>
+                        <option value="Other">{t('patient.dashboard.other')}</option>
                       </select>
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                        Blood Group
-                      </label>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.bloodGroup')} </label>
                       <select
                         className="form-select"
                         value={settingsBlood}
                         onChange={(e) => setSettingsBlood(e.target.value)}
                         style={{ width: '100%', height: '42px', borderRadius: '12px' }}
                       >
-                        <option value="O+">O Positive (O+)</option>
-                        <option value="O-">O Negative (O-)</option>
-                        <option value="A+">A Positive (A+)</option>
-                        <option value="A-">A Negative (A-)</option>
-                        <option value="B+">B Positive (B+)</option>
-                        <option value="B-">B Negative (B-)</option>
-                        <option value="AB+">AB Positive (AB+)</option>
-                        <option value="AB-">AB Negative (AB-)</option>
+                        <option value="O+">{t('patient.dashboard.oPositiveO')}</option>
+                        <option value="O-">{t('patient.dashboard.oNegativeO')}</option>
+                        <option value="A+">{t('patient.dashboard.aPositiveA')}</option>
+                        <option value="A-">{t('patient.dashboard.aNegativeA')}</option>
+                        <option value="B+">{t('patient.dashboard.bPositiveB')}</option>
+                        <option value="B-">{t('patient.dashboard.bNegativeB')}</option>
+                        <option value="AB+">{t('patient.dashboard.abPositiveAb')}</option>
+                        <option value="AB-">{t('patient.dashboard.abNegativeAb')}</option>
                       </select>
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                        Preferred Language
-                      </label>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.preferredLanguage')} </label>
                       <select
                         className="form-select"
-                        value={settingsLanguage}
-                        onChange={(e) => setSettingsLanguage(e.target.value)}
+                        value={normalizeLanguageCode(i18n.resolvedLanguage || settingsLanguage)}
+                        onChange={(e) => {
+                          const code = normalizeLanguageCode(e.target.value);
+                          setSettingsLanguage(code);
+                          i18n.changeLanguage(code);
+                          localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
+                          if (updateUser) updateUser({ preferredLanguage: code });
+                          api.patch('/auth/preferred-language', { preferredLanguage: code }).catch(() => {});
+                        }}
                         style={{ width: '100%', height: '42px', borderRadius: '12px' }}
                       >
-                        <option value="English">English</option>
-                        <option value="Tamil">Tamil (தமிழ்)</option>
-                        <option value="Hindi">Hindi (हिन्दी)</option>
-                        <option value="Malayalam">Malayalam (മലയാളം)</option>
-                        <option value="Telugu">Telugu (తెలుగు)</option>
+                        {SUPPORTED_LANGUAGES.map((lang) => (
+                          <option key={lang.code} value={lang.code}>
+                            {lang.label} ({lang.nativeLabel})
+                          </option>
+                        ))}
                       </select>
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                        Emergency Nominee Name
-                      </label>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.emergencyNomineeName')} </label>
                       <Input
                         type="text"
                         value={settingsEmergencyName}
@@ -2563,9 +2481,7 @@ export default function PatientDashboardPage() {
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                        Emergency Contact Phone
-                      </label>
+                      <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.emergencyContactPhone')} </label>
                       <Input
                         type="text"
                         value={settingsEmergencyPhone}
@@ -2575,9 +2491,7 @@ export default function PatientDashboardPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                      Residential Address
-                    </label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.residentialAddress')} </label>
                     <Input
                       type="text"
                       value={settingsAddress}
@@ -2590,15 +2504,13 @@ export default function PatientDashboardPage() {
                       type="button"
                       onClick={() => setIsEditingPersonalDetails(false)}
                       className="btn btn-outline"
-                    >
-                      Cancel
-                    </button>
+                    > {t('patient.dashboard.cancel')} </button>
                     <button
                       type="submit"
                       className="btn btn-primary"
                       disabled={savingSettings}
                     >
-                      {savingSettings ? 'Saving Details...' : 'Save Profile Changes'}
+                      {savingSettings ? t('patient.dashboard.savingDetails') : t('patient.dashboard.saveProfileChanges')}
                     </button>
                   </div>
                 </form>
@@ -2616,34 +2528,28 @@ export default function PatientDashboardPage() {
                 boxShadow: 'var(--shadow-card)'
               }}
             >
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                2. Digital Health ABHA & NHA Credentials
-              </h3>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k2DigitalHealthAbhaNha')} </h3>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
                 <div style={{ padding: '16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                  <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>
-                    Ayushman Bharat Health Account (ABHA ID)
-                  </div>
+                  <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}> {t('patient.dashboard.ayushmanBharatHealthAccountAbha')} </div>
                   <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
                     {activeProfile?.abhaNumber || activeProfile?.abhaId || (user ? `91-${Math.abs(user.email.split('').reduce((a, b) => a + b.charCodeAt(0), 1000)) % 9000 + 1000}-4528-7721` : '91-4528-9031-7721')}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
                     <CheckCircle size={14} style={{ color: 'var(--status-success-solid)' }} />
-                    <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>NHA Gateway Linked</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>{t('patient.dashboard.nhaGatewayLinked')}</span>
                   </div>
                 </div>
 
                 <div style={{ padding: '16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                  <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>
-                    ABHA Address Handle
-                  </div>
+                  <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}> {t('patient.dashboard.abhaAddressHandle')} </div>
                   <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
                     {(settingsName || user?.fullName || 'patient').toLowerCase().replace(/\s+/g, '')}@abdm
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
                     <ShieldCheck size={14} style={{ color: 'var(--color-primary)' }} />
-                    <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>Direct Health Data Locker</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>{t('patient.dashboard.directHealthDataLocker')}</span>
                   </div>
                 </div>
               </div>
@@ -2660,19 +2566,13 @@ export default function PatientDashboardPage() {
                 boxShadow: 'var(--shadow-card)'
               }}
             >
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                3. Notification Channels & Appointment Reminders
-              </h3>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k3NotificationChannelsAppointmentReminders')} </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
                   <div>
-                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                      SMS Appointment Reminders
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Receive SMS reminder alerts 2 hours prior to hospital consultation slots
-                    </div>
+                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.smsAppointmentReminders')} </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.receiveSmsReminderAlerts2')} </div>
                   </div>
                   <input
                     type="checkbox"
@@ -2684,12 +2584,8 @@ export default function PatientDashboardPage() {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
                   <div>
-                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                      WhatsApp Teleconsultation Links & Prescriptions
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Get direct secure video consultation links and PDF prescriptions sent to WhatsApp
-                    </div>
+                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.whatsappTeleconsultationLinksPrescriptions')} </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.getDirectSecureVideoConsultation')} </div>
                   </div>
                   <input
                     type="checkbox"
@@ -2701,12 +2597,8 @@ export default function PatientDashboardPage() {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
                   <div>
-                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                      Email Diagnostic Lab Report Delivery
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Automatically deliver verified blood and imaging reports to your inbox
-                    </div>
+                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.emailDiagnosticLabReportDelivery')} </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.automaticallyDeliverVerifiedBloodAnd')} </div>
                   </div>
                   <input
                     type="checkbox"
@@ -2718,14 +2610,10 @@ export default function PatientDashboardPage() {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px' }}>
                   <div>
-                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                      Emergency 108 Ambulance Status Broadcasts
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Statutory emergency alerts during Level 1 trauma incidents (Always Enabled)
-                    </div>
+                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.emergency108AmbulanceStatusBroadcasts')} </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.statutoryEmergencyAlertsDuringLevel')} </div>
                   </div>
-                  <span className="badge badge-pill badge-primary">Active</span>
+                  <span className="badge badge-pill badge-primary">{t('patient.dashboard.active')}</span>
                 </div>
               </div>
             </div>
@@ -2741,19 +2629,13 @@ export default function PatientDashboardPage() {
                 boxShadow: 'var(--shadow-card)'
               }}
             >
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                4. Security & Login Protection
-              </h3>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k4SecurityLoginProtection')} </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
                   <div>
-                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                      Two-Factor Authentication (2FA via Mobile OTP)
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Requires 6-digit SMS OTP when logging in from unknown devices
-                    </div>
+                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.twoFactorAuthentication2faVia')} </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.requires6DigitSmsOtp')} </div>
                   </div>
                   <input
                     type="checkbox"
@@ -2765,12 +2647,8 @@ export default function PatientDashboardPage() {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
                   <div>
-                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                      Account Login Password
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Change your password to maintain account security
-                    </div>
+                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.accountLoginPassword')} </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.changeYourPasswordToMaintain')} </div>
                   </div>
                   <button
                     type="button"
@@ -2779,7 +2657,7 @@ export default function PatientDashboardPage() {
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
                     <KeyRound size={14} />
-                    <span>Change Password</span>
+                    <span>{t('patient.dashboard.changePassword')}</span>
                   </button>
                 </div>
               </div>
@@ -2796,19 +2674,13 @@ export default function PatientDashboardPage() {
                 boxShadow: 'var(--shadow-card)'
               }}
             >
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                5. Privacy & DPDP Act 2023 Consents
-              </h3>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k5PrivacyDpdpAct2023')} </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
                   <div>
-                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                      Emergency Casualty Trauma Consent
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Permit certified casualty emergency physicians immediate access to blood group and allergies during 108 trauma events
-                    </div>
+                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.emergencyCasualtyTraumaConsent')} </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.permitCertifiedCasualtyEmergencyPhysicians')} </div>
                   </div>
                   <input
                     type="checkbox"
@@ -2820,17 +2692,13 @@ export default function PatientDashboardPage() {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
                   <div>
-                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                      Health Data Portability & FHIR Export
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Download complete longitudinal health records bundle under DPDP Act 2023 Section 12
-                    </div>
+                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.healthDataPortabilityFhirExport')} </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.downloadCompleteLongitudinalHealthRecords')} </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => {
-                      setMsg({ type: 'success', text: 'Health records bundle exported in standard NDHM FHIR JSON format.' });
+                      setMsg({ type: 'success', text: t('patient.dashboard.healthRecordsBundleExportedIn') });
                       const blob = new Blob([JSON.stringify({ patient: settingsName, abha: activeProfile?.abhaId, records: allVaultRecords }, null, 2)], { type: 'application/json' });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');
@@ -2843,7 +2711,7 @@ export default function PatientDashboardPage() {
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
                     <Download size={14} />
-                    <span>Export Health Bundle</span>
+                    <span>{t('patient.dashboard.exportHealthBundle')}</span>
                   </button>
                 </div>
               </div>
@@ -2853,11 +2721,9 @@ export default function PatientDashboardPage() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
               <button
                 type="button"
-                onClick={() => setMsg({ type: 'success', text: 'Preferences synced with active patient profile.' })}
+                onClick={() => setMsg({ type: 'success', text: t('patient.dashboard.preferencesSyncedWithActivePatient') })}
                 className="btn btn-outline"
-              >
-                Reset Defaults
-              </button>
+              > {t('patient.dashboard.resetDefaults')} </button>
               <button
                 type="button"
                 onClick={handleSaveSettings}
@@ -2865,7 +2731,7 @@ export default function PatientDashboardPage() {
                 disabled={savingSettings}
                 style={{ minWidth: '160px' }}
               >
-                {savingSettings ? 'Saving Preferences...' : 'Save Settings Preferences'}
+                {savingSettings ? t('patient.dashboard.savingPreferences') : t('patient.dashboard.saveSettingsPreferences')}
               </button>
             </div>
           </div>
@@ -2877,52 +2743,47 @@ export default function PatientDashboardPage() {
         <Modal
           isOpen={!!viewingRecord}
           onClose={() => setViewingRecord(null)}
-          title="Clinical Diagnostic Record Preview"
+          title={t('patient.dashboard.clinicalDiagnosticRecordPreview')}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ padding: '16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px', border: '1px solid var(--border)' }}>
               <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                 {viewingRecord.title}
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                Issuing Hospital: <strong>{viewingRecord.hospitalName || 'Kovai Medical Center (KMCH)'}</strong>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('patient.dashboard.issuingHospital')} <strong>{viewingRecord.hospitalName || 'Kovai Medical Center (KMCH)'}</strong>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                Attending Physician: <strong>{viewingRecord.doctorName || 'Dr. Sundar M'}</strong>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.attendingPhysician')} <strong>{viewingRecord.doctorName || 'Dr. Sundar M'}</strong>
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.8125rem' }}>
               <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>Category:</span>
+                <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.category2')}</span>
                 <span style={{ fontWeight: '700', textTransform: 'capitalize' }}>
                   {(viewingRecord.category || 'lab_report').replace('_', ' ')}
                 </span>
               </div>
               <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>Document Size:</span>
+                <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.documentSize')}</span>
                 <span style={{ fontWeight: '700' }}>
                   {Math.round((viewingRecord.fileSize || 512 * 1024) / 1024)} KB
                 </span>
               </div>
               <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>Uploaded Date:</span>
+                <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.uploadedDate')}</span>
                 <span style={{ fontWeight: '700' }}>
                   {new Date(viewingRecord.createdAt).toLocaleDateString()}
                 </span>
               </div>
               <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>Integrity Seal:</span>
+                <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.integritySeal')}</span>
                 <span style={{ fontWeight: '700', color: 'var(--status-success-solid)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <ShieldCheck size={14} /> SHA-256 Validated
-                </span>
+                  <ShieldCheck size={14} /> {t('patient.dashboard.sha256Validated')} </span>
               </div>
             </div>
 
             <div>
-              <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                Clinical Findings & Biochemical Summary:
-              </span>
+              <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('patient.dashboard.clinicalFindingsBiochemicalSummary')} </span>
               <div
                 style={{
                   backgroundColor: '#FAF6F7',
@@ -2940,7 +2801,7 @@ export default function PatientDashboardPage() {
             </div>
 
             <div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>SHA-256 Digest Checksum:</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.sha256DigestChecksum')}</span>
               <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', padding: '6px 10px', backgroundColor: '#FAF6F7', borderRadius: '6px', wordBreak: 'break-all', color: 'var(--color-primary)' }}>
                 {viewingRecord.sha256 || '9f8e4a7b2c1d3e5f88410294bba8912ebc4d3e2f1a9087654321fedcba098765'}
               </div>
@@ -2951,9 +2812,7 @@ export default function PatientDashboardPage() {
                 type="button"
                 onClick={() => setViewingRecord(null)}
                 className="btn btn-outline"
-              >
-                Close
-              </button>
+              > {t('patient.dashboard.close')} </button>
               <button
                 type="button"
                 onClick={() => {
@@ -2964,7 +2823,7 @@ export default function PatientDashboardPage() {
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
               >
                 <Download size={14} />
-                <span>Download Report</span>
+                <span>{t('patient.dashboard.downloadReport')}</span>
               </button>
             </div>
           </div>
@@ -2976,44 +2835,38 @@ export default function PatientDashboardPage() {
         <Modal
           isOpen={showUploadModal}
           onClose={() => setShowUploadModal(false)}
-          title="Upload Medical Record to Private Vault"
+          title={t('patient.dashboard.uploadMedicalRecordToPrivate')}
         >
           <form onSubmit={handleFileUpload} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                Document Title
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.documentTitle')} </label>
               <Input
                 type="text"
                 value={uploadTitle}
                 onChange={(e) => setUploadTitle(e.target.value)}
-                placeholder="e.g. Blood Panel Report Nov 2026"
+                placeholder={t('patient.dashboard.eGBloodPanelReport')}
                 required
               />
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                Category
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.category')} </label>
               <select
                 className="form-select"
                 value={uploadCategory}
                 onChange={(e) => setUploadCategory(e.target.value)}
                 style={{ width: '100%', height: '40px', borderRadius: '10px' }}
               >
-                <option value="lab_report">Laboratory Test Report</option>
-                <option value="prescription">Doctor Prescription</option>
-                <option value="discharge_summary">Discharge Summary</option>
-                <option value="radiology_scan">Radiology / MRI / CT Scan</option>
-                <option value="cardiology">Cardiology ECG Tracing</option>
+                <option value="lab_report">{t('patient.dashboard.laboratoryTestReport')}</option>
+                <option value="prescription">{t('patient.dashboard.doctorPrescription')}</option>
+                <option value="discharge_summary">{t('patient.dashboard.dischargeSummary')}</option>
+                <option value="radiology_scan">{t('patient.dashboard.radiologyMriCtScan')}</option>
+                <option value="cardiology">{t('patient.dashboard.cardiologyEcgTracing')}</option>
               </select>
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                Select File (PDF or Image)
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.selectFilePdfOrImage')} </label>
               <input
                 type="file"
                 onChange={(e) => setUploadFile(e.target.files[0])}
@@ -3024,7 +2877,7 @@ export default function PatientDashboardPage() {
             </div>
 
             <Button type="submit" variant="primary" disabled={uploading} style={{ marginTop: '10px' }}>
-              {uploading ? 'Encrypting & Storing...' : 'Upload Document'}
+              {uploading ? t('patient.dashboard.encryptingStoring') : t('patient.dashboard.uploadDocument')}
             </Button>
           </form>
         </Modal>
@@ -3035,13 +2888,11 @@ export default function PatientDashboardPage() {
         <Modal
           isOpen={showAddProfileModal}
           onClose={() => setShowAddProfileModal(false)}
-          title="Add Family Member Dependent"
+          title={t('patient.dashboard.addFamilyMemberDependent')}
         >
           <form onSubmit={handleCreateFamilyProfile} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                Full Legal Name
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.fullLegalName')} </label>
               <Input
                 type="text"
                 value={newProfileName}
@@ -3053,28 +2904,24 @@ export default function PatientDashboardPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                  Relationship
-                </label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.relationship')} </label>
                 <select
                   className="form-select"
                   value={newProfileRelationship}
                   onChange={(e) => setNewProfileRelationship(e.target.value)}
                   style={{ width: '100%', height: '40px', borderRadius: '10px' }}
                 >
-                  <option value="Child">Child (Minor)</option>
-                  <option value="Spouse">Spouse</option>
-                  <option value="Parent">Parent (Senior)</option>
-                  <option value="Sibling">Sibling</option>
-                  <option value="Grandparent">Grandparent</option>
-                  <option value="Other">Other Dependent</option>
+                  <option value="Child">{t('patient.dashboard.childMinor')}</option>
+                  <option value="Spouse">{t('patient.dashboard.spouse')}</option>
+                  <option value="Parent">{t('patient.dashboard.parentSenior')}</option>
+                  <option value="Sibling">{t('patient.dashboard.sibling')}</option>
+                  <option value="Grandparent">{t('patient.dashboard.grandparent')}</option>
+                  <option value="Other">{t('patient.dashboard.otherDependent')}</option>
                 </select>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                  Date of Birth
-                </label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.dateOfBirth2')} </label>
                 <Input
                   type="date"
                   value={newProfileDob}
@@ -3086,47 +2933,41 @@ export default function PatientDashboardPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                  Gender
-                </label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.gender')} </label>
                 <select
                   className="form-select"
                   value={newProfileGender}
                   onChange={(e) => setNewProfileGender(e.target.value)}
                   style={{ width: '100%', height: '40px', borderRadius: '10px' }}
                 >
-                  <option value="Female">Female</option>
-                  <option value="Male">Male</option>
-                  <option value="Other">Other</option>
+                  <option value="Female">{t('patient.dashboard.female')}</option>
+                  <option value="Male">{t('patient.dashboard.male')}</option>
+                  <option value="Other">{t('patient.dashboard.other')}</option>
                 </select>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                  Blood Group
-                </label>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.bloodGroup')} </label>
                 <select
                   className="form-select"
                   value={newProfileBlood}
                   onChange={(e) => setNewProfileBlood(e.target.value)}
                   style={{ width: '100%', height: '40px', borderRadius: '10px' }}
                 >
-                  <option value="O+">O Positive (O+)</option>
-                  <option value="O-">O Negative (O-)</option>
-                  <option value="A+">A Positive (A+)</option>
-                  <option value="A-">A Negative (A-)</option>
-                  <option value="B+">B Positive (B+)</option>
-                  <option value="B-">B Negative (B-)</option>
-                  <option value="AB+">AB Positive (AB+)</option>
-                  <option value="AB-">AB Negative (AB-)</option>
+                  <option value="O+">{t('patient.dashboard.oPositiveO')}</option>
+                  <option value="O-">{t('patient.dashboard.oNegativeO')}</option>
+                  <option value="A+">{t('patient.dashboard.aPositiveA')}</option>
+                  <option value="A-">{t('patient.dashboard.aNegativeA')}</option>
+                  <option value="B+">{t('patient.dashboard.bPositiveB')}</option>
+                  <option value="B-">{t('patient.dashboard.bNegativeB')}</option>
+                  <option value="AB+">{t('patient.dashboard.abPositiveAb')}</option>
+                  <option value="AB-">{t('patient.dashboard.abNegativeAb')}</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                ABHA Health ID Number (Optional)
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.abhaHealthIdNumberOptional')} </label>
               <Input
                 type="text"
                 value={newProfileAbha}
@@ -3136,31 +2977,27 @@ export default function PatientDashboardPage() {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                Insurance Policy / Scheme Name
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.insurancePolicySchemeName')} </label>
               <Input
                 type="text"
                 value={newProfileInsurance}
                 onChange={(e) => setNewProfileInsurance(e.target.value)}
-                placeholder="e.g. Star Health Family Floater"
+                placeholder={t('patient.dashboard.eGStarHealthFamily')}
               />
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
-                Known Allergies or Medical Conditions
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.knownAllergiesOrMedicalConditions')} </label>
               <Input
                 type="text"
                 value={newProfileConditions}
                 onChange={(e) => setNewProfileConditions(e.target.value)}
-                placeholder="e.g. Penicillin Sensitivity, Asthma, or None"
+                placeholder={t('patient.dashboard.eGPenicillinSensitivityAsthma')}
               />
             </div>
 
             <Button type="submit" variant="primary" disabled={savingProfile} style={{ marginTop: '10px' }}>
-              {savingProfile ? 'Saving Dependent...' : 'Save Family Dependent'}
+              {savingProfile ? t('patient.dashboard.savingDependent') : t('patient.dashboard.saveFamilyDependent')}
             </Button>
           </form>
         </Modal>
@@ -3171,7 +3008,7 @@ export default function PatientDashboardPage() {
         <Modal
           isOpen={!!reschedulingFollowup}
           onClose={() => setReschedulingFollowup(null)}
-          title="Reschedule Follow-up Appointment"
+          title={t('patient.dashboard.rescheduleFollowUpAppointment')}
         >
           <form onSubmit={handleConfirmReschedule} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             {/* Current Follow-up Info Card */}
@@ -3179,19 +3016,15 @@ export default function PatientDashboardPage() {
               <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                 {reschedulingFollowup.title}
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                Attending Physician: <strong style={{ color: 'var(--color-heading)' }}>{reschedulingFollowup.doctorName}</strong> &bull; {reschedulingFollowup.specialty}
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('patient.dashboard.attendingPhysician')} <strong style={{ color: 'var(--color-heading)' }}>{reschedulingFollowup.doctorName}</strong> &bull; {reschedulingFollowup.specialty}
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                Current Slot: <strong>{reschedulingFollowup.date} at {reschedulingFollowup.time}</strong> ({reschedulingFollowup.mode === 'teleconsult' ? 'Teleconsultation' : 'In-Person OPD'})
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.currentSlot')} <strong>{reschedulingFollowup.date} {t('patient.dashboard.at')} {reschedulingFollowup.time}</strong> ({reschedulingFollowup.mode === 'teleconsult' ? t('patient.dashboard.teleconsultation') : t('patient.dashboard.inPersonOpd')})
               </div>
             </div>
 
             {/* Select New Date */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                Select New Consultation Date
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.selectNewConsultationDate')} </label>
               <Input
                 type="date"
                 value={rescheduleDate}
@@ -3223,9 +3056,7 @@ export default function PatientDashboardPage() {
 
             {/* Select New Time Slot */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                Select Available Time Slot
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.selectAvailableTimeSlot')} </label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
                 {['09:30 AM', '10:15 AM', '11:00 AM', '02:30 PM', '03:45 PM', '05:00 PM'].map((slot) => (
                   <button
@@ -3252,9 +3083,7 @@ export default function PatientDashboardPage() {
 
             {/* Consultation Mode */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                Consultation Mode
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.consultationMode')} </label>
               <div style={{ display: 'flex', gap: '16px' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem', cursor: 'pointer' }}>
                   <input
@@ -3265,7 +3094,7 @@ export default function PatientDashboardPage() {
                     onChange={() => setRescheduleMode('teleconsult')}
                     style={{ accentColor: 'var(--color-primary)' }}
                   />
-                  <span>Teleconsultation (HD Video)</span>
+                  <span>{t('patient.dashboard.teleconsultationHdVideo')}</span>
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem', cursor: 'pointer' }}>
                   <input
@@ -3276,28 +3105,26 @@ export default function PatientDashboardPage() {
                     onChange={() => setRescheduleMode('in_person')}
                     style={{ accentColor: 'var(--color-primary)' }}
                   />
-                  <span>In-Person OPD Visit</span>
+                  <span>{t('patient.dashboard.inPersonOpdVisit')}</span>
                 </label>
               </div>
             </div>
 
             {/* Reason for Rescheduling */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                Reason for Rescheduling
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.reasonForRescheduling')} </label>
               <select
                 className="form-select"
                 value={rescheduleReason}
                 onChange={(e) => setRescheduleReason(e.target.value)}
                 style={{ width: '100%', height: '40px', borderRadius: '10px' }}
               >
-                <option value="Work schedule conflict / Shift adjustment">Work schedule conflict / Shift adjustment</option>
-                <option value="Transportation / Travel constraint">Transportation / Travel constraint</option>
-                <option value="Recent diagnostic test report pending">Recent diagnostic test report pending</option>
-                <option value="Doctor recommended date adjustment">Doctor recommended date adjustment</option>
-                <option value="Personal / Family emergency">Personal / Family emergency</option>
-                <option value="Other clinical requirement">Other clinical requirement</option>
+                <option value="Work schedule conflict / Shift adjustment">{t('patient.dashboard.workScheduleConflictShiftAdjustment')}</option>
+                <option value="Transportation / Travel constraint">{t('patient.dashboard.transportationTravelConstraint')}</option>
+                <option value="Recent diagnostic test report pending">{t('patient.dashboard.recentDiagnosticTestReportPending')}</option>
+                <option value="Doctor recommended date adjustment">{t('patient.dashboard.doctorRecommendedDateAdjustment')}</option>
+                <option value="Personal / Family emergency">{t('patient.dashboard.personalFamilyEmergency')}</option>
+                <option value="Other clinical requirement">{t('patient.dashboard.otherClinicalRequirement')}</option>
               </select>
             </div>
 
@@ -3307,15 +3134,13 @@ export default function PatientDashboardPage() {
                 type="button"
                 onClick={() => setReschedulingFollowup(null)}
                 className="btn btn-outline"
-              >
-                Cancel
-              </button>
+              > {t('patient.dashboard.cancel')} </button>
               <button
                 type="submit"
                 disabled={savingReschedule}
                 className="btn btn-primary"
               >
-                {savingReschedule ? 'Confirming Reschedule...' : 'Confirm Reschedule'}
+                {savingReschedule ? t('patient.dashboard.confirmingReschedule') : t('patient.dashboard.confirmReschedule')}
               </button>
             </div>
           </form>
@@ -3327,49 +3152,41 @@ export default function PatientDashboardPage() {
         <Modal
           isOpen={showPasswordModal}
           onClose={() => setShowPasswordModal(false)}
-          title="Change Account Password"
+          title={t('patient.dashboard.changeAccountPassword')}
         >
           <form onSubmit={handleChangePassword} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-              Choose a strong password with at least 8 characters, including uppercase, lowercase, numbers, and symbols.
-            </p>
+            <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.chooseAStrongPasswordWith')} </p>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                Current Password
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.currentPassword')} </label>
               <Input
                 type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 required
-                placeholder="Enter existing password"
+                placeholder={t('patient.dashboard.enterExistingPassword')}
               />
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                New Password
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.newPassword')} </label>
               <Input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
-                placeholder="Enter secure new password"
+                placeholder={t('patient.dashboard.enterSecureNewPassword')}
               />
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
-                Confirm New Password
-              </label>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.confirmNewPassword')} </label>
               <Input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                placeholder="Re-enter new password"
+                placeholder={t('patient.dashboard.reEnterNewPassword')}
               />
             </div>
 
@@ -3378,15 +3195,13 @@ export default function PatientDashboardPage() {
                 type="button"
                 onClick={() => setShowPasswordModal(false)}
                 className="btn btn-outline"
-              >
-                Cancel
-              </button>
+              > {t('patient.dashboard.cancel')} </button>
               <button
                 type="submit"
                 disabled={savingPassword}
                 className="btn btn-primary"
               >
-                {savingPassword ? 'Updating Password...' : 'Update Password'}
+                {savingPassword ? t('patient.dashboard.updatingPassword') : t('patient.dashboard.updatePassword')}
               </button>
             </div>
           </form>

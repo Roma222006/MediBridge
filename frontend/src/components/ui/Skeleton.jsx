@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 export function Skeleton({ width = '100%', height = '20px', radius = 'var(--radius-badge)', className = '', style = {} }) {
   return (
@@ -16,8 +17,9 @@ export function Skeleton({ width = '100%', height = '20px', radius = 'var(--radi
 }
 
 export function TableSkeleton({ rows = 5, columns = 4 }) {
+  const { t } = useTranslation();
   return (
-    <div className="table-container" aria-busy="true" aria-label="Loading table data">
+    <div className="table-container" aria-busy="true" aria-label={t('common.actions.loadingTableData')}>
       <table>
         <thead>
           <tr>

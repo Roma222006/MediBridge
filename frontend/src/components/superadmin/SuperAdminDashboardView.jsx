@@ -16,8 +16,10 @@ import {
   FileCheck2,
   Server
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [lastRefreshed, setLastRefreshed] = useState(new Date());
@@ -32,7 +34,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
       }
     } catch (err) {
       console.error('[SuperAdmin Overview] Error loading overview:', err);
-      if (onToast) onToast('Failed to load platform overview metrics.');
+      if (onToast) onToast(t('superAdmin.superAdminDashboard.failedToLoadPlatformOverview'));
     } finally {
       setLoading(false);
     }
@@ -79,17 +81,12 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
               fontWeight: '800',
               color: 'var(--color-heading, #702B59)'
             }}
-          >
-            Platform Overview
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}>
-            State-wide healthcare network administration, facility empanelment, and operational telemetry.
-          </p>
+          > {t('superAdmin.superAdminDashboard.platformOverview')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.stateWideHealthcareNetworkAdministration')} </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-            Updated: {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.updated')} {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
           </span>
           <button
             type="button"
@@ -110,7 +107,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
             }}
           >
             <RefreshCw size={14} className={loading ? 'spin' : ''} />
-            <span>Refresh</span>
+            <span>{t('superAdmin.superAdminDashboard.refresh')}</span>
           </button>
         </div>
       </div>
@@ -139,9 +136,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           onMouseLeave={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(112, 43, 89, 0.04)')}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>
-              Registered Hospitals
-            </span>
+            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.registeredHospitals')} </span>
             <div
               style={{
                 width: '36px',
@@ -161,8 +156,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
             {metrics.totalHospitals}
           </div>
           <div style={{ fontSize: '0.75rem', color: '#477B67', marginTop: '6px', fontWeight: '600' }}>
-            {metrics.approvedHospitals} Approved & Empanelled
-          </div>
+            {metrics.approvedHospitals} {t('superAdmin.superAdminDashboard.approvedEmpanelled')} </div>
         </div>
 
         {/* 2. Pending Hospital Approvals */}
@@ -181,9 +175,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           onMouseLeave={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(112, 43, 89, 0.04)')}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>
-              Pending Approvals
-            </span>
+            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.pendingApprovals')} </span>
             <div
               style={{
                 width: '36px',
@@ -202,9 +194,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           <div style={{ fontSize: '2rem', fontWeight: '800', color: '#B77A32', lineHeight: '1.1' }}>
             {metrics.pendingApprovals}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}>
-            Requires Directorate Review
-          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}> {t('superAdmin.superAdminDashboard.requiresDirectorateReview')} </div>
         </div>
 
         {/* 3. Total Registered Users */}
@@ -223,9 +213,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           onMouseLeave={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(112, 43, 89, 0.04)')}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>
-              Total Platform Users
-            </span>
+            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.totalPlatformUsers')} </span>
             <div
               style={{
                 width: '36px',
@@ -245,8 +233,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
             {metrics.totalUsers}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}>
-            {metrics.totalPatients} Patients &bull; {metrics.totalDoctors} Doctors
-          </div>
+            {metrics.totalPatients} {t('superAdmin.superAdminDashboard.patients')} {metrics.totalDoctors} {t('superAdmin.superAdminDashboard.doctors')} </div>
         </div>
 
         {/* 4. Active Doctors */}
@@ -265,9 +252,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           onMouseLeave={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(112, 43, 89, 0.04)')}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>
-              Clinical Practitioners
-            </span>
+            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.clinicalPractitioners')} </span>
             <div
               style={{
                 width: '36px',
@@ -287,8 +272,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
             {metrics.activeDoctors}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}>
-            {metrics.verifiedDoctors} Verified &bull; {metrics.pendingDoctorVerifications} In Review
-          </div>
+            {metrics.verifiedDoctors} {t('superAdmin.superAdminDashboard.verified')} {metrics.pendingDoctorVerifications} {t('superAdmin.superAdminDashboard.inReview')} </div>
         </div>
 
         {/* 5. Total Appointments */}
@@ -302,9 +286,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>
-              Total Consultations
-            </span>
+            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.totalConsultations')} </span>
             <div
               style={{
                 width: '36px',
@@ -324,8 +306,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
             {metrics.totalAppointments}
           </div>
           <div style={{ fontSize: '0.75rem', color: '#477B67', marginTop: '6px', fontWeight: '600' }}>
-            {metrics.confirmedAppointments} Confirmed & Handled
-          </div>
+            {metrics.confirmedAppointments} {t('superAdmin.superAdminDashboard.confirmedHandled')} </div>
         </div>
 
         {/* 6. Live Bed Availability (State Network) */}
@@ -339,9 +320,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>
-              Live Bed Capacity
-            </span>
+            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.liveBedCapacity')} </span>
             <div
               style={{
                 width: '36px',
@@ -360,8 +339,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', lineHeight: '1.2' }}>
             {metrics.availGenBeds} / {metrics.totalGenBeds}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
-            General Available &bull; <strong style={{ color: '#B83245' }}>{metrics.availIcuBeds} / {metrics.totalIcuBeds} ICU</strong>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.superAdminDashboard.generalAvailable')} <strong style={{ color: '#B83245' }}>{metrics.availIcuBeds} / {metrics.totalIcuBeds} {t('superAdmin.superAdminDashboard.icu')}</strong>
           </div>
         </div>
 
@@ -378,9 +356,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>
-              Suspended Accounts
-            </span>
+            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.suspendedAccounts')} </span>
             <div
               style={{
                 width: '36px',
@@ -400,8 +376,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
             {metrics.suspendedUsers}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}>
-            {metrics.suspendedHospitals} Facilities Suspended
-          </div>
+            {metrics.suspendedHospitals} {t('superAdmin.superAdminDashboard.facilitiesSuspended')} </div>
         </div>
 
         {/* 8. Platform System Health */}
@@ -417,9 +392,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>
-              Core Infrastructure
-            </span>
+            <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.coreInfrastructure')} </span>
             <div
               style={{
                 width: '36px',
@@ -435,12 +408,8 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
               <Server size={20} />
             </div>
           </div>
-          <div style={{ fontSize: '1.375rem', fontWeight: '800', color: '#477B67', lineHeight: '1.2' }}>
-            Operational
-          </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}>
-            9 Microservices Live & Verified
-          </div>
+          <div style={{ fontSize: '1.375rem', fontWeight: '800', color: '#477B67', lineHeight: '1.2' }}> {t('superAdmin.superAdminDashboard.operational')} </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}> {t('superAdmin.superAdminDashboard.k9MicroservicesLiveVerified')} </div>
         </div>
       </div>
 
@@ -458,12 +427,9 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                Pending Hospital Applications ({data?.pendingActions?.hospitals?.length || 0})
+              <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminDashboard.pendingHospitalApplications')}{data?.pendingActions?.hospitals?.length || 0})
               </h2>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                New institutional registrations awaiting regulatory verification
-              </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.newInstitutionalRegistrationsAwaitingRegulatory')} </span>
             </div>
             <button
               type="button"
@@ -480,16 +446,14 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
                 cursor: 'pointer'
               }}
             >
-              <span>View All</span>
+              <span>{t('superAdmin.superAdminDashboard.viewAll')}</span>
               <ArrowRight size={14} />
             </button>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {(!data?.pendingActions?.hospitals || data.pendingActions.hospitals.length === 0) ? (
-              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}>
-                No hospital applications currently pending review.
-              </div>
+              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}> {t('superAdmin.superAdminDashboard.noHospitalApplicationsCurrentlyPending')} </div>
             ) : (
               data.pendingActions.hospitals.map((hosp) => (
                 <div
@@ -511,7 +475,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
                       {hosp.name}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                      {hosp.address?.city || 'Coimbatore'} &bull; License: {hosp.licenseNumber}
+                      {hosp.address?.city || 'Coimbatore'} {t('superAdmin.superAdminDashboard.license')} {hosp.licenseNumber}
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -540,9 +504,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
                         fontWeight: '700',
                         cursor: 'pointer'
                       }}
-                    >
-                      Review
-                    </button>
+                    > {t('superAdmin.superAdminDashboard.review')} </button>
                   </div>
                 </div>
               ))
@@ -562,12 +524,8 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}>
-                Recent Platform Events
-              </h2>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                Live immutable audit record across institutional tenants
-              </span>
+              <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminDashboard.recentPlatformEvents')} </h2>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.liveImmutableAuditRecordAcross')} </span>
             </div>
             <button
               type="button"
@@ -584,16 +542,14 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
                 cursor: 'pointer'
               }}
             >
-              <span>View Audit Logs</span>
+              <span>{t('superAdmin.superAdminDashboard.viewAuditLogs')}</span>
               <ArrowRight size={14} />
             </button>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {(!data?.recentActivity || data.recentActivity.length === 0) ? (
-              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}>
-                No recent platform activities recorded.
-              </div>
+              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)', fontSize: '0.875rem' }}> {t('superAdmin.superAdminDashboard.noRecentPlatformActivitiesRecorded')} </div>
             ) : (
               data.recentActivity.slice(0, 6).map((act) => (
                 <div key={act._id} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
@@ -605,8 +561,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
                         <span style={{ fontWeight: '500', color: 'var(--text-muted, #702B59)' }}> &bull; {act.hospitalId.name}</span>
                       )}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>
-                      Actor: {act.actorId?.email || act.actorRole || 'system'} &bull; {new Date(act.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.actor')} {act.actorId?.email || act.actorRole || 'system'} &bull; {new Date(act.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </div>
                   </div>
                 </div>

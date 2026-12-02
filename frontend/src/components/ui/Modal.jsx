@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 
 export function Modal({
@@ -10,6 +11,7 @@ export function Modal({
   maxWidth = '600px',
   destructive = false
 }) {
+  const { t } = useTranslation();
   const modalRef = useRef(null);
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export function Modal({
             type="button"
             className="btn btn-tertiary"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t('common.actions.closeDialog')}
             style={{ height: '32px', width: '32px', padding: 0 }}
           >
             <X size={18} strokeWidth={1.75} aria-hidden="true" />

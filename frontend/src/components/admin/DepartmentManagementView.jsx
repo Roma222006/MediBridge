@@ -13,8 +13,10 @@ import {
   Bed
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { useTranslation } from 'react-i18next';
 
 export default function DepartmentManagementView({ onToast }) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
@@ -64,7 +66,7 @@ export default function DepartmentManagementView({ onToast }) {
     if (onToast) {
       onToast({
         type: 'success',
-        text: 'Department status updated.'
+        text: t('admin.departmentManagement.departmentStatusUpdated')
       });
     }
   };
@@ -103,12 +105,8 @@ export default function DepartmentManagementView({ onToast }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            Clinical Department Management
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Oversee clinical specialty divisions, assign Heads of Departments (HOD), and track bed allocations.
-          </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.departmentManagement.clinicalDepartmentManagement')} </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.departmentManagement.overseeClinicalSpecialtyDivisionsAssign')} </p>
         </div>
         <button
           type="button"
@@ -128,8 +126,7 @@ export default function DepartmentManagementView({ onToast }) {
             boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
           }}
         >
-          <PlusCircle size={16} /> + Add Department
-        </button>
+          <PlusCircle size={16} /> {t('admin.departmentManagement.addDepartment')} </button>
       </div>
 
       {/* Metric Cards */}
@@ -140,7 +137,7 @@ export default function DepartmentManagementView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{departments.length}</span>
-            <span className="ref-metric-label">Active Departments</span>
+            <span className="ref-metric-label">{t('admin.departmentManagement.activeDepartments')}</span>
           </div>
         </div>
 
@@ -150,7 +147,7 @@ export default function DepartmentManagementView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{departments.reduce((acc, d) => acc + d.totalDoctors, 0)}</span>
-            <span className="ref-metric-label">Specialist Doctors</span>
+            <span className="ref-metric-label">{t('admin.departmentManagement.specialistDoctors')}</span>
           </div>
         </div>
 
@@ -160,7 +157,7 @@ export default function DepartmentManagementView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{departments.reduce((acc, d) => acc + d.totalBeds, 0)}</span>
-            <span className="ref-metric-label">Assigned Ward Beds</span>
+            <span className="ref-metric-label">{t('admin.departmentManagement.assignedWardBeds')}</span>
           </div>
         </div>
 
@@ -170,7 +167,7 @@ export default function DepartmentManagementView({ onToast }) {
           </div>
           <div className="ref-metric-info">
             <span className="ref-metric-value">{departments.reduce((acc, d) => acc + d.icuBeds, 0)}</span>
-            <span className="ref-metric-label">Critical Care ICU Beds</span>
+            <span className="ref-metric-label">{t('admin.departmentManagement.criticalCareIcuBeds')}</span>
           </div>
         </div>
       </div>
@@ -192,7 +189,7 @@ export default function DepartmentManagementView({ onToast }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search department name, code, or HOD..."
+            placeholder={t('admin.departmentManagement.searchDepartmentNameCodeOr')}
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
@@ -220,9 +217,9 @@ export default function DepartmentManagementView({ onToast }) {
             outline: 'none'
           }}
         >
-          <option value="All">All Statuses ▾</option>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
+          <option value="All">{t('admin.departmentManagement.allStatuses')}</option>
+          <option value="Active">{t('admin.departmentManagement.active')}</option>
+          <option value="Inactive">{t('admin.departmentManagement.inactive')}</option>
         </select>
       </div>
 
@@ -242,13 +239,13 @@ export default function DepartmentManagementView({ onToast }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Department & Code</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Head of Department (HOD)</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Doctors</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Bed Capacity</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>OPD Rooms</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Status</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>Action</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.departmentCode')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.headOfDepartmentHod')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.doctors')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.bedCapacity')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.opdRooms')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.status')}</th>
+                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -258,8 +255,7 @@ export default function DepartmentManagementView({ onToast }) {
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
                       {d.name}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Code: <strong>{d.code}</strong>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.departmentManagement.code')} <strong>{d.code}</strong>
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
@@ -268,16 +264,13 @@ export default function DepartmentManagementView({ onToast }) {
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)' }}>
-                    {d.totalDoctors} Specialists
-                  </td>
+                    {d.totalDoctors} {t('admin.departmentManagement.specialists')} </td>
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)' }}>
-                      {d.totalBeds} General
-                    </div>
+                      {d.totalBeds} {t('admin.departmentManagement.general')} </div>
                     {d.icuBeds > 0 && (
                       <div style={{ fontSize: '0.75rem', color: '#B83245', fontWeight: '700' }}>
-                        {d.icuBeds} ICU Beds
-                      </div>
+                        {d.icuBeds} {t('admin.departmentManagement.icuBeds')} </div>
                     )}
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '0.8125rem', color: 'var(--text)' }}>
@@ -315,7 +308,7 @@ export default function DepartmentManagementView({ onToast }) {
                         cursor: 'pointer'
                       }}
                     >
-                      {d.status === 'Active' ? 'Deactivate' : 'Activate'}
+                      {d.status === 'Active' ? t('admin.departmentManagement.deactivate') : t('admin.departmentManagement.activate')}
                     </button>
                   </td>
                 </tr>
@@ -330,16 +323,16 @@ export default function DepartmentManagementView({ onToast }) {
         <Modal
           isOpen={showAddModal}
           onClose={() => setShowAddModal(false)}
-          title="Add New Clinical Department"
+          title={t('admin.departmentManagement.addNewClinicalDepartment')}
         >
           <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Department Name</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.departmentName')}</label>
               <input
                 type="text"
                 value={newDept.name}
                 onChange={(e) => setNewDept({ ...newDept, name: e.target.value })}
-                placeholder="e.g. Pulmonology & Respiratory Medicine"
+                placeholder={t('admin.departmentManagement.eGPulmonologyRespiratoryMedicine')}
                 style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 required
               />
@@ -347,23 +340,23 @@ export default function DepartmentManagementView({ onToast }) {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Short Code</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.shortCode')}</label>
                 <input
                   type="text"
                   value={newDept.code}
                   onChange={(e) => setNewDept({ ...newDept, code: e.target.value.toUpperCase() })}
-                  placeholder="e.g. PULM"
+                  placeholder={t('admin.departmentManagement.eGPulm')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Head of Department (HOD)</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.headOfDepartmentHod')}</label>
                 <input
                   type="text"
                   value={newDept.hod}
                   onChange={(e) => setNewDept({ ...newDept, hod: e.target.value })}
-                  placeholder="e.g. Dr. Ramesh Kumar"
+                  placeholder={t('admin.departmentManagement.eGDrRameshKumar')}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
@@ -372,7 +365,7 @@ export default function DepartmentManagementView({ onToast }) {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>Doctors</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.doctors')}</label>
                 <input
                   type="number"
                   min="1"
@@ -383,7 +376,7 @@ export default function DepartmentManagementView({ onToast }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>General Beds</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.generalBeds')}</label>
                 <input
                   type="number"
                   min="0"
@@ -394,7 +387,7 @@ export default function DepartmentManagementView({ onToast }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>ICU Beds</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.icuBeds')}</label>
                 <input
                   type="number"
                   min="0"
@@ -407,12 +400,12 @@ export default function DepartmentManagementView({ onToast }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>OPD Clinic Rooms</label>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.opdClinicRooms')}</label>
               <input
                 type="text"
                 value={newDept.opdRooms}
                 onChange={(e) => setNewDept({ ...newDept, opdRooms: e.target.value })}
-                placeholder="e.g. OPD Wing B, Rooms 120-124"
+                placeholder={t('admin.departmentManagement.eGOpdWingB')}
                 style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 required
               />
@@ -423,15 +416,11 @@ export default function DepartmentManagementView({ onToast }) {
                 type="button"
                 onClick={() => setShowAddModal(false)}
                 style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              >
-                Cancel
-              </button>
+              > {t('admin.departmentManagement.cancel')} </button>
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Create Department
-              </button>
+              > {t('admin.departmentManagement.createDepartment')} </button>
             </div>
           </form>
         </Modal>
