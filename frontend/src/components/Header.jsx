@@ -16,7 +16,7 @@ import SuperAdminSearchModal from './superadmin/SuperAdminSearchModal';
 import SuperAdminNotificationModal from './superadmin/SuperAdminNotificationModal';
 
 export default function Header({ onMenuClick }) {
-  const { user, profiles, activeProfile, switchProfile, switchDemoRole, logout } = useAuth();
+  const { user, profiles, activeProfile, switchProfile, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
@@ -85,19 +85,6 @@ export default function Header({ onMenuClick }) {
       default:
         return 'Patient Portal';
     }
-  };
-
-  const handlePortalChange = async (targetRole) => {
-    const paths = {
-      patient: '/patient-dashboard',
-      doctor: '/doctor-portal',
-      hospital_admin: '/admin-console',
-      super_admin: '/admin-console?tab=platform'
-    };
-    if (switchDemoRole) {
-      await switchDemoRole(targetRole);
-    }
-    navigate(paths[targetRole] || '/');
   };
 
   const handleProfileNavigation = () => {
@@ -183,35 +170,25 @@ export default function Header({ onMenuClick }) {
       </div>
 
       <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        {/* Quick Portal Selector Pill */}
-        {user && switchDemoRole && (
-          <div style={{ position: 'relative' }}>
-            <select
-              value={user.role || 'patient'}
-              onChange={(e) => handlePortalChange(e.target.value)}
-              aria-label="Portal Selection"
-              style={{
-                height: '34px',
-                padding: '0 28px 0 12px',
-                borderRadius: '9999px',
-                border: '1px solid var(--border)',
-                backgroundColor: 'var(--color-pale-rose)',
-                color: 'var(--color-primary)',
-                fontSize: '0.75rem',
-                fontWeight: '700',
-                cursor: 'pointer',
-                outline: 'none',
-                appearance: 'none',
-                backgroundImage: `url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23B83D83%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E")`,
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'right 10px center'
-              }}
-            >
-              <option value="patient">Portal: Patient</option>
-              <option value="doctor">Portal: Doctor</option>
-              <option value="hospital_admin">Portal: Hospital Admin</option>
-              <option value="super_admin">Portal: Super Admin</option>
-            </select>
+        {/* Current Portal Badge (Locked to authenticated role) */}
+        {user && (
+          <div
+            aria-label="Current Portal"
+            style={{
+              height: '34px',
+              padding: '0 14px',
+              borderRadius: '9999px',
+              border: '1px solid var(--border)',
+              backgroundColor: 'var(--color-pale-rose)',
+              color: 'var(--color-primary)',
+              fontSize: '0.75rem',
+              fontWeight: '700',
+              display: 'inline-flex',
+              alignItems: 'center',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <span>Portal: {getRoleDisplayName(user.role).replace(' Portal', '')}</span>
           </div>
         )}
 

@@ -12,7 +12,6 @@ import {
   Clock,
   AlertTriangle,
   Settings,
-  LogOut,
   Stethoscope,
   ShieldCheck,
   CalendarCheck,
@@ -34,7 +33,7 @@ import {
 } from 'lucide-react';
 
 export default function Sidebar({ isOpen, onClose }) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
 
   const isCurrent = (path, tab) => {
@@ -690,31 +689,6 @@ export default function Sidebar({ isOpen, onClose }) {
             </div>
           )}
         </nav>
-
-        {/* Sidebar Footer with Logout */}
-        <div className="sidebar-footer" style={{ padding: '16px', borderTop: '1px solid var(--border)' }}>
-          {user && (
-            <button
-              type="button"
-              onClick={logout}
-              className="nav-link"
-              style={{
-                width: '100%',
-                border: 'none',
-                background: 'transparent',
-                cursor: 'pointer',
-                color: 'var(--color-heading)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '10px 14px'
-              }}
-            >
-              <LogOut size={17} strokeWidth={1.75} />
-              <span>Logout</span>
-            </button>
-          )}
-        </div>
       </aside>
     </>
   );
