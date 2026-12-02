@@ -11,11 +11,11 @@ export const LANGUAGE_STORAGE_KEY = 'medibridge_lang';
 
 export const SUPPORTED_LANGUAGES = [
   { code: 'en', nativeLabel: 'English', label: 'English' },
-  { code: 'ta', nativeLabel: 'தமிழ்', label: 'Tamil' },
-  { code: 'hi', nativeLabel: 'हिन्दी', label: 'Hindi' },
-  { code: 'te', nativeLabel: 'తెలుగు', label: 'Telugu' },
-  { code: 'kn', nativeLabel: 'ಕನ್ನಡ', label: 'Kannada' },
-  { code: 'ml', nativeLabel: 'മലയാളം', label: 'Malayalam' }
+  { code: 'ta', nativeLabel: 'தமிழ் (Tamil)', label: 'Tamil' },
+  { code: 'hi', nativeLabel: 'हिन्दी (Hindi)', label: 'Hindi' },
+  { code: 'te', nativeLabel: 'తెలుగు (Telugu)', label: 'Telugu' },
+  { code: 'kn', nativeLabel: 'ಕನ್ನಡ (Kannada)', label: 'Kannada' },
+  { code: 'ml', nativeLabel: 'മലയാളം (Malayalam)', label: 'Malayalam' }
 ];
 
 export const SUPPORTED_CODES = SUPPORTED_LANGUAGES.map((l) => l.code);

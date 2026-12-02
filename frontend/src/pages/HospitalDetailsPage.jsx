@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../i18n/terms';
 import { api } from '../services/api';
 import { socket } from '../services/socket';
 import { useAuth } from '../context/AuthContext';
@@ -264,7 +265,7 @@ export default function HospitalDetailsPage() {
             </h1>
 
             <p style={{ margin: '0 0 14px 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-              {hospital.address?.street}, {hospital.address?.city}, {hospital.address?.district} - {hospital.address?.pincode}
+              {hospital.address?.street}, {translateTerm(hospital.address?.city)}, {translateTerm(hospital.address?.district)} - {hospital.address?.pincode}
             </p>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '18px', fontSize: '0.8125rem', color: 'var(--text)', flexWrap: 'wrap' }}>
@@ -385,7 +386,7 @@ export default function HospitalDetailsPage() {
                         {doc.name}
                       </div>
                       <div style={{ fontSize: '0.8125rem', color: 'var(--color-primary)', fontWeight: '600', marginTop: '2px' }}>
-                        {doc.specialty}
+                        {translateTerm(doc.specialty)}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                         {doc.qualifications}
@@ -459,7 +460,7 @@ export default function HospitalDetailsPage() {
                         {srv.name}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        {srv.specialty} &bull; {srv.category}
+                        {translateTerm(srv.specialty)} &bull; {translateTerm(srv.category)}
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #FAF6F7' }}>
                         <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>

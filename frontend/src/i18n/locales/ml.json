@@ -71,7 +71,9 @@
       "roleManagement": "റോൾ മാനേജ്‌മെന്റ്",
       "platformMonitoring": "പ്ലാറ്റ്‌ഫോം നിരീക്ഷണം",
       "reports": "റിപ്പോർട്ടുകൾ",
-      "systemSettings": "സിസ്റ്റം ക്രമീകരണങ്ങൾ"
+      "systemSettings": "സിസ്റ്റം ക്രമീകരണങ്ങൾ",
+      "doctor": "ഡോക്ടർ",
+      "user": "ഉപയോക്താവ്"
     },
     "header": {
       "toggleMenu": "നാവിഗേഷൻ മെനു തുറക്കുക/അടയ്ക്കുക",
@@ -126,7 +128,12 @@
       "STALE_DATA": "പഴയ ഡാറ്റ",
       "NOT_COVERED": "പരിരക്ഷയില്ല",
       "DEMO_NOT_VERIFIED": "ഡെമോ, പരിശോധിച്ചുറപ്പിച്ചിട്ടില്ല",
-      "PENDING": "തീർപ്പുകൽപ്പിക്കാനുണ്ട്"
+      "PENDING": "തീർപ്പുകൽപ്പിക്കാനുണ്ട്",
+      "URGENT": "അടിയന്തരം",
+      "HANDOVER_CONFIRMED": "കൈമാറ്റം സ്ഥിരീകരിച്ചു",
+      "ONLINE": "ഓൺലൈൻ",
+      "IN_PERSON": "നേരിട്ട്",
+      "IN_PROGRESS": "പുരോഗമിക്കുന്നു"
     },
     "actions": {
       "save": "സേവ് ചെയ്യുക",
@@ -165,6 +172,35 @@
       "child": "കുട്ടി",
       "parent": "മാതാപിതാവ്",
       "other": "മറ്റുള്ളവ"
+    },
+    "terms": {
+      "cardiology": "കാർഡിയോളജി",
+      "interventionalCardiology": "ഇന്റർവെൻഷണൽ കാർഡിയോളജി",
+      "neurology": "ന്യൂറോളജി",
+      "orthopedics": "ഓർത്തോപീഡിക്സ്",
+      "orthopedicsTrauma": "ഓർത്തോപീഡിക്സ് & ട്രോമ",
+      "pediatrics": "പീഡിയാട്രിക്സ്",
+      "generalMedicine": "ജനറൽ മെഡിസിൻ",
+      "general": "പൊതു",
+      "dermatology": "ഡെർമറ്റോളജി",
+      "gynecology": "ഗൈനക്കോളജി",
+      "ophthalmology": "ഒഫ്താൽമോളജി",
+      "ent": "ഇ.എൻ.ടി (ENT)",
+      "emergencyTrauma": "അടിയന്തര & ട്രോമ",
+      "emergency": "അടിയന്തരം",
+      "consultantCardiologist": "കൺസൾട്ടന്റ് കാർഡിയോളജിസ്റ്റ്",
+      "imagingDiagnostics": "ഇമേജിംഗ് & ഡയഗ്നോസ്റ്റിക്സ്",
+      "radiology": "റേഡിയോളജി",
+      "pathology": "പാത്തോളജി",
+      "diagnostic": "ഡയഗ്നോസ്റ്റിക്",
+      "consultation": "കൺസൾട്ടേഷൻ",
+      "teleconsultation": "ടെലികൺസൾട്ടേഷൻ",
+      "inPerson": "നേരിട്ട്",
+      "online": "ഓൺലൈൻ",
+      "government": "സർക്കാർ",
+      "private": "സ്വകാര്യ",
+      "trust": "ട്രസ്റ്റ്",
+      "tertiary": "ടെർഷ്യറി കെയർ"
     }
   },
   "auth": {
@@ -262,8 +298,11 @@
       "districts": {
         "Coimbatore": "കോയമ്പത്തൂർ",
         "Pollachi": "പൊള്ളാച്ചി",
-        "Tiruppur": "തിരുപ്പൂർ"
-      }
+        "Tiruppur": "തിരുപ്പൂർ",
+        "Salem": "സേലം",
+        "Chennai": "ചെന്നൈ"
+      },
+      "ratingReviews": "{{rating}} ({{count}} അവലോകനങ്ങൾ)"
     },
     "emergency": {
       "title": "അടിയന്തര മോഡും ട്രോമ ഡിസ്‌പാച്ചും",
@@ -562,7 +601,7 @@
       "saveSettingsPreferences": "ക്രമീകരണ മുൻഗണനകൾ സേവ് ചെയ്യുക",
       "clinicalDiagnosticRecordPreview": "ക്ലിനിക്കൽ രോഗനിർണ്ണയ രേഖ പ്രിവ്യൂ",
       "issuingHospital": "നൽകിയ ആശുപത്രി:",
-      "attendingPhysician": "ചികിത്സിച്ച ഡോക്ടർ:",
+      "attendingPhysician": "ചികിത്സിക്കുന്ന ഡോക്ടർ",
       "category2": "വിഭാഗം:",
       "documentSize": "രേഖയുടെ വലുപ്പം:",
       "uploadedDate": "അപ്‌ലോഡ് ചെയ്ത തീയതി:",
@@ -622,7 +661,11 @@
       "confirmNewPassword": "പുതിയ പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക",
       "reEnterNewPassword": "പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക",
       "updatingPassword": "പാസ്‌വേഡ് അപ്ഡേറ്റ് ചെയ്യുന്നു...",
-      "updatePassword": "പാസ്‌വേഡ് അപ്ഡേറ്റ് ചെയ്യുക"
+      "updatePassword": "പാസ്‌വേഡ് അപ്ഡേറ്റ് ചെയ്യുക",
+      "cardiologyOpdRoom": "കാർഡിയോളജി OPD (മുറി {{room}})",
+      "tokenLabel": "ടോക്കൺ #{{code}}",
+      "demoAppt1Date": "24 നവം 2026 രാവിലെ 10:30",
+      "demoAppt2Date": "05 ഡിസം 2026 രാവിലെ 11:15"
     }
   },
   "doctor": {
@@ -839,7 +882,9 @@
       "hospitalPrivilegeClinicalFellowship": "ആശുപത്രി പ്രിവിലേജ് / ക്ലിനിക്കൽ ഫെലോഷിപ്പ്",
       "selectPdfOrScannedCertificate": "PDF അല്ലെങ്കിൽ സ്കാൻ ചെയ്ത സർട്ടിഫിക്കറ്റ് തിരഞ്ഞെടുക്കുക",
       "documentUploadedForHospitalCredential": "ആശുപത്രി യോഗ്യതാപത്ര പരിശോധനയ്ക്കായി രേഖ അപ്‌ലോഡ് ചെയ്തു.",
-      "uploadCertificate": "സർട്ടിഫിക്കറ്റ് അപ്‌ലോഡ് ചെയ്യുക"
+      "uploadCertificate": "സർട്ടിഫിക്കറ്റ് അപ്‌ലോഡ് ചെയ്യുക",
+      "tnMedicalCouncil": "തമിഴ്‌നാട് മെഡിക്കൽ കൗൺസിൽ",
+      "opdToken": "OPD ടോക്കൺ #{{num}}"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "സുപ്രഭാതം. നിങ്ങളുടെ MediBridge ടെലികൺസൾട്ടേഷൻ സെഷനിലേക്ക് സ്വാഗതം. എന്നെ വ്യക്തമായി കേൾക്കാനും കാണാനും കഴിയുന്നുണ്ടോ?",

@@ -71,7 +71,9 @@
       "roleManagement": "भूमिका प्रबंधन",
       "platformMonitoring": "प्लेटफ़ॉर्म निगरानी",
       "reports": "रिपोर्ट",
-      "systemSettings": "सिस्टम सेटिंग्स"
+      "systemSettings": "सिस्टम सेटिंग्स",
+      "doctor": "डॉक्टर",
+      "user": "उपयोगकर्ता"
     },
     "header": {
       "toggleMenu": "नेविगेशन मेनू टॉगल करें",
@@ -126,7 +128,12 @@
       "STALE_DATA": "पुराना डेटा",
       "NOT_COVERED": "कवर नहीं है",
       "DEMO_NOT_VERIFIED": "डेमो, असत्यापित",
-      "PENDING": "लंबित"
+      "PENDING": "लंबित",
+      "URGENT": "अत्यावश्यक",
+      "HANDOVER_CONFIRMED": "हैंडओवर की पुष्टि हुई",
+      "ONLINE": "ऑनलाइन",
+      "IN_PERSON": "प्रत्यक्ष",
+      "IN_PROGRESS": "प्रगति में"
     },
     "actions": {
       "save": "सहेजें",
@@ -165,6 +172,35 @@
       "child": "संतान",
       "parent": "माता-पिता",
       "other": "अन्य"
+    },
+    "terms": {
+      "cardiology": "हृदय रोग विभाग",
+      "interventionalCardiology": "इंटरवेंशनल कार्डियोलॉजी",
+      "neurology": "न्यूरोलॉजी",
+      "orthopedics": "अस्थि रोग (ऑर्थोपेडिक्स)",
+      "orthopedicsTrauma": "ऑर्थोपेडिक्स एवं ट्रॉमा",
+      "pediatrics": "बाल रोग विभाग",
+      "generalMedicine": "सामान्य चिकित्सा",
+      "general": "सामान्य",
+      "dermatology": "त्वचा रोग",
+      "gynecology": "स्त्री एवं प्रसूति रोग",
+      "ophthalmology": "नेत्र रोग",
+      "ent": "कान, नाक एवं गला (ENT)",
+      "emergencyTrauma": "आपातकालीन एवं ट्रॉमा",
+      "emergency": "आपातकाल",
+      "consultantCardiologist": "सलाहकार हृदय रोग विशेषज्ञ",
+      "imagingDiagnostics": "इमेजिंग एवं निदान",
+      "radiology": "रेडियोलॉजी",
+      "pathology": "पैथोलॉजी",
+      "diagnostic": "निदान जांच",
+      "consultation": "परामर्श",
+      "teleconsultation": "टेलीपरामर्श",
+      "inPerson": "प्रत्यक्ष भेंट",
+      "online": "ऑनलाइन",
+      "government": "सरकारी",
+      "private": "निजी",
+      "trust": "ट्रस्ट",
+      "tertiary": "तृतीयक देखभाल"
     }
   },
   "auth": {
@@ -262,8 +298,11 @@
       "districts": {
         "Coimbatore": "कोयंबटूर",
         "Pollachi": "पोल्लाची",
-        "Tiruppur": "तिरुपुर"
-      }
+        "Tiruppur": "तिरुपुर",
+        "Salem": "सलेम",
+        "Chennai": "चेन्नई"
+      },
+      "ratingReviews": "{{rating}} ({{count}} समीक्षाएँ)"
     },
     "emergency": {
       "title": "आपातकालीन मोड एवं ट्रॉमा डिस्पैच",
@@ -562,7 +601,7 @@
       "saveSettingsPreferences": "सेटिंग्स प्राथमिकताएँ सहेजें",
       "clinicalDiagnosticRecordPreview": "क्लिनिकल नैदानिक रिकॉर्ड पूर्वावलोकन",
       "issuingHospital": "जारी करने वाला अस्पताल:",
-      "attendingPhysician": "उपचार करने वाले चिकित्सक:",
+      "attendingPhysician": "उपचार करने वाले चिकित्सक",
       "category2": "श्रेणी:",
       "documentSize": "दस्तावेज़ आकार:",
       "uploadedDate": "अपलोड तिथि:",
@@ -622,7 +661,11 @@
       "confirmNewPassword": "नए पासवर्ड की पुष्टि करें",
       "reEnterNewPassword": "नया पासवर्ड पुनः दर्ज करें",
       "updatingPassword": "पासवर्ड अपडेट हो रहा है...",
-      "updatePassword": "पासवर्ड अपडेट करें"
+      "updatePassword": "पासवर्ड अपडेट करें",
+      "cardiologyOpdRoom": "कार्डियोलॉजी OPD (कक्ष {{room}})",
+      "tokenLabel": "टोकन #{{code}}",
+      "demoAppt1Date": "24 नवंबर 2026 को सुबह 10:30 बजे",
+      "demoAppt2Date": "05 दिसंबर 2026 को सुबह 11:15 बजे"
     }
   },
   "doctor": {
@@ -839,7 +882,9 @@
       "hospitalPrivilegeClinicalFellowship": "अस्पताल विशेषाधिकार / क्लिनिकल फ़ेलोशिप",
       "selectPdfOrScannedCertificate": "PDF या स्कैन किया गया प्रमाणपत्र चुनें",
       "documentUploadedForHospitalCredential": "अस्पताल क्रेडेंशियल सत्यापन के लिए दस्तावेज़ अपलोड किया गया।",
-      "uploadCertificate": "प्रमाणपत्र अपलोड करें"
+      "uploadCertificate": "प्रमाणपत्र अपलोड करें",
+      "tnMedicalCouncil": "तमिलनाडु मेडिकल काउंसिल",
+      "opdToken": "OPD टोकन #{{num}}"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "सुप्रभात। आपके MediBridge टेलीपरामर्श सत्र में स्वागत है। क्या आप मुझे ठीक से सुन और देख पा रहे हैं?",

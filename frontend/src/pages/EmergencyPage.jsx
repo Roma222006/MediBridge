@@ -185,9 +185,9 @@ export default function EmergencyPage() {
             >
               <option value="">{t('patient.emergency.districtDefault')}</option>
               <option value="Pollachi">{t('patient.emergency.districtPollachi')}</option>
-              <option value="Salem">Salem</option>
-              <option value="Tiruppur">Tiruppur</option>
-              <option value="Chennai">Chennai</option>
+              <option value="Salem">{t('patient.search.districts.Salem')}</option>
+              <option value="Tiruppur">{t('patient.search.districts.Tiruppur')}</option>
+              <option value="Chennai">{t('patient.search.districts.Chennai')}</option>
             </select>
           </div>
         </div>

@@ -71,7 +71,9 @@
       "roleManagement": "பங்கு மேலாண்மை",
       "platformMonitoring": "தளக் கண்காணிப்பு",
       "reports": "அறிக்கைகள்",
-      "systemSettings": "கணினி அமைப்புகள்"
+      "systemSettings": "கணினி அமைப்புகள்",
+      "doctor": "மருத்துவர்",
+      "user": "பயனர்"
     },
     "header": {
       "toggleMenu": "வழிசெலுத்தல் மெனுவை மாற்றுக",
@@ -126,7 +128,12 @@
       "STALE_DATA": "பழைய தரவு",
       "NOT_COVERED": "காப்பீட்டில் இல்லை",
       "DEMO_NOT_VERIFIED": "செயல்முறை மாதிரி, சரிபார்க்கப்படாதது",
-      "PENDING": "நிலுவையில் உள்ளது"
+      "PENDING": "நிலுவையில் உள்ளது",
+      "URGENT": "அவசரம்",
+      "HANDOVER_CONFIRMED": "பொறுப்பு ஒப்படைப்பு உறுதி",
+      "ONLINE": "ஆன்லைன்",
+      "IN_PERSON": "நேரில்",
+      "IN_PROGRESS": "செயல்பாட்டில் உள்ளது"
     },
     "actions": {
       "save": "சேமி",
@@ -165,6 +172,35 @@
       "child": "குழந்தை",
       "parent": "பெற்றோர்",
       "other": "மற்றவர்"
+    },
+    "terms": {
+      "cardiology": "இதயவியல்",
+      "interventionalCardiology": "தலையீட்டு இதயவியல்",
+      "neurology": "நரம்பியல்",
+      "orthopedics": "எலும்பியல்",
+      "orthopedicsTrauma": "எலும்பியல் & அவசர சிகிச்சை",
+      "pediatrics": "குழந்தைகள் மருத்துவம்",
+      "generalMedicine": "பொது மருத்துவம்",
+      "general": "பொது",
+      "dermatology": "தோல் மருத்துவம்",
+      "gynecology": "மகளிர் மருத்துவம்",
+      "ophthalmology": "கண் மருத்துவம்",
+      "ent": "காது, மூக்கு, தொண்டை (ENT)",
+      "emergencyTrauma": "அவசர & விபத்து சிகிச்சை",
+      "emergency": "அவசர சிகிச்சை",
+      "consultantCardiologist": "ஆலோசனை இதய மருத்துவர்",
+      "imagingDiagnostics": "இமேஜிங் & பரிசோதனைகள்",
+      "radiology": "கதிரியக்கவியல்",
+      "pathology": "நோயியல்",
+      "diagnostic": "பரிசோதனை",
+      "consultation": "ஆலோசனை",
+      "teleconsultation": "தொலைமருத்துவ ஆலோசனை",
+      "inPerson": "நேரில்",
+      "online": "ஆன்லைன்",
+      "government": "அரசு",
+      "private": "தனியார்",
+      "trust": "அறக்கட்டளை",
+      "tertiary": "மூன்றாம் நிலை மருத்துவமனை"
     }
   },
   "auth": {
@@ -262,8 +298,11 @@
       "districts": {
         "Coimbatore": "கோயம்புத்தூர்",
         "Pollachi": "பொள்ளாச்சி",
-        "Tiruppur": "திருப்பூர்"
-      }
+        "Tiruppur": "திருப்பூர்",
+        "Salem": "சேலம்",
+        "Chennai": "சென்னை"
+      },
+      "ratingReviews": "{{rating}} ({{count}} மதிப்புரைகள்)"
     },
     "emergency": {
       "title": "அவசர நிலை & அதிர்ச்சி சிகிச்சை அனுப்புதல்",
@@ -562,7 +601,7 @@
       "saveSettingsPreferences": "அமைப்பு விருப்பங்களைச் சேமி",
       "clinicalDiagnosticRecordPreview": "மருத்துவப் பரிசோதனைப் பதிவு முன்னோட்டம்",
       "issuingHospital": "வழங்கிய மருத்துவமனை:",
-      "attendingPhysician": "சிகிச்சை அளித்த மருத்துவர்:",
+      "attendingPhysician": "சிகிச்சை மருத்துவர்",
       "category2": "வகை:",
       "documentSize": "ஆவண அளவு:",
       "uploadedDate": "பதிவேற்றிய தேதி:",
@@ -622,7 +661,11 @@
       "confirmNewPassword": "புதிய கடவுச்சொல்லை உறுதி செய்க",
       "reEnterNewPassword": "புதிய கடவுச்சொல்லை மீண்டும் உள்ளிடவும்",
       "updatingPassword": "கடவுச்சொல் புதுப்பிக்கப்படுகிறது...",
-      "updatePassword": "கடவுச்சொல்லைப் புதுப்பி"
+      "updatePassword": "கடவுச்சொல்லைப் புதுப்பி",
+      "cardiologyOpdRoom": "இதயவியல் OPD (அறை {{room}})",
+      "tokenLabel": "டோக்கன் #{{code}}",
+      "demoAppt1Date": "24 நவ 2026 காலை 10:30",
+      "demoAppt2Date": "05 டிச 2026 காலை 11:15"
     }
   },
   "doctor": {
@@ -839,7 +882,9 @@
       "hospitalPrivilegeClinicalFellowship": "மருத்துவமனைச் சலுகை / மருத்துவ பெல்லோஷிப்",
       "selectPdfOrScannedCertificate": "PDF அல்லது ஸ்கேன் செய்யப்பட்ட சான்றிதழைத் தேர்ந்தெடுக்கவும்",
       "documentUploadedForHospitalCredential": "மருத்துவமனைச் சான்றிதழ் சரிபார்ப்புக்காக ஆவணம் பதிவேற்றப்பட்டது.",
-      "uploadCertificate": "சான்றிதழைப் பதிவேற்று"
+      "uploadCertificate": "சான்றிதழைப் பதிவேற்று",
+      "tnMedicalCouncil": "தமிழ்நாடு மருத்துவ கவுன்சில்",
+      "opdToken": "OPD டோக்கன் #{{num}}"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "காலை வணக்கம். உங்கள் MediBridge தொலைமருத்துவ ஆலோசனை அமர்வுக்கு நல்வரவு. என் குரலும் காட்சியும் தெளிவாகத் தெரிகிறதா?",

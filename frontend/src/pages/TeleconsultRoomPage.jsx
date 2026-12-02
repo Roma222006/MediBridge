@@ -979,7 +979,7 @@ export default function TeleconsultRoomPage() {
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.clinicRoom')}</span>
-                      <span style={{ fontWeight: '700', color: 'var(--color-primary)' }}>Cardiology OPD Room 204</span>
+                      <span style={{ fontWeight: '700', color: 'var(--color-primary)' }}>{t('patient.dashboard.cardiologyOpdRoom', { room: '204' })}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.status')}</span>

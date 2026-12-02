@@ -71,7 +71,9 @@
       "roleManagement": "ಪಾತ್ರ ನಿರ್ವಹಣೆ",
       "platformMonitoring": "ವೇದಿಕೆ ಮೇಲ್ವಿಚಾರಣೆ",
       "reports": "ವರದಿಗಳು",
-      "systemSettings": "ಸಿಸ್ಟಮ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
+      "systemSettings": "ಸಿಸ್ಟಮ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+      "doctor": "ವೈದ್ಯರು",
+      "user": "ಬಳಕೆದಾರ"
     },
     "header": {
       "toggleMenu": "ನ್ಯಾವಿಗೇಷನ್ ಮೆನು ಟಾಗಲ್ ಮಾಡಿ",
@@ -126,7 +128,12 @@
       "STALE_DATA": "ಹಳೆಯ ಡೇಟಾ",
       "NOT_COVERED": "ಒಳಗೊಂಡಿಲ್ಲ",
       "DEMO_NOT_VERIFIED": "ಡೆಮೋ, ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ",
-      "PENDING": "ಬಾಕಿ ಇದೆ"
+      "PENDING": "ಬಾಕಿ ಇದೆ",
+      "URGENT": "ತುರ್ತು",
+      "HANDOVER_CONFIRMED": "ಹಸ್ತಾಂತರ ದೃಢೀಕರಿಸಲಾಗಿದೆ",
+      "ONLINE": "ಆನ್‌ಲೈನ್",
+      "IN_PERSON": "ನೇರ ಭೇಟಿ",
+      "IN_PROGRESS": "ಪ್ರಗತಿಯಲ್ಲಿದೆ"
     },
     "actions": {
       "save": "ಉಳಿಸಿ",
@@ -165,6 +172,35 @@
       "child": "ಮಗು",
       "parent": "ಪೋಷಕರು",
       "other": "ಇತರೆ"
+    },
+    "terms": {
+      "cardiology": "ಹೃದ್ರೋಗ ವಿಭಾಗ",
+      "interventionalCardiology": "ಇಂಟರ್ವೆನ್ಷನಲ್ ಕಾರ್ಡಿಯಾಲಜಿ",
+      "neurology": "ನರವಿಜ್ಞಾನ",
+      "orthopedics": "ಮೂಳೆ ರೋಗ ವಿಭಾಗ",
+      "orthopedicsTrauma": "ಆರ್ಥೋಪೆಡಿಕ್ಸ್ ಮತ್ತು ಟ್ರಾಮಾ",
+      "pediatrics": "ಮಕ್ಕಳ ಚಿಕಿತ್ಸೆ",
+      "generalMedicine": "ಸಾಮಾನ್ಯ ವೈದ್ಯಕೀಯ",
+      "general": "ಸಾಮಾನ್ಯ",
+      "dermatology": "ಚರ್ಮರೋಗ ವಿಭಾಗ",
+      "gynecology": "ಸ್ತ್ರೀರೋಗ ವಿಭಾಗ",
+      "ophthalmology": "ನೇತ್ರ ಚಿಕಿತ್ಸೆ",
+      "ent": "ಕಿವಿ, ಮೂಗು, ಗಂಟಲು (ENT)",
+      "emergencyTrauma": "ತುರ್ತು ಮತ್ತು ಟ್ರಾಮಾ",
+      "emergency": "ತುರ್ತು",
+      "consultantCardiologist": "ಸಲಹೆಗಾರ ಹೃದ್ರೋಗ ತಜ್ಞರು",
+      "imagingDiagnostics": "ಇಮೇಜಿಂಗ್ ಮತ್ತು ರೋಗನಿರ್ಣಯ",
+      "radiology": "ರೇಡಿಯಾಲಜಿ",
+      "pathology": "ಪ್ಯಾಥಾಲಜಿ",
+      "diagnostic": "ರೋಗನಿರ್ಣಯ",
+      "consultation": "ಸಮಾಲೋಚನೆ",
+      "teleconsultation": "ಟೆಲಿಸಮಾಲೋಚನೆ",
+      "inPerson": "ನೇರ ಭೇಟಿ",
+      "online": "ಆನ್‌ಲೈನ್",
+      "government": "ಸರ್ಕಾರಿ",
+      "private": "ಖಾಸಗಿ",
+      "trust": "ಟ್ರಸ್ಟ್",
+      "tertiary": "ತೃತೀಯ ಹಂತದ ಆರೈಕೆ"
     }
   },
   "auth": {
@@ -262,8 +298,11 @@
       "districts": {
         "Coimbatore": "ಕೊಯಮತ್ತೂರು",
         "Pollachi": "ಪೊಲ್ಲಾಚಿ",
-        "Tiruppur": "ತಿರುಪ್ಪೂರು"
-      }
+        "Tiruppur": "ತಿರುಪ್ಪೂರು",
+        "Salem": "ಸೇಲಂ",
+        "Chennai": "ಚೆನ್ನೈ"
+      },
+      "ratingReviews": "{{rating}} ({{count}} ವಿಮರ್ಶೆಗಳು)"
     },
     "emergency": {
       "title": "ತುರ್ತು ಮೋಡ್ ಮತ್ತು ಟ್ರಾಮಾ ರವಾನೆ",
@@ -562,7 +601,7 @@
       "saveSettingsPreferences": "ಸೆಟ್ಟಿಂಗ್‌ಗಳ ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಿ",
       "clinicalDiagnosticRecordPreview": "ಕ್ಲಿನಿಕಲ್ ರೋಗನಿರ್ಣಯ ದಾಖಲೆ ಪೂರ್ವವೀಕ್ಷಣೆ",
       "issuingHospital": "ನೀಡಿದ ಆಸ್ಪತ್ರೆ:",
-      "attendingPhysician": "ಚಿಕಿತ್ಸೆ ನೀಡಿದ ವೈದ್ಯರು:",
+      "attendingPhysician": "ಚಿಕಿತ್ಸೆ ನೀಡುವ ವೈದ್ಯರು",
       "category2": "ವರ್ಗ:",
       "documentSize": "ದಾಖಲೆಯ ಗಾತ್ರ:",
       "uploadedDate": "ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ದಿನಾಂಕ:",
@@ -622,7 +661,11 @@
       "confirmNewPassword": "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ",
       "reEnterNewPassword": "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಮರು-ನಮೂದಿಸಿ",
       "updatingPassword": "ಪಾಸ್‌ವರ್ಡ್ ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ...",
-      "updatePassword": "ಪಾಸ್‌ವರ್ಡ್ ನವೀಕರಿಸಿ"
+      "updatePassword": "ಪಾಸ್‌ವರ್ಡ್ ನವೀಕರಿಸಿ",
+      "cardiologyOpdRoom": "ಹೃದ್ರೋಗ OPD (ಕೊಠಡಿ {{room}})",
+      "tokenLabel": "ಟೋಕನ್ #{{code}}",
+      "demoAppt1Date": "24 ನವೆಂ 2026 ಬೆಳಿಗ್ಗೆ 10:30",
+      "demoAppt2Date": "05 ಡಿಸೆಂ 2026 ಬೆಳಿಗ್ಗೆ 11:15"
     }
   },
   "doctor": {
@@ -839,7 +882,9 @@
       "hospitalPrivilegeClinicalFellowship": "ಆಸ್ಪತ್ರೆ ಸವಲತ್ತು / ಕ್ಲಿನಿಕಲ್ ಫೆಲೋಶಿಪ್",
       "selectPdfOrScannedCertificate": "PDF ಅಥವಾ ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಪ್ರಮಾಣಪತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
       "documentUploadedForHospitalCredential": "ಆಸ್ಪತ್ರೆ ಪ್ರಮಾಣಪತ್ರ ಪರಿಶೀಲನೆಗಾಗಿ ದಾಖಲೆಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ.",
-      "uploadCertificate": "ಪ್ರಮಾಣಪತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ"
+      "uploadCertificate": "ಪ್ರಮಾಣಪತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+      "tnMedicalCouncil": "ತಮಿಳುನಾಡು ವೈದ್ಯಕೀಯ ಮಂಡಳಿ",
+      "opdToken": "OPD ಟೋಕನ್ #{{num}}"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "ಶುಭೋದಯ. ನಿಮ್ಮ MediBridge ಟೆಲಿಸಮಾಲೋಚನೆ ಸೆಷನ್‌ಗೆ ಸ್ವಾಗತ. ನಿಮಗೆ ನನ್ನ ಧ್ವನಿ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸುತ್ತಿದೆಯೇ ಮತ್ತು ವೀಡಿಯೊ ಕಾಣಿಸುತ್ತಿದೆಯೇ?",

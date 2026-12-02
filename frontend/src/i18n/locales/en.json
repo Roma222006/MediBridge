@@ -71,7 +71,9 @@
       "roleManagement": "Role Management",
       "platformMonitoring": "Platform Monitoring",
       "reports": "Reports",
-      "systemSettings": "System Settings"
+      "systemSettings": "System Settings",
+      "doctor": "Doctor",
+      "user": "User"
     },
     "header": {
       "toggleMenu": "Toggle navigation menu",
@@ -126,7 +128,12 @@
       "STALE_DATA": "Stale data",
       "NOT_COVERED": "Not covered",
       "DEMO_NOT_VERIFIED": "Demo, not verified",
-      "PENDING": "Pending"
+      "PENDING": "Pending",
+      "URGENT": "Urgent",
+      "HANDOVER_CONFIRMED": "Handover Confirmed",
+      "ONLINE": "Online",
+      "IN_PERSON": "In-Person",
+      "IN_PROGRESS": "In Progress"
     },
     "actions": {
       "save": "Save",
@@ -165,6 +172,35 @@
       "child": "Child",
       "parent": "Parent",
       "other": "Other"
+    },
+    "terms": {
+      "cardiology": "Cardiology",
+      "interventionalCardiology": "Interventional Cardiology",
+      "neurology": "Neurology",
+      "orthopedics": "Orthopedics",
+      "orthopedicsTrauma": "Orthopedics & Trauma",
+      "pediatrics": "Pediatrics",
+      "generalMedicine": "General Medicine",
+      "general": "General",
+      "dermatology": "Dermatology",
+      "gynecology": "Gynecology",
+      "ophthalmology": "Ophthalmology",
+      "ent": "ENT",
+      "emergencyTrauma": "Emergency & Trauma",
+      "emergency": "Emergency",
+      "consultantCardiologist": "Consultant Cardiologist",
+      "imagingDiagnostics": "Imaging & Diagnostics",
+      "radiology": "Radiology",
+      "pathology": "Pathology",
+      "diagnostic": "Diagnostic",
+      "consultation": "Consultation",
+      "teleconsultation": "Teleconsultation",
+      "inPerson": "In-Person",
+      "online": "Online",
+      "government": "Government",
+      "private": "Private",
+      "trust": "Trust",
+      "tertiary": "Tertiary"
     }
   },
   "auth": {
@@ -262,8 +298,11 @@
       "districts": {
         "Coimbatore": "Coimbatore",
         "Pollachi": "Pollachi",
-        "Tiruppur": "Tiruppur"
-      }
+        "Tiruppur": "Tiruppur",
+        "Salem": "Salem",
+        "Chennai": "Chennai"
+      },
+      "ratingReviews": "{{rating}} ({{count}} reviews)"
     },
     "emergency": {
       "title": "Emergency Mode & Trauma Dispatch",
@@ -562,7 +601,7 @@
       "saveSettingsPreferences": "Save Settings Preferences",
       "clinicalDiagnosticRecordPreview": "Clinical Diagnostic Record Preview",
       "issuingHospital": "Issuing Hospital:",
-      "attendingPhysician": "Attending Physician:",
+      "attendingPhysician": "Attending Physician",
       "category2": "Category:",
       "documentSize": "Document Size:",
       "uploadedDate": "Uploaded Date:",
@@ -622,7 +661,11 @@
       "confirmNewPassword": "Confirm New Password",
       "reEnterNewPassword": "Re-enter new password",
       "updatingPassword": "Updating Password...",
-      "updatePassword": "Update Password"
+      "updatePassword": "Update Password",
+      "cardiologyOpdRoom": "Cardiology OPD (Room {{room}})",
+      "tokenLabel": "Token #{{code}}",
+      "demoAppt1Date": "24 Nov 2026 at 10:30 AM",
+      "demoAppt2Date": "05 Dec 2026 at 11:15 AM"
     }
   },
   "doctor": {
@@ -839,7 +882,9 @@
       "hospitalPrivilegeClinicalFellowship": "Hospital Privilege / Clinical Fellowship",
       "selectPdfOrScannedCertificate": "Select PDF or Scanned Certificate",
       "documentUploadedForHospitalCredential": "Document uploaded for hospital credential verification.",
-      "uploadCertificate": "Upload Certificate"
+      "uploadCertificate": "Upload Certificate",
+      "tnMedicalCouncil": "Tamil Nadu Medical Council",
+      "opdToken": "OPD Token #{{num}}"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?",

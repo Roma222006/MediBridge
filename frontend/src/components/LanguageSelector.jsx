@@ -72,7 +72,8 @@ export default function LanguageSelector({ compact = false, style = {} }) {
           cursor: 'pointer',
           outline: 'none',
           appearance: 'none',
-          minWidth: compact ? '104px' : '116px',
+          minWidth: compact ? '150px' : '172px',
+          maxWidth: '100%',
           backgroundImage: `url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2211%22%20height%3D%2211%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23702B59%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E")`,
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'right 9px center'

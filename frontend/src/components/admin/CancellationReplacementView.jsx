@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../../i18n/terms';
 
 export default function CancellationReplacementView({ onToast, defaultTab = 'cancellations' }) {
   const { t } = useTranslation();
@@ -464,7 +465,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                         {c.originalDoctor}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                        {c.department}
+                        {translateTerm(c.department)}
                       </div>
                     </td>
                     <td style={{ padding: '14px 18px', whiteSpace: 'nowrap' }}>
@@ -763,7 +764,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
               >
                 {availableReplacements.map((doc) => (
                   <option key={doc.id} value={doc.name}>
-                    {doc.name} ({doc.specialty} - {doc.availableSlots} {t('admin.cancellationReplacement.bufferSlotsAvailable')} </option>
+                    {doc.name} ({translateTerm(doc.specialty)} - {doc.availableSlots} {t('admin.cancellationReplacement.bufferSlotsAvailable')} </option>
                 ))}
               </select>
             </div>
@@ -820,10 +821,10 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                   onChange={(e) => setNewPairForm({ ...newPairForm, absentDoctor: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                 >
-                  <option value="Dr. Lavanya S (Neurology)">Dr. Lavanya S (Neurology)</option>
-                  <option value="Dr. Prakash R (Orthopedics)">Dr. Prakash R (Orthopedics)</option>
-                  <option value="Dr. M. Revathi (Cardiology)">Dr. M. Revathi (Cardiology)</option>
-                  <option value="Dr. Sundar M (Cardiology)">Dr. Sundar M (Cardiology)</option>
+                  <option value="Dr. Lavanya S (Neurology)">Dr. Lavanya S ({translateTerm('Neurology')})</option>
+                  <option value="Dr. Prakash R (Orthopedics)">Dr. Prakash R ({translateTerm('Orthopedics')})</option>
+                  <option value="Dr. M. Revathi (Cardiology)">Dr. M. Revathi ({translateTerm('Cardiology')})</option>
+                  <option value="Dr. Sundar M (Cardiology)">Dr. Sundar M ({translateTerm('Cardiology')})</option>
                 </select>
               </div>
 
@@ -834,10 +835,10 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                   onChange={(e) => setNewPairForm({ ...newPairForm, coveringDoctor: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                 >
-                  <option value="Dr. Sundar M (Cardiology)">Dr. Sundar M (Cardiology)</option>
+                  <option value="Dr. Sundar M (Cardiology)">Dr. Sundar M ({translateTerm('Cardiology')})</option>
                   <option value="Dr. Anand K (General Medicine)">{t('admin.cancellationReplacement.drAnandKGeneralMedicine')}</option>
-                  <option value="Dr. Prakash R (Orthopedics)">Dr. Prakash R (Orthopedics)</option>
-                  <option value="Dr. Priya Dharshini (Pediatrics)">Dr. Priya Dharshini (Pediatrics)</option>
+                  <option value="Dr. Prakash R (Orthopedics)">Dr. Prakash R ({translateTerm('Orthopedics')})</option>
+                  <option value="Dr. Priya Dharshini (Pediatrics)">Dr. Priya Dharshini ({translateTerm('Pediatrics')})</option>
                 </select>
               </div>
             </div>

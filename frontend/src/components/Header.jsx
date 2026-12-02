@@ -375,7 +375,11 @@ export default function Header({ onMenuClick }) {
                     textOverflow: 'ellipsis'
                   }}
                 >
-                  {user.fullName || (user.role === 'doctor' ? 'Doctor' : user.email?.split('@')[0] || 'User')}
+                  {user.role === 'super_admin' || user.fullName === 'Super Administrator'
+                    ? t('common.nav.superAdmin')
+                    : user.role === 'hospital_admin' || user.fullName === 'Hospital Administrator'
+                      ? t('common.nav.hospitalAdmin')
+                      : user.fullName || (user.role === 'doctor' ? t('common.nav.doctor') : user.email?.split('@')[0] || t('common.nav.user'))}
                 </span>
                 <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)', lineHeight: '1.2' }}>
                   {getRoleDisplayName(user.role)}

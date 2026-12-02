@@ -71,7 +71,9 @@
       "roleManagement": "పాత్రల నిర్వహణ",
       "platformMonitoring": "వేదిక పర్యవేక్షణ",
       "reports": "నివేదికలు",
-      "systemSettings": "సిస్టమ్ సెట్టింగ్‌లు"
+      "systemSettings": "సిస్టమ్ సెట్టింగ్‌లు",
+      "doctor": "వైద్యుడు",
+      "user": "వినియోగదారు"
     },
     "header": {
       "toggleMenu": "నావిగేషన్ మెనూను మార్చండి",
@@ -126,7 +128,12 @@
       "STALE_DATA": "పాత డేటా",
       "NOT_COVERED": "కవర్ చేయబడలేదు",
       "DEMO_NOT_VERIFIED": "డెమో, ధృవీకరించబడలేదు",
-      "PENDING": "పెండింగ్"
+      "PENDING": "పెండింగ్",
+      "URGENT": "అత్యవసరం",
+      "HANDOVER_CONFIRMED": "హ్యాండ్‌ఓవర్ నిర్ధారించబడింది",
+      "ONLINE": "ఆన్‌లైన్",
+      "IN_PERSON": "ప్రత్యక్షంగా",
+      "IN_PROGRESS": "ప్రగతిలో ఉంది"
     },
     "actions": {
       "save": "సేవ్ చేయండి",
@@ -165,6 +172,35 @@
       "child": "బిడ్డ",
       "parent": "తల్లిదండ్రులు",
       "other": "ఇతర"
+    },
+    "terms": {
+      "cardiology": "కార్డియాలజీ",
+      "interventionalCardiology": "ఇంటర్వెన్షనల్ కార్డియాలజీ",
+      "neurology": "న్యూరాలజీ",
+      "orthopedics": "ఆర్థోపెడిక్స్",
+      "orthopedicsTrauma": "ఆర్థోపెడిక్స్ & ట్రామా",
+      "pediatrics": "పీడియాట్రిక్స్",
+      "generalMedicine": "జనరల్ మెడిసిన్",
+      "general": "సాధారణ",
+      "dermatology": "డెర్మటాలజీ",
+      "gynecology": "గైనకాలజీ",
+      "ophthalmology": "ఆప్తాల్మాలజీ",
+      "ent": "ఈఎన్‌టీ (ENT)",
+      "emergencyTrauma": "అత్యవసర & ట్రామా",
+      "emergency": "అత్యవసర",
+      "consultantCardiologist": "కన్సల్టెంట్ కార్డియాలజిస్ట్",
+      "imagingDiagnostics": "ఇమేజింగ్ & డయాగ్నోస్టిక్స్",
+      "radiology": "రేడియాలజీ",
+      "pathology": "పాథాలజీ",
+      "diagnostic": "డయాగ్నోస్టిక్",
+      "consultation": "సంప్రదింపు",
+      "teleconsultation": "టెలికన్సల్టేషన్",
+      "inPerson": "ప్రత్యక్షంగా",
+      "online": "ఆన్‌లైన్",
+      "government": "ప్రభుత్వ",
+      "private": "ప్రైవేట్",
+      "trust": "ట్రస్ట్",
+      "tertiary": "టెర్షియరీ కేర్"
     }
   },
   "auth": {
@@ -262,8 +298,11 @@
       "districts": {
         "Coimbatore": "కోయంబత్తూరు",
         "Pollachi": "పొల్లాచ్చి",
-        "Tiruppur": "తిరుప్పూర్"
-      }
+        "Tiruppur": "తిరుప్పూర్",
+        "Salem": "సేలం",
+        "Chennai": "చెన్నై"
+      },
+      "ratingReviews": "{{rating}} ({{count}} సమీక్షలు)"
     },
     "emergency": {
       "title": "అత్యవసర మోడ్ & ట్రామా డిస్పాచ్",
@@ -562,7 +601,7 @@
       "saveSettingsPreferences": "సెట్టింగ్‌ల ప్రాధాన్యతలను సేవ్ చేయండి",
       "clinicalDiagnosticRecordPreview": "క్లినికల్ రోగనిర్ధారణ రికార్డు ప్రివ్యూ",
       "issuingHospital": "జారీ చేసిన ఆసుపత్రి:",
-      "attendingPhysician": "సంరక్షించే వైద్యుడు:",
+      "attendingPhysician": "వైద్య చికిత్స నిపుణులు",
       "category2": "వర్గం:",
       "documentSize": "పత్రం పరిమాణం:",
       "uploadedDate": "అప్‌లోడ్ చేసిన తేదీ:",
@@ -622,7 +661,11 @@
       "confirmNewPassword": "కొత్త పాస్‌వర్డ్‌ను నిర్ధారించండి",
       "reEnterNewPassword": "కొత్త పాస్‌వర్డ్‌ను మళ్లీ నమోదు చేయండి",
       "updatingPassword": "పాస్‌వర్డ్ నవీకరించబడుతోంది...",
-      "updatePassword": "పాస్‌వర్డ్ నవీకరించండి"
+      "updatePassword": "పాస్‌వర్డ్ నవీకరించండి",
+      "cardiologyOpdRoom": "కార్డియాలజీ OPD (గది {{room}})",
+      "tokenLabel": "టోకెన్ #{{code}}",
+      "demoAppt1Date": "24 నవం 2026 ఉదయం 10:30",
+      "demoAppt2Date": "05 డిసెం 2026 ఉదయం 11:15"
     }
   },
   "doctor": {
@@ -839,7 +882,9 @@
       "hospitalPrivilegeClinicalFellowship": "ఆసుపత్రి అధికారం / క్లినికల్ ఫెలోషిప్",
       "selectPdfOrScannedCertificate": "PDF లేదా స్కాన్ చేసిన ధృవపత్రాన్ని ఎంచుకోండి",
       "documentUploadedForHospitalCredential": "ఆసుపత్రి అర్హత ధృవీకరణ కోసం పత్రం అప్‌లోడ్ చేయబడింది.",
-      "uploadCertificate": "ధృవపత్రాన్ని అప్‌లోడ్ చేయండి"
+      "uploadCertificate": "ధృవపత్రాన్ని అప్‌లోడ్ చేయండి",
+      "tnMedicalCouncil": "తమిళనాడు మెడికల్ కౌన్సిల్",
+      "opdToken": "OPD టోకెన్ #{{num}}"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "శుభోదయం. మీ MediBridge టెలికన్సల్టేషన్ సెషన్‌కు స్వాగతం. మీరు నన్ను సరిగ్గా వినగలుగుతున్నారా మరియు చూడగలుగుతున్నారా?",

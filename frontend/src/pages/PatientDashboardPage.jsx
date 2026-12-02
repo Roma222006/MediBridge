@@ -57,6 +57,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import i18n, { SUPPORTED_LANGUAGES, LANGUAGE_STORAGE_KEY, normalizeLanguageCode } from '../i18n/config';
+import { translateTerm } from '../i18n/terms';
 
 // ============================================================================
 // COMPREHENSIVE CLINICAL DEMO DATASETS (For realistic patient experience)
@@ -1256,17 +1257,17 @@ export default function PatientDashboardPage() {
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>Dr. Sundar M</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Interventional Cardiology</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{translateTerm('Interventional Cardiology')}</div>
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
                         Kovai Medical Center & Hospital (KMCH)
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>24 Nov 2026 at 10:30 AM</div>
+                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{t('patient.dashboard.demoAppt1Date')}</div>
                         <span className="badge badge-pill badge-primary" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}> {t('patient.dashboard.teleconsultation')} </span>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <span className="badge badge-pill badge-success">CONFIRMED</span>
+                        <span className="badge badge-pill badge-success">{t('common.status.CONFIRMED')}</span>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <Link
@@ -1285,20 +1286,20 @@ export default function PatientDashboardPage() {
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>Dr. K. Sundaram</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Cardiology OPD (Room 204)</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.cardiologyOpdRoom', { room: '204' })}</div>
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
                         Kovai Medical Center & Hospital (KMCH)
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>05 Dec 2026 at 11:15 AM</div>
+                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{t('patient.dashboard.demoAppt2Date')}</div>
                         <span className="badge badge-pill badge-neutral" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}> {t('patient.dashboard.inPersonVisit')} </span>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <span className="badge badge-pill badge-success">CONFIRMED</span>
+                        <span className="badge badge-pill badge-success">{t('common.status.CONFIRMED')}</span>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>Token #KMCH-204</span>
+                        <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.tokenLabel', { code: 'KMCH-204' })}</span>
                       </td>
                     </tr>
                   </>
@@ -1309,8 +1310,8 @@ export default function PatientDashboardPage() {
                         {appt.referenceNumber}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{appt.doctorId?.name || 'Attending Physician'}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{appt.doctorId?.specialty || 'General'}</div>
+                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{appt.doctorId?.name || t('patient.dashboard.attendingPhysician')}</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{translateTerm(appt.doctorId?.specialty || 'General')}</div>
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
                         {appt.hospitalId?.name || 'Medical Center'}
@@ -1692,7 +1693,7 @@ export default function PatientDashboardPage() {
                         )}
                       </div>
                       <div style={{ fontSize: '0.875rem', color: 'var(--color-heading)', fontWeight: '600', marginTop: '4px' }}>
-                        {fol.doctorName} &bull; <span style={{ color: 'var(--text-muted)' }}>{fol.specialty}</span>
+                        {fol.doctorName} &bull; <span style={{ color: 'var(--text-muted)' }}>{translateTerm(fol.specialty)}</span>
                       </div>
                       <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                         {fol.hospitalName}
@@ -2040,12 +2041,12 @@ export default function PatientDashboardPage() {
                     </td>
                     <td style={{ padding: '14px 20px' }}>Sri Ramakrishna Hospital, Coimbatore</td>
                     <td style={{ padding: '14px 20px' }}>Kovai Medical Center & Hospital (KMCH)</td>
-                    <td style={{ padding: '14px 20px' }}>Interventional Cardiology</td>
+                    <td style={{ padding: '14px 20px' }}>{translateTerm('Interventional Cardiology')}</td>
                     <td style={{ padding: '14px 20px' }}>
-                      <span className="badge badge-pill badge-warning">URGENT</span>
+                      <span className="badge badge-pill badge-warning">{t('common.status.URGENT')}</span>
                     </td>
                     <td style={{ padding: '14px 20px' }}>
-                      <span className="badge badge-pill badge-success">ACCEPTED</span>
+                      <span className="badge badge-pill badge-success">{t('common.status.ACCEPTED')}</span>
                     </td>
                   </tr>
                 ) : (

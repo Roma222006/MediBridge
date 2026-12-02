@@ -53,6 +53,7 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { translateTerm } from '../i18n/terms';
 
 export default function DoctorPortalPage() {
   const { t } = useTranslation();
@@ -682,7 +683,7 @@ export default function DoctorPortalPage() {
                   <Check size={12} strokeWidth={2.5} /> {t('doctor.portal.verifiedDoctor')} </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-muted)' }}>
-                {doctorSettings.specialty} &bull; {doctorSettings.hospitalName} &bull; {doctorSettings.department}
+                {translateTerm(doctorSettings.specialty)} &bull; {doctorSettings.hospitalName} &bull; {translateTerm(doctorSettings.department)}
               </p>
             </div>
 
@@ -1731,7 +1732,7 @@ export default function DoctorPortalPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.registeredCouncil')}</span>
-                  <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>Tamil Nadu Medical Council</span>
+                  <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{t('doctor.portal.tnMedicalCouncil')}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.recognizedQualifications')}</span>
@@ -1859,7 +1860,7 @@ export default function DoctorPortalPage() {
                   <span className="badge badge-pill badge-success">{doctorSettings.verificationBadgeText || 'Verified Active'}</span>
                 </div>
                 <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--color-heading)', fontWeight: '600' }}>
-                  {doctorSettings.specialty} {doctorSettings.subSpecialty ? `(${doctorSettings.subSpecialty})` : ''} &bull; {doctorSettings.hospitalName}
+                  {translateTerm(doctorSettings.specialty)} {doctorSettings.subSpecialty ? `(${translateTerm(doctorSettings.subSpecialty)})` : ''} &bull; {doctorSettings.hospitalName}
                 </p>
                 <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '6px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                   <span><strong>{t('doctor.portal.councilReg')}</strong> {doctorSettings.regNumber} ({doctorSettings.councilName})</span>
@@ -2346,9 +2347,9 @@ export default function DoctorPortalPage() {
                   className="form-select"
                   style={{ width: '100%', height: '42px', borderRadius: '10px' }}
                 >
-                  <option value="Dr. K. Sundaram (Consultant Cardiologist)">Dr. K. Sundaram (Consultant Cardiologist)</option>
-                  <option value="Dr. M. Revathi (Interventional Cardiology)">Dr. M. Revathi (Interventional Cardiology)</option>
-                  <option value="Dr. Prakash R (Orthopedics & Trauma)">Dr. Prakash R (Orthopedics & Trauma)</option>
+                  <option value="Dr. K. Sundaram (Consultant Cardiologist)">Dr. K. Sundaram ({translateTerm('Consultant Cardiologist')})</option>
+                  <option value="Dr. M. Revathi (Interventional Cardiology)">Dr. M. Revathi ({translateTerm('Interventional Cardiology')})</option>
+                  <option value="Dr. Prakash R (Orthopedics & Trauma)">Dr. Prakash R ({translateTerm('Orthopedics & Trauma')})</option>
                 </select>
               </div>
 
@@ -2447,16 +2448,16 @@ export default function DoctorPortalPage() {
                     <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                       {activeDeskPatient.patient}
                     </h3>
-                    <span className="badge badge-pill badge-primary">OPD Token #04</span>
+                    <span className="badge badge-pill badge-primary">{t('doctor.portal.opdToken', { num: '04' })}</span>
                   </div>
-                  <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.portal.k42YrsFemaleUhidKmch')} {activeDeskPatient.time} &bull; {activeDeskPatient.mode}
+                  <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.portal.k42YrsFemaleUhidKmch')} {activeDeskPatient.time} &bull; {translateTerm(activeDeskPatient.mode)}
                   </p>
                 </div>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className={`badge badge-pill ${activeDeskPatient.status === 'Completed' ? 'badge-success' : 'badge-primary'}`}>
-                  {activeDeskPatient.status}
+                  {translateTerm(activeDeskPatient.status)}
                 </span>
               </div>
             </div>

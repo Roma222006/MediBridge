@@ -231,7 +231,11 @@ export default function SearchPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           {hospitals.map((h) => {
             const distance = h.distanceKm || (h.name.includes('KMCH') ? '3.2' : h.name.includes('PSG') ? '5.8' : '18.4');
-            const rating = h.name.includes('KMCH') ? '4.7 (1,240 reviews)' : h.name.includes('PSG') ? '4.6 (980 reviews)' : '4.4 (520 reviews)';
+            const rating = h.name.includes('KMCH')
+              ? t('patient.search.ratingReviews', { rating: '4.7', count: '1,240' })
+              : h.name.includes('PSG')
+                ? t('patient.search.ratingReviews', { rating: '4.6', count: '980' })
+                : t('patient.search.ratingReviews', { rating: '4.4', count: '520' });
 
             return (
               <div
