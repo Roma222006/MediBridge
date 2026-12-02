@@ -326,7 +326,9 @@
     "cardiologyOpdRoom": "Cardiology OPD (Room {{room}})",
     "tokenLabel": "Token #{{code}}",
     "demoAppt1Date": "24 Nov 2026 at 10:30 AM",
-    "demoAppt2Date": "05 Dec 2026 at 11:15 AM"
+    "demoAppt2Date": "05 Dec 2026 at 11:15 AM",
+    "storageUsage": "{{used}} MB / {{total}} MB",
+    "mbSuffix": "MB"
   },
   "booking": {
     "signInRequired": "Please sign in to your MediBridge patient account to complete this booking.",

@@ -326,7 +326,9 @@
     "cardiologyOpdRoom": "कार्डियोलॉजी OPD (कक्ष {{room}})",
     "tokenLabel": "टोकन #{{code}}",
     "demoAppt1Date": "24 नवंबर 2026 को सुबह 10:30 बजे",
-    "demoAppt2Date": "05 दिसंबर 2026 को सुबह 11:15 बजे"
+    "demoAppt2Date": "05 दिसंबर 2026 को सुबह 11:15 बजे",
+    "storageUsage": "{{used}} MB / {{total}} MB",
+    "mbSuffix": "MB"
   },
   "booking": {
     "signInRequired": "इस बुकिंग को पूर्ण करने के लिए कृपया अपने MediBridge रोगी खाते में साइन इन करें।",

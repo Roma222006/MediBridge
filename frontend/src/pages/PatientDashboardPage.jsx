@@ -56,8 +56,10 @@ import {
   Edit3
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import i18n, { SUPPORTED_LANGUAGES, LANGUAGE_STORAGE_KEY, normalizeLanguageCode } from '../i18n/config';
+import i18n from '../i18n/config';
 import { translateTerm } from '../i18n/terms';
+import { formatDate, formatDateTime, formatNumber } from '../utils/formatters';
+import { getEnabledLanguagesForPortal, normalizeLanguageCode } from '../i18n/languageConfig';
 
 // ============================================================================
 // COMPREHENSIVE CLINICAL DEMO DATASETS (For realistic patient experience)
@@ -504,7 +506,7 @@ export default function PatientDashboardPage() {
       `Category: ${record.category}\n` +
       `Facility: ${record.hospitalName || 'KMCH'}\n` +
       `Physician: ${record.doctorName || 'Dr. Sundar M'}\n` +
-      `Uploaded: ${new Date(record.createdAt).toLocaleDateString()}\n` +
+      `Uploaded: ${formatDate(record.createdAt, { lng: 'en' })}\n` +
       `SHA-256 Hash: ${record.sha256}\n` +
       `Integrity: 100% VERIFIED BY ABDM & DPDP 2023\n\n` +
       `Findings:\n${record.summary || 'Clinical record integrity confirmed.'}\n`
@@ -553,7 +555,7 @@ export default function PatientDashboardPage() {
           f.id === reschedulingFollowup.id
             ? {
                 ...f,
-                date: new Date(rescheduleDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+                date: formatDate(rescheduleDate),
                 time: rescheduleTime,
                 mode: rescheduleMode,
                 status: 'Upcoming'
@@ -1066,15 +1068,15 @@ export default function PatientDashboardPage() {
                 </div>
 
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--color-heading)' }}>
-                    Dr. Sundar M
+                  <div style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--color-heading)' }} lang="en">
+                    {'Dr. Sundar M'}
                   </div>
                   <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.cardiologistInterventionalCardiology')} </div>
                   <div style={{ fontSize: '0.8125rem', color: 'var(--color-heading)', fontWeight: '600', marginTop: '6px' }}>
-                    24 Nov 2026, 10:30 AM
+                    {formatDateTime('2026-11-24T10:30:00+05:30')}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    Kovai Medical Center & Hospital (KMCH)
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }} lang="en">
+                    {'Kovai Medical Center & Hospital (KMCH)'}
                   </div>
                   <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
                     <Link
@@ -1253,14 +1255,14 @@ export default function PatientDashboardPage() {
                   <>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
                       <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
-                        MB-20261124-7891
+                        {'MB-20261124-7891'}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>Dr. Sundar M</div>
+                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }} lang="en">{'Dr. Sundar M'}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{translateTerm('Interventional Cardiology')}</div>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
-                        Kovai Medical Center & Hospital (KMCH)
+                      <td style={{ padding: '14px 20px', fontSize: '0.875rem' }} lang="en">
+                        {'Kovai Medical Center & Hospital (KMCH)'}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{t('patient.dashboard.demoAppt1Date')}</div>
@@ -1282,14 +1284,14 @@ export default function PatientDashboardPage() {
                     </tr>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
                       <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
-                        MB-20261205-4412
+                        {'MB-20261205-4412'}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>Dr. K. Sundaram</div>
+                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }} lang="en">{'Dr. K. Sundaram'}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.cardiologyOpdRoom', { room: '204' })}</div>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
-                        Kovai Medical Center & Hospital (KMCH)
+                      <td style={{ padding: '14px 20px', fontSize: '0.875rem' }} lang="en">
+                        {'Kovai Medical Center & Hospital (KMCH)'}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{t('patient.dashboard.demoAppt2Date')}</div>
@@ -1395,7 +1397,7 @@ export default function PatientDashboardPage() {
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.storageConsumption')}</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>3.4 MB / 100 MB</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>{t('patient.dashboard.storageUsage', { used: formatNumber(3.4), total: formatNumber(100) })}</div>
               <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>{t('patient.dashboard.activeAbdmLocker')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
@@ -1405,7 +1407,7 @@ export default function PatientDashboardPage() {
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.authorizedHospitalAccess')}</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>KMCH &bull; PSG</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }} lang="en">{'KMCH'} {'•'} {'PSG'}</div>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.revocableAnyTime')}</span>
             </div>
           </div>
@@ -1505,7 +1507,7 @@ export default function PatientDashboardPage() {
                           <FileText size={16} style={{ color: 'var(--color-primary)' }} />
                           <span>{r.title}</span>
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.uploaded')} {new Date(r.createdAt).toLocaleDateString()} &bull; {r.doctorName || 'Dr. Sundar M'}
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.uploaded')} {formatDate(r.createdAt)} {'•'} {r.doctorName || 'Dr. Sundar M'}
                         </div>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
@@ -1610,9 +1612,9 @@ export default function PatientDashboardPage() {
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.nextScheduledReview')}</span>
               <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '6px' }}>
-                28 Nov 2026, 10:30 AM
+                {formatDateTime('2026-11-28T10:30:00+05:30')}
               </div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>Dr. Sundar M (Teleconsult)</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }} lang="en">{'Dr. Sundar M'} ({translateTerm('Teleconsultation')})</span>
             </div>
           </div>
 
@@ -1693,7 +1695,7 @@ export default function PatientDashboardPage() {
                         )}
                       </div>
                       <div style={{ fontSize: '0.875rem', color: 'var(--color-heading)', fontWeight: '600', marginTop: '4px' }}>
-                        {fol.doctorName} &bull; <span style={{ color: 'var(--text-muted)' }}>{translateTerm(fol.specialty)}</span>
+                        {fol.doctorName} {'•'} <span style={{ color: 'var(--text-muted)' }}>{translateTerm(fol.specialty)}</span>
                       </div>
                       <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                         {fol.hospitalName}
@@ -1703,7 +1705,7 @@ export default function PatientDashboardPage() {
 
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                      {fol.date} &bull; {fol.time}
+                      {fol.date} {'•'} {fol.time}
                     </div>
                     <span
                       style={{
@@ -2037,10 +2039,10 @@ export default function PatientDashboardPage() {
                 {referrals.length === 0 ? (
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
                     <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
-                      REF-202611-0982
+                      {'REF-202611-0982'}
                     </td>
-                    <td style={{ padding: '14px 20px' }}>Sri Ramakrishna Hospital, Coimbatore</td>
-                    <td style={{ padding: '14px 20px' }}>Kovai Medical Center & Hospital (KMCH)</td>
+                    <td style={{ padding: '14px 20px' }} lang="en">{'Sri Ramakrishna Hospital, Coimbatore'}</td>
+                    <td style={{ padding: '14px 20px' }} lang="en">{'Kovai Medical Center & Hospital (KMCH)'}</td>
                     <td style={{ padding: '14px 20px' }}>{translateTerm('Interventional Cardiology')}</td>
                     <td style={{ padding: '14px 20px' }}>
                       <span className="badge badge-pill badge-warning">{t('common.status.URGENT')}</span>
@@ -2208,13 +2210,13 @@ export default function PatientDashboardPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.abhaAddress')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }}>
-                    {(settingsName || user?.fullName || 'patient').toLowerCase().replace(/\s+/g, '')}@abdm
+                  <strong style={{ color: 'var(--color-heading)' }} lang="en">
+                    {`${(settingsName || user?.fullName || 'patient').toLowerCase().replace(/\s+/g, '')}@abdm`}
                   </strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.insuranceCoverage')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }}>Star Health Family Optima</strong>
+                  <strong style={{ color: 'var(--color-heading)' }} lang="en">{'Star Health Family Optima'}</strong>
                 </div>
               </div>
             </div>
@@ -2352,7 +2354,7 @@ export default function PatientDashboardPage() {
                     <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.preferredLanguage')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
-                        {SUPPORTED_LANGUAGES.find((l) => l.code === normalizeLanguageCode(i18n.resolvedLanguage || settingsLanguage))?.nativeLabel || settingsLanguage}
+                        {getEnabledLanguagesForPortal('patient').find((l) => l.code === normalizeLanguageCode(i18n.resolvedLanguage || settingsLanguage))?.nativeLabel || settingsLanguage}
                       </strong>
                     </div>
 
@@ -2458,15 +2460,16 @@ export default function PatientDashboardPage() {
                           const code = normalizeLanguageCode(e.target.value);
                           setSettingsLanguage(code);
                           i18n.changeLanguage(code);
-                          localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
                           if (updateUser) updateUser({ preferredLanguage: code });
-                          api.patch('/auth/preferred-language', { preferredLanguage: code }).catch(() => {});
+                          if (code !== 'qps') {
+                            api.patch('/auth/preferred-language', { preferredLanguage: code }).catch(() => {});
+                          }
                         }}
                         style={{ width: '100%', height: '42px', borderRadius: '12px' }}
                       >
-                        {SUPPORTED_LANGUAGES.map((lang) => (
-                          <option key={lang.code} value={lang.code}>
-                            {lang.label} ({lang.nativeLabel})
+                        {getEnabledLanguagesForPortal('patient').map((lang) => (
+                          <option key={lang.code} value={lang.code} lang={lang.code === 'qps' ? 'en' : lang.code}>
+                            {lang.nativeLabel}
                           </option>
                         ))}
                       </select>
@@ -2545,8 +2548,8 @@ export default function PatientDashboardPage() {
 
                 <div style={{ padding: '16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
                   <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}> {t('patient.dashboard.abhaAddressHandle')} </div>
-                  <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
-                    {(settingsName || user?.fullName || 'patient').toLowerCase().replace(/\s+/g, '')}@abdm
+                  <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }} lang="en">
+                    {`${(settingsName || user?.fullName || 'patient').toLowerCase().replace(/\s+/g, '')}@abdm`}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
                     <ShieldCheck size={14} style={{ color: 'var(--color-primary)' }} />
@@ -2773,7 +2776,7 @@ export default function PatientDashboardPage() {
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.uploadedDate')}</span>
                 <span style={{ fontWeight: '700' }}>
-                  {new Date(viewingRecord.createdAt).toLocaleDateString()}
+                  {formatDate(viewingRecord.createdAt)}
                 </span>
               </div>
               <div>
@@ -3017,7 +3020,7 @@ export default function PatientDashboardPage() {
               <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                 {reschedulingFollowup.title}
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('patient.dashboard.attendingPhysician')} <strong style={{ color: 'var(--color-heading)' }}>{reschedulingFollowup.doctorName}</strong> &bull; {reschedulingFollowup.specialty}
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('patient.dashboard.attendingPhysician')} <strong style={{ color: 'var(--color-heading)' }}>{reschedulingFollowup.doctorName}</strong> {'•'} {translateTerm(reschedulingFollowup.specialty)}
               </div>
               <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.currentSlot')} <strong>{reschedulingFollowup.date} {t('patient.dashboard.at')} {reschedulingFollowup.time}</strong> ({reschedulingFollowup.mode === 'teleconsult' ? t('patient.dashboard.teleconsultation') : t('patient.dashboard.inPersonOpd')})
               </div>
@@ -3049,7 +3052,7 @@ export default function PatientDashboardPage() {
                       cursor: 'pointer'
                     }}
                   >
-                    {new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                    {formatDate(d, { style: 'short' })}
                   </button>
                 ))}
               </div>

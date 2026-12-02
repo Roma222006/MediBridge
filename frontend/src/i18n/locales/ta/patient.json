@@ -326,7 +326,9 @@
     "cardiologyOpdRoom": "இதயவியல் OPD (அறை {{room}})",
     "tokenLabel": "டோக்கன் #{{code}}",
     "demoAppt1Date": "24 நவ 2026 காலை 10:30",
-    "demoAppt2Date": "05 டிச 2026 காலை 11:15"
+    "demoAppt2Date": "05 டிச 2026 காலை 11:15",
+    "storageUsage": "{{used}} MB / {{total}} MB",
+    "mbSuffix": "MB"
   },
   "booking": {
     "signInRequired": "இந்த முன்பதிவை முடிக்க உங்கள் MediBridge நோயாளர் கணக்கில் உள்நுழையவும்.",
