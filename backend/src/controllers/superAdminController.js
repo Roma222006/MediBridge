@@ -12,6 +12,7 @@ const RefreshToken = require('../models/RefreshToken');
 const PlatformIncident = require('../models/PlatformIncident');
 const SystemSetting = require('../models/SystemSetting');
 const RolePermission = require('../models/RolePermission');
+const notificationTemplateService = require('../services/notificationTemplateService');
 
 class SuperAdminController {
   // =========================================================================
@@ -344,16 +345,25 @@ class SuperAdminController {
       // Dispatch Notification to all Hospital Admins of this facility
       const admins = await User.find({ hospitalId: hospital._id, role: 'hospital_admin' });
       for (const admin of admins) {
+        const params = {
+          hospitalName: hospital.name,
+          status,
+          reason
+        };
+        const rendered = notificationTemplateService.renderNotification(
+          'SECURITY_ALERT',
+          params,
+          admin.preferredLanguage
+        );
         await Notification.create({
           userId: admin._id,
           hospitalId: hospital._id,
-          title: `Hospital Account ${status === 'SUSPENDED' ? 'Suspended' : 'Status Updated'}`,
-          message: status === 'SUSPENDED'
-            ? `Your facility account has been suspended by the State Health Directorate. Reason: ${reason}`
-            : `Your hospital account status has been updated to ${status}.`,
+          title: rendered.title,
+          message: rendered.message,
           type: 'SECURITY_ALERT',
           priority: status === 'SUSPENDED' ? 'CRITICAL' : 'ROUTINE',
-          link: '/admin-console?tab=profile'
+          link: '/admin-console?tab=profile',
+          params: rendered.sanitizedParams
         });
       }
 
@@ -591,25 +601,28 @@ class SuperAdminController {
       // Notify Hospital Administrator
       const admins = await User.find({ hospitalId: hospital._id, role: 'hospital_admin' });
       for (const admin of admins) {
-        let msgTitle = `Hospital Empanelment ${hospital.approvalStatus}`;
-        let msgBody = `Your facility registration has been approved. You may now proceed with onboarding doctors, departments, and live bed telemetry.`;
-
-        if (decision === 'REJECT') {
-          msgBody = `Your hospital empanelment application was rejected by the State Health Directorate. Reason: ${reason}`;
-        } else if (decision === 'REQUEST_INFO') {
-          msgBody = `Additional information required for your application: ${comments}`;
-        } else if (decision === 'UNDER_REVIEW') {
-          msgBody = `Your application is currently under formal verification review by the Health Directorate.`;
-        }
+        const params = {
+          hospitalName: hospital.name,
+          status: hospital.approvalStatus,
+          decision,
+          reason,
+          comments
+        };
+        const rendered = notificationTemplateService.renderNotification(
+          'HOSPITAL_APPROVAL',
+          params,
+          admin.preferredLanguage
+        );
 
         await Notification.create({
           userId: admin._id,
           hospitalId: hospital._id,
-          title: msgTitle,
-          message: msgBody,
+          title: rendered.title,
+          message: rendered.message,
           type: 'HOSPITAL_APPROVAL',
           priority: decision === 'APPROVE' ? 'URGENT' : 'ROUTINE',
-          link: '/admin-console?tab=profile'
+          link: '/admin-console?tab=profile',
+          params: rendered.sanitizedParams
         });
       }
 
@@ -806,15 +819,25 @@ class SuperAdminController {
       });
 
       // Dispatch notification
+      const userAlertParams = {
+        status,
+        reason,
+        targetType: 'account',
+        role: targetUser.role
+      };
+      const userRendered = notificationTemplateService.renderNotification(
+        'SECURITY_ALERT',
+        userAlertParams,
+        targetUser.preferredLanguage
+      );
       await Notification.create({
         userId: targetUser._id,
         hospitalId: targetUser.hospitalId,
-        title: `Account Status ${status}`,
-        message: status === 'SUSPENDED'
-          ? `Your account has been suspended by the platform administration. Reason: ${reason}`
-          : `Your account status has been updated to ${status}.`,
+        title: userRendered.title,
+        message: userRendered.message,
         type: 'SECURITY_ALERT',
-        priority: status === 'SUSPENDED' ? 'CRITICAL' : 'ROUTINE'
+        priority: status === 'SUSPENDED' ? 'CRITICAL' : 'ROUTINE',
+        params: userRendered.sanitizedParams
       });
 
       res.json({
@@ -1787,9 +1810,14 @@ class SuperAdminController {
         .populate('hospitalId', 'name')
         .lean();
 
+      const localized = notificationTemplateService.localizeNotificationList(
+        notifications,
+        req.user?.preferredLanguage
+      );
+
       res.json({
         success: true,
-        data: notifications
+        data: localized
       });
     } catch (err) {
       next(err);

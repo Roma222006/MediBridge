@@ -106,3 +106,119 @@ describe('Phase 2: User preferredLanguage & Runtime Translation Removal', () => 
     expect(res.status).toBe(404);
   });
 });
+
+describe('Phase 8: Server Notification Localization & Clinical Privacy', () => {
+  const notificationTemplateService = require('../src/services/notificationTemplateService');
+  const Notification = require('../src/models/Notification');
+
+  it('renders identical operational events in English, Tamil, and Hindi from stored params', () => {
+    const params = {
+      referenceNumber: 'MB-20261202-XY91',
+      date: '2026-12-03',
+      startTime: '10:30'
+    };
+
+    const en = notificationTemplateService.renderMultiChannelNotification('BOOKING_CONFIRMED', params, 'en');
+    const ta = notificationTemplateService.renderMultiChannelNotification('BOOKING_CONFIRMED', params, 'ta');
+    const hi = notificationTemplateService.renderMultiChannelNotification('BOOKING_CONFIRMED', params, 'hi');
+
+    expect(en.language).toBe('en');
+    expect(en.inApp.title).toContain('Appointment Confirmed');
+    expect(en.sms.encoding).toBe('GSM-7');
+    expect(en.sms.maxSingleSegmentChars).toBe(160);
+    expect(en.sms.providerVerificationStatus).toBe('GSM_STANDARD');
+
+    expect(ta.language).toBe('ta');
+    expect(ta.inApp.title).toContain('சந்திப்பு உறுதி செய்யப்பட்டது');
+    expect(ta.email.subject).toContain('MB-20261202-XY91');
+    expect(ta.sms.encoding).toBe('UCS-2');
+    expect(ta.sms.maxSingleSegmentChars).toBe(70);
+    expect(ta.sms.providerVerificationStatus).toBe('Needs verification with the SMS provider');
+
+    expect(hi.language).toBe('hi');
+    expect(hi.inApp.title).toContain('अपॉइंटमेंट की पुष्टि हुई');
+    expect(hi.sms.encoding).toBe('UCS-2');
+    expect(hi.sms.providerVerificationStatus).toBe('Needs verification with the SMS provider');
+  });
+
+  it('strips medical, clinical, and sensitive fields across all notification channels', () => {
+    const unsafeParams = {
+      referenceNumber: 'MB-20261202-PRIV',
+      date: '2026-12-04',
+      startTime: '11:00',
+      diagnosis: 'Acute Myocardial Infarction',
+      medication: 'Clopidogrel 75mg',
+      symptoms: 'Chest pain',
+      clinicalNotes: 'Confidential patient chart',
+      labResults: 'Troponin positive',
+      abhaId: '12-3456-7890-1234'
+    };
+
+    const multi = notificationTemplateService.renderMultiChannelNotification('APPOINTMENT_NEW', unsafeParams, 'ta');
+    const serialized = JSON.stringify(multi);
+
+    expect(serialized).not.toContain('Myocardial');
+    expect(serialized).not.toContain('Clopidogrel');
+    expect(serialized).not.toContain('Chest pain');
+    expect(serialized).not.toContain('Confidential patient chart');
+    expect(serialized).not.toContain('Troponin');
+    expect(serialized).not.toContain('12-3456-7890-1234');
+    expect(multi.email.clinicalDetailsIncluded).toBe(false);
+    expect(multi.sms.clinicalDetailsIncluded).toBe(false);
+    expect(multi.push.clinicalDetailsIncluded).toBe(false);
+  });
+
+  it('localizes /api/v1/doctor/notifications in the authenticated doctor preferredLanguage', async () => {
+    const fakeDoctorUserId = '507f1f77bcf86cd799439031';
+    const fakeHospitalId = '507f1f77bcf86cd799439041';
+    const findUserSpy = jest.spyOn(User, 'findById').mockResolvedValue({
+      _id: fakeDoctorUserId,
+      role: 'doctor',
+      hospitalId: fakeHospitalId,
+      isActive: true,
+      tokenVersion: 0,
+      accountStatus: 'ACTIVE',
+      preferredLanguage: 'ta'
+    });
+
+    const mockChain = {
+      sort: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue([
+        {
+          _id: '507f1f77bcf86cd799439099',
+          type: 'APPOINTMENT_NEW',
+          title: 'Appointment Confirmed (MB-20261202-TEST)',
+          message: 'Your appointment MB-20261202-TEST on 2026-12-05 at 09:00 is confirmed.',
+          params: {
+            referenceNumber: 'MB-20261202-TEST',
+            date: '2026-12-05',
+            startTime: '09:00'
+          },
+          isRead: false
+        }
+      ])
+    };
+    const notifSpy = jest.spyOn(Notification, 'find').mockReturnValue(mockChain);
+
+    const token = jwt.sign(
+      { userId: fakeDoctorUserId, role: 'doctor', tokenVersion: 0 },
+      config.jwt.accessSecret,
+      { expiresIn: '5m' }
+    );
+
+    const res = await request(app)
+      .get('/api/v1/doctor/notifications')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0].localizedLanguage).toBe('ta');
+    expect(res.body.data[0].localizedTitle).toContain('சந்திப்பு உறுதி செய்யப்பட்டது');
+    expect(res.body.data[0].title).toContain('MB-20261202-TEST');
+
+    findUserSpy.mockRestore();
+    notifSpy.mockRestore();
+  });
+});

@@ -6,6 +6,8 @@ const Slot = require('../models/Slot');
 const OutboxEvent = require('../models/OutboxEvent');
 const AuditLog = require('../models/AuditLog');
 const PatientProfile = require('../models/PatientProfile');
+const User = require('../models/User');
+const notificationTemplateService = require('./notificationTemplateService');
 
 function generateLeaveEventId(dateStr) {
   const cleanDate = (dateStr || new Date().toISOString().split('T')[0]).replace(/-/g, '');
@@ -104,6 +106,22 @@ class ReassignmentService {
 
       // Outbox notification for patient
       const profile = await PatientProfile.findById(appt.patientProfileId);
+      const recipientUser = profile?.userId
+        ? await User.findById(profile.userId).select('preferredLanguage').lean()
+        : null;
+      const recipientLang = notificationTemplateService.normalizeLanguage(recipientUser?.preferredLanguage);
+      const renderedChannels = notificationTemplateService.renderMultiChannelNotification(
+        'DOCTOR_LEAVE_REASSIGNMENT_ALERT',
+        {
+          referenceNumber: appt.referenceNumber,
+          doctorName: doctor.name,
+          deadlineAt: appt.reassignmentDetails?.deadlineAt
+            ? new Date(appt.reassignmentDetails.deadlineAt).toISOString().split('T')[0]
+            : ''
+        },
+        recipientLang
+      );
+
       await OutboxEvent.create({
         eventType: 'DOCTOR_LEAVE_REASSIGNMENT_ALERT',
         aggregateId: appt._id.toString(),
@@ -114,7 +132,9 @@ class ReassignmentService {
           originalDoctorName: doctor.name,
           reason,
           suggestedDoctorId: suggestedSlot?.doctorId,
-          deadlineAt: appt.reassignmentDetails.deadlineAt
+          deadlineAt: appt.reassignmentDetails.deadlineAt,
+          recipientLanguage: recipientLang,
+          renderedChannels
         }
       });
     }

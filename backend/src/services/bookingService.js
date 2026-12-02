@@ -6,6 +6,8 @@ const Service = require('../models/Service');
 const Doctor = require('../models/Doctor');
 const OutboxEvent = require('../models/OutboxEvent');
 const AuditLog = require('../models/AuditLog');
+const User = require('../models/User');
+const notificationTemplateService = require('./notificationTemplateService');
 
 function generateReferenceNumber(dateStr) {
   const cleanDate = (dateStr || new Date().toISOString().split('T')[0]).replace(/-/g, '');
@@ -217,6 +219,20 @@ class BookingService {
     slot.holdExpiresAt = null;
     await slot.save();
 
+    const recipientUser = profile?.userId
+      ? await User.findById(profile.userId).select('preferredLanguage').lean()
+      : null;
+    const recipientLang = notificationTemplateService.normalizeLanguage(recipientUser?.preferredLanguage);
+    const renderedChannels = notificationTemplateService.renderMultiChannelNotification(
+      'BOOKING_CONFIRMED',
+      {
+        referenceNumber: appointment.referenceNumber,
+        date: slot.date,
+        startTime: slot.startTime
+      },
+      recipientLang
+    );
+
     // Transactional Outbox write
     await OutboxEvent.create({
       eventType: 'BOOKING_CONFIRMED',
@@ -228,7 +244,9 @@ class BookingService {
         patientName: profile.fullName,
         hospitalId: slot.hospitalId,
         date: slot.date,
-        startTime: slot.startTime
+        startTime: slot.startTime,
+        recipientLanguage: recipientLang,
+        renderedChannels
       }
     });
 
@@ -361,13 +379,28 @@ class BookingService {
       }
     }
 
+    const cancelProfile = await PatientProfile.findById(appointment.patientProfileId).select('userId').lean();
+    const cancelRecipient = cancelProfile?.userId
+      ? await User.findById(cancelProfile.userId).select('preferredLanguage').lean()
+      : null;
+    const cancelLang = notificationTemplateService.normalizeLanguage(cancelRecipient?.preferredLanguage);
+    const cancelChannels = notificationTemplateService.renderMultiChannelNotification(
+      'BOOKING_CANCELLED',
+      {
+        referenceNumber: appointment.referenceNumber
+      },
+      cancelLang
+    );
+
     await OutboxEvent.create({
       eventType: 'BOOKING_CANCELLED',
       aggregateId: appointment._id.toString(),
       payload: {
         appointmentId: appointment._id,
         referenceNumber: appointment.referenceNumber,
-        reason
+        reason,
+        recipientLanguage: cancelLang,
+        renderedChannels: cancelChannels
       }
     });
 

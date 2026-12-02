@@ -91,7 +91,7 @@ export default function DoctorPortalPage() {
     if (saved) {
       try {
         return JSON.parse(saved);
-      } catch (e) {}
+      } catch (e) { }
     }
     return [
       { id: 'req-1', patient: 'Anitha K', dateTime: '24 Nov, 11:00 AM', mode: 'Online', reason: 'Follow-up' },
@@ -191,7 +191,7 @@ export default function DoctorPortalPage() {
     if (saved) {
       try {
         return JSON.parse(saved);
-      } catch (e) {}
+      } catch (e) { }
     }
     return [
       { id: 'l-1', dates: '24-25 Dec 2026', type: 'CME Conference Leave', duration: '2 Days', reason: 'Annual Cardiological Society CME Conference', status: 'APPROVED', coveringDoctor: 'Dr. K. Sundaram (Cardiology)' },
@@ -204,7 +204,7 @@ export default function DoctorPortalPage() {
     if (saved) {
       try {
         return JSON.parse(saved);
-      } catch (e) {}
+      } catch (e) { }
     }
     return { casual: 6, sick: 10, cme: 4 };
   });
@@ -485,7 +485,7 @@ export default function DoctorPortalPage() {
       try {
         const parsed = JSON.parse(saved);
         if (parsed.fullName) return parsed;
-      } catch (e) {}
+      } catch (e) { }
     }
     const defaultName = user?.fullName || (user?.email ? (user.email.startsWith('dr.') ? `Dr. ${user.email.replace(/^dr\./i, '').split('@')[0]}` : `Dr. ${user.email.split('@')[0]}`) : 'Dr. Practitioner');
     return {
@@ -1630,14 +1630,14 @@ export default function DoctorPortalPage() {
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
-                        {notif.title}
+                        {notif.localizedTitle || notif.title}
                       </span>
                       <span className={`badge badge-pill ${notif.type === 'CRITICAL' ? 'badge-danger' : notif.type === 'URGENT' ? 'badge-warning' : 'badge-neutral'}`}>
                         {notif.type}
                       </span>
                     </div>
                     <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      {notif.message}
+                      {notif.localizedMessage || notif.message}
                     </div>
                   </div>
                 </div>

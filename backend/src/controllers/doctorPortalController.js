@@ -4,6 +4,7 @@ const Referral = require('../models/Referral');
 const CredentialDocument = require('../models/CredentialDocument');
 const AuditLog = require('../models/AuditLog');
 const vaultStorageService = require('../services/vaultStorageService');
+const notificationTemplateService = require('../services/notificationTemplateService');
 
 function computeVerificationBadge(doctor) {
   if (doctor.verificationStatus === 'DEMO_NOT_VERIFIED') {
@@ -422,15 +423,20 @@ class DoctorPortalController {
       const notifications = await Notification.find({ userId: req.user._id })
         .sort({ createdAt: -1 })
         .limit(50)
+        .populate('hospitalId', 'name')
         .lean();
 
-      const unreadCount = notifications.filter((n) => !n.isRead).length;
+      const localized = notificationTemplateService.localizeNotificationList(
+        notifications,
+        req.user?.preferredLanguage
+      );
+      const unreadCount = localized.filter((n) => !n.isRead).length;
 
       res.json({
         success: true,
-        count: notifications.length,
+        count: localized.length,
         unreadCount,
-        data: notifications
+        data: localized
       });
     } catch (err) {
       next(err);

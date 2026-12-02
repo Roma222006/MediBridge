@@ -5,6 +5,8 @@ const Doctor = require('../models/Doctor');
 const PatientProfile = require('../models/PatientProfile');
 const OutboxEvent = require('../models/OutboxEvent');
 const AuditLog = require('../models/AuditLog');
+const User = require('../models/User');
+const notificationTemplateService = require('./notificationTemplateService');
 
 function generateReferralNumber(dateStr) {
   const cleanDate = (dateStr || new Date().toISOString().split('T')[0]).replace(/-/g, '');
@@ -103,6 +105,20 @@ class ReferralService {
       ]
     });
 
+    const refRecipient = patient?.userId
+      ? await User.findById(patient.userId).select('preferredLanguage').lean()
+      : null;
+    const refLang = notificationTemplateService.normalizeLanguage(refRecipient?.preferredLanguage);
+    const refChannels = notificationTemplateService.renderMultiChannelNotification(
+      'REFERRAL_DISPATCHED',
+      {
+        referralNumber: referral.referralNumber,
+        targetSpecialty,
+        priority
+      },
+      refLang
+    );
+
     await OutboxEvent.create({
       eventType: 'REFERRAL_DISPATCHED',
       aggregateId: referral._id.toString(),
@@ -111,7 +127,9 @@ class ReferralService {
         referringHospitalId,
         receivingHospitalId,
         priority,
-        targetSpecialty
+        targetSpecialty,
+        recipientLanguage: refLang,
+        renderedChannels: refChannels
       }
     });
 
@@ -222,13 +240,29 @@ class ReferralService {
 
     await referral.save();
 
+    const acceptProfile = await PatientProfile.findById(referral.patientProfileId).select('userId').lean();
+    const acceptRecipient = acceptProfile?.userId
+      ? await User.findById(acceptProfile.userId).select('preferredLanguage').lean()
+      : null;
+    const acceptLang = notificationTemplateService.normalizeLanguage(acceptRecipient?.preferredLanguage);
+    const acceptChannels = notificationTemplateService.renderMultiChannelNotification(
+      'REFERRAL_ACCEPTED',
+      {
+        referralNumber: referral.referralNumber,
+        status: 'ACCEPTED'
+      },
+      acceptLang
+    );
+
     await OutboxEvent.create({
       eventType: 'REFERRAL_ACCEPTED',
       aggregateId: referral._id.toString(),
       payload: {
         referralNumber: referral.referralNumber,
         patientProfileId: referral.patientProfileId,
-        receivingHospitalId
+        receivingHospitalId,
+        recipientLanguage: acceptLang,
+        renderedChannels: acceptChannels
       }
     });
 
