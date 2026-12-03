@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { buildBookingUrl } from '../utils/appointmentNavigation';
 import { generateClinicalSummaryPDF } from '../utils/clinicalSummaryPdf';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
@@ -323,11 +324,29 @@ export default function PatientDashboardPage() {
 
   // Reschedule Follow-up Modal State
   const [reschedulingFollowup, setReschedulingFollowup] = useState(null);
-  const [rescheduleDate, setRescheduleDate] = useState('2026-12-02');
+  const [rescheduleDate, setRescheduleDate] = useState('');
+  const [rescheduleSlots, setRescheduleSlots] = useState([]);
+  const [loadingRescheduleSlots, setLoadingRescheduleSlots] = useState(false);
+  const [selectedRescheduleSlotId, setSelectedRescheduleSlotId] = useState('');
   const [rescheduleTime, setRescheduleTime] = useState('11:00 AM');
   const [rescheduleMode, setRescheduleMode] = useState('teleconsult');
   const [rescheduleReason, setRescheduleReason] = useState('Work schedule conflict / Shift adjustment');
   const [savingReschedule, setSavingReschedule] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState('');
+
+  // Schedule Follow-up Modal State (real appointment-linked follow-up booking)
+  const [showScheduleFollowUpModal, setShowScheduleFollowUpModal] = useState(false);
+  const [selectedParentApptId, setSelectedParentApptId] = useState('');
+  const [hospitalDoctorsForFollowUp, setHospitalDoctorsForFollowUp] = useState([]);
+  const [scheduleDoctorId, setScheduleDoctorId] = useState('');
+  const [followUpDate, setFollowUpDate] = useState('');
+  const [followUpSlots, setFollowUpSlots] = useState([]);
+  const [loadingFollowUpSlots, setLoadingFollowUpSlots] = useState(false);
+  const [selectedFollowUpSlot, setSelectedFollowUpSlot] = useState(null);
+  const [followUpMode, setFollowUpMode] = useState('in_person');
+  const [followUpNotes, setFollowUpNotes] = useState('');
+  const [savingFollowUp, setSavingFollowUp] = useState(false);
+  const [followUpError, setFollowUpError] = useState('');
 
   // Upload modal
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -424,20 +443,38 @@ export default function PatientDashboardPage() {
         setAppointments(appts);
         const derivedFollowups = appts
           .filter((a) => ['CONFIRMED', 'COMPLETED', 'CHECKED_IN'].includes(a.status))
-          .slice(0, 8)
-          .map((a) => ({
-            _id: `fu-${a._id}`,
-            appointmentId: a._id,
-            patientName: a.patientProfileId?.fullName || activeProfile?.fullName || user?.fullName || 'Self',
-            doctorName: a.doctorId?.name || 'Consulting Specialist',
-            hospitalName: a.hospitalId?.name || 'MediBridge Network Hospital',
-            specialty: a.doctorId?.specialty || a.serviceId?.specialty || 'General Consultation',
-            date: a.date,
-            time: a.startTime,
-            mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Teleconsult' : 'In-Person',
-            status: a.status === 'COMPLETED' ? 'Completed' : 'Upcoming',
-            notes: a.referenceNumber
-          }));
+          .sort((a, b) => Number(Boolean(b.isFollowUp)) - Number(Boolean(a.isFollowUp)))
+          .slice(0, 12)
+          .map((a) => {
+            const specialtyName = a.doctorId?.specialty || a.serviceId?.specialty || 'General Consultation';
+            const modeValue = a.type === 'consultation_tele' || a.type === 'TELECONSULT' || a.slotId?.type === 'teleconsult'
+              ? 'teleconsult'
+              : 'in_person';
+            return {
+              _id: `fu-${a._id}`,
+              id: a._id,
+              appointmentId: a._id,
+              hospitalId: a.hospitalId?._id || a.hospitalId || null,
+              doctorId: a.doctorId?._id || a.doctorId || null,
+              serviceId: a.serviceId?._id || a.serviceId || null,
+              patientProfileId: a.patientProfileId?._id || a.patientProfileId || null,
+              teleconsultId: a._id,
+              referenceNumber: a.referenceNumber,
+              isFollowUp: Boolean(a.isFollowUp),
+              title: a.isFollowUp ? `${t('patient.dashboard.followUpBadge')}: ${translateTerm(specialtyName)}` : `${translateTerm(specialtyName)} (${a.referenceNumber})`,
+              patientName: a.patientProfileId?.fullName || activeProfile?.fullName || user?.fullName || 'Self',
+              doctorName: a.doctorId?.name || 'Consulting Specialist',
+              hospitalName: a.hospitalId?.name || 'MediBridge Network Hospital',
+              specialty: specialtyName,
+              date: a.date || a.slotId?.date || '',
+              time: a.startTime || a.slotId?.startTime || '',
+              mode: modeValue,
+              status: a.status === 'COMPLETED' ? 'Completed' : 'Upcoming',
+              instructions: a.followUpNotes || a.notes || a.referenceNumber || '',
+              carePlanGoals: [],
+              notes: a.referenceNumber
+            };
+          });
         setFollowupsList(derivedFollowups);
       }
 
@@ -557,19 +594,272 @@ export default function PatientDashboardPage() {
     }
   };
 
-  const handleOpenReschedule = (fol) => {
-    setReschedulingFollowup(fol);
-    setRescheduleMode(fol.mode || 'teleconsult');
-    setRescheduleDate('2026-12-02');
-    setRescheduleTime('11:00 AM');
+  const getDefaultFollowUpDate = () => {
+    const dt = new Date();
+    dt.setDate(dt.getDate() + 1);
+    return dt.toISOString().split('T')[0];
   };
 
-  const handleConfirmReschedule = (e) => {
+  const fetchRealSlotsForModal = async ({ hospitalId, doctorId, date, onLoaded, onLoading }) => {
+    if (!hospitalId || !date) {
+      onLoaded([]);
+      return;
+    }
+    onLoading(true);
+    try {
+      const res = await api.get('/search/slots', {
+        params: { hospitalId, doctorId: doctorId || undefined, date }
+      });
+      const available = (res.data?.data || []).filter((s) => s.status === 'AVAILABLE');
+      onLoaded(available);
+    } catch {
+      onLoaded([]);
+    } finally {
+      onLoading(false);
+    }
+  };
+
+  const loadDoctorsAndInitialSlotsForParent = async (parentAppt) => {
+    if (!parentAppt) return;
+    const hId = parentAppt.hospitalId?._id || parentAppt.hospitalId;
+    const origDoctorId = parentAppt.doctorId?._id || parentAppt.doctorId || '';
+    setFollowUpError('');
+    setSelectedFollowUpSlot(null);
+    let chosenDate = getDefaultFollowUpDate();
+    let chosenDoctorId = origDoctorId;
+
+    if (hId) {
+      try {
+        const res = await api.get(`/search/hospitals/${hId}`);
+        const doctors = res.data?.data?.doctors || [];
+        setHospitalDoctorsForFollowUp(doctors);
+        const matchedDoc = doctors.find((d) => String(d._id) === String(origDoctorId)) || doctors[0];
+        if (matchedDoc) {
+          chosenDoctorId = matchedDoc._id;
+          if (matchedDoc.availabilitySummary?.earliestDate) {
+            chosenDate = matchedDoc.availabilitySummary.earliestDate;
+          }
+        }
+      } catch {
+        setHospitalDoctorsForFollowUp([]);
+      }
+    } else {
+      setHospitalDoctorsForFollowUp([]);
+    }
+
+    setScheduleDoctorId(chosenDoctorId);
+    setFollowUpDate(chosenDate);
+    setFollowUpMode(
+      parentAppt.type === 'consultation_tele' || parentAppt.type === 'TELECONSULT'
+        ? 'teleconsult'
+        : 'in_person'
+    );
+    await fetchRealSlotsForModal({
+      hospitalId: hId,
+      doctorId: chosenDoctorId,
+      date: chosenDate,
+      onLoaded: (slots) => {
+        setFollowUpSlots(slots);
+        setSelectedFollowUpSlot(slots[0] || null);
+      },
+      onLoading: setLoadingFollowUpSlots
+    });
+  };
+
+  const handleOpenScheduleFollowUp = async () => {
+    setFollowUpError('');
+    setFollowUpNotes('');
+    setShowScheduleFollowUpModal(true);
+    const eligible = appointments.filter((a) => ['CONFIRMED', 'COMPLETED', 'CHECKED_IN'].includes(a.status));
+    if (eligible.length === 0) {
+      setSelectedParentApptId('');
+      setHospitalDoctorsForFollowUp([]);
+      setFollowUpSlots([]);
+      setSelectedFollowUpSlot(null);
+      return;
+    }
+    const firstParent = eligible[0];
+    setSelectedParentApptId(firstParent._id);
+    await loadDoctorsAndInitialSlotsForParent(firstParent);
+  };
+
+  const handleParentApptChange = async (nextParentId) => {
+    setSelectedParentApptId(nextParentId);
+    const match = appointments.find((a) => String(a._id) === String(nextParentId));
+    if (match) {
+      await loadDoctorsAndInitialSlotsForParent(match);
+    }
+  };
+
+  const handleFollowUpDoctorChange = async (nextDocId) => {
+    setScheduleDoctorId(nextDocId);
+    setSelectedFollowUpSlot(null);
+    const parentAppt = appointments.find((a) => String(a._id) === String(selectedParentApptId));
+    const hId = parentAppt?.hospitalId?._id || parentAppt?.hospitalId;
+    const doc = hospitalDoctorsForFollowUp.find((d) => String(d._id) === String(nextDocId));
+    const nextDate = doc?.availabilitySummary?.earliestDate || followUpDate || getDefaultFollowUpDate();
+    setFollowUpDate(nextDate);
+    await fetchRealSlotsForModal({
+      hospitalId: hId,
+      doctorId: nextDocId,
+      date: nextDate,
+      onLoaded: (slots) => {
+        setFollowUpSlots(slots);
+        setSelectedFollowUpSlot(slots[0] || null);
+      },
+      onLoading: setLoadingFollowUpSlots
+    });
+  };
+
+  const handleFollowUpDateChange = async (nextDate) => {
+    setFollowUpDate(nextDate);
+    setSelectedFollowUpSlot(null);
+    const parentAppt = appointments.find((a) => String(a._id) === String(selectedParentApptId));
+    const hId = parentAppt?.hospitalId?._id || parentAppt?.hospitalId;
+    await fetchRealSlotsForModal({
+      hospitalId: hId,
+      doctorId: scheduleDoctorId,
+      date: nextDate,
+      onLoaded: (slots) => {
+        setFollowUpSlots(slots);
+        setSelectedFollowUpSlot(slots[0] || null);
+      },
+      onLoading: setLoadingFollowUpSlots
+    });
+  };
+
+  const handleConfirmScheduleFollowUp = async (e) => {
+    e.preventDefault();
+    setFollowUpError('');
+    if (!selectedFollowUpSlot) {
+      setFollowUpError(t('patient.dashboard.noSlotsForDate'));
+      return;
+    }
+    const parentAppt = appointments.find((a) => String(a._id) === String(selectedParentApptId));
+    const profileId =
+      parentAppt?.patientProfileId?._id ||
+      parentAppt?.patientProfileId ||
+      activeProfile?._id ||
+      currentActiveMember?._id;
+    if (!profileId) {
+      setFollowUpError(t('patient.booking.profileRequired'));
+      return;
+    }
+
+    setSavingFollowUp(true);
+    try {
+      await api.post('/bookings/hold', {
+        slotId: selectedFollowUpSlot._id,
+        patientProfileId: profileId
+      });
+      const res = await api.post(
+        '/bookings/confirm',
+        {
+          slotId: selectedFollowUpSlot._id,
+          patientProfileId: profileId,
+          consultationMode: followUpMode,
+          isFollowUp: true,
+          parentAppointmentId: selectedParentApptId || undefined,
+          followUpNotes: followUpNotes.trim() || undefined
+        },
+        {
+          headers: {
+            'Idempotency-Key': `followup-${Date.now()}-${selectedFollowUpSlot._id}`
+          }
+        }
+      );
+      const created = res.data?.data;
+      await loadData();
+      setShowScheduleFollowUpModal(false);
+      setMsg({
+        type: 'success',
+        text: t('patient.dashboard.followUpBookedSuccess', {
+          ref: created?.referenceNumber || selectedFollowUpSlot.startTime
+        })
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      const apiErr = err.response?.data?.error;
+      setFollowUpError(apiErr?.message || err.message || t('patient.booking.bookingFailed'));
+    } finally {
+      setSavingFollowUp(false);
+    }
+  };
+
+  const handleRescheduleDateChange = async (nextDate) => {
+    setRescheduleDate(nextDate);
+    setSelectedRescheduleSlotId('');
+    if (!reschedulingFollowup?.hospitalId) return;
+    await fetchRealSlotsForModal({
+      hospitalId: reschedulingFollowup.hospitalId,
+      doctorId: reschedulingFollowup.doctorId,
+      date: nextDate,
+      onLoaded: (slots) => {
+        setRescheduleSlots(slots);
+        if (slots[0]) {
+          setSelectedRescheduleSlotId(slots[0]._id);
+          setRescheduleTime(slots[0].startTime);
+        }
+      },
+      onLoading: setLoadingRescheduleSlots
+    });
+  };
+
+  const handleOpenReschedule = async (fol) => {
+    setReschedulingFollowup(fol);
+    setRescheduleMode(fol.mode || 'teleconsult');
+    setRescheduleError('');
+    setRescheduleSlots([]);
+    setSelectedRescheduleSlotId('');
+    const initialDate = fol.date && /^\d{4}-\d{2}-\d{2}$/.test(fol.date) ? fol.date : getDefaultFollowUpDate();
+    setRescheduleDate(initialDate);
+    setRescheduleTime(fol.time || '11:00 AM');
+    if (fol.hospitalId) {
+      await fetchRealSlotsForModal({
+        hospitalId: fol.hospitalId,
+        doctorId: fol.doctorId,
+        date: initialDate,
+        onLoaded: (slots) => {
+          setRescheduleSlots(slots);
+          if (slots[0]) {
+            setSelectedRescheduleSlotId(slots[0]._id);
+            setRescheduleTime(slots[0].startTime);
+          }
+        },
+        onLoading: setLoadingRescheduleSlots
+      });
+    }
+  };
+
+  const handleConfirmReschedule = async (e) => {
     e.preventDefault();
     if (!reschedulingFollowup) return;
+    setRescheduleError('');
     setSavingReschedule(true);
 
-    setTimeout(() => {
+    try {
+      if (reschedulingFollowup.appointmentId && selectedRescheduleSlotId) {
+        await api.post(`/bookings/${reschedulingFollowup.appointmentId}/reschedule`, {
+          newSlotId: selectedRescheduleSlotId,
+          reason: rescheduleReason
+        });
+        await loadData();
+        const chosenDate = rescheduleDate;
+        const chosenTime = rescheduleTime;
+        const docName = reschedulingFollowup.doctorName;
+        setReschedulingFollowup(null);
+        setMsg({
+          type: 'success',
+          text: `Slot successfully rescheduled with ${docName} to ${chosenDate} at ${chosenTime}.`
+        });
+        return;
+      }
+
+      if (reschedulingFollowup.appointmentId && rescheduleSlots.length === 0) {
+        setRescheduleError(t('patient.dashboard.noSlotsForDate'));
+        return;
+      }
+
       setFollowupsList((prev) =>
         prev.map((f) =>
           f.id === reschedulingFollowup.id
@@ -583,13 +873,17 @@ export default function PatientDashboardPage() {
             : f
         )
       );
-      setSavingReschedule(false);
       setReschedulingFollowup(null);
       setMsg({
         type: 'success',
-        text: `Slot successfully rescheduled with ${reschedulingFollowup.doctorName} to ${rescheduleDate} at ${rescheduleTime}. SMS alert sent.`
+        text: `Slot successfully rescheduled with ${reschedulingFollowup.doctorName} to ${rescheduleDate} at ${rescheduleTime}.`
       });
-    }, 300);
+    } catch (err) {
+      const apiErr = err.response?.data?.error;
+      setRescheduleError(apiErr?.message || err.message || t('patient.booking.bookingFailed'));
+    } finally {
+      setSavingReschedule(false);
+    }
   };
 
   const handleDownloadClinicalSummary = (fol) => {
@@ -1137,7 +1431,8 @@ export default function PatientDashboardPage() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <Link
-                  to="/discover?action=book"
+                  to={buildBookingUrl({ action: 'book' })}
+                  data-testid="quick-action-book-appointment"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -1252,11 +1547,11 @@ export default function PatientDashboardPage() {
         >
           <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.myScheduledConsultations')}{appointments.length || 2})
+              <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.myScheduledConsultations')}{appointments.length})
               </h2>
               <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.activeBookingsHospitalVisitsAnd')} </p>
             </div>
-            <Link to="/" className="btn btn-sm btn-primary" style={{ textDecoration: 'none' }}> {t('patient.dashboard.bookNewAppointment')} </Link>
+            <Link to={buildBookingUrl({ action: 'book' })} data-testid="book-new-appointment-btn" className="btn btn-sm btn-primary" style={{ textDecoration: 'none' }}> {t('patient.dashboard.bookNewAppointment')} </Link>
           </div>
 
           <div className="table-container">
@@ -1273,64 +1568,34 @@ export default function PatientDashboardPage() {
               </thead>
               <tbody>
                 {appointments.length === 0 ? (
-                  <>
-                    <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
-                        {'MB-20261124-7891'}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{localizeDisplayName('Dr. Sundar M')}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{translateTerm('Interventional Cardiology')}</div>
-                      </td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
-                        {localizeDisplayName('Kovai Medical Center & Hospital (KMCH)')}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{t('patient.dashboard.demoAppt1Date')}</div>
-                        <span className="badge badge-pill badge-primary" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}> {t('patient.dashboard.teleconsultation')} </span>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span className="badge badge-pill badge-success">{t('common.status.CONFIRMED')}</span>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <Link
-                          to="/teleconsult/room/demo-appt-1"
-                          className="btn btn-sm btn-primary"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
-                        >
-                          <Video size={13} />
-                          <span>{t('patient.dashboard.joinVideo')}</span>
-                        </Link>
-                      </td>
-                    </tr>
-                    <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
-                        {'MB-20261205-4412'}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{localizeDisplayName('Dr. K. Sundaram')}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.cardiologyOpdRoom', { room: '204' })}</div>
-                      </td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
-                        {localizeDisplayName('Kovai Medical Center & Hospital (KMCH)')}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{t('patient.dashboard.demoAppt2Date')}</div>
-                        <span className="badge badge-pill badge-neutral" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}> {t('patient.dashboard.inPersonVisit')} </span>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span className="badge badge-pill badge-success">{t('common.status.CONFIRMED')}</span>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.tokenLabel', { code: 'KMCH-204' })}</span>
-                      </td>
-                    </tr>
-                  </>
+                  <tr>
+                    <td colSpan={6} style={{ padding: '36px 20px', textAlign: 'center' }}>
+                      <div style={{ fontWeight: '800', color: 'var(--color-heading)', fontSize: '1rem' }}>
+                        {t('patient.dashboard.noAppointmentsTitle')}
+                      </div>
+                      <p style={{ margin: '6px auto 16px', maxWidth: '460px', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                        {t('patient.dashboard.noAppointmentsDesc')}
+                      </p>
+                      <Link
+                        to={buildBookingUrl({ action: 'book' })}
+                        className="btn btn-sm btn-primary"
+                        style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                      >
+                        <CalendarPlus size={14} />
+                        <span>{t('patient.dashboard.bookNewAppointment')}</span>
+                      </Link>
+                    </td>
+                  </tr>
                 ) : (
                   appointments.map((appt) => (
                     <tr key={appt._id} style={{ borderBottom: '1px solid var(--border)' }}>
                       <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
-                        {appt.referenceNumber}
+                        <div>{appt.referenceNumber}</div>
+                        {appt.isFollowUp && (
+                          <span className="badge badge-pill badge-primary" style={{ fontSize: '0.68rem', marginTop: '4px', display: 'inline-block' }}>
+                            {t('patient.dashboard.followUpBadge')}
+                          </span>
+                        )}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{appt.doctorId?.name ? localizeDisplayName(appt.doctorId.name) : t('patient.dashboard.attendingPhysician')}</div>
@@ -1340,16 +1605,18 @@ export default function PatientDashboardPage() {
                         {localizeDisplayName(appt.hospitalId?.name || 'Medical Center')}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{appt.slotId?.date} {t('patient.dashboard.at')} {appt.slotId?.startTime}</div>
+                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{appt.date || appt.slotId?.date} {t('patient.dashboard.at')} {appt.startTime || appt.slotId?.startTime}</div>
                         <span className="badge badge-pill badge-neutral" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}>
-                          {(appt.slotId?.type || 'in-person').replace('_', ' ')}
+                          {appt.type === 'consultation_tele' || appt.slotId?.type === 'teleconsult'
+                            ? t('patient.dashboard.teleconsultation')
+                            : t('patient.dashboard.inPersonVisit')}
                         </span>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <StatusBadge status={appt.status} />
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        {appt.slotId?.type?.includes('teleconsult') && (appt.status === 'CONFIRMED' || appt.status === 'IN_CONSULTATION') ? (
+                        {(appt.type === 'consultation_tele' || appt.slotId?.type?.includes('teleconsult')) && (appt.status === 'CONFIRMED' || appt.status === 'IN_CONSULTATION') ? (
                           <Link
                             to={`/teleconsult/room/${appt._id}`}
                             className="btn btn-sm btn-primary"
@@ -1359,7 +1626,17 @@ export default function PatientDashboardPage() {
                             <span>{t('patient.dashboard.joinVideo')}</span>
                           </Link>
                         ) : (
-                          <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.viewInPerson')}</span>
+                          <Link
+                            to={buildBookingUrl({
+                              hospitalId: appt.hospitalId?._id || appt.hospitalId,
+                              doctorId: appt.doctorId?._id || appt.doctorId,
+                              action: 'book'
+                            })}
+                            className="btn btn-sm btn-outline"
+                            style={{ textDecoration: 'none', fontSize: '0.75rem' }}
+                          >
+                            {t('patient.dashboard.bookConsultationAction')}
+                          </Link>
                         )}
                       </td>
                     </tr>
@@ -1608,7 +1885,16 @@ export default function PatientDashboardPage() {
               </div>
               <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.scheduledClinicalReviewsPostOp')} </p>
             </div>
-            <Link to="/" className="btn btn-sm btn-primary" style={{ textDecoration: 'none' }}> {t('patient.dashboard.scheduleFollowUp')} </Link>
+            <button
+              type="button"
+              data-testid="schedule-followup-btn"
+              onClick={handleOpenScheduleFollowUp}
+              className="btn btn-sm btn-primary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <CalendarPlus size={14} />
+              <span>{t('patient.dashboard.scheduleFollowUp')}</span>
+            </button>
           </div>
 
           {/* Metric Summary Cards */}
@@ -1760,26 +2046,28 @@ export default function PatientDashboardPage() {
                 </div>
 
                 {/* Care Plan Goals */}
-                <div>
-                  <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: '700', color: 'var(--text-muted)' }}> {t('patient.dashboard.carePlanRecoveryMilestones')} </span>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '8px', marginTop: '8px' }}>
-                    {fol.carePlanGoals.map((goal, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          fontSize: '0.8125rem',
-                          color: 'var(--color-heading)'
-                        }}
-                      >
-                        <CheckCircle size={15} style={{ color: 'var(--status-success-solid)', flexShrink: 0 }} />
-                        <span>{goal}</span>
-                      </div>
-                    ))}
+                {Array.isArray(fol.carePlanGoals) && fol.carePlanGoals.length > 0 && (
+                  <div>
+                    <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: '700', color: 'var(--text-muted)' }}> {t('patient.dashboard.carePlanRecoveryMilestones')} </span>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '8px', marginTop: '8px' }}>
+                      {fol.carePlanGoals.map((goal, idx) => (
+                        <div
+                          key={idx}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            fontSize: '0.8125rem',
+                            color: 'var(--color-heading)'
+                          }}
+                        >
+                          <CheckCircle size={15} style={{ color: 'var(--status-success-solid)', flexShrink: 0 }} />
+                          <span>{goal}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Card Actions */}
                 <div style={{ borderTop: '1px solid var(--border)', paddingTop: '14px', display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
@@ -3028,6 +3316,240 @@ export default function PatientDashboardPage() {
         </Modal>
       )}
 
+      {/* SCHEDULE FOLLOW-UP MODAL */}
+      {showScheduleFollowUpModal && (
+        <Modal
+          isOpen={showScheduleFollowUpModal}
+          onClose={() => setShowScheduleFollowUpModal(false)}
+          title={t('patient.dashboard.scheduleFollowUpTitle')}
+        >
+          {appointments.filter((a) => ['CONFIRMED', 'COMPLETED', 'CHECKED_IN'].includes(a.status)).length === 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '8px 0' }}>
+              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                {t('patient.dashboard.noPreviousAppointmentsHint')}
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowScheduleFollowUpModal(false)}
+                  className="btn btn-outline"
+                >
+                  {t('patient.dashboard.cancel')}
+                </button>
+                <Link
+                  to={buildBookingUrl({ action: 'book' })}
+                  className="btn btn-primary"
+                  style={{ textDecoration: 'none' }}
+                >
+                  {t('patient.dashboard.bookNewAppointment')}
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleConfirmScheduleFollowUp} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {followUpError && (
+                <div
+                  role="alert"
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: '10px',
+                    fontSize: '0.8125rem',
+                    fontWeight: '600',
+                    backgroundColor: 'var(--status-critical-bg)',
+                    color: 'var(--status-critical-text)',
+                    border: '1px solid var(--status-critical-solid)'
+                  }}
+                >
+                  {followUpError}
+                </div>
+              )}
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
+                  {t('patient.dashboard.selectPreviousAppointment')}
+                </label>
+                <select
+                  data-testid="followup-parent-select"
+                  className="form-select"
+                  value={selectedParentApptId}
+                  onChange={(e) => handleParentApptChange(e.target.value)}
+                  style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                >
+                  {appointments
+                    .filter((a) => ['CONFIRMED', 'COMPLETED', 'CHECKED_IN'].includes(a.status))
+                    .map((a) => (
+                      <option key={a._id} value={a._id}>
+                        {`${a.referenceNumber} - ${a.doctorId?.name || t('patient.dashboard.attendingDoctor')} (${a.hospitalId?.name || t('patient.dashboard.hospitalLabel')})`}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              {(() => {
+                const parentAppt = appointments.find((a) => String(a._id) === String(selectedParentApptId));
+                if (!parentAppt) return null;
+                return (
+                  <div style={{ backgroundColor: 'var(--color-pale-rose)', border: '1px solid var(--border)', borderRadius: '12px', padding: '12px 16px', fontSize: '0.8125rem' }}>
+                    <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>
+                      {t('patient.dashboard.hospitalLabel')}: {localizeDisplayName(parentAppt.hospitalId?.name || 'MediBridge Hospital')}
+                    </div>
+                    <div style={{ color: 'var(--text-muted)', marginTop: '2px' }}>
+                      {t('patient.dashboard.attendingDoctor')}: {localizeDisplayName(parentAppt.doctorId?.name || 'Specialist')}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {hospitalDoctorsForFollowUp.length > 0 && (
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
+                    {t('patient.dashboard.attendingDoctor')}
+                  </label>
+                  <select
+                    data-testid="followup-doctor-select"
+                    className="form-select"
+                    value={scheduleDoctorId}
+                    onChange={(e) => handleFollowUpDoctorChange(e.target.value)}
+                    style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                  >
+                    {hospitalDoctorsForFollowUp.map((doc) => (
+                      <option key={doc._id} value={doc._id}>
+                        {doc.name} ({translateTerm(doc.specialty || 'Consultation')})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
+                    {t('patient.dashboard.followUpDate')}
+                  </label>
+                  <Input
+                    data-testid="followup-date-input"
+                    type="date"
+                    value={followUpDate}
+                    min={new Date().toISOString().split('T')[0]}
+                    onChange={(e) => handleFollowUpDateChange(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
+                    {t('patient.dashboard.consultationModeLabel')}
+                  </label>
+                  <div style={{ display: 'flex', gap: '12px', paddingTop: '8px' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem', cursor: 'pointer' }}>
+                      <input
+                        type="radio"
+                        name="followup_mode"
+                        value="in_person"
+                        checked={followUpMode === 'in_person'}
+                        onChange={() => setFollowUpMode('in_person')}
+                        style={{ accentColor: 'var(--color-primary)' }}
+                      />
+                      <span>{t('patient.dashboard.inPersonVisit')}</span>
+                    </label>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem', cursor: 'pointer' }}>
+                      <input
+                        type="radio"
+                        name="followup_mode"
+                        value="teleconsult"
+                        checked={followUpMode === 'teleconsult'}
+                        onChange={() => setFollowUpMode('teleconsult')}
+                        style={{ accentColor: 'var(--color-primary)' }}
+                      />
+                      <span>{t('patient.dashboard.teleconsultation')}</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
+                  {t('patient.dashboard.availableTimeSlots')}
+                </label>
+                {loadingFollowUpSlots ? (
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', padding: '10px 0' }}>
+                    {t('patient.dashboard.loadingSlots')}
+                  </div>
+                ) : followUpSlots.length === 0 ? (
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--status-critical-text)', backgroundColor: 'var(--color-pale-rose)', padding: '10px 14px', borderRadius: '10px' }}>
+                    {t('patient.dashboard.noSlotsForDate')}
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: '8px' }}>
+                    {followUpSlots.map((slot) => {
+                      const active = selectedFollowUpSlot?._id === slot._id;
+                      return (
+                        <button
+                          key={slot._id}
+                          type="button"
+                          data-testid="followup-slot-btn"
+                          onClick={() => setSelectedFollowUpSlot(slot)}
+                          style={{
+                            padding: '8px 10px',
+                            borderRadius: '10px',
+                            fontSize: '0.8125rem',
+                            fontWeight: '700',
+                            border: `1px solid ${active ? 'var(--color-primary)' : 'var(--border)'}`,
+                            backgroundColor: active ? 'var(--color-blush-pink)' : '#FFFFFF',
+                            color: active ? 'var(--color-primary)' : 'var(--color-heading)',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {slot.startTime}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}>
+                  {t('patient.dashboard.optionalClinicalNotes')}
+                </label>
+                <textarea
+                  rows={2}
+                  value={followUpNotes}
+                  onChange={(e) => setFollowUpNotes(e.target.value)}
+                  placeholder={t('patient.dashboard.followUpNotesPlaceholder')}
+                  style={{
+                    width: '100%',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border)',
+                    padding: '10px 12px',
+                    fontSize: '0.8125rem',
+                    fontFamily: 'inherit',
+                    resize: 'vertical'
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowScheduleFollowUpModal(false)}
+                  className="btn btn-outline"
+                >
+                  {t('patient.dashboard.cancel')}
+                </button>
+                <button
+                  type="submit"
+                  data-testid="confirm-followup-btn"
+                  disabled={savingFollowUp || !selectedFollowUpSlot}
+                  className="btn btn-primary"
+                >
+                  {savingFollowUp ? t('patient.dashboard.schedulingFollowUp') : t('patient.dashboard.confirmFollowUp')}
+                </button>
+              </div>
+            </form>
+          )}
+        </Modal>
+      )}
+
       {/* RESCHEDULE SLOT MODAL */}
       {reschedulingFollowup && (
         <Modal
@@ -3036,6 +3558,22 @@ export default function PatientDashboardPage() {
           title={t('patient.dashboard.rescheduleFollowUpAppointment')}
         >
           <form onSubmit={handleConfirmReschedule} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            {rescheduleError && (
+              <div
+                role="alert"
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: '10px',
+                  fontSize: '0.8125rem',
+                  fontWeight: '600',
+                  backgroundColor: 'var(--status-critical-bg)',
+                  color: 'var(--status-critical-text)',
+                  border: '1px solid var(--status-critical-solid)'
+                }}
+              >
+                {rescheduleError}
+              </div>
+            )}
             {/* Current Follow-up Info Card */}
             <div style={{ backgroundColor: 'var(--color-pale-rose)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px 18px' }}>
               <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
@@ -3054,56 +3592,49 @@ export default function PatientDashboardPage() {
                 type="date"
                 value={rescheduleDate}
                 min={new Date().toISOString().split('T')[0]}
-                onChange={(e) => setRescheduleDate(e.target.value)}
+                onChange={(e) => handleRescheduleDateChange(e.target.value)}
                 required
               />
-              <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
-                {['2026-11-30', '2026-12-02', '2026-12-05', '2026-12-08'].map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => setRescheduleDate(d)}
-                    style={{
-                      fontSize: '0.75rem',
-                      padding: '4px 10px',
-                      borderRadius: '9999px',
-                      border: '1px solid var(--border)',
-                      backgroundColor: rescheduleDate === d ? 'var(--color-primary)' : '#FFFFFF',
-                      color: rescheduleDate === d ? '#FFFFFF' : 'var(--color-heading)',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {formatDate(d, { style: 'short' })}
-                  </button>
-                ))}
-              </div>
             </div>
 
             {/* Select New Time Slot */}
             <div>
               <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px', color: 'var(--color-heading)' }}> {t('patient.dashboard.selectAvailableTimeSlot')} </label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-                {['09:30 AM', '10:15 AM', '11:00 AM', '02:30 PM', '03:45 PM', '05:00 PM'].map((slot) => (
-                  <button
-                    key={slot}
-                    type="button"
-                    onClick={() => setRescheduleTime(slot)}
-                    style={{
-                      padding: '8px 12px',
-                      borderRadius: '10px',
-                      fontSize: '0.8125rem',
-                      fontWeight: '700',
-                      border: `1px solid ${rescheduleTime === slot ? 'var(--color-primary)' : 'var(--border)'}`,
-                      backgroundColor: rescheduleTime === slot ? 'var(--color-blush-pink)' : '#FFFFFF',
-                      color: rescheduleTime === slot ? 'var(--color-primary)' : 'var(--color-heading)',
-                      cursor: 'pointer',
-                      textAlign: 'center'
-                    }}
-                  >
-                    {slot}
-                  </button>
-                ))}
-              </div>
+              {loadingRescheduleSlots ? (
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', padding: '8px 0' }}>
+                  {t('patient.dashboard.loadingSlots')}
+                </div>
+              ) : rescheduleSlots.length > 0 ? (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                  {rescheduleSlots.map((slot) => (
+                    <button
+                      key={slot._id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedRescheduleSlotId(slot._id);
+                        setRescheduleTime(slot.startTime);
+                      }}
+                      style={{
+                        padding: '8px 12px',
+                        borderRadius: '10px',
+                        fontSize: '0.8125rem',
+                        fontWeight: '700',
+                        border: `1px solid ${selectedRescheduleSlotId === slot._id ? 'var(--color-primary)' : 'var(--border)'}`,
+                        backgroundColor: selectedRescheduleSlotId === slot._id ? 'var(--color-blush-pink)' : '#FFFFFF',
+                        color: selectedRescheduleSlotId === slot._id ? 'var(--color-primary)' : 'var(--color-heading)',
+                        cursor: 'pointer',
+                        textAlign: 'center'
+                      }}
+                    >
+                      {slot.startTime}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ fontSize: '0.8125rem', color: 'var(--status-critical-text)', backgroundColor: 'var(--color-pale-rose)', padding: '10px 14px', borderRadius: '10px' }}>
+                  {t('patient.dashboard.noSlotsForDate')}
+                </div>
+              )}
             </div>
 
             {/* Consultation Mode */}

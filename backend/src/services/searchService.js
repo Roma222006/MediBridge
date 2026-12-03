@@ -106,6 +106,11 @@ class SearchService {
       const isBangaloreAlias = /^bangalore$/i.test(cleanQuery);
       const safeQ = escapeRegex(cleanQuery);
       const qRegex = isBangaloreAlias ? /(Bengaluru|Bangalore)/i : new RegExp(safeQ, 'i');
+      const doctorMatchHospIds = await Doctor.distinct('hospitalId', {
+        name: qRegex,
+        isActive: true,
+        verificationStatus: { $in: ['VERIFIED', 'DEMO_NOT_VERIFIED'] }
+      });
       hospitalFilter.$or = [
         { name: qRegex },
         { 'address.city': qRegex },
@@ -113,7 +118,8 @@ class SearchService {
         { 'address.area': qRegex },
         { 'address.state': qRegex },
         { departments: qRegex },
-        { facilities: qRegex }
+        { facilities: qRegex },
+        ...(doctorMatchHospIds.length > 0 ? [{ _id: { $in: doctorMatchHospIds } }] : [])
       ];
     }
 

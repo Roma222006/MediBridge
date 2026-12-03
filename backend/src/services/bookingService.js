@@ -109,13 +109,45 @@ class BookingService {
     };
   }
 
-  async confirmBooking({ slotId, patientProfileId, schemeApplied = 'none', userId, io }) {
+  async confirmBooking({
+    slotId,
+    patientProfileId,
+    schemeApplied = 'none',
+    isFollowUp = false,
+    parentAppointmentId = null,
+    followUpNotes = '',
+    consultationMode = null,
+    userId,
+    io
+  }) {
     const profile = await PatientProfile.findOne({ _id: patientProfileId, userId });
     if (!profile) {
       const err = new Error('Patient profile not found or does not belong to your account.');
       err.code = 'PROFILE_NOT_FOUND';
       err.statusCode = 404;
       throw err;
+    }
+
+    let validParentAppointment = null;
+    if (parentAppointmentId) {
+      if (!mongoose.Types.ObjectId.isValid(parentAppointmentId)) {
+        const err = new Error('Referenced parent appointment not found.');
+        err.code = 'APPOINTMENT_NOT_FOUND';
+        err.statusCode = 404;
+        throw err;
+      }
+      const parentAppt = await Appointment.findById(parentAppointmentId);
+      const ownedProfiles = await PatientProfile.find({ userId }).distinct('_id');
+      if (
+        !parentAppt ||
+        !ownedProfiles.some((pid) => pid.toString() === parentAppt.patientProfileId?.toString())
+      ) {
+        const err = new Error('Referenced parent appointment not found.');
+        err.code = 'APPOINTMENT_NOT_FOUND';
+        err.statusCode = 404;
+        throw err;
+      }
+      validParentAppointment = parentAppt;
     }
 
     // Pre-check slot existence & reservation state cleanly before claiming
@@ -251,6 +283,15 @@ class BookingService {
     }
 
     // Create Appointment (rollback slot claim if creation fails)
+    const resolvedType =
+      slot.type === 'procedure_scan'
+        ? 'procedure_scan'
+        : consultationMode === 'teleconsult'
+          ? 'consultation_tele'
+          : consultationMode === 'in_person'
+            ? 'consultation_in_person'
+            : slot.type;
+
     let appointment;
     try {
       appointment = await Appointment.create({
@@ -263,15 +304,18 @@ class BookingService {
         date: slot.date,
         startTime: slot.startTime,
         endTime: slot.endTime,
-        type: slot.type,
+        type: resolvedType,
         consultationFee: fee,
         schemeApplied,
+        isFollowUp: Boolean(isFollowUp || validParentAppointment),
+        parentAppointmentId: validParentAppointment?._id || null,
+        followUpNotes: String(followUpNotes || '').trim().slice(0, 500),
         status: 'CONFIRMED',
         statusHistory: [
           {
             fromStatus: 'RESERVED',
             toStatus: 'CONFIRMED',
-            reason: 'Initial patient booking confirmation',
+            reason: isFollowUp ? 'Follow-up consultation scheduled by patient' : 'Initial patient booking confirmation',
             changedBy: userId,
             timestamp: new Date()
           }

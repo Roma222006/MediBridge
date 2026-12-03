@@ -28,7 +28,7 @@ class BookingController {
 
   async confirmBooking(req, res, next) {
     try {
-      const { slotId, patientProfileId, schemeApplied } = req.body;
+      const { slotId, patientProfileId, schemeApplied, isFollowUp, parentAppointmentId, followUpNotes, consultationMode } = req.body;
       if (!slotId || !patientProfileId) {
         return res.status(400).json({
           success: false,
@@ -41,6 +41,10 @@ class BookingController {
         slotId,
         patientProfileId,
         schemeApplied,
+        isFollowUp,
+        parentAppointmentId,
+        followUpNotes,
+        consultationMode,
         userId: req.user._id,
         io
       });

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useLocation, Link } from 'react-router-dom';
+import { useParams, useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatRelativeTime } from '../utils/formatters';
@@ -21,6 +21,8 @@ import BookingReviewModal from '../components/BookingReviewModal';
 export default function HospitalDetailsPage() {
   const { id } = useParams();
   const { hash } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const preselectedDoctorId = searchParams.get('doctorId');
   const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -44,10 +46,13 @@ export default function HospitalDetailsPage() {
           setData(payload);
           const availList = Array.isArray(payload.availabilitySummary) ? payload.availabilitySummary : [];
           if (payload.doctors?.length > 0) {
+            const matchedByQuery = preselectedDoctorId
+              ? payload.doctors.find((doc) => String(doc._id) === String(preselectedDoctorId))
+              : null;
             const firstWithSlot = payload.doctors.find((doc) =>
               availList.some((a) => String(a._id?.doctorId || '') === String(doc._id))
             );
-            const chosenDoc = firstWithSlot || payload.doctors[0];
+            const chosenDoc = matchedByQuery || firstWithSlot || payload.doctors[0];
             setSelectedDoctor(chosenDoc);
             setSelectedService(null);
             const matchSummary = availList.find((a) => String(a._id?.doctorId || '') === String(chosenDoc._id));
@@ -427,9 +432,18 @@ export default function HospitalDetailsPage() {
                   return (
                     <div
                       key={doc._id}
+                      data-testid={`doctor-card-${doc._id}`}
                       onClick={() => {
                         setSelectedDoctor(doc);
                         setSelectedService(null);
+                        const availSummary = data?.availabilitySummary || [];
+                        const matchSummary = availSummary.find((a) => String(a._id?.doctorId || '') === String(doc._id));
+                        if (matchSummary?.earliestDate) {
+                          setSelectedDate(matchSummary.earliestDate);
+                        }
+                        const nextParams = Object.fromEntries(searchParams);
+                        nextParams.doctorId = doc._id;
+                        setSearchParams(nextParams, { replace: true });
                       }}
                       style={{
                         padding: '14px 16px',

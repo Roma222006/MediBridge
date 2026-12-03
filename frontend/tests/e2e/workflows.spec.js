@@ -380,12 +380,12 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await ctxB.close();
   });
 
-  test('7. Patient Quick Actions navigate to /discover, multi-city Coimbatore/Bangalore/Kerala & locality search work end-to-end', async ({ page }) => {
+  test('7. Patient Quick Actions, Book Appointment, Location Directory (<=3 per area), Doctor Search & Follow-up Scheduling', async ({ page }) => {
     await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
     await expect(page).toHaveURL(/\/patient-dashboard$/);
 
     // Quick Action 1: Book Appointment -> /discover?action=book
-    const bookQuickAction = page.locator('a[href="/discover?action=book"]', { hasText: /Book Appointment/i }).first();
+    const bookQuickAction = page.locator('[data-testid="quick-action-book-appointment"]').first();
     await expect(bookQuickAction).toBeVisible();
     await bookQuickAction.click();
     await expect(page).toHaveURL(/\/discover\?action=book$/);
@@ -401,17 +401,69 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(page).toHaveURL(/\/discover$/);
     await expect(page.locator('[data-testid^="hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
 
-    // Coimbatore quick pill + locality search (Saravanampatti / Singanallur)
-    await page.locator('[data-testid="quick-loc-coimbatore"]').click();
-    const searchInput = page.locator('form input[type="text"]').first();
-    await searchInput.fill('Saravanampatti');
-    await page.locator('form button[type="submit"]').click();
-    await expect(page.locator('text=Saravanampatti TechPark Neuro & Spine Hospital')).toBeVisible({ timeout: 10_000 });
+    // Appointments tab: Book New Appointment must navigate to /discover?action=book (not dashboard)
+    await page.goto('/patient-dashboard?tab=appointments');
+    const bookNewApptBtn = page.locator('[data-testid="book-new-appointment-btn"]').first();
+    await expect(bookNewApptBtn).toBeVisible({ timeout: 10_000 });
+    await bookNewApptBtn.click();
+    await expect(page).toHaveURL(/\/discover\?action=book$/);
 
-    // Complete booking directly from the Book Appointment button on the card (slot date auto-defaults to earliest slot)
-    await page.locator('a', { hasText: /Book Appointment/i }).first().click();
-    await expect(page).toHaveURL(/\/hospital\/.+#book-appointment$/);
-    await expect(page.locator('h1')).toContainText('Saravanampatti TechPark');
+    // Directory area caps (<= 3 hospitals per area) & synchronized filters
+    await page.locator('[data-testid="quick-loc-coimbatore"]').click();
+    await expect(page.locator('text=Kovai Medical Center & Hospital (KMCH)')).toBeVisible({ timeout: 10_000 });
+    const cbeCount = await page.locator('[data-testid^="hospital-card-"]').count();
+    expect(cbeCount).toBeGreaterThanOrEqual(1);
+    expect(cbeCount).toBeLessThanOrEqual(3);
+
+    // Pollachi quick pill (<= 3 hospitals)
+    await page.locator('[data-testid="quick-loc-pollachi"]').click();
+    await expect(page.locator('text=Kongu District Headquarters Government Hospital (Pollachi)')).toBeVisible({ timeout: 10_000 });
+    const pollachiCount = await page.locator('[data-testid^="hospital-card-"]').count();
+    expect(pollachiCount).toBeGreaterThanOrEqual(1);
+    expect(pollachiCount).toBeLessThanOrEqual(3);
+
+    // Tiruppur quick pill (<= 3 hospitals)
+    await page.locator('[data-testid="quick-loc-tiruppur"]').click();
+    await expect(page.locator('text=Avinashi Community Primary Health Centre')).toBeVisible({ timeout: 10_000 });
+    const tiruppurCount = await page.locator('[data-testid^="hospital-card-"]').count();
+    expect(tiruppurCount).toBeGreaterThanOrEqual(1);
+    expect(tiruppurCount).toBeLessThanOrEqual(3);
+
+    // Bangalore quick pill (<= 3 hospitals)
+    await page.locator('[data-testid="quick-loc-bangalore"]').click();
+    await expect(page.locator('text=Indiranagar Institute of Cardiac & Neuro Sciences')).toBeVisible({ timeout: 10_000 });
+    const blrCount = await page.locator('[data-testid^="hospital-card-"]').count();
+    expect(blrCount).toBeGreaterThanOrEqual(1);
+    expect(blrCount).toBeLessThanOrEqual(3);
+
+    // Kerala quick pill + individual cities filtering (Thrissur, Kozhikode, Kochi <= 3 each)
+    await page.locator('[data-testid="quick-loc-kerala"]').click();
+    const districtSelect = page.locator('form select').nth(1);
+    await districtSelect.selectOption('Thrissur');
+    await expect(page.locator('[data-testid^="hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
+    expect(await page.locator('[data-testid^="hospital-card-"]').count()).toBeLessThanOrEqual(3);
+
+    await districtSelect.selectOption('Kozhikode');
+    await expect(page.locator('[data-testid^="hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
+    expect(await page.locator('[data-testid^="hospital-card-"]').count()).toBeLessThanOrEqual(3);
+
+    await districtSelect.selectOption('Kochi');
+    await expect(page.locator('[data-testid^="hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
+    expect(await page.locator('[data-testid^="hospital-card-"]').count()).toBeLessThanOrEqual(3);
+
+    // Doctor-name search across directory
+    await page.locator('[data-testid="quick-loc-all"]').click();
+    const searchInput = page.locator('form input[type="text"]').first();
+    await searchInput.fill('Revathi');
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.locator('text=Kovai Medical Center & Hospital (KMCH)')).toBeVisible({ timeout: 10_000 });
+
+    // Select a doctor, preserve context and book appointment end-to-end
+    await page.locator('[data-testid^="hospital-book-btn-"]').first().click();
+    await expect(page).toHaveURL(/\/hospital\/.+\?action=book#book-appointment$/);
+    await expect(page.locator('h1')).toContainText('Kovai Medical Center');
+    const secondDoc = page.locator('[data-testid^="doctor-card-"]').first();
+    await secondDoc.click();
     const firstSlotBtn = page.locator('#book-appointment button:not([disabled]):has-text("Available")').first();
     await expect(firstSlotBtn).toBeVisible({ timeout: 10_000 });
     await firstSlotBtn.click();
@@ -420,23 +472,16 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await confirmModalBtn.click();
     await expect(page.locator('text=/Reference:|MB-/i').first()).toBeVisible({ timeout: 15_000 });
 
-    // Bangalore quick pill + locality search (Electronic City)
-    await page.goto('/discover');
-    await page.locator('[data-testid="quick-loc-bangalore"]').click();
-    await searchInput.fill('Electronic City');
-    await page.locator('form button[type="submit"]').click();
-    await expect(page.locator('text=Electronic City Phase-1 Cardiac & Trauma Institute')).toBeVisible({ timeout: 10_000 });
-
-    // Kerala quick pill + individual cities filtering (Thrissur, Kozhikode, Kochi)
-    await searchInput.fill('');
-    await page.waitForTimeout(400);
-    await page.locator('[data-testid="quick-loc-kerala"]').click();
-    const districtSelect = page.locator('form select').nth(1);
-    await districtSelect.selectOption('Thrissur');
-    await expect(page.locator('text=Swaraj Round Heritage Heart & Neuro Hospital')).toBeVisible({ timeout: 10_000 });
-    await districtSelect.selectOption('Kozhikode');
-    await expect(page.locator('text=Malabar North Bay Multispecialty Hospital')).toBeVisible({ timeout: 10_000 });
-    await districtSelect.selectOption('Kochi');
-    await expect(page.locator('text=Lakeshore Spine & Women Care Centre')).toBeVisible({ timeout: 10_000 });
+    // Follow-ups tab: opens without crash & + Schedule Follow-up creates a real backend follow-up
+    await page.goto('/patient-dashboard?tab=followups');
+    const scheduleFollowUpBtn = page.locator('[data-testid="schedule-followup-btn"]');
+    await expect(scheduleFollowUpBtn).toBeVisible({ timeout: 10_000 });
+    await scheduleFollowUpBtn.click();
+    await expect(page.locator('[data-testid="followup-parent-select"]')).toBeVisible({ timeout: 10_000 });
+    const fuSlotBtn = page.locator('[data-testid="followup-slot-btn"]').first();
+    await expect(fuSlotBtn).toBeVisible({ timeout: 10_000 });
+    await fuSlotBtn.click();
+    await page.locator('[data-testid="confirm-followup-btn"]').click();
+    await expect(page.locator('[role="alert"]').first()).toContainText(/MB-/i, { timeout: 15_000 });
   });
 });

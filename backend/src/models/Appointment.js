@@ -107,6 +107,20 @@ const appointmentSchema = new mongoose.Schema(
       doctorJoinedAt: Date,
       patientJoinedAt: Date
     },
+    isFollowUp: {
+      type: Boolean,
+      default: false
+    },
+    parentAppointmentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Appointment',
+      default: null
+    },
+    followUpNotes: {
+      type: String,
+      trim: true,
+      default: ''
+    },
     version: {
       type: Number,
       default: 0

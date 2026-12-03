@@ -19,6 +19,17 @@ import {
 } from 'lucide-react';
 import { localizeDisplayName, translateTerm } from '../i18n/terms';
 import { formatRelativeTime } from '../utils/formatters';
+import { buildBookingUrl } from '../utils/appointmentNavigation';
+
+const CITY_TO_STATE = {
+  Coimbatore: 'Tamil Nadu',
+  Pollachi: 'Tamil Nadu',
+  Tiruppur: 'Tamil Nadu',
+  Bengaluru: 'Karnataka',
+  Kochi: 'Kerala',
+  Thrissur: 'Kerala',
+  Kozhikode: 'Kerala'
+};
 
 function buildFallbackLogoSvg(name, type = 'private') {
   const clean = String(name || 'MB').replace(/[^A-Za-z0-9\s]/g, ' ').trim();
@@ -273,9 +284,10 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
       </div>
 
       {/* Right Action CTAs */}
-      <div style={{ flex: '0 1 210px', maxWidth: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch' }}>
+      <div style={{ flex: '0 1 200px', maxWidth: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch', justifyContent: 'center' }}>
         <Link
-          to={`/hospital/${h.id}#book-appointment`}
+          to={buildBookingUrl({ hospitalId: h.id, action: 'book' })}
+          data-testid={`hospital-book-btn-${h.id}`}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -283,7 +295,8 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
             gap: '6px',
             backgroundColor: 'var(--color-primary)',
             color: '#FFFFFF',
-            padding: '10px 14px',
+            minHeight: '40px',
+            padding: '9px 14px',
             borderRadius: '9999px',
             fontSize: '0.84rem',
             fontWeight: '700',
@@ -302,6 +315,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
         </Link>
         <Link
           to={`/hospital/${h.id}`}
+          data-testid={`hospital-details-btn-${h.id}`}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -310,6 +324,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
             backgroundColor: '#FAF6F7',
             color: 'var(--color-heading)',
             border: '1px solid var(--border)',
+            minHeight: '38px',
             padding: '8px 14px',
             borderRadius: '9999px',
             fontSize: '0.8125rem',
@@ -507,17 +522,21 @@ export default function SearchPage() {
           boxShadow: 'var(--shadow-card)'
         }}
       >
-        {/* Quick Regional Location Pills: Coimbatore, Bangalore, Kerala */}
+        {/* Quick Regional Location Pills: Coimbatore, Pollachi, Tiruppur, Bangalore, Kerala */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {[
             { id: 'all', label: t('patient.search.allLocations'), state: 'all', district: 'all' },
             { id: 'coimbatore', label: t('patient.search.quickCoimbatore'), state: 'Tamil Nadu', district: 'Coimbatore' },
+            { id: 'pollachi', label: t('patient.search.quickPollachi'), state: 'Tamil Nadu', district: 'Pollachi' },
+            { id: 'tiruppur', label: t('patient.search.quickTiruppur'), state: 'Tamil Nadu', district: 'Tiruppur' },
             { id: 'bangalore', label: t('patient.search.quickBangalore'), state: 'Karnataka', district: 'Bengaluru' },
             { id: 'kerala', label: t('patient.search.quickKerala'), state: 'Kerala', district: 'all' }
           ].map((loc) => {
             const isActive =
               (loc.id === 'all' && selectedState === 'all' && selectedDistrict === 'all') ||
-              (loc.id !== 'all' && selectedState === loc.state && (loc.district === 'all' || selectedDistrict === loc.district));
+              (loc.district !== 'all'
+                ? selectedDistrict === loc.district
+                : loc.id !== 'all' && selectedState === loc.state && selectedDistrict === 'all');
             return (
               <button
                 key={loc.id}
@@ -599,46 +618,33 @@ export default function SearchPage() {
           <select
             value={selectedDistrict}
             onChange={(e) => {
+              const nextDistrict = e.target.value;
               setPage(1);
-              setSelectedDistrict(e.target.value);
+              setSelectedDistrict(nextDistrict);
+              if (nextDistrict !== 'all' && CITY_TO_STATE[nextDistrict]) {
+                setSelectedState(CITY_TO_STATE[nextDistrict]);
+              }
             }}
             aria-label={t('patient.search.allDistricts')}
             className="form-select"
             style={{ width: 'auto', minWidth: '150px', height: '42px', borderRadius: '9999px', fontSize: '0.8125rem', fontWeight: '600' }}
           >
             <option value="all">{t('patient.search.allDistricts')}</option>
-            {(selectedState === 'all' || selectedState === 'Karnataka') && (
+            {(selectedState === 'all' || selectedState === 'Tamil Nadu') && (
               <>
-                <option value="Bengaluru">{t('patient.search.districts.Bengaluru')}</option>
-                <option value="Mysuru">{t('patient.search.districts.Mysuru')}</option>
-                <option value="Mangaluru">{t('patient.search.districts.Mangaluru')}</option>
+                <option value="Coimbatore">{t('patient.search.districts.Coimbatore')}</option>
+                <option value="Pollachi">{t('patient.search.districts.Pollachi')}</option>
+                <option value="Tiruppur">{t('patient.search.districts.Tiruppur')}</option>
               </>
+            )}
+            {(selectedState === 'all' || selectedState === 'Karnataka') && (
+              <option value="Bengaluru">{t('patient.search.districts.Bengaluru')}</option>
             )}
             {(selectedState === 'all' || selectedState === 'Kerala') && (
               <>
                 <option value="Kochi">{t('patient.search.districts.Kochi')}</option>
-                <option value="Ernakulam">{t('patient.search.districts.Ernakulam')}</option>
                 <option value="Thrissur">{t('patient.search.districts.Thrissur')}</option>
                 <option value="Kozhikode">{t('patient.search.districts.Kozhikode')}</option>
-                <option value="Thiruvananthapuram">{t('patient.search.districts.Thiruvananthapuram')}</option>
-                <option value="Kollam">{t('patient.search.districts.Kollam')}</option>
-                <option value="Kottayam">{t('patient.search.districts.Kottayam')}</option>
-                <option value="Palakkad">{t('patient.search.districts.Palakkad')}</option>
-                <option value="Kannur">{t('patient.search.districts.Kannur')}</option>
-                <option value="Malappuram">{t('patient.search.districts.Malappuram')}</option>
-              </>
-            )}
-            {(selectedState === 'all' || selectedState === 'Tamil Nadu') && (
-              <>
-                <option value="Coimbatore">{t('patient.search.districts.Coimbatore')}</option>
-                <option value="Chennai">{t('patient.search.districts.Chennai')}</option>
-                <option value="Madurai">{t('patient.search.districts.Madurai')}</option>
-                <option value="Tiruppur">{t('patient.search.districts.Tiruppur')}</option>
-                <option value="Erode">{t('patient.search.districts.Erode')}</option>
-                <option value="Salem">{t('patient.search.districts.Salem')}</option>
-                <option value="Pollachi">{t('patient.search.districts.Pollachi')}</option>
-                <option value="Nilgiris">{t('patient.search.districts.Nilgiris')}</option>
-                <option value="Thanjavur">{t('patient.search.districts.Thanjavur')}</option>
               </>
             )}
           </select>
