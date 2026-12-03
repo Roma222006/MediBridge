@@ -21,6 +21,7 @@ const teleconsultRoutes = require('./routes/teleconsultRoutes');
 const superAdminRoutes = require('./routes/superAdminRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Security Headers
 app.use(
