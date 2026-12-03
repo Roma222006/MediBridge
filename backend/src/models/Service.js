@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const tenantPlugin = require('../plugins/tenantPlugin');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const serviceSchema = new mongoose.Schema(
   {
@@ -54,6 +55,8 @@ const serviceSchema = new mongoose.Schema(
 );
 
 serviceSchema.plugin(tenantPlugin);
+serviceSchema.plugin(demoPlugin);
 serviceSchema.index({ hospitalId: 1, specialty: 1, isActive: 1 });
+serviceSchema.index({ hospitalId: 1, isActive: 1, specialty: 1, price: 1 });
 
 module.exports = mongoose.model('Service', serviceSchema);

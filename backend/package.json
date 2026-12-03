@@ -7,6 +7,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed": "node src/seeds/seedDemoData.js",
+    "seed:reset": "node src/seeds/seedDemoData.js --reset",
+    "seed:integrity": "node src/seeds/verifySeedIntegrity.js",
     "seed:search": "node src/seeds/seedBulkSearch.js",
     "test": "jest --runInBand --detectOpenHandles --forceExit"
   },

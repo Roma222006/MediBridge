@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const referralSchema = new mongoose.Schema(
   {
@@ -125,6 +126,7 @@ const referralSchema = new mongoose.Schema(
   }
 );
 
+referralSchema.plugin(demoPlugin);
 referralSchema.index({ receivingHospitalId: 1, status: 1 });
 referralSchema.index({ referringHospitalId: 1, status: 1 });
 referralSchema.index({ patientProfileId: 1, status: 1 });

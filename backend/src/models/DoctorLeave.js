@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const tenantPlugin = require('../plugins/tenantPlugin');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const doctorLeaveSchema = new mongoose.Schema(
   {
@@ -59,6 +60,7 @@ const doctorLeaveSchema = new mongoose.Schema(
 );
 
 doctorLeaveSchema.plugin(tenantPlugin);
+doctorLeaveSchema.plugin(demoPlugin);
 doctorLeaveSchema.index({ hospitalId: 1, doctorId: 1, startDate: 1 });
 
 module.exports = mongoose.model('DoctorLeave', doctorLeaveSchema);

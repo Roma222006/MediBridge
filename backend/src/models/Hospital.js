@@ -1,12 +1,12 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const hospitalSchema = new mongoose.Schema(
   {
     name: {
       type: String,
       required: true,
-      trim: true,
-      index: 'text'
+      trim: true
     },
     licenseNumber: {
       type: String,
@@ -61,14 +61,32 @@ const hospitalSchema = new mongoose.Schema(
     bedCapacity: {
       general: {
         total: { type: Number, default: 0 },
+        occupied: { type: Number, default: 0 },
+        reserved: { type: Number, default: 0 },
         available: { type: Number, default: 0 },
+        version: { type: Number, default: 0 },
         lastUpdated: { type: Date, default: Date.now }
       },
       icu: {
         total: { type: Number, default: 0 },
+        occupied: { type: Number, default: 0 },
+        reserved: { type: Number, default: 0 },
         available: { type: Number, default: 0 },
+        version: { type: Number, default: 0 },
         lastUpdated: { type: Date, default: Date.now }
       }
+    },
+    logoSvg: {
+      type: String,
+      default: null
+    },
+    departments: {
+      type: [String],
+      default: []
+    },
+    facilities: {
+      type: [String],
+      default: []
     },
     emergencyAvailable: {
       type: Boolean,
@@ -138,7 +156,17 @@ const hospitalSchema = new mongoose.Schema(
   }
 );
 
+hospitalSchema.plugin(demoPlugin);
 hospitalSchema.index({ location: '2dsphere' });
+hospitalSchema.index({ name: 'text', 'address.city': 'text', 'address.district': 'text' });
+hospitalSchema.index({
+  isVerified: 1,
+  approvalStatus: 1,
+  accountStatus: 1,
+  'address.district': 1,
+  type: 1
+});
+hospitalSchema.index({ schemesSupported: 1, isVerified: 1, approvalStatus: 1, accountStatus: 1 });
 hospitalSchema.index({ 'address.district': 1, type: 1 });
 
 module.exports = mongoose.model('Hospital', hospitalSchema);

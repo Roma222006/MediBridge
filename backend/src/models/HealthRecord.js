@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const healthRecordSchema = new mongoose.Schema(
   {
@@ -81,6 +82,7 @@ const healthRecordSchema = new mongoose.Schema(
   }
 );
 
+healthRecordSchema.plugin(demoPlugin);
 healthRecordSchema.index({ patientProfileId: 1, isDeleted: 1 });
 healthRecordSchema.index({ ownerUserId: 1, sha256Hash: 1 });
 

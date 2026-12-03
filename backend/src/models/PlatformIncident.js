@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const platformIncidentSchema = new mongoose.Schema(
   {
@@ -72,6 +73,7 @@ const platformIncidentSchema = new mongoose.Schema(
   }
 );
 
+platformIncidentSchema.plugin(demoPlugin);
 platformIncidentSchema.index({ status: 1, severity: 1, firstDetectedAt: -1 });
 
 module.exports = mongoose.model('PlatformIncident', platformIncidentSchema);

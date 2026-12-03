@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const tenantPlugin = require('../plugins/tenantPlugin');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const doctorSchema = new mongoose.Schema(
   {
@@ -129,6 +130,10 @@ const doctorSchema = new mongoose.Schema(
       type: Boolean,
       default: true
     },
+    avatarSvg: {
+      type: String,
+      default: null
+    },
     isActive: {
       type: Boolean,
       default: true
@@ -140,6 +145,7 @@ const doctorSchema = new mongoose.Schema(
 );
 
 doctorSchema.plugin(tenantPlugin);
-doctorSchema.index({ hospitalId: 1, specialty: 1, isActive: 1 });
+doctorSchema.plugin(demoPlugin);
+doctorSchema.index({ hospitalId: 1, specialty: 1, isActive: 1, verificationStatus: 1 });
 
 module.exports = mongoose.model('Doctor', doctorSchema);

@@ -1,14 +1,22 @@
 const mongoose = require('mongoose');
 const config = require('../config');
 const { connectDB, disconnectDB } = require('../config/database');
+const { assertDemoDatabaseSafe } = require('../utils/demoGuard');
+const { generateHospitalLogoSvgDataUri } = require('../utils/svgGenerator');
 const Hospital = require('../models/Hospital');
 const Service = require('../models/Service');
 const Slot = require('../models/Slot');
 
 // Seed 1,000 realistic healthcare nodes across Tamil Nadu & neighbouring regions
 async function seedBulkSearch(count = 1000) {
-  console.log(`[BulkSeed] Connecting to MongoDB to seed ${count} hospitals...`);
+  const dbName = assertDemoDatabaseSafe(config.mongoUri);
+  console.log(`[BulkSeed] Connecting to MongoDB "${dbName}" to seed ${count} hospitals (isDemo=true)...`);
   await connectDB(config.mongoUri);
+  await Promise.all([
+    Slot.deleteMany({ seedKey: /^bulk_slot_/ }),
+    Service.deleteMany({ seedKey: /^bulk_srv_/ }),
+    Hospital.deleteMany({ seedKey: /^bulk_hosp_/ })
+  ]);
 
   const districts = [
     { name: 'Coimbatore', centerLat: 11.0168, centerLng: 76.9558 },
@@ -43,7 +51,7 @@ async function seedBulkSearch(count = 1000) {
 
     hospitalsToInsert.push({
       name: `${district.name} Healthcare Facility #${i}`,
-      licenseNumber: `LIC-TN-PERF-${String(i).padStart(4, '0')}`,
+      licenseNumber: `LIC-TN-PERF-${String(i).padStart(4, '0')} (Demo, not verified)`,
       type: hospitalTypes[i % hospitalTypes.length],
       location: {
         type: 'Point',
@@ -61,11 +69,16 @@ async function seedBulkSearch(count = 1000) {
       emergencyPhone: '108',
       schemesSupported: [schemes[i % schemes.length]],
       bedCapacity: {
-        general: { total: totalBeds, available: availBeds, lastUpdated: new Date() },
-        icu: { total: totalIcu, available: availIcu, lastUpdated: new Date() }
+        general: { total: totalBeds, occupied: totalBeds - availBeds, reserved: 0, available: availBeds, version: 1, lastUpdated: new Date() },
+        icu: { total: totalIcu, occupied: totalIcu - availIcu, reserved: 0, available: availIcu, version: 1, lastUpdated: new Date() }
       },
+      logoSvg: generateHospitalLogoSvgDataUri(`${district.name} #${i}`, hospitalTypes[i % hospitalTypes.length]),
       emergencyAvailable: true,
-      isVerified: true
+      approvalStatus: 'APPROVED',
+      accountStatus: 'ACTIVE',
+      isVerified: true,
+      isDemo: true,
+      seedKey: `bulk_hosp_${i}`
     });
   }
 
@@ -91,7 +104,9 @@ async function seedBulkSearch(count = 1000) {
       category: 'consultation',
       specialty: spec,
       price: 300 + (i % 10) * 50,
-      operatingDays: [1, 2, 3, 4, 5, 6]
+      operatingDays: [0, 1, 2, 3, 4, 5, 6],
+      isDemo: true,
+      seedKey: `bulk_srv_${i}`
     });
 
     slotsToInsert.push({
@@ -100,7 +115,9 @@ async function seedBulkSearch(count = 1000) {
       date: baseDate,
       startTime: '10:00',
       endTime: '10:30',
-      status: 'AVAILABLE'
+      status: 'AVAILABLE',
+      isDemo: true,
+      seedKey: `bulk_slot_${i}`
     });
   }
 

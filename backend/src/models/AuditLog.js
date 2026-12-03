@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const auditLogSchema = new mongoose.Schema(
   {
@@ -74,5 +75,7 @@ const auditLogSchema = new mongoose.Schema(
     timestamps: false
   }
 );
+
+auditLogSchema.plugin(demoPlugin);
 
 module.exports = mongoose.model('AuditLog', auditLogSchema);

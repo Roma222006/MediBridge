@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const tenantPlugin = require('../plugins/tenantPlugin');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const slotSchema = new mongoose.Schema(
   {
@@ -71,9 +72,11 @@ const slotSchema = new mongoose.Schema(
 );
 
 slotSchema.plugin(tenantPlugin);
+slotSchema.plugin(demoPlugin);
 
 // Compound indexes for availability searches and conflict prevention
 slotSchema.index({ hospitalId: 1, date: 1, status: 1 });
+slotSchema.index({ hospitalId: 1, status: 1, date: 1, startTime: 1 });
 slotSchema.index({ doctorId: 1, date: 1, startTime: 1 });
 slotSchema.index({ sharedResourceId: 1, date: 1, startTime: 1 });
 

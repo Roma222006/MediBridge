@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const tenantPlugin = require('../plugins/tenantPlugin');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const appointmentSchema = new mongoose.Schema(
   {
@@ -117,6 +118,7 @@ const appointmentSchema = new mongoose.Schema(
 );
 
 appointmentSchema.plugin(tenantPlugin);
+appointmentSchema.plugin(demoPlugin);
 
 // Compound indexes for schedule checking and query performance
 appointmentSchema.index({ patientProfileId: 1, date: 1, status: 1 });

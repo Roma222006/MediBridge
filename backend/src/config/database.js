@@ -11,6 +11,8 @@ async function connectDB(uri) {
       socketTimeoutMS: 45000
     });
     isConnected = true;
+    // Drop legacy single-field hospital text index if present so compound text index builds cleanly
+    await mongoose.connection.db.collection('hospitals').dropIndex('name_text').catch(() => {});
     console.log(`[MongoDB] Connected successfully to database.`);
   } catch (err) {
     console.error(`[MongoDB] Connection error:`, err.message);

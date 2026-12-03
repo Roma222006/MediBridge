@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const notificationSchema = new mongoose.Schema(
   {
@@ -74,6 +75,7 @@ const notificationSchema = new mongoose.Schema(
   }
 );
 
+notificationSchema.plugin(demoPlugin);
 notificationSchema.index({ userId: 1, isRead: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Notification', notificationSchema);

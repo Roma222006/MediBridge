@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const patientProfileSchema = new mongoose.Schema(
   {
@@ -64,6 +65,7 @@ const patientProfileSchema = new mongoose.Schema(
   }
 );
 
+patientProfileSchema.plugin(demoPlugin);
 patientProfileSchema.index({ userId: 1, isDefault: 1 });
 
 module.exports = mongoose.model('PatientProfile', patientProfileSchema);

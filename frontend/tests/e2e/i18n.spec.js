@@ -14,6 +14,7 @@ fs.mkdirSync(screenshotDir, { recursive: true });
 test.beforeAll(() => {
   const seedEnv = {
     ...process.env,
+    DEMO_MODE: 'true',
     MONGODB_URI: 'mongodb://127.0.0.1:27017/medibridge_e2e'
   };
   execFileSync('node', ['src/seeds/seedDemoData.js'], { cwd: backendDir, env: seedEnv, stdio: 'inherit' });

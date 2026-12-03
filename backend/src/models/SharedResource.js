@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const tenantPlugin = require('../plugins/tenantPlugin');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const sharedResourceSchema = new mongoose.Schema(
   {
@@ -32,5 +33,6 @@ const sharedResourceSchema = new mongoose.Schema(
 );
 
 sharedResourceSchema.plugin(tenantPlugin);
+sharedResourceSchema.plugin(demoPlugin);
 
 module.exports = mongoose.model('SharedResource', sharedResourceSchema);

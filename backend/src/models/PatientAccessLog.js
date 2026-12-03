@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const patientAccessLogSchema = new mongoose.Schema(
   {
@@ -66,6 +67,7 @@ const patientAccessLogSchema = new mongoose.Schema(
   }
 );
 
+patientAccessLogSchema.plugin(demoPlugin);
 patientAccessLogSchema.index({ patientProfileId: 1, timestamp: -1 });
 
 module.exports = mongoose.model('PatientAccessLog', patientAccessLogSchema);

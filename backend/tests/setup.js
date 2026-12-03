@@ -6,6 +6,7 @@ async function setupTestDB() {
     return;
   }
   await mongoose.connect(uri);
+  await mongoose.connection.db.collection('hospitals').dropIndex('name_text').catch(() => {});
 }
 
 async function teardownTestDB() {

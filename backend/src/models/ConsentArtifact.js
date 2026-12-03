@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const consentArtifactSchema = new mongoose.Schema(
   {
@@ -62,6 +63,7 @@ const consentArtifactSchema = new mongoose.Schema(
   }
 );
 
+consentArtifactSchema.plugin(demoPlugin);
 consentArtifactSchema.index({ grantedToDoctorId: 1, status: 1, expiresAt: 1 });
 
 module.exports = mongoose.model('ConsentArtifact', consentArtifactSchema);

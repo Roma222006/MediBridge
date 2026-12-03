@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const config = require('../config');
 const { connectDB, disconnectDB } = require('../config/database');
+const { assertDemoDatabaseSafe } = require('../utils/demoGuard');
 
 const Hospital = require('../models/Hospital');
 const User = require('../models/User');
@@ -11,6 +12,7 @@ const Notification = require('../models/Notification');
 const AuditLog = require('../models/AuditLog');
 
 async function seedSuperAdminData() {
+  assertDemoDatabaseSafe(config.mongoUri);
   console.log('[SuperAdmin Seed] Connecting to database...');
   await connectDB(config.mongoUri);
 
@@ -51,6 +53,8 @@ async function seedSuperAdminData() {
       approvalStatus: 'PENDING',
       accountStatus: 'INACTIVE',
       isVerified: false,
+      isDemo: true,
+      seedKey: 'hosp_ganga_pending',
       documents: [
         {
           title: 'Tamil Nadu Clinical Establishments Act Registration',
@@ -76,15 +80,23 @@ async function seedSuperAdminData() {
       ]
     });
 
-    // Create admin user for Ganga Hospital
-    await User.create({
-      email: 'admin.ganga@medibridge.org',
-      phone: '+919876500091',
-      password: 'AdminPass123!',
-      role: 'hospital_admin',
-      hospitalId: gangaHospital._id,
-      accountStatus: 'ACTIVE'
-    });
+    // Create admin user for Ganga Hospital idempotently
+    await User.findOneAndUpdate(
+      { email: 'admin.ganga@medibridge.org' },
+      {
+        $setOnInsert: {
+          email: 'admin.ganga@medibridge.org',
+          phone: '+919876500091',
+          password: 'AdminPass123!',
+          role: 'hospital_admin',
+          hospitalId: gangaHospital._id,
+          accountStatus: 'ACTIVE',
+          isDemo: true,
+          seedKey: 'user_admin_hosp_ganga_pending'
+        }
+      },
+      { upsert: true }
+    );
 
     const childTrustHospital = await Hospital.create({
       name: 'Coimbatore Child Trust Hospital (R.S. Puram)',
@@ -166,6 +178,8 @@ async function seedSuperAdminData() {
       infoRequiredNote: 'Please provide the updated District Medical Officer water testing and auxiliary power generator inspection certificate.',
       accountStatus: 'INACTIVE',
       isVerified: false,
+      isDemo: true,
+      seedKey: 'hosp_annur_info',
       documents: [
         {
           title: 'Government Primary Health Centre Establishment Gazette',
@@ -177,14 +191,72 @@ async function seedSuperAdminData() {
       ]
     });
 
-    await User.create({
-      email: 'admin.annurphc@medibridge.org',
-      phone: '+919876500093',
-      password: 'AdminPass123!',
-      role: 'hospital_admin',
-      hospitalId: annurPHC._id,
-      accountStatus: 'ACTIVE'
+    await User.findOneAndUpdate(
+      { email: 'admin.annurphc@medibridge.org' },
+      {
+        $setOnInsert: {
+          email: 'admin.annurphc@medibridge.org',
+          phone: '+919876500093',
+          password: 'AdminPass123!',
+          role: 'hospital_admin',
+          hospitalId: annurPHC._id,
+          accountStatus: 'ACTIVE',
+          isDemo: true,
+          seedKey: 'user_admin_annurphc'
+        }
+      },
+      { upsert: true }
+    );
+  }
+
+  // Ensure Annur PHC exists even if Ganga already seeded by seedDemoData
+  const existingAnnur = await Hospital.findOne({ licenseNumber: 'LIC-TN-ANN-012' });
+  if (!existingAnnur) {
+    const annurOnly = await Hospital.create({
+      name: 'Annur Community Rural Health Center',
+      licenseNumber: 'LIC-TN-ANN-012',
+      type: 'phc',
+      location: { type: 'Point', coordinates: [77.1352, 11.2334] },
+      address: {
+        street: 'Main Bus Stand Road',
+        area: 'Annur North',
+        city: 'Annur',
+        district: 'Coimbatore',
+        state: 'Tamil Nadu',
+        pincode: '641653'
+      },
+      phone: '+914254262100',
+      emergencyPhone: '108',
+      email: 'phc.annur@tnhealth-demo.gov.in',
+      operatingHours: '24/7 Primary Emergency & Maternity Care',
+      schemesSupported: ['cmchis', 'pmjay'],
+      bedCapacity: {
+        general: { total: 30, occupied: 22, reserved: 0, available: 8, version: 1, lastUpdated: new Date() },
+        icu: { total: 2, occupied: 1, reserved: 0, available: 1, version: 1, lastUpdated: new Date() }
+      },
+      approvalStatus: 'ADDITIONAL_INFO_REQUIRED',
+      infoRequiredNote: 'Please provide the updated District Medical Officer water testing and auxiliary power generator inspection certificate.',
+      accountStatus: 'INACTIVE',
+      isVerified: false,
+      isDemo: true,
+      seedKey: 'hosp_annur_info'
     });
+    await User.findOneAndUpdate(
+      { email: 'admin.annurphc@medibridge.org' },
+      {
+        $setOnInsert: {
+          email: 'admin.annurphc@medibridge.org',
+          phone: '+919876500093',
+          password: 'AdminPass123!',
+          role: 'hospital_admin',
+          hospitalId: annurOnly._id,
+          accountStatus: 'ACTIVE',
+          isDemo: true,
+          seedKey: 'user_admin_annurphc'
+        }
+      },
+      { upsert: true }
+    );
   }
 
   // 3. Seed Platform Incidents

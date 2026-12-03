@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const userSchema = new mongoose.Schema(
   {
@@ -118,5 +119,7 @@ userSchema.methods.resetLoginLock = async function () {
     { new: true }
   );
 };
+
+userSchema.plugin(demoPlugin);
 
 module.exports = mongoose.model('User', userSchema);
