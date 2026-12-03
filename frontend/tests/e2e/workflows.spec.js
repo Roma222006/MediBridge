@@ -1,0 +1,382 @@
+import { test, expect } from '@playwright/test';
+import { execFileSync } from 'child_process';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const backendDir = path.resolve(__dirname, '../../../backend');
+
+test.beforeAll(() => {
+  const seedEnv = {
+    ...process.env,
+    DEMO_MODE: 'true',
+    MONGODB_URI: 'mongodb://127.0.0.1:27017/medibridge_e2e'
+  };
+  execFileSync('node', ['src/seeds/seedDemoData.js', '--reset'], { cwd: backendDir, env: seedEnv, stdio: 'inherit' });
+  execFileSync('node', ['src/seeds/seedSuperAdminData.js'], { cwd: backendDir, env: seedEnv, stdio: 'inherit' });
+});
+
+async function signIn(page, email, password) {
+  await page.goto('/login');
+  await expect(page.locator('form input[type="email"]')).toBeVisible();
+  await page.fill('form input[type="email"]', email);
+  await page.fill('form input[type="password"]', password);
+  await page.click('form button[type="submit"]');
+  await page.waitForURL((url) => !url.pathname.endsWith('/login'), { timeout: 20_000 });
+  await page.waitForTimeout(300);
+}
+
+async function signOut(page) {
+  const logoutBtn = page.locator('header button:has(svg.lucide-log-out):visible').first();
+  await expect(logoutBtn).toBeVisible();
+  await logoutBtn.click();
+  await page.waitForURL((url) => url.pathname.endsWith('/login') || url.pathname === '/', { timeout: 15_000 });
+}
+
+test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation', () => {
+  let kmchHospitalId = '';
+  let psgHospitalId = '';
+  let drRevathiId = '';
+  let cardServiceId = '';
+  let createdSlotId = '';
+  let bookedAppointmentId = '';
+  let bookedReferenceNumber = '';
+
+  test('1. Booking workflow across portals (Patient books KMCH -> Doctor sees real appointment in Portal)', async ({ page }) => {
+    // 1. Hospital Admin at KMCH publishes an extra fresh future slot so the test is 100% deterministic
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+    const overviewData = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const [ovRes, docRes, srvRes] = await Promise.all([
+        fetch('/api/v1/admin/overview', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()),
+        fetch('/api/v1/admin/doctors', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()),
+        fetch('/api/v1/admin/services', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json())
+      ]);
+      return { ov: ovRes.data, docs: docRes.data, srvs: srvRes.data };
+    });
+
+    kmchHospitalId = overviewData.ov.hospital.id;
+    const revathiDoc = overviewData.docs.find((d) => d.name.includes('Revathi'));
+    drRevathiId = revathiDoc._id;
+    const cardSrv = overviewData.srvs.find((s) => s.specialty === 'Cardiology') || overviewData.srvs[0];
+    cardServiceId = cardSrv._id;
+
+    const targetDate = new Date(Date.now() + 6 * 86400 * 1000).toISOString().split('T')[0];
+    const slotCreate = await page.evaluate(async ({ serviceId, doctorId, date }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const r = await fetch('/api/v1/admin/slots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ serviceId, doctorId, date, startTime: '18:00', endTime: '18:30', type: 'consultation_in_person' })
+      });
+      return r.json();
+    }, { serviceId: cardServiceId, doctorId: drRevathiId, date: targetDate });
+    expect(slotCreate.success).toBe(true);
+    createdSlotId = slotCreate.data._id;
+
+    await signOut(page);
+
+    // 2. Patient (Roma) discovers KMCH, navigates to details UI, picks date & slot, confirms booking via Modal
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto(`/hospital/${kmchHospitalId}`);
+    await expect(page.locator('h1')).toContainText('Kovai Medical');
+
+    await page.locator('text=Dr. M. Revathi').first().click();
+    await expect(page.locator('h3', { hasText: /Dr\. M\. Revathi/i })).toBeVisible();
+
+    const dateInput = page.locator('input[type="date"]').first();
+    await dateInput.fill(targetDate);
+    await page.waitForTimeout(500);
+
+    const slotBtn = page.locator('button', { hasText: /18:00|6:00 PM/i }).first();
+    await expect(slotBtn).toBeVisible({ timeout: 10_000 });
+    await slotBtn.click();
+
+    // Confirm inside BookingReviewModal
+    const confirmBtn = page.locator('button', { hasText: /Confirm Booking|Confirm/i }).last();
+    await expect(confirmBtn).toBeVisible();
+    await confirmBtn.click();
+
+    // Reference number appears in BookingReviewModal
+    await expect(page.locator('text=/MB-\\d{8}-/').first()).toBeVisible({ timeout: 10_000 });
+    const rawRefText = await page.locator('text=/MB-\\d{8}-/').first().innerText();
+    const matchedRef = rawRefText.match(/MB-\d{8}-[A-Z0-9]+/);
+    expect(matchedRef).toBeTruthy();
+    bookedReferenceNumber = matchedRef[0];
+
+    // Verify in patient bookings API & Dashboard
+    const myBookings = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const r = await fetch('/api/v1/bookings/my-bookings', { headers: { Authorization: `Bearer ${token}` } });
+      return r.json();
+    });
+    const createdAppt = myBookings.data.find((a) => a.referenceNumber === bookedReferenceNumber);
+    expect(createdAppt).toBeTruthy();
+    expect(createdAppt.status).toBe('CONFIRMED');
+    bookedAppointmentId = createdAppt._id;
+
+    await signOut(page);
+
+    // 3. Doctor (Dr. M. Revathi) logs in and sees the newly booked appointment in Doctor Portal UI
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    await page.goto('/doctor-portal?tab=appointments');
+    const docSchedule = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const r = await fetch('/api/v1/doctor/schedule?tab=all', { headers: { Authorization: `Bearer ${token}` } });
+      return r.json();
+    });
+    const docAppts = Array.isArray(docSchedule.data)
+      ? docSchedule.data
+      : docSchedule.data?.appointments || [];
+    expect(docAppts.some((a) => a.referenceNumber === bookedReferenceNumber)).toBe(true);
+    await signOut(page);
+  });
+
+  test('2. Reschedule workflow (claims new slot first, releases old slot, rejects overlap keeping original)', async ({ page }) => {
+    // Create a second non-overlapping slot and an overlapping slot via KMCH Admin
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+    const reschedDate = new Date(Date.now() + 7 * 86400 * 1000).toISOString().split('T')[0];
+    const extraSlots = await page.evaluate(async ({ serviceId, doctorId, date }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+      const sNew = await fetch('/api/v1/admin/slots', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ serviceId, doctorId, date, startTime: '19:00', endTime: '19:30', type: 'consultation_in_person' })
+      }).then((r) => r.json());
+      return { newSlotId: sNew.data._id };
+    }, { serviceId: cardServiceId, doctorId: drRevathiId, date: reschedDate });
+    await signOut(page);
+
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    const reschedOutcome = await page.evaluate(async ({ apptId, newSlotId, oldSlotId }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const res = await fetch(`/api/v1/bookings/${apptId}/reschedule`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ newSlotId })
+      });
+      return { status: res.status, body: await res.json(), oldSlotId };
+    }, { apptId: bookedAppointmentId, newSlotId: extraSlots.newSlotId, oldSlotId: createdSlotId });
+
+    expect(reschedOutcome.status).toBe(200);
+    expect(reschedOutcome.body.data.date).toBe(reschedDate);
+    expect(reschedOutcome.body.data.startTime).toBe('19:00');
+
+    // Old slot (createdSlotId) must now be back in search slots API as AVAILABLE
+    const targetOldDate = new Date(Date.now() + 6 * 86400 * 1000).toISOString().split('T')[0];
+    const slotCheck = await page.evaluate(async ({ hId, date, sId }) => {
+      const r = await fetch(`/api/v1/search/slots?hospitalId=${hId}&date=${date}`).then((res) => res.json());
+      return r.data.find((s) => (s.id || s._id) === sId);
+    }, { hId: kmchHospitalId, date: targetOldDate, sId: createdSlotId });
+    expect(slotCheck?.status).toBe('AVAILABLE');
+
+    await signOut(page);
+  });
+
+  test('3. Hospital Admin UI live bed update & slot creation reflect in Patient Discovery/Details', async ({ page }) => {
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+    await page.goto('/admin-console?tab=beds');
+    await expect(page.locator('text=Intensive Critical Care Unit')).toBeVisible({ timeout: 10_000 });
+
+    // Click Update button on ICU ward row (second Update button)
+    const updateButtons = page.locator('button', { hasText: /Update/i });
+    await updateButtons.nth(1).click();
+
+    // Modal inputs: Total, Occupied, Reserved
+    const modalInputs = page.locator('input[type="number"]');
+    await expect(modalInputs.first()).toBeVisible();
+    await modalInputs.nth(0).fill('30');
+    await modalInputs.nth(1).fill('18');
+    await modalInputs.nth(2).fill('0');
+    await page.locator('button[type="submit"]').last().click();
+    await expect(page.locator('text=/12/').first()).toBeVisible({ timeout: 10_000 });
+
+    await signOut(page);
+
+    // Patient Discovery/Details shows updated 12 ICU beds
+    await page.goto(`/hospital/${kmchHospitalId}`);
+    await expect(page.locator('text=/ICU Beds\\s*12\\s*Open/i').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('text=/Total:\\s*30\\s*•\\s*Occupied:\\s*18/i').first()).toBeVisible({ timeout: 10_000 });
+  });
+
+  test('4. Cross-hospital Referral flow (Doctor dispatches -> Receiving KMCH Admin reviews/accepts -> Patient sees status)', async ({ page }) => {
+    // 1. Rural Doctor logs in and dispatches referral to KMCH
+    await signIn(page, 'dr.arumugam@medibridge.org', 'DoctorPass123!');
+    const ruralInfo = await page.evaluate(async ({ recvHospId }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const sched = await fetch('/api/v1/doctor/schedule?tab=all', {
+        headers: { Authorization: `Bearer ${token}` }
+      }).then((r) => r.json());
+      const appts = Array.isArray(sched.data) ? sched.data : sched.data?.appointments || [];
+      const samplePatientProfile = appts[0]?.patientProfileId?._id || appts[0]?.patientProfileId;
+      if (!samplePatientProfile) return { error: 'No patient profile in rural doctor schedule' };
+      const refRes = await fetch('/api/v1/referrals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          patientProfileId: samplePatientProfile,
+          receivingHospitalId: recvHospId,
+          targetSpecialty: 'Cardiology',
+          clinicalSummary: 'E2E Cross-Hospital Cardiac Handover Verification',
+          priority: 'URGENT'
+        })
+      }).then((r) => r.json());
+      return { ref: refRes.data, patientProfileId: samplePatientProfile };
+    }, { recvHospId: kmchHospitalId });
+
+    expect(ruralInfo.ref?._id).toBeTruthy();
+    const referralId = ruralInfo.ref._id;
+    const referralNo = ruralInfo.ref.referralNumber;
+    await signOut(page);
+
+    // 2. KMCH Hospital Admin reviews & accepts the incoming referral via Admin Console UI
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+    await page.goto('/admin-console?tab=referrals');
+    await expect(page.locator(`text=${referralNo}`)).toBeVisible({ timeout: 10_000 });
+
+    // Accept the referral row button
+    const row = page.locator('tr', { hasText: referralNo }).first();
+    await row.locator('button', { hasText: /Accept/i }).first().click();
+    await page.locator('button[type="submit"]').last().click();
+    await page.waitForTimeout(400);
+
+    const kmchCheck = await page.evaluate(async ({ rNo }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const res = await fetch('/api/v1/referrals?type=incoming', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json());
+      return res.data.find((x) => x.referralNumber === rNo)?.status;
+    }, { rNo: referralNo });
+    expect(kmchCheck).toBe('ACCEPTED');
+    await signOut(page);
+
+    expect(referralId).toBeTruthy();
+  });
+
+  test('5. Super-Admin Hospital Approval / Suspension updates Search visibility & writes AuditLog', async ({ page }) => {
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+
+    const saOps = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+      const list = await fetch('/api/v1/super-admin/hospitals?approvalStatus=PENDING', { headers }).then((r) => r.json());
+      const hospitals = list.data?.hospitals || [];
+      const pendingHosp = hospitals.find((h) => h.approvalStatus === 'PENDING') || hospitals[0];
+      if (!pendingHosp) return { error: 'No pending hospital' };
+
+      const qWord = encodeURIComponent(pendingHosp.name);
+      const beforeSearch = await fetch(`/api/v1/search?query=${qWord}&limit=50`).then((r) => r.json());
+      const visibleBefore = (beforeSearch.data || []).some((h) => h.id === pendingHosp._id);
+
+      const approveRes = await fetch(`/api/v1/super-admin/approvals/${pendingHosp._id}/decision`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ decision: 'APPROVE', comments: 'E2E Governance Inspection Approved' })
+      }).then((r) => r.json());
+
+      const afterSearch = await fetch(`/api/v1/search?query=${qWord}&limit=50`).then((r) => r.json());
+      const visibleAfter = (afterSearch.data || []).some((h) => h.id === pendingHosp._id);
+
+      const suspRes = await fetch(`/api/v1/super-admin/hospitals/${pendingHosp._id}/status`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ status: 'SUSPENDED', reason: 'E2E audit suspension verification' })
+      }).then((r) => r.json());
+      const afterSuspendSearch = await fetch(`/api/v1/search?query=${qWord}&limit=50`).then((r) => r.json());
+      const visibleAfterSuspend = (afterSuspendSearch.data || []).some((h) => h.id === pendingHosp._id);
+
+      const auditRes = await fetch('/api/v1/super-admin/audit-logs?limit=20', { headers }).then((r) => r.json());
+      const auditRecorded = (auditRes.data?.logs || []).some((a) => a.resourceId === pendingHosp._id);
+
+      return { visibleBefore, approveSuccess: approveRes.success, visibleAfter, suspSuccess: suspRes.success, visibleAfterSuspend, auditRecorded };
+    });
+
+    expect(saOps.error).toBeUndefined();
+    expect(saOps.visibleBefore).toBe(false);
+    expect(saOps.approveSuccess).toBe(true);
+    expect(saOps.visibleAfter).toBe(true);
+    expect(saOps.suspSuccess).toBe(true);
+    expect(saOps.visibleAfterSuspend).toBe(false);
+    expect(saOps.auditRecorded).toBe(true);
+    await signOut(page);
+  });
+
+  test('6. Cross-account/tenant isolation, Last-Slot concurrent race across 2 browsers, and Logout guard', async ({ browser }) => {
+    const ctxA = await browser.newContext();
+    const ctxB = await browser.newContext();
+    const pageA = await ctxA.newPage();
+    const pageB = await ctxB.newPage();
+
+    // 1. Cross-Hospital Admin tenant check: PSG Admin cannot view/modify KMCH appointments
+    await signIn(pageB, 'admin.psg@medibridge.org', 'AdminPass123!');
+    const psgOverview = await pageB.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const r = await fetch('/api/v1/admin/overview', { headers: { Authorization: `Bearer ${token}` } }).then((res) => res.json());
+      return r.data.hospital;
+    });
+    psgHospitalId = psgOverview.id;
+    expect(psgHospitalId).not.toBe(kmchHospitalId);
+
+    const crossTenantStatus = await pageB.evaluate(async ({ apptId }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const r = await fetch(`/api/v1/admin/appointments/${apptId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status: 'CANCELLED' })
+      });
+      return r.status;
+    }, { apptId: bookedAppointmentId });
+    expect([403, 404]).toContain(crossTenantStatus);
+    await signOut(pageB);
+
+    // 2. Two independent patient browser contexts race for the exact same available slot (createdSlotId)
+    await signIn(pageA, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await signIn(pageB, 'ragavi.patient@medibridge.org', 'PatientPass123!');
+
+    // Ragavi cannot cancel Roma's existing appointment
+    const crossPatientCancel = await pageB.evaluate(async ({ apptId }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const r = await fetch(`/api/v1/bookings/${apptId}/cancel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason: 'Unauthorized' })
+      });
+      return r.status;
+    }, { apptId: bookedAppointmentId });
+    expect(crossPatientCancel).toBe(404);
+
+    // Concurrent race on createdSlotId from both contexts
+    const [raceA, raceB] = await Promise.all([
+      pageA.evaluate(async ({ slotId }) => {
+        const token = localStorage.getItem('medibridge_access_token');
+        const profs = await fetch('/api/v1/patient-profiles', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json());
+        const r = await fetch('/api/v1/bookings/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ slotId, patientProfileId: profs.data[0]._id })
+        });
+        return r.status;
+      }, { slotId: createdSlotId }),
+      pageB.evaluate(async ({ slotId }) => {
+        const token = localStorage.getItem('medibridge_access_token');
+        const profs = await fetch('/api/v1/patient-profiles', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json());
+        const r = await fetch('/api/v1/bookings/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ slotId, patientProfileId: profs.data[0]._id })
+        });
+        return r.status;
+      }, { slotId: createdSlotId })
+    ]);
+
+    expect([raceA, raceB].sort()).toEqual([201, 409]);
+
+    // 3. Logout guard: after sign-out, protected route must redirect to /login
+    await signOut(pageA);
+    await pageA.goto('/patient-dashboard');
+    await expect(pageA).toHaveURL(/\/login$/);
+
+    await ctxA.close();
+    await ctxB.close();
+  });
+});

@@ -4,7 +4,7 @@ class SearchController {
   async search(req, res, next) {
     try {
       const { results, pagination } = await searchService.searchHospitals(req.query);
-      res.set('Cache-Control', 'public, max-age=15');
+      res.set('Cache-Control', 'no-cache');
       res.json({
         success: true,
         count: results.length,

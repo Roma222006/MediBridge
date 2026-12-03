@@ -434,7 +434,7 @@ export default function PatientDashboardPage() {
             specialty: a.doctorId?.specialty || a.serviceId?.specialty || 'General Consultation',
             date: a.date,
             time: a.startTime,
-            mode: a.type === 'TELECONSULT' ? 'Teleconsult' : 'In-Person',
+            mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Teleconsult' : 'In-Person',
             status: a.status === 'COMPLETED' ? 'Completed' : 'Upcoming',
             notes: a.referenceNumber
           }));

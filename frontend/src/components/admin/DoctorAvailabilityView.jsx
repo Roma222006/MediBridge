@@ -78,8 +78,8 @@ export default function DoctorAvailabilityView({ onToast }) {
           department: sl.serviceId?.specialty || sl.doctorId?.specialty || 'OPD',
           days: sl.date,
           time: `${sl.startTime} - ${sl.endTime}`,
-          mode: sl.type === 'TELECONSULT' ? 'Teleconsultation' : 'In-Person OPD',
-          room: sl.type === 'TELECONSULT' ? 'Virtual Desk' : 'OPD Wing',
+          mode: sl.type === 'consultation_tele' || sl.type === 'TELECONSULT' ? 'Teleconsultation' : 'In-Person OPD',
+          room: sl.type === 'consultation_tele' || sl.type === 'TELECONSULT' ? 'Virtual Desk' : 'OPD Wing',
           maxTokens: 1,
           booked: sl.status === 'BOOKED' ? 1 : 0,
           status: sl.status === 'AVAILABLE' ? 'Active' : sl.status === 'BOOKED' ? 'Booked' : 'Paused'
@@ -127,7 +127,7 @@ export default function DoctorAvailabilityView({ onToast }) {
         date: slotDate,
         startTime,
         endTime,
-        type: newSchedule.mode.includes('Teleconsult') ? 'TELECONSULT' : 'IN_PERSON'
+        type: newSchedule.mode.includes('Teleconsult') ? 'consultation_tele' : 'consultation_in_person'
       });
       await loadAvailabilityData();
       setShowAddModal(false);

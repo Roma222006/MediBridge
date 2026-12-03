@@ -109,7 +109,8 @@ class DoctorPortalController {
 
       const { date, tab, status } = req.query;
       const today = new Date().toISOString().split('T')[0];
-      const targetDate = date || (tab === 'completed' || tab === 'cancelled' ? undefined : today);
+      const targetDate =
+        date || (tab === 'completed' || tab === 'cancelled' || tab === 'upcoming' || tab === 'all' ? undefined : today);
 
       const query = { doctorId: doctor._id };
       if (targetDate) {

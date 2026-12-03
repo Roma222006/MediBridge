@@ -68,7 +68,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           department: a.doctorId?.specialty || a.serviceId?.specialty || 'General',
           date: a.date,
           time: a.startTime,
-          mode: a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
+          mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
           status: mapApptStatus(a.status),
           rawStatus: a.status,
           reason: a.serviceId?.name || 'Clinical Consultation'

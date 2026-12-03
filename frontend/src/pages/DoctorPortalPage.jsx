@@ -304,7 +304,9 @@ export default function DoctorPortalPage() {
       ]);
 
       if (schedRes?.data?.success) {
-        const rawAppts = schedRes.data.data || [];
+        const rawAppts = Array.isArray(schedRes.data.data)
+          ? schedRes.data.data
+          : schedRes.data.data?.appointments || [];
         const mappedAppts = rawAppts.map((a) => ({
           id: a._id,
           patientProfileId: a.patientProfileId?._id || a.patientProfileId,
@@ -312,7 +314,7 @@ export default function DoctorPortalPage() {
           date: a.date,
           time: a.startTime,
           patient: a.patientProfileId?.fullName || 'Patient',
-          mode: a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
+          mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
           reason: a.serviceId?.name || a.referenceNumber || 'Consultation',
           status:
             a.status === 'COMPLETED'
@@ -325,7 +327,7 @@ export default function DoctorPortalPage() {
                     ? 'Pending'
                     : 'Confirmed',
           rawStatus: a.status,
-          actionType: a.type === 'TELECONSULT' ? 'consult' : 'view',
+          actionType: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'consult' : 'view',
           sub: a.date === todayStr ? 'today' : a.status === 'COMPLETED' ? 'history' : 'upcoming'
         }));
         setScreen5Appointments(mappedAppts);
@@ -338,7 +340,7 @@ export default function DoctorPortalPage() {
               id: a._id,
               patient: a.patientProfileId?.fullName || 'Patient',
               dateTime: `${a.date}, ${a.startTime}`,
-              mode: a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
+              mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
               reason: a.reassignmentDetails?.reason || a.referenceNumber
             }))
         );
