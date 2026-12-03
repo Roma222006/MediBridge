@@ -25,6 +25,7 @@ import enValidation from './locales/en/validation.json';
 import enStatus from './locales/en/status.json';
 import enLegal from './locales/en/legal.json';
 import enAuth from './locales/en/auth.json';
+import enPatient from './locales/en/patient.json';
 
 export const CORE_NAMESPACES = ['common', 'auth', 'emergency', 'errors', 'validation', 'status', 'legal'];
 export const PORTAL_NAMESPACES = [
@@ -67,7 +68,8 @@ const localeImporters = import.meta.glob([
   '!./locales/en/errors.json',
   '!./locales/en/validation.json',
   '!./locales/en/status.json',
-  '!./locales/en/legal.json'
+  '!./locales/en/legal.json',
+  '!./locales/en/patient.json'
 ]);
 
 function getBrowserPreferredLanguage() {
@@ -135,7 +137,7 @@ export function applyHtmlLang(lng) {
   }
 }
 
-const loadedDynamicTracker = new Set(CORE_NAMESPACES.map((ns) => `en:${ns}`));
+const loadedDynamicTracker = new Set([...CORE_NAMESPACES, 'patient'].map((ns) => `en:${ns}`));
 
 function registerBundleWithLegacyAliases(lng, ns, data) {
   i18n.addResourceBundle(lng, ns, data, true, true);
@@ -241,7 +243,8 @@ const CORE_BUNDLES = {
     errors: enErrors,
     validation: enValidation,
     status: enStatus,
-    legal: enLegal
+    legal: enLegal,
+    patient: enPatient
   }
 };
 
@@ -255,7 +258,7 @@ function buildInitialResources() {
         auth: nsMap.auth,
         errors: nsMap.errors,
         validation: nsMap.validation,
-        patient: { emergency: nsMap.emergency }
+        patient: { ...(nsMap.patient || {}), emergency: nsMap.emergency }
       }
     };
   }
@@ -271,7 +274,7 @@ function buildInitialResources() {
         auth: qpsCore.auth,
         errors: qpsCore.errors,
         validation: qpsCore.validation,
-        patient: { emergency: qpsCore.emergency }
+        patient: { ...(qpsCore.patient || {}), emergency: qpsCore.emergency }
       }
     };
   }

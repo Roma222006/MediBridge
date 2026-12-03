@@ -20,6 +20,7 @@ class SearchService {
     lat,
     lng,
     radiusKm = 50,
+    state,
     district,
     type,
     specialty,
@@ -34,7 +35,7 @@ class SearchService {
     limit = 15
   }) {
     const parsedPage = Math.max(1, parseInt(page, 10) || 1);
-    const parsedLimit = Math.min(25, Math.max(1, parseInt(limit, 10) || 15));
+    const parsedLimit = Math.min(35, Math.max(1, parseInt(limit, 10) || 15));
     const skip = (parsedPage - 1) * parsedLimit;
 
     // Cache key strictly over public discovery parameters
@@ -42,6 +43,7 @@ class SearchService {
       lat: lat ?? null,
       lng: lng ?? null,
       radiusKm,
+      state: state || null,
       district: district || null,
       type: type || null,
       specialty: specialty || null,
@@ -67,9 +69,19 @@ class SearchService {
       accountStatus: 'ACTIVE'
     };
 
+    if (state && state !== 'all' && state !== 'ALL') {
+      const safeState = escapeRegex(state.trim());
+      hospitalFilter['address.state'] = new RegExp(`^${safeState}$`, 'i');
+    }
+
     if (district && district !== 'all' && district !== 'ALL') {
-      const safeDist = escapeRegex(district.trim());
-      hospitalFilter['address.district'] = new RegExp(`^${safeDist}$`, 'i');
+      const cleanDist = district.trim();
+      if (/^(bangalore|bengaluru)$/i.test(cleanDist)) {
+        hospitalFilter['address.district'] = /^(Bengaluru|Bangalore)$/i;
+      } else {
+        const safeDist = escapeRegex(cleanDist);
+        hospitalFilter['address.district'] = new RegExp(`^${safeDist}$`, 'i');
+      }
     }
 
     if (type && type !== 'all' && type !== 'ALL') {
@@ -85,9 +97,11 @@ class SearchService {
       lat !== undefined && lng !== undefined && lat !== '' && lng !== '' && !isNaN(Number(lat)) && !isNaN(Number(lng));
 
     if (cleanQuery) {
+      const isBangaloreAlias = /^bangalore$/i.test(cleanQuery);
+      const isStateKeyword = /^(karnataka|kerala|tamil\s*nadu)$/i.test(cleanQuery);
       const safeQ = escapeRegex(cleanQuery);
-      const qRegex = new RegExp(safeQ, 'i');
-      if (!hasCoordinates && cleanQuery.length >= 2 && !/[^a-zA-Z0-9\s]/.test(cleanQuery)) {
+      const qRegex = isBangaloreAlias ? /(Bengaluru|Bangalore)/i : new RegExp(safeQ, 'i');
+      if (!hasCoordinates && !isBangaloreAlias && !isStateKeyword && cleanQuery.length >= 2 && !/[^a-zA-Z0-9\s]/.test(cleanQuery)) {
         // Use MongoDB compound text index when searching without $geoNear
         hospitalFilter.$text = { $search: cleanQuery };
       } else {
@@ -95,6 +109,7 @@ class SearchService {
           { name: qRegex },
           { 'address.city': qRegex },
           { 'address.district': qRegex },
+          { 'address.state': qRegex },
           { departments: qRegex }
         ];
       }
@@ -175,7 +190,6 @@ class SearchService {
       isVerified: 1,
       approvalStatus: 1,
       accountStatus: 1,
-      logoSvg: 1,
       departments: 1,
       facilities: 1,
       operatingHours: 1,
@@ -244,7 +258,13 @@ class SearchService {
         const regexFilter = { ...hospitalFilter };
         delete regexFilter.$text;
         const qRegex = new RegExp(escapeRegex(cleanQuery), 'i');
-        regexFilter.$or = [{ name: qRegex }, { 'address.city': qRegex }, { 'address.district': qRegex }];
+        regexFilter.$or = [
+          { name: qRegex },
+          { 'address.city': qRegex },
+          { 'address.district': qRegex },
+          { 'address.state': qRegex },
+          { departments: qRegex }
+        ];
         hospitals = await Hospital.find(regexFilter, listProjection)
           .sort({ name: 1 })
           .skip(skip)
@@ -393,7 +413,6 @@ class SearchService {
         emergencyAvailable: hospital.emergencyAvailable !== false,
         isVerified: !!hospital.isVerified,
         isDemo: !!hospital.isDemo,
-        logoSvg: hospital.logoSvg || null,
         operatingHours: hospital.operatingHours || '24/7 Emergency & OPD',
         specialties: specialities,
         facilities: (hospital.facilities || []).slice(0, 4),

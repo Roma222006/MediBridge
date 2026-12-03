@@ -29,20 +29,20 @@ function computeInitials(name, stripPrefix = false) {
 function generateHospitalLogoSvgDataUri(hospitalName, hospitalType = 'private') {
   const initials = escapeXml(computeInitials(hospitalName, false));
   const palette = {
-    tertiary: { bg: '#702B59', fg: '#FFFFFF', badge: '#B83D83', border: '#F2B9CA' },
-    district_hq: { bg: '#5A2147', fg: '#FFFFFF', badge: '#702B59', border: '#E8D5DE' },
-    private: { bg: '#FAF6F7', fg: '#702B59', badge: '#B83D83', border: '#F2B9CA' },
-    phc: { bg: '#FDF2F6', fg: '#8B2D63', badge: '#477B67', border: '#F2B9CA' }
+    tertiary: { bg: '#702B59', fg: '#FFFFFF', badge: '#B83D83', border: '#F2B9CA', tag: 'TERTIARY' },
+    district_hq: { bg: '#5A2147', fg: '#FFFFFF', badge: '#702B59', border: '#E8D5DE', tag: 'GOVT CARE' },
+    private: { bg: '#FAF6F7', fg: '#702B59', badge: '#B83D83', border: '#F2B9CA', tag: 'SPECIALTY' },
+    phc: { bg: '#FDF2F6', fg: '#8B2D63', badge: '#477B67', border: '#F2B9CA', tag: 'HEALTH CTR' }
   };
   const colors = palette[hospitalType] || palette.private;
 
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="84" viewBox="0 0 96 84" role="img" aria-label="${escapeXml(hospitalName)} synthetic monogram">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="84" viewBox="0 0 96 84" role="img" aria-label="${escapeXml(hospitalName)} monogram">` +
     `<rect x="1" y="1" width="94" height="82" rx="14" fill="${colors.bg}" stroke="${colors.border}" stroke-width="2"/>` +
     `<path d="M48 16v14M41 23h14" stroke="${colors.badge}" stroke-width="3" stroke-linecap="round"/>` +
     `<text x="48" y="54" text-anchor="middle" font-family="Manrope,Inter,sans-serif" font-size="22" font-weight="800" fill="${colors.fg}">${initials}</text>` +
-    `<rect x="18" y="63" width="60" height="14" rx="7" fill="${colors.badge}"/>` +
-    `<text x="48" y="73" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#FFFFFF">SYNTHETIC</text>` +
+    `<rect x="16" y="63" width="64" height="14" rx="7" fill="${colors.badge}"/>` +
+    `<text x="48" y="73" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" font-weight="700" fill="#FFFFFF">${colors.tag}</text>` +
     `</svg>`;
 
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;

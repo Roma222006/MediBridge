@@ -19,16 +19,24 @@ import {
 import { localizeDisplayName, translateTerm } from '../i18n/terms';
 import { formatRelativeTime } from '../utils/formatters';
 
-function buildFallbackLogoSvg(name) {
+function buildFallbackLogoSvg(name, type = 'private') {
   const clean = String(name || 'MB').replace(/[^A-Za-z0-9\s]/g, ' ').trim();
   const parts = clean.split(/\s+/).filter(Boolean);
   const initials = parts.length >= 2 ? `${parts[0][0]}${parts[1][0]}`.toUpperCase() : (parts[0] || 'MB').slice(0, 2).toUpperCase();
+  const badge =
+    type === 'tertiary'
+      ? 'TERTIARY'
+      : type === 'district_hq'
+        ? 'GOVT CARE'
+        : type === 'phc'
+          ? 'HEALTH CTR'
+          : 'SPECIALTY';
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="84" viewBox="0 0 96 84">` +
     `<rect x="1" y="1" width="94" height="82" rx="14" fill="#FAF6F7" stroke="#F2B9CA" stroke-width="2"/>` +
     `<text x="48" y="47" text-anchor="middle" font-family="Manrope,Inter,sans-serif" font-size="22" font-weight="800" fill="#702B59">${initials}</text>` +
     `<rect x="18" y="63" width="60" height="14" rx="7" fill="#B83D83"/>` +
-    `<text x="48" y="73" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#FFFFFF">SYNTHETIC</text>` +
+    `<text x="48" y="73" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" font-weight="700" fill="#FFFFFF">${badge}</text>` +
     `</svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -66,7 +74,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '18px', flex: '1 1 320px', minWidth: 0 }}>
         {/* Code-generated lightweight SVG Monogram */}
         <img
-          src={h.logoSvg || buildFallbackLogoSvg(h.name)}
+          src={h.logoSvg || buildFallbackLogoSvg(h.name, h.type)}
           alt={h.name}
           width={96}
           height={84}
@@ -115,23 +123,10 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                 <span>{t('patient.search.verifiedBadge')}</span>
               </span>
             )}
-            <span
-              style={{
-                fontSize: '0.6875rem',
-                fontWeight: '600',
-                padding: '2px 8px',
-                borderRadius: '9999px',
-                backgroundColor: '#FAF6F7',
-                color: 'var(--text-muted)',
-                border: '1px solid var(--border)'
-              }}
-            >
-              {t('patient.search.syntheticLabel')}
-            </span>
           </div>
 
           <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
-            {typeLabel} {'•'} {translateTerm(h.address?.city || '')}, {translateTerm(h.address?.district || '')}
+            {typeLabel} {'•'} {translateTerm(h.address?.city || '')}, {translateTerm(h.address?.district || '')}{h.address?.state ? ` • ${translateTerm(h.address.state)}` : ''}
           </div>
 
           {/* Location Distance, Doctors Count, Consultation Fee */}
@@ -289,6 +284,7 @@ export default function SearchPage() {
 
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [selectedState, setSelectedState] = useState('all');
   const [selectedDistrict, setSelectedDistrict] = useState('all');
   const [selectedSpecialty, setSelectedSpecialty] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
@@ -321,13 +317,16 @@ export default function SearchPage() {
     setErrorMsg(null);
     try {
       const params = {
-        lat: userLocation.lat,
-        lng: userLocation.lng,
-        radiusKm: selectedDistrict === 'all' ? 500 : 120,
         sortBy,
         page,
-        limit: 12
+        limit: 20
       };
+      if (selectedState === 'all' && selectedDistrict === 'all' && !debouncedQuery) {
+        params.lat = userLocation.lat;
+        params.lng = userLocation.lng;
+        params.radiusKm = 1500;
+      }
+      if (selectedState !== 'all') params.state = selectedState;
       if (selectedDistrict !== 'all') params.district = selectedDistrict;
       if (selectedSpecialty !== 'all') params.specialty = selectedSpecialty;
       if (selectedType !== 'all') params.type = selectedType;
@@ -349,7 +348,7 @@ export default function SearchPage() {
         setLoading(false);
       }
     }
-  }, [userLocation.lat, userLocation.lng, selectedDistrict, selectedSpecialty, selectedType, availabilityFilter, sortBy, page, debouncedQuery]);
+  }, [userLocation.lat, userLocation.lng, selectedState, selectedDistrict, selectedSpecialty, selectedType, availabilityFilter, sortBy, page, debouncedQuery]);
 
   useEffect(() => {
     fetchHospitals();
@@ -461,7 +460,25 @@ export default function SearchPage() {
             />
           </div>
 
-          {/* District */}
+          {/* State */}
+          <select
+            value={selectedState}
+            onChange={(e) => {
+              setPage(1);
+              setSelectedState(e.target.value);
+              setSelectedDistrict('all');
+            }}
+            aria-label={t('patient.search.allStates')}
+            className="form-select"
+            style={{ width: 'auto', minWidth: '140px', height: '42px', borderRadius: '9999px', fontSize: '0.8125rem', fontWeight: '600' }}
+          >
+            <option value="all">{t('patient.search.allStates')}</option>
+            <option value="Tamil Nadu">{t('patient.search.states.Tamil Nadu')}</option>
+            <option value="Karnataka">{t('patient.search.states.Karnataka')}</option>
+            <option value="Kerala">{t('patient.search.states.Kerala')}</option>
+          </select>
+
+          {/* District / City */}
           <select
             value={selectedDistrict}
             onChange={(e) => {
@@ -473,15 +490,33 @@ export default function SearchPage() {
             style={{ width: 'auto', minWidth: '150px', height: '42px', borderRadius: '9999px', fontSize: '0.8125rem', fontWeight: '600' }}
           >
             <option value="all">{t('patient.search.allDistricts')}</option>
-            <option value="Coimbatore">{t('patient.search.districts.Coimbatore')}</option>
-            <option value="Pollachi">{t('patient.search.districts.Pollachi')}</option>
-            <option value="Tiruppur">{t('patient.search.districts.Tiruppur')}</option>
-            <option value="Erode">{t('patient.search.districts.Erode')}</option>
-            <option value="Salem">{t('patient.search.districts.Salem')}</option>
-            <option value="Madurai">{t('patient.search.districts.Madurai')}</option>
-            <option value="Chennai">{t('patient.search.districts.Chennai')}</option>
-            <option value="Nilgiris">{t('patient.search.districts.Nilgiris')}</option>
-            <option value="Thanjavur">{t('patient.search.districts.Thanjavur')}</option>
+            {(selectedState === 'all' || selectedState === 'Karnataka') && (
+              <>
+                <option value="Bengaluru">{t('patient.search.districts.Bengaluru')}</option>
+                <option value="Mysuru">{t('patient.search.districts.Mysuru')}</option>
+                <option value="Mangaluru">{t('patient.search.districts.Mangaluru')}</option>
+              </>
+            )}
+            {(selectedState === 'all' || selectedState === 'Kerala') && (
+              <>
+                <option value="Kochi">{t('patient.search.districts.Kochi')}</option>
+                <option value="Thiruvananthapuram">{t('patient.search.districts.Thiruvananthapuram')}</option>
+                <option value="Kozhikode">{t('patient.search.districts.Kozhikode')}</option>
+              </>
+            )}
+            {(selectedState === 'all' || selectedState === 'Tamil Nadu') && (
+              <>
+                <option value="Coimbatore">{t('patient.search.districts.Coimbatore')}</option>
+                <option value="Chennai">{t('patient.search.districts.Chennai')}</option>
+                <option value="Madurai">{t('patient.search.districts.Madurai')}</option>
+                <option value="Tiruppur">{t('patient.search.districts.Tiruppur')}</option>
+                <option value="Erode">{t('patient.search.districts.Erode')}</option>
+                <option value="Salem">{t('patient.search.districts.Salem')}</option>
+                <option value="Pollachi">{t('patient.search.districts.Pollachi')}</option>
+                <option value="Nilgiris">{t('patient.search.districts.Nilgiris')}</option>
+                <option value="Thanjavur">{t('patient.search.districts.Thanjavur')}</option>
+              </>
+            )}
           </select>
 
           {/* Search Submit Button */}

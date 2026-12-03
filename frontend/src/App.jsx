@@ -226,6 +226,9 @@ function DocumentTitleSync() {
 
   useEffect(() => {
     preloadNamespacesForRoute(pathname, user, i18n.resolvedLanguage || i18n.language);
+    if (pathname === '/discover' || pathname === '/search' || pathname === '/patient-dashboard') {
+      import('./pages/SearchPage').catch(() => {});
+    }
   }, [pathname, user, i18n.resolvedLanguage, i18n.language]);
 
   useEffect(() => {

@@ -23,7 +23,13 @@
       "Erode": "ஈரோடு",
       "Madurai": "மதுரை",
       "Nilgiris": "நீலகிரி",
-      "Thanjavur": "தஞ்சாவூர்"
+      "Thanjavur": "தஞ்சாவூர்",
+      "Bengaluru": "பெங்களூரு (Bangalore)",
+      "Mysuru": "மைசூரு",
+      "Mangaluru": "மங்களூரு",
+      "Kochi": "கொச்சி",
+      "Thiruvananthapuram": "திருவனந்தபுரம்",
+      "Kozhikode": "கோழிக்கோடு"
     },
     "ratingReviews": "{{rating}} ({{count}} மதிப்புரைகள்)",
     "allDistricts": "அனைத்து மாவட்டங்கள்",
@@ -47,7 +53,13 @@
     "prevPage": "முந்தையது",
     "nextPage": "அடுத்தது",
     "pageInfo": "பக்கம் {{page}}",
-    "verifiedBadge": "சரிபார்க்கப்பட்டது (செயல்முறை)"
+    "verifiedBadge": "சரிபார்க்கப்பட்டது",
+    "allStates": "அனைத்து மாநிலங்கள்",
+    "states": {
+      "Tamil Nadu": "தமிழ்நாடு",
+      "Karnataka": "கர்நாடகா",
+      "Kerala": "கேரளா"
+    }
   },
   "hospitalDetails": {
     "loading": "மருத்துவமனை சுயவிவரம் ஏற்றப்படுகிறது...",

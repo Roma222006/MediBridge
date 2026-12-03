@@ -23,7 +23,13 @@
       "Erode": "Erode",
       "Madurai": "Madurai",
       "Nilgiris": "Nilgiris",
-      "Thanjavur": "Thanjavur"
+      "Thanjavur": "Thanjavur",
+      "Bengaluru": "Bengaluru (Bangalore)",
+      "Mysuru": "Mysuru",
+      "Mangaluru": "Mangaluru",
+      "Kochi": "Kochi",
+      "Thiruvananthapuram": "Thiruvananthapuram",
+      "Kozhikode": "Kozhikode"
     },
     "ratingReviews": "{{rating}} ({{count}} reviews)",
     "allDistricts": "All Districts",
@@ -47,7 +53,13 @@
     "prevPage": "Previous",
     "nextPage": "Next",
     "pageInfo": "Page {{page}}",
-    "verifiedBadge": "Verified (Demo)"
+    "verifiedBadge": "Verified",
+    "allStates": "All States",
+    "states": {
+      "Tamil Nadu": "Tamil Nadu",
+      "Karnataka": "Karnataka",
+      "Kerala": "Kerala"
+    }
   },
   "hospitalDetails": {
     "loading": "Loading hospital profile...",

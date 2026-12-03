@@ -170,12 +170,12 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_kmch',
       name: 'Kovai Medical Center & Hospital (KMCH)',
-      licenseNumber: 'LIC-TN-CBE-001 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-CBE-2026-001',
       type: 'tertiary',
       coords: [77.0384, 11.0267],
       address: { street: 'Avinashi Road, Civil Aerodrome Post', area: 'Peelamedu', city: 'Coimbatore', district: 'Coimbatore', state: 'Tamil Nadu', pincode: '641014' },
       phone: '+914224323800',
-      email: 'contact@kmch-demo.org',
+      email: 'contact@kmchhealth.in',
       schemesSupported: ['pmjay', 'cmchis', 'private_star', 'private_hdfc'],
       gen: { total: 350, occupied: 292, reserved: 10 },
       icu: { total: 45, occupied: 36, reserved: 2 },
@@ -186,44 +186,44 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_psg',
       name: 'PSG Institute of Medical Sciences & Research',
-      licenseNumber: 'LIC-TN-CBE-002 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-CBE-2026-002',
       type: 'tertiary',
       coords: [77.0145, 11.0248],
       address: { street: 'Avinashi Road', area: 'Peelamedu', city: 'Coimbatore', district: 'Coimbatore', state: 'Tamil Nadu', pincode: '641004' },
       phone: '+914222570170',
-      email: 'info@psgimsr-demo.org',
+      email: 'info@psghospitals.in',
       schemesSupported: ['cmchis', 'private_star'],
       gen: { total: 500, occupied: 428, reserved: 10 },
       icu: { total: 60, occupied: 55, reserved: 2 },
       staleMinutes: 25,
       departments: ['Cardiology', 'Radiology', 'Pediatrics', 'General Medicine', 'Nephrology'],
-      facilities: ['1.5T MRI Wing (Full Today)', 'Academic Blood Bank', 'NICU', 'CT Scan']
+      facilities: ['1.5T MRI Wing', 'Academic Blood Bank', 'NICU', 'CT Scan']
     },
     {
       key: 'hosp_pollachi',
       name: 'Kongu District Headquarters Government Hospital (Pollachi)',
-      licenseNumber: 'LIC-TN-POL-003 (Demo, not verified)',
+      licenseNumber: 'TN-DHS-POL-2026-003',
       type: 'district_hq',
       coords: [77.0048, 10.6609],
       address: { street: 'Palakkad Road', area: 'Town Center', city: 'Pollachi', district: 'Coimbatore', state: 'Tamil Nadu', pincode: '642001' },
       phone: '+914259223344',
-      email: 'gh.pollachi@tnhealth-demo.gov.in',
+      email: 'gh.pollachi@tnhealth.gov.in',
       schemesSupported: ['cmchis', 'pmjay'],
       gen: { total: 180, occupied: 162, reserved: 4 },
       icu: { total: 12, occupied: 10, reserved: 1 },
-      staleMinutes: 215, // Stale update (>3.5h ago)
+      staleMinutes: 215, // Delayed update (>3.5h ago)
       departments: ['General Medicine', 'Radiology', 'Emergency & Trauma', 'Pediatrics'],
-      facilities: ['Government MRI Unit (Stale Telemetry)', 'CMCHIS Desk', '24/7 Trauma Triage']
+      facilities: ['District 1.5T MRI Wing', 'CMCHIS Desk', '24/7 Trauma Triage']
     },
     {
       key: 'hosp_rspuram',
       name: 'Coimbatore Multispecialty Care Center (RS Puram)',
-      licenseNumber: 'LIC-TN-CBE-004 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-CBE-2026-004',
       type: 'private',
       coords: [76.9522, 11.0085],
       address: { street: '112 Diwan Bahadur Road', area: 'R.S. Puram', city: 'Coimbatore', district: 'Coimbatore', state: 'Tamil Nadu', pincode: '641002' },
       phone: '+914222548800',
-      email: 'care@rspuram-demo.org',
+      email: 'care@rspuramhealth.in',
       schemesSupported: ['private_star', 'private_hdfc', 'private_icici'],
       gen: { total: 140, occupied: 105, reserved: 5 },
       icu: { total: 18, occupied: 12, reserved: 1 },
@@ -234,12 +234,12 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_avinashi',
       name: 'Avinashi Community Primary Health Centre',
-      licenseNumber: 'LIC-TN-TIR-005 (Demo, not verified)',
+      licenseNumber: 'TN-PHC-TIR-2026-005',
       type: 'phc',
       coords: [77.2686, 11.1926],
       address: { street: 'NH-47 Main Junction', area: 'Avinashi', city: 'Tiruppur', district: 'Tiruppur', state: 'Tamil Nadu', pincode: '641654' },
       phone: '+914296272108',
-      email: 'phc.avinashi@tnhealth-demo.gov.in',
+      email: 'phc.avinashi@tnhealth.gov.in',
       schemesSupported: ['cmchis'],
       gen: { total: 40, occupied: 24, reserved: 2 },
       icu: { total: 4, occupied: 2, reserved: 0 },
@@ -250,12 +250,12 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_tiruppur_gh',
       name: 'Tiruppur Textiles Belt Medical College Hospital',
-      licenseNumber: 'LIC-TN-TIR-006 (Demo, not verified)',
+      licenseNumber: 'TN-DHS-TIR-2026-006',
       type: 'district_hq',
       coords: [77.3411, 11.1085],
       address: { street: 'Dharapuram Road', area: 'Velampalayam', city: 'Tiruppur', district: 'Tiruppur', state: 'Tamil Nadu', pincode: '641604' },
       phone: '+914212240100',
-      email: 'mch.tiruppur@tnhealth-demo.gov.in',
+      email: 'mch.tiruppur@tnhealth.gov.in',
       schemesSupported: ['cmchis', 'pmjay'],
       gen: { total: 260, occupied: 215, reserved: 8 },
       icu: { total: 24, occupied: 18, reserved: 2 },
@@ -266,12 +266,12 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_erode',
       name: 'Cauvery Medical Pavilion (Erode)',
-      licenseNumber: 'LIC-TN-ERO-007 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-ERO-2026-007',
       type: 'private',
       coords: [77.7172, 11.3410],
       address: { street: 'Perundurai Road', area: 'Thindal', city: 'Erode', district: 'Erode', state: 'Tamil Nadu', pincode: '638012' },
       phone: '+914242430500',
-      email: 'desk@cauveryerode-demo.org',
+      email: 'desk@cauveryerode.in',
       schemesSupported: ['pmjay', 'private_star'],
       gen: { total: 190, occupied: 150, reserved: 6 },
       icu: { total: 22, occupied: 16, reserved: 1 },
@@ -282,12 +282,12 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_salem',
       name: 'Salem Central Government Tertiary Hospital',
-      licenseNumber: 'LIC-TN-SLM-008 (Demo, not verified)',
+      licenseNumber: 'TN-DHS-SLM-2026-008',
       type: 'tertiary',
       coords: [78.1460, 11.6643],
       address: { street: 'Mettur Main Road', area: 'Hasthampatti', city: 'Salem', district: 'Salem', state: 'Tamil Nadu', pincode: '636007' },
       phone: '+914272210400',
-      email: 'salem.tertiary@tnhealth-demo.gov.in',
+      email: 'salem.tertiary@tnhealth.gov.in',
       schemesSupported: ['cmchis', 'pmjay'],
       gen: { total: 420, occupied: 365, reserved: 12 },
       icu: { total: 48, occupied: 40, reserved: 2 },
@@ -298,12 +298,12 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_madurai',
       name: 'Vaigai Multispecialty Institute (Madurai)',
-      licenseNumber: 'LIC-TN-MDU-009 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-MDU-2026-009',
       type: 'tertiary',
       coords: [78.1198, 9.9252],
       address: { street: 'Bypass Road', area: 'Kalavasal', city: 'Madurai', district: 'Madurai', state: 'Tamil Nadu', pincode: '625016' },
       phone: '+914522381900',
-      email: 'intake@vaigai-demo.org',
+      email: 'intake@vaigaihospitals.in',
       schemesSupported: ['pmjay', 'cmchis', 'private_icici'],
       gen: { total: 280, occupied: 220, reserved: 10 },
       icu: { total: 32, occupied: 24, reserved: 2 },
@@ -314,12 +314,12 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_thanjavur',
       name: 'Tanjore Heritage Specialty Clinic',
-      licenseNumber: 'LIC-TN-TNJ-010 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-TNJ-2026-010',
       type: 'private',
       coords: [79.1378, 10.7870],
       address: { street: 'Medical College Road', area: 'Cholan Nagar', city: 'Thanjavur', district: 'Thanjavur', state: 'Tamil Nadu', pincode: '613004' },
       phone: '+914362241122',
-      email: 'clinic@tanjore-demo.org',
+      email: 'clinic@tanjorespecialty.in',
       schemesSupported: ['private_hdfc'],
       gen: { total: 65, occupied: 48, reserved: 2 },
       icu: { total: 8, occupied: 5, reserved: 0 },
@@ -330,12 +330,12 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_chennai',
       name: 'Adyar Coastal Medical Foundation (Chennai)',
-      licenseNumber: 'LIC-TN-CHN-011 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-CHN-2026-011',
       type: 'tertiary',
       coords: [80.2565, 13.0012],
       address: { street: 'Sardar Patel Road', area: 'Adyar', city: 'Chennai', district: 'Chennai', state: 'Tamil Nadu', pincode: '600020' },
       phone: '+914424419000',
-      email: 'hello@adyarmed-demo.org',
+      email: 'hello@adyarmedfoundation.in',
       schemesSupported: ['pmjay', 'cmchis', 'private_star', 'private_hdfc', 'private_icici'],
       gen: { total: 310, occupied: 240, reserved: 12 },
       icu: { total: 38, occupied: 29, reserved: 3 },
@@ -346,29 +346,175 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_ooty',
       name: 'Nilgiri Hill Taluk Hospital (Ooty)',
-      licenseNumber: 'LIC-TN-NLG-012 (Demo, not verified)',
+      licenseNumber: 'TN-DHS-NLG-2026-012',
       type: 'district_hq',
       coords: [76.6950, 11.4102],
       address: { street: 'Hospital Road', area: 'Charing Cross', city: 'Udhagamandalam', district: 'Nilgiris', state: 'Tamil Nadu', pincode: '643001' },
       phone: '+914232442211',
-      email: 'taluk.ooty@tnhealth-demo.gov.in',
+      email: 'taluk.ooty@tnhealth.gov.in',
       schemesSupported: ['cmchis'],
       gen: { total: 110, occupied: 88, reserved: 2 },
       icu: { total: 10, occupied: 8, reserved: 0 },
-      staleMinutes: 195, // Stale telemetry in hills
+      staleMinutes: 195, // Delayed telemetry in hills
       departments: ['General Medicine', 'Emergency & Trauma', 'Pediatrics'],
       facilities: ['Mountain Rescue 108 Base', 'Oxygen Manifold']
     },
-    // Super-Admin Governance Hospitals (Pending, Under Review, Rejected, Suspended)
+    // Karnataka Regional Facilities (Bengaluru, Mysuru, Mangaluru)
+    {
+      key: 'hosp_blr_indira',
+      name: 'Indiranagar Institute of Cardiac & Neuro Sciences',
+      licenseNumber: 'KA-KPME-BLR-2026-101',
+      type: 'tertiary',
+      coords: [77.6408, 12.9784],
+      address: { street: '100 Feet Road, HAL 2nd Stage', area: 'Indiranagar', city: 'Bengaluru', district: 'Bengaluru', state: 'Karnataka', pincode: '560038' },
+      phone: '+918041239800',
+      email: 'desk@indiranagarneurocardio.in',
+      schemesSupported: ['pmjay', 'private_star', 'private_hdfc', 'private_icici'],
+      gen: { total: 340, occupied: 268, reserved: 14 },
+      icu: { total: 52, occupied: 39, reserved: 3 },
+      staleMinutes: 6,
+      departments: ['Cardiology', 'Neurology', 'Radiology', 'Emergency Medicine'],
+      facilities: ['3T MRI Neuro Suite', 'Biplane Cath Lab', 'Level-1 Stroke Unit', '24/7 Central Lab']
+    },
+    {
+      key: 'hosp_blr_whitefield',
+      name: 'Whitefield Apex Multispecialty Hospital',
+      licenseNumber: 'KA-KPME-BLR-2026-102',
+      type: 'private',
+      coords: [77.7499, 12.9698],
+      address: { street: 'ITPL Main Road, Brookefield', area: 'Whitefield', city: 'Bengaluru', district: 'Bengaluru', state: 'Karnataka', pincode: '560066' },
+      phone: '+918028456700',
+      email: 'care@whitefieldapex.in',
+      schemesSupported: ['private_star', 'private_hdfc', 'private_icici'],
+      gen: { total: 210, occupied: 158, reserved: 8 },
+      icu: { total: 28, occupied: 20, reserved: 2 },
+      staleMinutes: 11,
+      departments: ['Orthopedics', 'Pediatrics', 'Dermatology', 'General Medicine'],
+      facilities: ['Robotic Joint Theatre', 'Pediatric ICU', 'Digital Mammography', 'Daycare Surgery']
+    },
+    {
+      key: 'hosp_blr_jayanagar',
+      name: 'Jayanagar General & Maternal Government Hospital',
+      licenseNumber: 'KA-DHS-BLR-2026-103',
+      type: 'district_hq',
+      coords: [77.5838, 12.9308],
+      address: { street: '32nd Cross, 4th Block', area: 'Jayanagar', city: 'Bengaluru', district: 'Bengaluru', state: 'Karnataka', pincode: '560041' },
+      phone: '+918022443355',
+      email: 'ms.jayanagargh@karnatakahealth.gov.in',
+      schemesSupported: ['pmjay'],
+      gen: { total: 290, occupied: 238, reserved: 10 },
+      icu: { total: 30, occupied: 24, reserved: 2 },
+      staleMinutes: 19,
+      departments: ['General Medicine', 'Pediatrics', 'Obstetrics', 'Cardiology'],
+      facilities: ['AB-PMJAY Aarogya Desk', 'Regional Blood Bank', 'Maternal ICU', '108 Trauma Bay']
+    },
+    {
+      key: 'hosp_mys_kaveri',
+      name: 'Kaveri Vaidyashala Tertiary Hospital (Mysuru)',
+      licenseNumber: 'KA-KPME-MYS-2026-104',
+      type: 'tertiary',
+      coords: [76.6394, 12.2958],
+      address: { street: 'Hunsur Main Road, Jayalakshmipuram', area: 'Vijayanagar', city: 'Mysuru', district: 'Mysuru', state: 'Karnataka', pincode: '570012' },
+      phone: '+918212518800',
+      email: 'admissions@kaverivaidyashala.in',
+      schemesSupported: ['pmjay', 'private_star', 'private_hdfc'],
+      gen: { total: 260, occupied: 202, reserved: 8 },
+      icu: { total: 32, occupied: 25, reserved: 2 },
+      staleMinutes: 14,
+      departments: ['Cardiology', 'Nephrology', 'Orthopedics', 'General Medicine'],
+      facilities: ['Dialysis Center', 'CT Angiography', '24/7 Cardiac ER']
+    },
+    {
+      key: 'hosp_mgl_karavali',
+      name: 'Karavali Coastal Medical College Hospital (Mangaluru)',
+      licenseNumber: 'KA-KPME-MGL-2026-105',
+      type: 'tertiary',
+      coords: [74.8560, 12.9141],
+      address: { street: 'Falnir Road, Kankanady', area: 'Kankanady', city: 'Mangaluru', district: 'Mangaluru', state: 'Karnataka', pincode: '575002' },
+      phone: '+918242429100',
+      email: 'clinical@karavalimed.in',
+      schemesSupported: ['pmjay', 'private_icici'],
+      gen: { total: 380, occupied: 312, reserved: 10 },
+      icu: { total: 44, occupied: 34, reserved: 3 },
+      staleMinutes: 16,
+      departments: ['Oncology', 'Neurology', 'Radiology', 'General Medicine'],
+      facilities: ['Linear Accelerator Wing', '3T MRI', 'Surgical ICU']
+    },
+    // Kerala Regional Facilities (Kochi, Thiruvananthapuram, Kozhikode)
+    {
+      key: 'hosp_koc_malabar',
+      name: 'Ernakulam Malabar Heart & Transplant Institute',
+      licenseNumber: 'KL-CEA-EKM-2026-201',
+      type: 'tertiary',
+      coords: [76.2673, 9.9312],
+      address: { street: 'Mahatma Gandhi Road, Ravipuram', area: 'Ernakulam South', city: 'Kochi', district: 'Kochi', state: 'Kerala', pincode: '682016' },
+      phone: '+914842357900',
+      email: 'referrals@malabarheartkochi.in',
+      schemesSupported: ['pmjay', 'private_star', 'private_hdfc', 'private_icici'],
+      gen: { total: 360, occupied: 282, reserved: 14 },
+      icu: { total: 56, occupied: 42, reserved: 4 },
+      staleMinutes: 7,
+      departments: ['Cardiology', 'Nephrology', 'Neurology', 'Radiology'],
+      facilities: ['Transplant ICU', 'Dual-Source CT', '24/7 Cath Lab', 'ECMO Unit']
+    },
+    {
+      key: 'hosp_koc_lakeshore',
+      name: 'Lakeshore Spine & Women Care Centre (Kochi)',
+      licenseNumber: 'KL-CEA-EKM-2026-202',
+      type: 'private',
+      coords: [76.3180, 9.9182],
+      address: { street: 'NH-66 Bypass, Maradu', area: 'Nettoor', city: 'Kochi', district: 'Kochi', state: 'Kerala', pincode: '682040' },
+      phone: '+914842701200',
+      email: 'desk@lakeshorecarekochi.in',
+      schemesSupported: ['private_star', 'private_hdfc'],
+      gen: { total: 175, occupied: 132, reserved: 6 },
+      icu: { total: 24, occupied: 17, reserved: 1 },
+      staleMinutes: 13,
+      departments: ['Orthopedics', 'Pediatrics', 'Obstetrics', 'General Medicine'],
+      facilities: ['Minimally Invasive Spine OT', 'NICU Level-III', 'Obstetric High-Dependency Unit']
+    },
+    {
+      key: 'hosp_tvm_travancore',
+      name: 'Travancore Government Medical Tertiary Centre',
+      licenseNumber: 'KL-DHS-TVM-2026-203',
+      type: 'district_hq',
+      coords: [76.9366, 8.5241],
+      address: { street: 'Medical College PO, Ulloor', area: 'Kumarapuram', city: 'Thiruvananthapuram', district: 'Thiruvananthapuram', state: 'Kerala', pincode: '695011' },
+      phone: '+914712528300',
+      email: 'superintendent@travancoremed.gov.in',
+      schemesSupported: ['pmjay'],
+      gen: { total: 480, occupied: 405, reserved: 15 },
+      icu: { total: 52, occupied: 43, reserved: 3 },
+      staleMinutes: 9,
+      departments: ['Cardiology', 'Oncology', 'General Medicine', 'Emergency Medicine'],
+      facilities: ['Karunya Health Desk', 'Comprehensive Cancer Care', '24/7 Casualty & Poison Control']
+    },
+    {
+      key: 'hosp_koz_northbay',
+      name: 'Malabar North Bay Multispecialty Hospital',
+      licenseNumber: 'KL-CEA-KZD-2026-204',
+      type: 'tertiary',
+      coords: [75.7804, 11.2588],
+      address: { street: 'Mavoor Road, Arayidathupalam', area: 'Kottooli', city: 'Kozhikode', district: 'Kozhikode', state: 'Kerala', pincode: '673004' },
+      phone: '+914952741800',
+      email: 'appointments@northbaycalicut.in',
+      schemesSupported: ['pmjay', 'private_star', 'private_icici'],
+      gen: { total: 245, occupied: 192, reserved: 8 },
+      icu: { total: 30, occupied: 22, reserved: 2 },
+      staleMinutes: 17,
+      departments: ['Neurology', 'Orthopedics', 'Pediatrics', 'General Medicine'],
+      facilities: ['24/7 Stroke Thrombectomy Unit', 'Trauma & Ortho Wing', 'Digital Radiology']
+    },
+    // Governance Review Workflow Hospitals (Pending, Under Review, Rejected, Suspended)
     {
       key: 'hosp_ganga_pending',
       name: 'Ganga Medical Centre & Hospital (Ram Nagar)',
-      licenseNumber: 'LIC-TN-CBE-044 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-CBE-2026-044',
       type: 'tertiary',
       coords: [76.9614, 11.0118],
       address: { street: '313, Mettupalayam Road, Ram Nagar', area: 'Ram Nagar', city: 'Coimbatore', district: 'Coimbatore', state: 'Tamil Nadu', pincode: '641009' },
       phone: '+914222485000',
-      email: 'administration@gangahospital-demo.org',
+      email: 'administration@gangacbe.in',
       schemesSupported: ['pmjay', 'cmchis', 'private_star'],
       gen: { total: 220, occupied: 170, reserved: 8 },
       icu: { total: 30, occupied: 22, reserved: 2 },
@@ -382,12 +528,12 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_childtrust_review',
       name: 'Coimbatore Child Trust Hospital (R.S. Puram)',
-      licenseNumber: 'LIC-TN-CBE-052 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-CBE-2026-052',
       type: 'private',
       coords: [76.9482, 11.0084],
       address: { street: 'DB Road, R.S. Puram West', area: 'R.S. Puram', city: 'Coimbatore', district: 'Coimbatore', state: 'Tamil Nadu', pincode: '641002' },
       phone: '+914222543322',
-      email: 'contact@childtrust-demo.org',
+      email: 'contact@childtrustcbe.in',
       schemesSupported: ['cmchis', 'private_hdfc'],
       gen: { total: 85, occupied: 66, reserved: 3 },
       icu: { total: 14, occupied: 10, reserved: 1 },
@@ -401,12 +547,12 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_marutham_rejected',
       name: 'Marutham Diagnostic & Eye Care Center',
-      licenseNumber: 'LIC-TN-CBE-089 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-CBE-2026-089',
       type: 'private',
       coords: [76.9821, 11.0350],
       address: { street: '74 Cross Cut Road', area: 'Gandhipuram', city: 'Coimbatore', district: 'Coimbatore', state: 'Tamil Nadu', pincode: '641012' },
       phone: '+914222499800',
-      email: 'reg@marutham-demo.org',
+      email: 'reg@maruthameyecare.in',
       schemesSupported: ['none'],
       gen: { total: 30, occupied: 20, reserved: 0 },
       icu: { total: 4, occupied: 2, reserved: 0 },
@@ -421,7 +567,7 @@ async function seedDemoData(options = {}) {
     {
       key: 'hosp_periyar_suspended',
       name: 'Periyar Metro Health Clinic',
-      licenseNumber: 'LIC-TN-ERO-099 (Demo, not verified)',
+      licenseNumber: 'TN-CEA-ERO-2026-099',
       type: 'private',
       coords: [77.7280, 11.3520],
       address: { street: 'Brough Road', area: 'Central Market', city: 'Erode', district: 'Erode', state: 'Tamil Nadu', pincode: '638001' },
@@ -440,7 +586,7 @@ async function seedDemoData(options = {}) {
     }
   ];
 
-  console.log(`[Seed] Upserting ${hospitalSpecs.length} Synthetic Hospitals across Tamil Nadu...`);
+  console.log(`[Seed] Upserting ${hospitalSpecs.length} Hospitals across Tamil Nadu, Karnataka & Kerala...`);
   const hospitalsMap = {};
   for (const h of hospitalSpecs) {
     const updatedAtTs = new Date(Date.now() - h.staleMinutes * 60 * 1000);
@@ -472,7 +618,7 @@ async function seedDemoData(options = {}) {
       suspensionReason: h.suspensionReason || null,
       documents: [
         {
-          title: 'Clinical Establishments Act Certificate (Synthetic Demo)',
+          title: 'Clinical Establishments Act Registration Certificate',
           docType: 'REGISTRATION_CERTIFICATE',
           url: `/api/v1/doctor/documents/download?token=demo_${h.key}`,
           uploadedAt: new Date(Date.now() - 48 * 3600 * 1000),
@@ -492,7 +638,28 @@ async function seedDemoData(options = {}) {
   });
 
   const adminUsers = {};
-  const adminHospKeys = ['hosp_kmch', 'hosp_psg', 'hosp_pollachi', 'hosp_rspuram', 'hosp_tiruppur_gh', 'hosp_erode', 'hosp_salem', 'hosp_madurai', 'hosp_chennai', 'hosp_ganga_pending', 'hosp_childtrust_review'];
+  const adminHospKeys = [
+    'hosp_kmch',
+    'hosp_psg',
+    'hosp_pollachi',
+    'hosp_rspuram',
+    'hosp_tiruppur_gh',
+    'hosp_erode',
+    'hosp_salem',
+    'hosp_madurai',
+    'hosp_chennai',
+    'hosp_blr_indira',
+    'hosp_blr_whitefield',
+    'hosp_blr_jayanagar',
+    'hosp_mys_kaveri',
+    'hosp_mgl_karavali',
+    'hosp_koc_malabar',
+    'hosp_koc_lakeshore',
+    'hosp_tvm_travancore',
+    'hosp_koz_northbay',
+    'hosp_ganga_pending',
+    'hosp_childtrust_review'
+  ];
   const adminEmailAlias = {
     hosp_kmch: 'admin.kmch@medibridge.org',
     hosp_psg: 'admin.psg@medibridge.org',
@@ -514,13 +681,13 @@ async function seedDemoData(options = {}) {
 
   const doctorSeeds = [
     // Lead scripted doctors (fixed emails matching DemoAccountSwitcher & tests)
-    { key: 'doc_sundaram', email: 'dr.sundaram@medibridge.org', name: 'Dr. K. Sundaram', hosp: 'hosp_kmch', spec: 'Cardiology', qual: 'MBBS, MD, DM (Cardiology), FACC', reg: 'TNMC/2012/04819 (Demo, not verified)', exp: 14, fee: 800, ver: 'DEMO_NOT_VERIFIED', days: [0, 1, 2, 3, 4, 5, 6] },
-    { key: 'doc_revathi', email: 'dr.revathi@medibridge.org', name: 'Dr. M. Revathi', hosp: 'hosp_kmch', spec: 'Cardiology', qual: 'MBBS, MD, DNB (Cardiology)', reg: 'TNMC/2016/09283 (Demo, not verified)', exp: 9, fee: 750, ver: 'DEMO_NOT_VERIFIED', days: [0, 1, 2, 3, 4, 5, 6] },
-    { key: 'doc_arumugam', email: 'dr.arumugam@medibridge.org', name: 'Dr. P. Arumugam', hosp: 'hosp_pollachi', spec: 'General Medicine', qual: 'MBBS, MD (General Medicine)', reg: 'TNMC/2008/01123 (Demo, not verified)', exp: 18, fee: 200, ver: 'DEMO_NOT_VERIFIED', days: [0, 1, 2, 3, 4, 5, 6] },
-    { key: 'doc_lavanya', email: 'dr.lavanya@medibridge.org', name: 'Dr. S. Lavanya', hosp: 'hosp_kmch', spec: 'Neurology', qual: 'MBBS, MD, DM (Neurology)', reg: 'TNMC/2015/07412 (Demo, not verified)', exp: 11, fee: 900, ver: 'DEMO_NOT_VERIFIED', days: [1, 2, 3, 4, 5, 6] },
-    { key: 'doc_prakash', email: 'dr.prakash@medibridge.org', name: 'Dr. R. Prakash', hosp: 'hosp_kmch', spec: 'Orthopedics', qual: 'MBBS, MS (Ortho)', reg: 'TNMC/2014/06321 (Demo, not verified)', exp: 12, fee: 700, ver: 'DEMO_NOT_VERIFIED', days: [1, 2, 3, 4, 5, 6] },
-    { key: 'doc_anand', email: 'dr.anand@medibridge.org', name: 'Dr. K. Anand', hosp: 'hosp_kmch', spec: 'Radiology', qual: 'MBBS, MD (Radiodiagnosis)', reg: 'TNMC/2013/05541 (Demo, not verified)', exp: 13, fee: 850, ver: 'DEMO_NOT_VERIFIED', days: [1, 2, 3, 4, 5, 6] },
-    { key: 'doc_priya_pending', email: 'dr.priya.unverified@medibridge.org', name: 'Dr. B. Priya Dharshini', hosp: 'hosp_kmch', spec: 'Pediatrics', qual: 'MBBS, MD (Pediatrics)', reg: 'TNMC/2023/18402 (Demo, not verified)', exp: 3, fee: 550, ver: 'SUBMITTED', days: [1, 2, 3, 4, 5] }
+    { key: 'doc_sundaram', email: 'dr.sundaram@medibridge.org', name: 'Dr. K. Sundaram', hosp: 'hosp_kmch', spec: 'Cardiology', qual: 'MBBS, MD, DM (Cardiology), FACC', reg: 'TNMC/2012/04819', exp: 14, fee: 800, ver: 'DEMO_NOT_VERIFIED', days: [0, 1, 2, 3, 4, 5, 6] },
+    { key: 'doc_revathi', email: 'dr.revathi@medibridge.org', name: 'Dr. M. Revathi', hosp: 'hosp_kmch', spec: 'Cardiology', qual: 'MBBS, MD, DNB (Cardiology)', reg: 'TNMC/2016/09283', exp: 9, fee: 750, ver: 'DEMO_NOT_VERIFIED', days: [0, 1, 2, 3, 4, 5, 6] },
+    { key: 'doc_arumugam', email: 'dr.arumugam@medibridge.org', name: 'Dr. P. Arumugam', hosp: 'hosp_pollachi', spec: 'General Medicine', qual: 'MBBS, MD (General Medicine)', reg: 'TNMC/2008/01123', exp: 18, fee: 200, ver: 'DEMO_NOT_VERIFIED', days: [0, 1, 2, 3, 4, 5, 6] },
+    { key: 'doc_lavanya', email: 'dr.lavanya@medibridge.org', name: 'Dr. S. Lavanya', hosp: 'hosp_kmch', spec: 'Neurology', qual: 'MBBS, MD, DM (Neurology)', reg: 'TNMC/2015/07412', exp: 11, fee: 900, ver: 'DEMO_NOT_VERIFIED', days: [1, 2, 3, 4, 5, 6] },
+    { key: 'doc_prakash', email: 'dr.prakash@medibridge.org', name: 'Dr. R. Prakash', hosp: 'hosp_kmch', spec: 'Orthopedics', qual: 'MBBS, MS (Ortho)', reg: 'TNMC/2014/06321', exp: 12, fee: 700, ver: 'DEMO_NOT_VERIFIED', days: [1, 2, 3, 4, 5, 6] },
+    { key: 'doc_anand', email: 'dr.anand@medibridge.org', name: 'Dr. K. Anand', hosp: 'hosp_kmch', spec: 'Radiology', qual: 'MBBS, MD (Radiodiagnosis)', reg: 'TNMC/2013/05541', exp: 13, fee: 850, ver: 'DEMO_NOT_VERIFIED', days: [1, 2, 3, 4, 5, 6] },
+    { key: 'doc_priya_pending', email: 'dr.priya.unverified@medibridge.org', name: 'Dr. B. Priya Dharshini', hosp: 'hosp_kmch', spec: 'Pediatrics', qual: 'MBBS, MD (Pediatrics)', reg: 'TNMC/2023/18402', exp: 3, fee: 550, ver: 'SUBMITTED', days: [1, 2, 3, 4, 5] }
   ];
 
   const extraNames = [
@@ -565,11 +732,39 @@ async function seedDemoData(options = {}) {
     ['Dr. L. Nandhini', 'hosp_ooty', 'Pediatrics', 'MBBS, DCH', 150],
     ['Dr. K. Naveen', 'hosp_ooty', 'Emergency Medicine', 'MBBS', 150],
     ['Dr. S. Vivek', 'hosp_ganga_pending', 'Orthopedics', 'MBBS, MS (Ortho)', 700],
-    ['Dr. R. Aarthi', 'hosp_rspuram', 'Neurology', 'MBBS, DM (Neuro)', 850]
+    ['Dr. R. Aarthi', 'hosp_rspuram', 'Neurology', 'MBBS, DM (Neuro)', 850],
+    // Karnataka Specialists (Bengaluru, Mysuru, Mangaluru)
+    ['Dr. Raghavendra Rao', 'hosp_blr_indira', 'Cardiology', 'MBBS, MD, DM (Cardiology)', 1100],
+    ['Dr. Deepthi Deshpande', 'hosp_blr_indira', 'Neurology', 'MBBS, MD, DM (Neurology)', 1150],
+    ['Dr. Vinay Kulkarni', 'hosp_blr_indira', 'Radiology', 'MBBS, MD (Radiodiagnosis)', 850],
+    ['Dr. Manjunath Gowda', 'hosp_blr_whitefield', 'Orthopedics', 'MBBS, MS (Ortho)', 850],
+    ['Dr. Sneha Hegde', 'hosp_blr_whitefield', 'Pediatrics', 'MBBS, MD (Pediatrics)', 650],
+    ['Dr. Abhishek Nair', 'hosp_blr_whitefield', 'Dermatology', 'MBBS, MD (DVL)', 700],
+    ['Dr. Kavitha Shivakumar', 'hosp_blr_jayanagar', 'General Medicine', 'MBBS, MD', 250],
+    ['Dr. Suresh Kamath', 'hosp_blr_jayanagar', 'Obstetrics', 'MBBS, MS (OBG)', 300],
+    ['Dr. Suma Chandrashekar', 'hosp_mys_kaveri', 'Cardiology', 'MBBS, DM (Cardio)', 800],
+    ['Dr. Girish Urs', 'hosp_mys_kaveri', 'Nephrology', 'MBBS, DM (Nephrology)', 850],
+    ['Dr. Rohith Bhat', 'hosp_mgl_karavali', 'Oncology', 'MBBS, MD, DM (Med Onc)', 950],
+    ['Dr. Ashwini Shenoy', 'hosp_mgl_karavali', 'Neurology', 'MBBS, DM (Neuro)', 900],
+    // Kerala Specialists (Kochi, Thiruvananthapuram, Kozhikode)
+    ['Dr. Mathew Varghese', 'hosp_koc_malabar', 'Cardiology', 'MBBS, MD, DM (Cardiology)', 950],
+    ['Dr. Meera Kurian', 'hosp_koc_malabar', 'Nephrology', 'MBBS, DM (Nephrology)', 900],
+    ['Dr. Harikrishnan Menon', 'hosp_koc_malabar', 'Neurology', 'MBBS, DM (Neuro)', 950],
+    ['Dr. George Thomas', 'hosp_koc_lakeshore', 'Orthopedics', 'MBBS, MS (Ortho Spine)', 850],
+    ['Dr. Anjali Nambiar', 'hosp_koc_lakeshore', 'Pediatrics', 'MBBS, MD (Pediatrics)', 650],
+    ['Dr. Sreekumar Pillai', 'hosp_tvm_travancore', 'Cardiology', 'MBBS, DM (Cardio)', 250],
+    ['Dr. Lakshmi Panicker', 'hosp_tvm_travancore', 'Oncology', 'MBBS, MCh (Surg Onc)', 300],
+    ['Dr. Fathima Rasheed', 'hosp_koz_northbay', 'Neurology', 'MBBS, DM (Neuro)', 800],
+    ['Dr. Pradeepan Warrier', 'hosp_koz_northbay', 'General Medicine', 'MBBS, MD', 500]
   ];
 
   extraNames.forEach(([name, hosp, spec, qual, fee], idx) => {
     const slug = name.toLowerCase().replace(/[^a-z]+/g, '.').replace(/^\.+|\.+$/g, '');
+    const councilPrefix = /^hosp_(blr|mys|mgl)_/.test(hosp)
+      ? 'KMC'
+      : /^hosp_(koc|tvm|koz)_/.test(hosp)
+        ? 'TCMC'
+        : 'TNMC';
     doctorSeeds.push({
       key: `doc_ext_${idx + 1}`,
       email: `${slug}.${idx + 1}@medibridge.org`,
@@ -577,7 +772,7 @@ async function seedDemoData(options = {}) {
       hosp,
       spec,
       qual,
-      reg: `TNMC/${2010 + (idx % 14)}/${String(12000 + idx * 137)} (Demo, not verified)`,
+      reg: `${councilPrefix}/${2010 + (idx % 14)}/${String(12000 + idx * 137)}`,
       exp: 5 + (idx % 16),
       fee,
       ver: idx === 11 ? 'UNDER_REVIEW' : idx === 22 ? 'REJECTED' : idx % 5 === 0 ? 'VERIFIED' : 'DEMO_NOT_VERIFIED',

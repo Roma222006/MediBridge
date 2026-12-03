@@ -1137,7 +1137,7 @@ export default function PatientDashboardPage() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <Link
-                  to="/"
+                  to="/discover"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -1160,7 +1160,7 @@ export default function PatientDashboardPage() {
                 </Link>
 
                 <Link
-                  to="/"
+                  to="/discover"
                   style={{
                     display: 'flex',
                     alignItems: 'center',

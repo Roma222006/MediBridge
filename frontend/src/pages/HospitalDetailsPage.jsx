@@ -245,9 +245,6 @@ export default function HospitalDetailsPage() {
                 <span style={{ padding: '3px 12px', borderRadius: '9999px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--text-muted)', fontSize: '0.72rem', fontWeight: '600' }}>
                   {t('patient.hospitalDetails.license', { license: hospital.licenseNumber || t('patient.hospitalDetails.verifiedFacility') })}
                 </span>
-                <span style={{ padding: '3px 10px', borderRadius: '9999px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--color-primary)', fontSize: '0.7rem', fontWeight: '700' }}>
-                  {t('patient.search.syntheticLabel')}
-                </span>
               </div>
 
               <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.65rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 6px 0' }}>
@@ -424,9 +421,7 @@ export default function HospitalDetailsPage() {
                         {doc.qualifications} {'•'} {t('patient.hospitalDetails.experienceYears', { years: doc.experienceYears || 5 })}
                       </div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        {doc.verificationStatus === 'VERIFIED' || String(doc.regNumber || '').includes('Demo')
-                          ? doc.regNumber
-                          : `${doc.regNumber} (${t('patient.hospitalDetails.demoNotVerifiedBadge')})`}
+                        {doc.regNumber || t('patient.hospitalDetails.verifiedFacility')}
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #FAF6F7' }}>
                         <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>

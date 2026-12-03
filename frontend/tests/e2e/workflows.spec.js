@@ -379,4 +379,51 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await ctxA.close();
     await ctxB.close();
   });
+
+  test('6. Patient Quick Actions navigate to /discover and multi-state Discovery works for Karnataka & Kerala', async ({ page }) => {
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await expect(page).toHaveURL(/\/patient-dashboard$/);
+
+    // Quick Action 1: Book Appointment -> /discover
+    const bookQuickAction = page.locator('a[href="/discover"]', { hasText: /Book Appointment/i }).first();
+    await expect(bookQuickAction).toBeVisible();
+    await bookQuickAction.click();
+    await expect(page).toHaveURL(/\/discover$/);
+    await expect(page.locator('[data-testid^="hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
+
+    // Confirm realistic card presentation without synthetic clutter pill
+    const firstCardText = await page.locator('[data-testid^="hospital-card-"]').first().innerText();
+    expect(firstCardText).not.toMatch(/Synthetic Data/i);
+
+    // Quick Action 2: Find a Hospital -> /discover
+    await page.goto('/patient-dashboard');
+    const findQuickAction = page.locator('a[href="/discover"]', { hasText: /Find a Hospital/i }).first();
+    await expect(findQuickAction).toBeVisible();
+    await findQuickAction.click();
+    await expect(page).toHaveURL(/\/discover$/);
+    await expect(page.locator('[data-testid^="hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
+
+    // Filter by State: Karnataka & City/District: Bengaluru
+    const stateSelect = page.locator('form select').first();
+    const districtSelect = page.locator('form select').nth(1);
+    await stateSelect.selectOption('Karnataka');
+    await expect(page.locator('text=Indiranagar Institute of Cardiac & Neuro Sciences')).toBeVisible({ timeout: 10_000 });
+    await districtSelect.selectOption('Bengaluru');
+    await expect(page.locator('text=Whitefield Apex Multispecialty Hospital')).toBeVisible({ timeout: 10_000 });
+
+    // Search "Bangalore" alias while All States / All Districts selected
+    await stateSelect.selectOption('all');
+    const searchInput = page.locator('form input[type="text"]').first();
+    await searchInput.fill('Bangalore');
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.locator('text=Indiranagar Institute of Cardiac & Neuro Sciences')).toBeVisible({ timeout: 10_000 });
+
+    // Filter by State: Kerala & City/District: Kochi
+    await searchInput.fill('');
+    await page.waitForTimeout(400);
+    await stateSelect.selectOption('Kerala');
+    await expect(page.locator('text=Ernakulam Malabar Heart & Transplant Institute')).toBeVisible({ timeout: 10_000 });
+    await districtSelect.selectOption('Kochi');
+    await expect(page.locator('text=Lakeshore Spine & Women Care Centre')).toBeVisible({ timeout: 10_000 });
+  });
 });

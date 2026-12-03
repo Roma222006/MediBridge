@@ -23,8 +23,8 @@
 
 ## Backend Test Verification Summary
 
-- **Total Test Suites**: 10 passed, 10 total
-- **Total Tests**: 69 passed, 69 total
+- **Total Test Suites**: 12 passed, 12 total
+- **Total Tests**: 82 passed, 82 total
   - `doctor_module.test.js`: 22 passed (Identity, profile, isolation, transitions, leave request idempotency, admin recording, consultation notes draft/commit, clinical safety guard, referral withdrawal, profile updates, credential change reset, unverified booking/referral blocks, document upload sha256/magic-bytes, access controls, multi-stage hospital & platform verification).
   - `performance.test.js`: 1,000 hospital spatial search latency 47ms (<2000ms target), 50 parallel booking race (1 success, 49 conflicts, 0 orphans).
   - `module1_foundation.test.js`: Foundation & auth tests passed.
@@ -40,7 +40,7 @@
 
 ## Frontend Build & Dev Server Status
 
-- **Vite Build**: Production bundle built cleanly (`dist/assets/index-*.js` entry reduced from `1,649.04 kB` to `209.76 kB` via route lazy splitting, dynamic i18n chunking, and dynamic `jsPDF` loading).
+- **Vite Build**: Production bundle built cleanly (`dist/assets/index-*.js` entry at `228.95 kB` / `68.49 kB` gz with `en/patient.json` prebundled for zero-waterfall discovery; `jsPDF` `390.80 kB` and role/language chunks split lazily).
 - **Branch**: `final-round` (verified post-refactor).
 
 ---
@@ -49,13 +49,13 @@
 
 | Item | Classification | Measured Evidence & Notes |
 | :--- | :---: | :--- |
-| **Idempotent Demo Seed, Guardrails & Bulk 1,000 Generator** | **Done** | `backend/src/seeds/seedDemoData.js`, `seedBulkSearch.js`, `verifySeedIntegrity.js`, `demoGuard.js`. Verified: refuses execution when `DEMO_MODE!=true`, passes double-run idempotency (`errorCount: 0`, `16` upserted hospitals + `1` existing SuperAdmin hospital, `49` doctors, `59` services, `225` slots, `133` appointments, `20` patient profiles, `11` referrals, `5` healthRecords, `2` consents). |
+| **Idempotent Demo Seed, Guardrails & Bulk 1,000 Generator** | **Done** | `backend/src/seeds/seedDemoData.js`, `seedBulkSearch.js`, `verifySeedIntegrity.js`, `demoGuard.js`. Verified: refuses execution when `DEMO_MODE!=true`, passes double-run idempotency (`errorCount: 0`, `25` upserted hospitals across Tamil Nadu, Karnataka & Kerala + `1` SuperAdmin hospital = `26`, `70` doctors, `95` services, `267` slots, `133` appointments, `20` patient profiles, `11` referrals, `5` healthRecords, `2` consents). |
 | **Safe Demo Switcher & Zero Hardcoded Secrets in Frontend** | **Done** | `GET /api/v1/auth/demo-config`, `POST /api/v1/auth/demo-login` (`403 DEMO_MODE_DISABLED` outside demo mode), `DemoAccountSwitcher.jsx`, `Footer.jsx` demo tag. |
-| **Public Hospital Discovery Performance & Filter Overhaul** | **Done** | `backend/src/services/searchService.js`, `backend/src/utils/publicCache.js`, `SearchPage.jsx`, `HospitalDetailsPage.jsx`. 1,000-hospital API p50 reduced `28.46 ms -> 14.61 ms`; Slow-4G FCP `11,088 ms -> 3,776 ms`; Discover Ready `12,662 ms -> 5,438 ms`; entry JS `1,649 kB -> 209.76 kB`; `0` WebSocket 404 console errors; zero fake ratings or fake fallback slots. |
+| **Public Hospital Discovery Performance & Filter Overhaul** | **Done** | `backend/src/services/searchService.js`, `backend/src/utils/publicCache.js`, `SearchPage.jsx`, `HospitalDetailsPage.jsx`, `App.jsx`, `PatientDashboardPage.jsx`. Fixed Quick Actions (`Book Appointment` & `Find a Hospital` -> `/discover`); omitted `logoSvg` list payload bloat and prebundled `en/patient.json` + prefetched `SearchPage`; added State & expanded Karnataka/Kerala City/District filters + `"Bangalore"` alias search. 1,000-hospital API p50 `14.61 ms`; Slow-4G FCP `3,776 ms`; Discover Ready `5,438 ms`; `0` WebSocket 404 console errors; zero fake ratings or fake fallback slots. |
 | **Booking Atomicity, Ownership & Overlap Reschedule Guards** | **Done** | `backend/src/services/bookingService.js`, `backend/tests/final_round_fixes.test.js`. Direct `confirmBooking` 100-parallel race (`1` HTTP `201`, `99` HTTP `409`); `cancel`/`reschedule` return `404 APPOINTMENT_NOT_FOUND` on foreign users/hospitals; reschedule checks overlap before claiming replacement slot and syncs doctor/service + writes `AuditLog` & `OutboxEvent`. |
 | **Hospital Admin & Doctor Core Portal DB Wiring** | **Partial** | `adminController.js` (`getOverview` null guard fixed + `GET/PATCH /admin/appointments`), `doctorPortalController.js` (`tab=all`/`upcoming` date filter fix). Wired `AdminConsolePage`, `BedManagementView`, `DoctorAvailabilityView`, `LeaveManagementView`, `ReferralManagementView`, `AppointmentManagementView`, `AuditLogsView`, and `DoctorPortalPage` schedule/leave/referrals to live MongoDB APIs. Secondary `components/admin/*` tabs (`DoctorVerificationView`, `DepartmentManagementView`, `ServiceManagementView`, `DiagnosticServicesView`, `CancellationReplacementView`, `FacilityManagementView`, `PatientCheckinView`, `PatientCoordinationView`, `ReportsAnalyticsView`, `NotificationsView`, `HospitalSettingsView`, `HospitalProfileView`) and local doctor `prescriptionsList` drafts remain client session/mock views. |
 | **Patient Portal Cross-Account Isolation & Live Counters** | **Done** | `PatientDashboardPage.jsx` removed `\|\| 2` / `\|\| 1` / `\|\| 5` / `\|\| 4` fallbacks and cross-account `DEFAULT_VAULT_RECORDS` leaking; KPI counters & follow-ups derive directly from MongoDB records. |
-| **Cross-Portal E2E & Data Isolation Automation** | **Done** | `frontend/tests/e2e/workflows.spec.js` verifies booking across Patient/KMCH/Doctor portals, reschedule slot release, live Hospital Admin bed sync, Doctor->KMCH->Patient referral approval, Super-Admin hospital approval/suspension visibility + AuditLog, and 2-browser last-slot race + logout guard. |
+| **Cross-Portal E2E & Data Isolation Automation** | **Done** | `frontend/tests/e2e/workflows.spec.js` & `i18n.spec.js` (`12/12` passed) verify Patient Quick Actions -> `/discover`, multi-state Karnataka (`Bengaluru` / `"Bangalore"` alias) & Kerala (`Kochi`) filtering, booking across Patient/KMCH/Doctor portals, reschedule slot release, live Hospital Admin bed sync, Doctor->KMCH->Patient referral approval, Super-Admin hospital approval/suspension visibility + AuditLog, and 2-browser last-slot race + logout guard. |
 | **NPM Dependency Vulnerability Remediation** | **Partial** | `npm audit --omit=dev` identified 3 high transitive advisories in backend (`engine.io` / `ws` / `socket.io-adapter`) and 5 advisories (`react-router` / `ws`) in frontend requiring major-version/breaking upgrades; documented without breaking lockfiles. |
 | **Teleconsult STUN/TURN & External SMS/WhatsApp Relay (Tier 2)** | **Future** | Outbox notifications render in all 6 languages cleanly; external gateway credentials & TURN relay remain Tier 2 infra scope. |
 

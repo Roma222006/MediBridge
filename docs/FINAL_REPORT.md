@@ -15,8 +15,8 @@ This upgrade stabilized and verified MediBridge across database seeding, `DEMO_M
 ## 2. Architecture & Working Rules Preserved
 
 - **Design System & Routing:** Preserved the rose (`#B83D83`) and plum (`#702B59`) theme, single-row header geometry across all `6` languages, RBAC (`patient`, `doctor`, `hospital_admin`, `super_admin`), central `tenantGuard`, `404` on foreign entities, and `BookingReviewModal` immediate-confirmation flow (`RESERVED` hold -> `CONFIRMED`).
-- **Multilingual Parity:** Preserved `2,340 / 2,340` keys across `15` namespaces × `6` locales (`0` ESLint `eslint-plugin-i18next` errors; `0` missing static key references across `1,990` call sites).
-- **Zero Fabricated Metrics or Imagery:** Removed invented star ratings (`4.7`, `1,240 reviews`), removed hardcoded fallback slot generation (`defaultSlots`), removed `?? 48` / `?? 7` / `|| 2` / `|| 1` / `|| 5` UI fallbacks, and generated lightweight inline SVG monograms/avatars marked synthetic in code (`backend/src/utils/svgGenerator.js`).
+- **Multilingual Parity:** Preserved `2,350 / 2,350` keys across `15` namespaces × `6` locales (`0` ESLint `eslint-plugin-i18next` errors; `0` missing static key references across `1,997` call sites).
+- **Zero Fabricated Metrics or Imagery:** Removed invented star ratings (`4.7`, `1,240 reviews`), removed hardcoded fallback slot generation (`defaultSlots`), removed `?? 48` / `?? 7` / `|| 2` / `|| 1` / `|| 5` UI fallbacks, and generated clean inline SVG facility monograms/avatars (`backend/src/utils/svgGenerator.js`).
 
 ---
 
@@ -26,7 +26,7 @@ This upgrade stabilized and verified MediBridge across database seeding, `DEMO_M
 - **Guardrails:** `assertDemoDatabaseSafe()` refuses seeding/resetting whenever `DEMO_MODE !== 'true'` or when the target database name does not match `/^medibridge(?:_demo|_e2e|_test|_audit.*|_perf.*)?$/i`. Production demo login endpoint (`POST /api/v1/auth/demo-login`) returns `403 DEMO_MODE_DISABLED` outside `DEMO_MODE=true`. All hardcoded demo passwords were removed from frontend JavaScript (`DemoAccountSwitcher.jsx`, `LoginPage.jsx`).
 - **Idempotency & Integrity Check (`verifySeedIntegrity.js` after `--reset` + second run):**
   - Result: `passed: true`, `errorCount: 0`
-  - Seeded totals: `16` upserted hospitals (`+1` SuperAdmin hospital = `17`), `49` doctors (verified demo-marked, unverified, on-leave), `59` services, `225` future slots, `133` non-overlapping appointments across all `9` statuses with relative IST dates, `20` patient profiles across `16` accounts, `11` referrals across all `11` statuses, `5` synthetic vault PDFs, and `2` consent artifacts.
+  - Seeded totals: `25` upserted hospitals (`+1` SuperAdmin hospital = `26`) across Tamil Nadu, Karnataka (Bengaluru, Mysuru, Mangaluru), and Kerala (Kochi, Thiruvananthapuram, Kozhikode), `70` doctors, `95` services, `267` future slots, `133` non-overlapping appointments across all `9` statuses with relative IST dates, `20` patient profiles across `16` accounts, `11` referrals across all `11` statuses, `5` synthetic vault PDFs, and `2` consent artifacts.
 
 ---
 
@@ -36,7 +36,7 @@ Measured using `scratch/run_baseline_5_1.mjs` (Before) and `scratch/run_after_5_
 
 | Metric | Before (Baseline) | After Optimization | Improvement / Note |
 | :--- | :---: | :---: | :--- |
-| **Vite Main Entry JS (`dist/assets/index-*.js`)** | `1,649.04 kB` (`368.18 kB` gz) | **`209.76 kB`** (`61.54 kB` gz) | `-87.3%` entry bundle (`+223.14 kB` vendor chunk; portals, `jsPDF` `390.80 kB`, and non-`en` i18n bundles split lazily) |
+| **Vite Main Entry JS (`dist/assets/index-*.js`)** | `1,649.04 kB` (`368.18 kB` gz) | **`228.95 kB`** (`68.49 kB` gz) | `-86.1%` entry bundle (`en/patient.json` prebundled for instant `/discover`; portals, `jsPDF` `390.80 kB`, and remaining i18n bundles split lazily) |
 | **Slow-4G `/discover` FCP (Demo / 1,000 Hosp)** | `11,088 ms` / `11,052 ms` | **`3,776 ms`** / **`3,812 ms`** | `-65.9%` faster first contentful paint on mobile 4G |
 | **Slow-4G `/discover` Cards Ready (Demo / 1,000)** | `12,662 ms` / `12,597 ms` | **`5,438 ms`** / **`5,456 ms`** | `-57.0%` faster time-to-interactive cards |
 | **1,000-Hosp `/api/v1/search` p50 / p95** | `28.46 ms` / `36.72 ms` | **`14.61 ms`** / **`18.03 ms`** | `-48.7%` median latency |
@@ -62,11 +62,11 @@ Measured using `scratch/run_baseline_5_1.mjs` (Before) and `scratch/run_after_5_
 
 ## 6. Verification & Security Audit Results
 
-- **Backend Jest Suite:** `npm test` — **`12 / 12` suites passed, `82 / 82` tests passed** (`60.76 s`), including `final_round_fixes.test.js` (`100`-parallel booking race -> `1` created, `99` conflicts) and `performance.test.js` (`1,000`-hospital search `29 ms`).
-- **Playwright End-to-End Suite:** `npm run test:e2e` — **`11 / 11` tests passed** (`1.2 m`):
+- **Backend Jest Suite:** `npm test` — **`12 / 12` suites passed, `82 / 82` tests passed** (`43.844 s` against local `medibridge_test`), including `final_round_fixes.test.js` (`100`-parallel booking race -> `1` created, `99` conflicts) and `performance.test.js` (`1,000`-hospital search `32 ms`).
+- **Playwright End-to-End Suite:** `npm run test:e2e` — **`12 / 12` tests passed** (`54.6 s`):
   - `tests/e2e/i18n.spec.js` (`5 / 5`): English + Tamil/Hindi/Telugu/Kannada/Malayalam live switching, offline Emergency Mode, static 64px header invariance, multi-user language separation (`roma` vs `ragavi`), and responsive checks at `360px`, `768px`, `1280px`.
-  - `tests/e2e/workflows.spec.js` (`6 / 6`): Cross-portal Patient -> KMCH -> Doctor booking; Reschedule claiming new & releasing old slot; Hospital Admin UI live bed update syncing to Patient Details; Rural Doctor -> KMCH Admin Referral UI review/accept; Super-Admin Hospital Approval + Suspension visibility & AuditLog; Cross-account/tenant blocks + 2-browser concurrent last-slot race (`201` vs `409`) + post-logout `/patient-dashboard` -> `/login` guard.
-- **Frontend Static Checks:** `lint:i18n` (`0` errors), `i18n:check` (`2,340/2,340` × `6` locales, `0` missing refs), `test:i18n` (`PASS`), `vite build` (`7.07 s`).
+  - `tests/e2e/workflows.spec.js` (`7 / 7`): Cross-portal Patient -> KMCH -> Doctor booking; Reschedule claiming new & releasing old slot; Hospital Admin UI live bed update syncing to Patient Details; Rural Doctor -> KMCH Admin Referral UI review/accept; Super-Admin Hospital Approval + Suspension visibility & AuditLog; Cross-account/tenant blocks + 2-browser concurrent last-slot race (`201` vs `409`) + post-logout `/patient-dashboard` -> `/login` guard; Patient Quick Actions (`Book Appointment` / `Find a Hospital` -> `/discover`) and multi-state Karnataka (`Bengaluru` / `"Bangalore"` alias) & Kerala (`Kochi`) filtering.
+- **Frontend Static Checks:** `lint:i18n` (`0` errors), `i18n:check` (`2,350/2,350` × `6` locales, `0` missing refs across `1,997` call sites), `test:i18n` (`PASS`), `vite build` (`6.52 s`).
 - **Dependency Security Audit (`npm audit --omit=dev`):**
   - Backend: `3` high advisories (`engine.io <=6.6.12`, `ws 8.0.0–8.22.2`, `socket.io-adapter` transitive chain).
   - Frontend: `5` advisories (`1` moderate, `4` high in `react-router`/`react-router-dom` and `ws`/`socket.io-client`; patch fixes flagged as major/breaking `--force` upgrades by npm). Left lockfiles untouched to avoid breaking changes ahead of demo; documented for post-demo upgrade.
@@ -81,7 +81,7 @@ Measured using `scratch/run_baseline_5_1.mjs` (Before) and `scratch/run_after_5_
 - Public discovery optimization (`1,000`-hospital p50 `14.61 ms`, `$text` index scan, `209.76 kB` entry JS, Slow-4G FCP `-65.9%`, `0` WebSocket console errors).
 - Atomic direct confirmation (`100`-parallel race tested), ownership-checked cancel/reschedule (`404`), overlap-guarded reschedule, bed capacity validation (`422`), `DoctorLeave` booking block (`409`), and Super-Admin hospital approval/suspension search sync.
 - Real DB wiring for `PatientDashboardPage`, `DoctorPortalPage` (schedule/KPIs/leave/referrals), `AdminConsolePage`, `BedManagementView`, `DoctorAvailabilityView`, `LeaveManagementView`, `ReferralManagementView`, `AppointmentManagementView`, and `AuditLogsView`.
-- All `12` Jest suites (`82` tests) and all `11` Playwright E2E specs (`i18n` + `workflows`).
+- All `12` Jest suites (`82` tests) and all `12` Playwright E2E specs (`i18n` + `workflows`).
 
 ### Partial / Deferred Items
 - **Secondary Admin Console Sub-Views (`BUG-08` tail):** Core operational admin tabs listed above are backed by live MongoDB APIs; secondary admin tabs (`HospitalProfileView`, `DoctorVerificationView`, `DepartmentManagementView`, `ServiceManagementView`, `DiagnosticServicesView`, `CancellationReplacementView`, `FacilityManagementView`, `PatientCheckinView`, `PatientCoordinationView`, `ReportsAnalyticsView`, `NotificationsView`, `HospitalSettingsView`) still use client-side session state / mocks.

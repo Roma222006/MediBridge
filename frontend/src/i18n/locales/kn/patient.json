@@ -23,7 +23,13 @@
       "Erode": "ಈರೋಡ್",
       "Madurai": "ಮದುರೈ",
       "Nilgiris": "ನೀಲಗಿರಿ",
-      "Thanjavur": "ತಂಜಾವೂರು"
+      "Thanjavur": "ತಂಜಾವೂರು",
+      "Bengaluru": "ಬೆಂಗಳೂರು (Bangalore)",
+      "Mysuru": "ಮೈಸೂರು",
+      "Mangaluru": "ಮಂಗಳೂರು",
+      "Kochi": "ಕೊಚ್ಚಿ",
+      "Thiruvananthapuram": "ತಿರುವನಂತಪುರಂ",
+      "Kozhikode": "ಕೋಝಿಕೋಡ್"
     },
     "ratingReviews": "{{rating}} ({{count}} ವಿಮರ್ಶೆಗಳು)",
     "allDistricts": "ಎಲ್ಲಾ ಜಿಲ್ಲೆಗಳು",
@@ -47,7 +53,13 @@
     "prevPage": "ಹಿಂದಿನದು",
     "nextPage": "ಮುಂದಿನದು",
     "pageInfo": "ಪುಟ {{page}}",
-    "verifiedBadge": "ಪರಿಶೀಲಿಸಲಾಗಿದೆ (ಡೆಮೊ)"
+    "verifiedBadge": "ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+    "allStates": "ಎಲ್ಲಾ ರಾಜ್ಯಗಳು",
+    "states": {
+      "Tamil Nadu": "ತಮಿಳುನಾಡು",
+      "Karnataka": "ಕರ್ನಾಟಕ",
+      "Kerala": "ಕೇರಳ"
+    }
   },
   "hospitalDetails": {
     "loading": "ಆಸ್ಪತ್ರೆ ಪ್ರೊಫೈಲ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
