@@ -7,6 +7,7 @@ const PatientProfile = require('../models/PatientProfile');
 const Doctor = require('../models/Doctor');
 const Hospital = require('../models/Hospital');
 const AuditLog = require('../models/AuditLog');
+const { isDemoModeEnabled } = require('../utils/demoGuard');
 
 const SUPPORTED_LANGUAGES = ['en', 'ta', 'hi', 'te', 'kn', 'ml'];
 
@@ -249,10 +250,41 @@ class AuthService {
     // Reset lockout counters on successful credentials
     await user.resetLoginLock();
 
+    return this._issueSessionForUser(user, ipAddress, userAgent);
+  }
+
+  async demoLogin({ email, role, ipAddress = null, userAgent = null }) {
+    if (!isDemoModeEnabled()) {
+      const err = new Error('Demo login helper is disabled outside DEMO_MODE=true.');
+      err.code = 'DEMO_MODE_DISABLED';
+      err.statusCode = 403;
+      throw err;
+    }
+
+    const defaultEmails = {
+      patient: 'roma.patient@medibridge.org',
+      doctor: 'dr.revathi@medibridge.org',
+      hospital_admin: 'admin.kmch@medibridge.org',
+      super_admin: 'superadmin@medibridge.org'
+    };
+
+    const targetEmail = (email || defaultEmails[role] || '').trim().toLowerCase();
+    const user = await User.findOne({ email: targetEmail, isDemo: true });
+    if (!user || !user.isActive) {
+      const err = new Error('Demo account not found. Ensure synthetic seed has been run with DEMO_MODE=true.');
+      err.code = 'DEMO_ACCOUNT_NOT_FOUND';
+      err.statusCode = 404;
+      throw err;
+    }
+
+    return this._issueSessionForUser(user, ipAddress, userAgent, 'DEMO_LOGIN_SUCCESS');
+  }
+
+  async _issueSessionForUser(user, ipAddress = null, userAgent = null, eventType = 'LOGIN_SUCCESS') {
     const tokens = await this.generateTokens(user);
 
     await AuditLog.create({
-      eventType: 'LOGIN_SUCCESS',
+      eventType,
       actorId: user._id,
       actorRole: user.role,
       resourceType: 'User',
@@ -290,7 +322,8 @@ class AuthService {
         phone: user.phone,
         role: user.role,
         hospitalId: user.hospitalId,
-        preferredLanguage: user.preferredLanguage || null
+        preferredLanguage: user.preferredLanguage || null,
+        isDemo: !!user.isDemo
       },
       tokens
     };

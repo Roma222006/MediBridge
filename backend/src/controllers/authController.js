@@ -1,6 +1,48 @@
 const authService = require('../services/authService');
+const { isDemoModeEnabled } = require('../utils/demoGuard');
 
 class AuthController {
+  async getDemoConfig(req, res) {
+    const demoMode = isDemoModeEnabled();
+    if (!demoMode) {
+      return res.json({
+        success: true,
+        data: { demoMode: false, accounts: [] }
+      });
+    }
+    res.json({
+      success: true,
+      data: {
+        demoMode: true,
+        accounts: [
+          { role: 'patient', label: 'Patient (Lead: Roma R)', email: 'roma.patient@medibridge.org' },
+          { role: 'patient', label: 'Patient (Peer: Ragavi R)', email: 'ragavi.patient@medibridge.org' },
+          { role: 'doctor', label: 'Doctor (City: Dr. M. Revathi)', email: 'dr.revathi@medibridge.org' },
+          { role: 'doctor', label: 'Doctor (Rural: Dr. P. Arumugam)', email: 'dr.arumugam@medibridge.org' },
+          { role: 'hospital_admin', label: 'Hospital Admin (KMCH)', email: 'admin.kmch@medibridge.org' },
+          { role: 'super_admin', label: 'Super Admin', email: 'superadmin@medibridge.org' }
+        ]
+      }
+    });
+  }
+
+  async demoLogin(req, res, next) {
+    try {
+      const { email, role } = req.body || {};
+      const result = await authService.demoLogin({
+        email,
+        role,
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent']
+      });
+      res.json({
+        success: true,
+        data: result
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
   async register(req, res, next) {
     try {
       const { email, phone, password, role, hospitalId, fullName, ...extra } = req.body;

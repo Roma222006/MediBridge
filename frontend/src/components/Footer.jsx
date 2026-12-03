@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n/config';
+import { useAuth } from '../context/AuthContext';
 
 export default function Footer() {
   const { t } = useTranslation();
+  const auth = useAuth();
+  const demoMode = !!auth?.demoMode;
   const [showEnglishNotice, setShowEnglishNotice] = useState(false);
   const currentLang = i18n.resolvedLanguage || i18n.language || 'en';
   const isNonEnglish = currentLang !== 'en';
@@ -16,6 +19,21 @@ export default function Footer() {
             <strong style={{ color: 'var(--color-heading)' }}>{t('common.footer.platformTitle')}</strong>
             <span aria-hidden="true">{'•'}</span>
             <span>{t('common.footer.networkSubtitle')}</span>
+            {demoMode && (
+              <span
+                style={{
+                  fontSize: '0.6875rem',
+                  fontWeight: '700',
+                  padding: '2px 8px',
+                  borderRadius: '9999px',
+                  backgroundColor: 'var(--color-pale-rose)',
+                  color: 'var(--color-primary)',
+                  border: '1px solid var(--border)'
+                }}
+              >
+                {t('common.footer.demoBadge')}
+              </span>
+            )}
           </div>
           <div style={{ fontWeight: '600', color: 'var(--color-heading)' }}>
             {t('common.footer.copyright')}

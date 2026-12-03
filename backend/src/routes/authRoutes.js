@@ -3,6 +3,8 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middlewares/authMiddleware');
 
+router.get('/demo-config', (req, res) => authController.getDemoConfig(req, res));
+router.post('/demo-login', (req, res, next) => authController.demoLogin(req, res, next));
 router.post('/register', (req, res, next) => authController.register(req, res, next));
 router.post('/login', (req, res, next) => authController.login(req, res, next));
 router.post('/refresh-token', (req, res, next) => authController.refreshToken(req, res, next));

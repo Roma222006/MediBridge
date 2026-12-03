@@ -15,6 +15,24 @@ export function AuthProvider({ children }) {
   const [profiles, setProfiles] = useState([]);
   const [activeProfile, setActiveProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [demoMode, setDemoMode] = useState(false);
+  const [demoAccounts, setDemoAccounts] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/auth/demo-config')
+      .then((res) => {
+        if (active && res.data?.success && res.data.data?.demoMode) {
+          setDemoMode(true);
+          setDemoAccounts(res.data.data.accounts || []);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const applyAccountLanguageOnSessionStart = async (userData) => {
     const portal = resolvePortalFromContext('/', userData);
@@ -145,23 +163,21 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const switchDemoRole = async (roleName) => {
-    let creds = { email: 'roma.patient@medibridge.org', password: 'PatientPass123!' };
-    let targetPath = '/patient-dashboard';
-
-    if (roleName === 'doctor') {
-      creds = { email: 'dr.revathi@medibridge.org', password: 'DoctorPass123!' };
-      targetPath = '/doctor-portal';
-    } else if (roleName === 'hospital_admin') {
-      creds = { email: 'admin.kmch@medibridge.org', password: 'AdminPass123!' };
-      targetPath = '/admin-console';
-    } else if (roleName === 'super_admin') {
-      creds = { email: 'superadmin@medibridge.org', password: 'SuperAdmin123!' };
-      targetPath = '/admin-console?tab=platform';
-    }
+  const switchDemoRole = async (roleOrEmail) => {
+    if (!demoMode) return null;
+    const isEmail = String(roleOrEmail || '').includes('@');
+    const targetPath =
+      roleOrEmail === 'doctor' || String(roleOrEmail).startsWith('dr.')
+        ? '/doctor-portal'
+        : roleOrEmail === 'hospital_admin' || String(roleOrEmail).startsWith('admin.')
+          ? '/admin-console'
+          : roleOrEmail === 'super_admin' || String(roleOrEmail).startsWith('superadmin')
+            ? '/admin-console?tab=platform'
+            : '/patient-dashboard';
 
     try {
-      const res = await api.post('/auth/login', creds);
+      const payload = isEmail ? { email: roleOrEmail } : { role: roleOrEmail };
+      const res = await api.post('/auth/demo-login', payload);
       if (res.data?.success) {
         const { user: userData, tokens } = res.data.data;
         localStorage.setItem('medibridge_access_token', tokens.accessToken);
@@ -169,11 +185,16 @@ export function AuthProvider({ children }) {
         localStorage.setItem('medibridge_user', JSON.stringify(userData));
         setUser(userData);
         await applyAccountLanguageOnSessionStart(userData);
+        if (userData.role === 'patient') {
+          await fetchPatientProfiles();
+        }
         window.location.href = targetPath;
+        return userData;
       }
     } catch (err) {
       console.error('Demo role switch failed:', err.message);
     }
+    return null;
   };
 
   return (
@@ -183,6 +204,8 @@ export function AuthProvider({ children }) {
         profiles,
         activeProfile,
         loading,
+        demoMode,
+        demoAccounts,
         login,
         logout,
         updateUser,

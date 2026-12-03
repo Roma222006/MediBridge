@@ -20,7 +20,7 @@ import hospitalBg from '../assets/hospital-login-bg.jpg';
 import LanguageSelector from '../components/LanguageSelector';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, demoMode, switchDemoRole } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -59,10 +59,17 @@ export default function LoginPage() {
     }
   };
 
-  const handleFillDemo = (demoEmail, demoPass) => {
+  const handleDemoAccess = async (roleKey, demoEmail) => {
     setEmail(demoEmail);
-    setPassword(demoPass);
     setError(null);
+    setSubmitting(true);
+    try {
+      await switchDemoRole(roleKey);
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'errors.INVALID_CREDENTIALS'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -411,7 +418,8 @@ export default function LoginPage() {
             </Link>
           </div>
 
-          {/* Quick Demo Fill Buttons (Evaluation Shortcuts) */}
+          {/* Quick Demo Access (Enabled strictly when backend DEMO_MODE=true) */}
+          {demoMode && (
           <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid var(--border, #E8E3E5)' }}>
             <div
               style={{
@@ -423,12 +431,12 @@ export default function LoginPage() {
                 letterSpacing: '0.04em'
               }}
             >
-              {t('auth.instantDemoAccess')}
+              {t('auth.instantDemoAccess')} ({t('auth.syntheticDataTag')})
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
               <button
                 type="button"
-                onClick={() => handleFillDemo('roma.patient@medibridge.org', 'PatientPass123!')}
+                onClick={() => handleDemoAccess('patient', 'roma.patient@medibridge.org')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -448,7 +456,7 @@ export default function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => handleFillDemo('dr.revathi@medibridge.org', 'DoctorPass123!')}
+                onClick={() => handleDemoAccess('doctor', 'dr.revathi@medibridge.org')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -468,7 +476,7 @@ export default function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => handleFillDemo('admin.kmch@medibridge.org', 'AdminPass123!')}
+                onClick={() => handleDemoAccess('hospital_admin', 'admin.kmch@medibridge.org')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -488,7 +496,7 @@ export default function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => handleFillDemo('superadmin@medibridge.org', 'SuperAdmin123!')}
+                onClick={() => handleDemoAccess('super_admin', 'superadmin@medibridge.org')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -508,6 +516,7 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
+          )}
         </div>
 
         {/* Footer */}
