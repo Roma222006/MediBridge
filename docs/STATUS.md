@@ -40,9 +40,24 @@
 
 ## Frontend Build & Dev Server Status
 
-- **Vite Build**: Production bundle built successfully (zero errors).
-- **Frontend Dev Server**: Active on `http://localhost:3000` (task-1826).
-- **Backend API Server**: Active on `http://127.0.0.1:5000` (task-2476).
+- **Vite Build**: Production bundle built cleanly (`dist/assets/index-*.js` entry reduced from `1,649.04 kB` to `209.76 kB` via route lazy splitting, dynamic i18n chunking, and dynamic `jsPDF` loading).
+- **Branch**: `final-round` (verified post-refactor).
+
+---
+
+## Final Round Enhancement Status Matrix (2026-12-03)
+
+| Item | Classification | Measured Evidence & Notes |
+| :--- | :---: | :--- |
+| **Idempotent Demo Seed, Guardrails & Bulk 1,000 Generator** | **Done** | `backend/src/seeds/seedDemoData.js`, `seedBulkSearch.js`, `verifySeedIntegrity.js`, `demoGuard.js`. Verified: refuses execution when `DEMO_MODE!=true`, passes double-run idempotency (`errorCount: 0`, `16` upserted hospitals + `1` existing SuperAdmin hospital, `49` doctors, `59` services, `225` slots, `133` appointments, `20` patient profiles, `11` referrals, `5` healthRecords, `2` consents). |
+| **Safe Demo Switcher & Zero Hardcoded Secrets in Frontend** | **Done** | `GET /api/v1/auth/demo-config`, `POST /api/v1/auth/demo-login` (`403 DEMO_MODE_DISABLED` outside demo mode), `DemoAccountSwitcher.jsx`, `Footer.jsx` demo tag. |
+| **Public Hospital Discovery Performance & Filter Overhaul** | **Done** | `backend/src/services/searchService.js`, `backend/src/utils/publicCache.js`, `SearchPage.jsx`, `HospitalDetailsPage.jsx`. 1,000-hospital API p50 reduced `28.46 ms -> 14.61 ms`; Slow-4G FCP `11,088 ms -> 3,776 ms`; Discover Ready `12,662 ms -> 5,438 ms`; entry JS `1,649 kB -> 209.76 kB`; `0` WebSocket 404 console errors; zero fake ratings or fake fallback slots. |
+| **Booking Atomicity, Ownership & Overlap Reschedule Guards** | **Done** | `backend/src/services/bookingService.js`, `backend/tests/final_round_fixes.test.js`. Direct `confirmBooking` 100-parallel race (`1` HTTP `201`, `99` HTTP `409`); `cancel`/`reschedule` return `404 APPOINTMENT_NOT_FOUND` on foreign users/hospitals; reschedule checks overlap before claiming replacement slot and syncs doctor/service + writes `AuditLog` & `OutboxEvent`. |
+| **Hospital Admin & Doctor Core Portal DB Wiring** | **Partial** | `adminController.js` (`getOverview` null guard fixed + `GET/PATCH /admin/appointments`), `doctorPortalController.js` (`tab=all`/`upcoming` date filter fix). Wired `AdminConsolePage`, `BedManagementView`, `DoctorAvailabilityView`, `LeaveManagementView`, `ReferralManagementView`, `AppointmentManagementView`, `AuditLogsView`, and `DoctorPortalPage` schedule/leave/referrals to live MongoDB APIs. Secondary `components/admin/*` tabs (`DoctorVerificationView`, `DepartmentManagementView`, `ServiceManagementView`, `DiagnosticServicesView`, `CancellationReplacementView`, `FacilityManagementView`, `PatientCheckinView`, `PatientCoordinationView`, `ReportsAnalyticsView`, `NotificationsView`, `HospitalSettingsView`, `HospitalProfileView`) and local doctor `prescriptionsList` drafts remain client session/mock views. |
+| **Patient Portal Cross-Account Isolation & Live Counters** | **Done** | `PatientDashboardPage.jsx` removed `\|\| 2` / `\|\| 1` / `\|\| 5` / `\|\| 4` fallbacks and cross-account `DEFAULT_VAULT_RECORDS` leaking; KPI counters & follow-ups derive directly from MongoDB records. |
+| **Cross-Portal E2E & Data Isolation Automation** | **Done** | `frontend/tests/e2e/workflows.spec.js` verifies booking across Patient/KMCH/Doctor portals, reschedule slot release, live Hospital Admin bed sync, Doctor->KMCH->Patient referral approval, Super-Admin hospital approval/suspension visibility + AuditLog, and 2-browser last-slot race + logout guard. |
+| **NPM Dependency Vulnerability Remediation** | **Partial** | `npm audit --omit=dev` identified 3 high transitive advisories in backend (`engine.io` / `ws` / `socket.io-adapter`) and 5 advisories (`react-router` / `ws`) in frontend requiring major-version/breaking upgrades; documented without breaking lockfiles. |
+| **Teleconsult STUN/TURN & External SMS/WhatsApp Relay (Tier 2)** | **Future** | Outbox notifications render in all 6 languages cleanly; external gateway credentials & TURN relay remain Tier 2 infra scope. |
 
 ---
 

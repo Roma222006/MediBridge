@@ -373,7 +373,7 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     // 3. Logout guard: after sign-out, protected route must redirect to /login
     await signOut(pageA);
-    await pageA.goto('/patient-dashboard');
+    await pageA.goto('/patient-dashboard', { waitUntil: 'commit' }).catch(() => {});
     await expect(pageA).toHaveURL(/\/login$/);
 
     await ctxA.close();

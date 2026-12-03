@@ -94,6 +94,7 @@ async function upsertUser(seedKey, { email, phone, passwordHash, role, hospitalI
         isEmailVerified: true,
         failedLoginAttempts: 0,
         lockUntil: null,
+        preferredLanguage: null,
         isDemo: true,
         seedKey
       }
