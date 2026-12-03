@@ -65,26 +65,31 @@ export default function LanguageSelector({ compact = false, style = {} }) {
       <select
         id="language-selector"
         data-testid="language-selector"
+        className="language-selector-select"
         value={selectedValue}
         onChange={handleLanguageChange}
         aria-label={t('common:language.selectAria')}
         title={t('common:language.label')}
         lang={selectedValue === 'qps' ? 'en' : selectedValue}
         style={{
-          height: compact ? '32px' : '36px',
-          padding: compact ? '0 26px 0 28px' : '0 28px 0 30px',
+          height: compact ? '32px' : '34px',
+          padding: compact ? '0 22px 0 26px' : '0 22px 0 28px',
           borderRadius: '9999px',
           border: '1px solid var(--border)',
           backgroundColor: '#FFFFFF',
           color: 'var(--color-heading)',
-          fontSize: '0.8125rem',
+          fontSize: '0.75rem',
           fontWeight: '700',
           fontFamily: 'var(--font-body)',
           cursor: 'pointer',
           outline: 'none',
           appearance: 'none',
-          minWidth: compact ? '112px' : '124px',
-          maxWidth: '100%',
+          width: compact ? '138px' : '152px',
+          minWidth: compact ? '138px' : '152px',
+          maxWidth: compact ? '138px' : '152px',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
           backgroundImage: `url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2211%22%20height%3D%2211%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23702B59%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E")`,
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'right 9px center'

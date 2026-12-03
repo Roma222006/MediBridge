@@ -104,22 +104,8 @@ export default function Header({ onMenuClick }) {
   };
 
   return (
-    <header
-      className="app-header"
-      style={{
-        height: '64px',
-        backgroundColor: '#FFFFFF',
-        borderBottom: '1px solid var(--border)',
-        padding: '0 24px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        position: 'sticky',
-        top: 0,
-        zIndex: 90
-      }}
-    >
-      <div className="header-left" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+    <header className="app-header">
+      <div className="header-left">
         <button
           type="button"
           className="header-menu-btn"
@@ -132,13 +118,14 @@ export default function Header({ onMenuClick }) {
         {/* Global Search Pill Bar */}
         <div className="header-search-wrap" style={{ position: 'relative' }}>
           <Search
-            size={16}
+            size={15}
             style={{
               position: 'absolute',
-              left: '14px',
+              left: '12px',
               top: '50%',
               transform: 'translateY(-50%)',
-              color: 'var(--text-muted)'
+              color: 'var(--text-muted)',
+              pointerEvents: 'none'
             }}
           />
           <input
@@ -156,8 +143,8 @@ export default function Header({ onMenuClick }) {
             placeholder={user?.role === 'super_admin' ? t('common.header.superAdminSearchPlaceholder') : t('common.header.searchPlaceholder')}
             style={{
               width: '100%',
-              height: '38px',
-              padding: '0 16px 0 38px',
+              height: '36px',
+              padding: '0 14px 0 34px',
               borderRadius: '9999px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
@@ -173,58 +160,38 @@ export default function Header({ onMenuClick }) {
         </div>
       </div>
 
-      <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div className="header-right">
         <LanguageSelector />
 
         {/* Current Portal Badge (Locked to authenticated role) */}
         {user && (
           <div
+            className="header-portal-badge"
             aria-label={t('common:header.currentPortalAria')}
-            style={{
-              height: '34px',
-              padding: '0 14px',
-              borderRadius: '9999px',
-              border: '1px solid var(--border)',
-              backgroundColor: 'var(--color-pale-rose)',
-              color: 'var(--color-primary)',
-              fontSize: '0.75rem',
-              fontWeight: '700',
-              display: 'inline-flex',
-              alignItems: 'center',
-              whiteSpace: 'nowrap'
-            }}
+            title={t('common.header.portalBadge', { role: getRoleDisplayName(user.role) })}
           >
-            <span>{t('common.header.portalBadge', { role: getRoleDisplayName(user.role) })}</span>
+            <span className="header-portal-badge-text">
+              {t('common.header.portalBadge', { role: getRoleDisplayName(user.role) })}
+            </span>
           </div>
         )}
 
         {/* Rapid Emergency 112 Action */}
         <Link
           to="/emergency"
-          className="btn btn-sm btn-danger"
-          style={{
-            textDecoration: 'none',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            minHeight: '34px',
-            height: 'auto',
-            borderRadius: '9999px',
-            padding: '4px 14px',
-            fontSize: '0.75rem',
-            fontWeight: '700'
-          }}
+          className="btn btn-sm btn-danger header-emergency-btn"
+          title={t('common.nav.emergency112')}
         >
-          <PhoneCall size={14} strokeWidth={1.75} aria-hidden="true" />
+          <PhoneCall size={13} strokeWidth={1.9} aria-hidden="true" style={{ flexShrink: 0 }} />
           <span>{t('common.nav.emergency112')}</span>
         </Link>
 
         {/* Notification Bell */}
         {user && (
-          <div ref={notificationRef} style={{ position: 'relative' }}>
+          <div ref={notificationRef} style={{ position: 'relative', flexShrink: 0 }}>
             <button
               type="button"
-              className="btn btn-sm btn-secondary"
+              className="btn btn-sm btn-secondary header-notification-btn"
               onClick={() => {
                 if (user?.role === 'super_admin') {
                   setShowSuperAdminNotifications(true);
@@ -234,9 +201,9 @@ export default function Header({ onMenuClick }) {
               }}
               aria-label={t('common.header.notificationCentre')}
               style={{
-                width: '36px',
-                minHeight: '36px',
-                height: '36px',
+                width: '34px',
+                minHeight: '34px',
+                height: '34px',
                 borderRadius: '50%',
                 padding: 0,
                 display: 'flex',
@@ -306,7 +273,11 @@ export default function Header({ onMenuClick }) {
               value={activeProfile?._id || ''}
               onChange={(e) => switchProfile(e.target.value)}
               className="form-select header-profile-dropdown"
-              style={{ height: '34px', borderRadius: '9999px', fontSize: '0.75rem', padding: '0 10px' }}
+              title={
+                activeProfile
+                  ? `${localizeDisplayName(activeProfile.fullName)} (${t(`common.relationship.${(activeProfile.relationship || 'other').toLowerCase()}`, { defaultValue: translateTerm(activeProfile.relationship) })})`
+                  : undefined
+              }
             >
               {profiles.map((p) => (
                 <option key={p._id} value={p._id}>
@@ -319,23 +290,13 @@ export default function Header({ onMenuClick }) {
 
         {/* User Identity Pill & Profile Navigation */}
         {user ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="header-user-block">
             <button
               type="button"
+              className="header-user-btn"
               onClick={handleProfileNavigation}
               title={t('common.header.viewProfileTooltip')}
               aria-label={t('common.header.userProfileAria')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: 'none',
-                border: '1px solid transparent',
-                borderRadius: '8px',
-                padding: '3px 6px',
-                cursor: 'pointer',
-                transition: 'background-color 0.15s ease, border-color 0.15s ease'
-              }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.backgroundColor = 'var(--bg-subtle)';
                 e.currentTarget.style.borderColor = 'var(--border)';
@@ -346,14 +307,15 @@ export default function Header({ onMenuClick }) {
               }}
             >
               <div
+                className="header-user-avatar"
                 style={{
-                  width: '34px',
-                  height: '34px',
+                  width: '32px',
+                  height: '32px',
                   borderRadius: '50%',
                   backgroundColor: 'var(--color-primary)',
                   color: '#FFFFFF',
                   fontWeight: '700',
-                  fontSize: '0.8125rem',
+                  fontSize: '0.75rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -363,26 +325,15 @@ export default function Header({ onMenuClick }) {
               >
                 {getUserInitials()}
               </div>
-              <div className="header-user-name" style={{ textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
-                <span
-                  style={{
-                    fontSize: '0.8125rem',
-                    fontWeight: '700',
-                    color: 'var(--color-heading)',
-                    lineHeight: '1.2',
-                    maxWidth: '120px',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis'
-                  }}
-                >
+              <div className="header-user-name">
+                <span className="header-user-fullname">
                   {user.role === 'super_admin' || user.fullName === 'Super Administrator'
                     ? t('common.nav.superAdmin')
                     : user.role === 'hospital_admin' || user.fullName === 'Hospital Administrator'
                       ? t('common.nav.hospitalAdmin')
                       : localizeDisplayName(user.fullName || (user.role === 'doctor' ? t('common.nav.doctor') : user.email?.split('@')[0] || t('common.nav.user')))}
                 </span>
-                <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)', lineHeight: '1.2' }}>
+                <span className="header-user-role">
                   {getRoleDisplayName(user.role)}
                 </span>
               </div>
@@ -391,28 +342,18 @@ export default function Header({ onMenuClick }) {
             <button
               type="button"
               onClick={logout}
-              className="btn btn-sm btn-secondary"
+              className="btn btn-sm btn-secondary header-logout-btn"
               aria-label={t('common.header.logoutAria')}
-              style={{
-                minHeight: '34px',
-                height: 'auto',
-                padding: '4px 10px',
-                fontSize: '0.75rem',
-                borderRadius: '6px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px'
-              }}
+              title={t('common.header.logout')}
             >
-              <LogOut size={13} strokeWidth={1.75} aria-hidden="true" />
+              <LogOut size={13} strokeWidth={1.75} aria-hidden="true" style={{ flexShrink: 0 }} />
               <span>{t('common.header.logout')}</span>
             </button>
           </div>
         ) : (
           <Link
             to="/login"
-            className="btn btn-sm btn-primary"
-            style={{ minHeight: '34px', height: 'auto', borderRadius: '9999px', padding: '4px 16px', fontSize: '0.8125rem', fontWeight: '700' }}
+            className="btn btn-sm btn-primary header-signin-btn"
           >
             {t('common.header.signIn')}
           </Link>

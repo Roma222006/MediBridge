@@ -227,6 +227,30 @@ test.describe.serial('MediBridge Multilingual (i18n) End-to-End Verification', (
     await assertCleanI18nPage(page, 'Patient Dashboard (ta)', { checkViewports: true });
     await page.screenshot({ path: path.join(screenshotDir, 'patient-dashboard-ta-1280.png'), fullPage: false });
 
+    // Verify static single-row header layout across ALL 6 languages on Patient Dashboard (1280px)
+    await page.setViewportSize({ width: 1280, height: 900 });
+    for (const langCode of ['en', 'hi', 'ta', 'te', 'kn', 'ml']) {
+      await selectLanguage(page, langCode);
+      await page.waitForTimeout(200);
+      const layout = await page.evaluate(() => {
+        const hdr = document.querySelector('.app-header')?.getBoundingClientRect();
+        const left = document.querySelector('.header-left')?.getBoundingClientRect();
+        const right = document.querySelector('.header-right')?.getBoundingClientRect();
+        return {
+          headerHeight: Math.round(hdr?.height || 0),
+          leftTop: Math.round(left?.top || 0),
+          rightTop: Math.round(right?.top || 0),
+          rightHeight: Math.round(right?.height || 0),
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth
+        };
+      });
+      expect(layout.headerHeight, `${langCode}: header must stay 64px single row`).toBeLessThanOrEqual(66);
+      expect(Math.abs(layout.leftTop - layout.rightTop), `${langCode}: header-left and header-right must stay aligned on same row`).toBeLessThan(12);
+      expect(layout.rightHeight, `${langCode}: header-right controls must not wrap to multiple lines`).toBeLessThanOrEqual(48);
+      expect(layout.scrollWidth, `${langCode}: no horizontal overflow at 1280px`).toBeLessThanOrEqual(layout.innerWidth + 2);
+    }
+
     // Switch back to Hindi on Patient A, then Logout -> Guest device reverts to 'ta' (not Patient A's 'hi')
     await selectLanguage(page, 'hi');
     await page.waitForTimeout(300);
