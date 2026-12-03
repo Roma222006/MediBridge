@@ -129,7 +129,7 @@ const DEFAULT_FOLLOWUPS = [
     doctorName: 'Dr. Sundar M',
     specialty: 'Interventional Cardiology',
     hospitalName: 'Kovai Medical Center & Hospital (KMCH)',
-    title: i18n.t('patient.dashboard.postAngioplastyStentRecoveryEcg'),
+    titleKey: 'patient.dashboard.postAngioplastyStentRecoveryEcg',
     date: '28 Nov 2026',
     time: '10:30 AM',
     mode: 'teleconsult',
@@ -148,7 +148,7 @@ const DEFAULT_FOLLOWUPS = [
     doctorName: 'Dr. K. Sundaram',
     specialty: 'Cardiology OPD (Room 204)',
     hospitalName: 'Kovai Medical Center & Hospital (KMCH)',
-    title: i18n.t('patient.dashboard.hypertensionLipidTitrationReview'),
+    titleKey: 'patient.dashboard.hypertensionLipidTitrationReview',
     date: '05 Dec 2026',
     time: '11:15 AM',
     mode: 'in_person',
@@ -166,7 +166,7 @@ const DEFAULT_FOLLOWUPS = [
     doctorName: 'Dr. Prakash R',
     specialty: 'Senior Orthopedic Surgeon',
     hospitalName: 'Kovai Medical Center & Hospital (KMCH)',
-    title: i18n.t('patient.dashboard.rightKneeArthroscopy6Week'),
+    titleKey: 'patient.dashboard.rightKneeArthroscopy6Week',
     date: '15 Nov 2026',
     time: '03:00 PM',
     mode: 'in_person',
@@ -574,10 +574,11 @@ export default function PatientDashboardPage() {
 
   const handleDownloadClinicalSummary = (fol) => {
     try {
-      generateClinicalSummaryPDF(fol, user, activeProfile || currentActiveMember);
+      const resolvedFolTitle = fol.titleKey ? t(fol.titleKey, { lng: 'en' }) : fol.title;
+      generateClinicalSummaryPDF({ ...fol, title: resolvedFolTitle }, user, activeProfile || currentActiveMember);
       setMsg({
         type: 'success',
-        text: `Clinical Summary PDF for "${fol.title}" downloaded successfully.`
+        text: `Clinical Summary PDF for "${fol.titleKey ? t(fol.titleKey) : fol.title}" downloaded successfully.`
       });
     } catch (err) {
       console.error('Error generating summary PDF:', err);
@@ -1683,7 +1684,7 @@ export default function PatientDashboardPage() {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                          {fol.title}
+                          {fol.titleKey ? t(fol.titleKey) : fol.title}
                         </h3>
                         <span
                           className={`badge badge-pill ${fol.status === 'Completed' ? 'badge-success' : 'badge-primary'}`}
@@ -3018,7 +3019,7 @@ export default function PatientDashboardPage() {
             {/* Current Follow-up Info Card */}
             <div style={{ backgroundColor: 'var(--color-pale-rose)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px 18px' }}>
               <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                {reschedulingFollowup.title}
+                {reschedulingFollowup.titleKey ? t(reschedulingFollowup.titleKey) : reschedulingFollowup.title}
               </div>
               <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('patient.dashboard.attendingPhysician')} <strong style={{ color: 'var(--color-heading)' }}>{reschedulingFollowup.doctorName}</strong> {'•'} {translateTerm(reschedulingFollowup.specialty)}
               </div>

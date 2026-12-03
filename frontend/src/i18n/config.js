@@ -23,6 +23,7 @@ import enErrors from './locales/en/errors.json';
 import enValidation from './locales/en/validation.json';
 import enStatus from './locales/en/status.json';
 import enLegal from './locales/en/legal.json';
+import enAuth from './locales/en/auth.json';
 
 import taCommon from './locales/ta/common.json';
 import taEmergency from './locales/ta/emergency.json';
@@ -30,6 +31,7 @@ import taErrors from './locales/ta/errors.json';
 import taValidation from './locales/ta/validation.json';
 import taStatus from './locales/ta/status.json';
 import taLegal from './locales/ta/legal.json';
+import taAuth from './locales/ta/auth.json';
 
 import hiCommon from './locales/hi/common.json';
 import hiEmergency from './locales/hi/emergency.json';
@@ -37,10 +39,10 @@ import hiErrors from './locales/hi/errors.json';
 import hiValidation from './locales/hi/validation.json';
 import hiStatus from './locales/hi/status.json';
 import hiLegal from './locales/hi/legal.json';
+import hiAuth from './locales/hi/auth.json';
 
-export const CORE_NAMESPACES = ['common', 'emergency', 'errors', 'validation', 'status', 'legal'];
+export const CORE_NAMESPACES = ['common', 'auth', 'emergency', 'errors', 'validation', 'status', 'legal'];
 export const PORTAL_NAMESPACES = [
-  'auth',
   'patient',
   'appointments',
   'vault',
@@ -65,7 +67,7 @@ const LEGACY_TOP_TO_NS = {
 };
 
 const PORTAL_NS_MAP = {
-  guest: ['auth', 'patient', 'notifications'],
+  guest: ['patient', 'appointments', 'notifications'],
   patient: ['patient', 'appointments', 'vault', 'notifications', 'settings'],
   doctor: ['doctor', 'appointments', 'vault', 'notifications', 'settings'],
   hospitalAdmin: ['hospitalAdmin', 'appointments', 'notifications', 'settings'],
@@ -206,9 +208,25 @@ export async function preloadNamespacesForRoute(pathname = '/', user = null, lng
   await loadPortalNamespaces(portal, lng);
 }
 
+export function areNamespacesLoadedForRoute(pathname = '/', user = null, lng = i18n.resolvedLanguage || i18n.language) {
+  const portal = resolvePortalFromContext(pathname, user);
+  const targetLang = normalizeLanguageCode(lng);
+  const namespaces = PORTAL_NS_MAP[portal] || PORTAL_NS_MAP.guest;
+  const langsToCheck = targetLang === 'en' ? ['en'] : ['en', targetLang];
+  for (const langCode of langsToCheck) {
+    for (const ns of namespaces) {
+      if (!loadedDynamicTracker.has(`${langCode}:${ns}`)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 const CORE_BUNDLES = {
   en: {
     common: enCommon,
+    auth: enAuth,
     emergency: enEmergency,
     errors: enErrors,
     validation: enValidation,
@@ -217,6 +235,7 @@ const CORE_BUNDLES = {
   },
   ta: {
     common: taCommon,
+    auth: taAuth,
     emergency: taEmergency,
     errors: taErrors,
     validation: taValidation,
@@ -225,6 +244,7 @@ const CORE_BUNDLES = {
   },
   hi: {
     common: hiCommon,
+    auth: hiAuth,
     emergency: hiEmergency,
     errors: hiErrors,
     validation: hiValidation,
@@ -240,6 +260,7 @@ function buildInitialResources() {
       ...nsMap,
       translation: {
         common: { ...nsMap.common, status: nsMap.status },
+        auth: nsMap.auth,
         errors: nsMap.errors,
         validation: nsMap.validation,
         patient: { emergency: nsMap.emergency }
@@ -255,6 +276,7 @@ function buildInitialResources() {
       ...qpsCore,
       translation: {
         common: { ...qpsCore.common, status: qpsCore.status },
+        auth: qpsCore.auth,
         errors: qpsCore.errors,
         validation: qpsCore.validation,
         patient: { emergency: qpsCore.emergency }

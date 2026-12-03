@@ -1,11 +1,32 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import i18n, { preloadNamespacesForRoute } from './i18n/config';
 import App from './App';
-import './i18n/config';
 import './styles/main.css';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+function readCachedUser() {
+  try {
+    const raw = window.localStorage.getItem('medibridge_user');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function bootstrap() {
+  if (typeof window !== 'undefined') {
+    await preloadNamespacesForRoute(
+      window.location.pathname,
+      readCachedUser(),
+      i18n.resolvedLanguage || i18n.language
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>
+  );
+}
+
+bootstrap();

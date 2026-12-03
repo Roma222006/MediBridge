@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { preloadNamespacesForRoute } from './i18n/config';
+import { preloadNamespacesForRoute, areNamespacesLoadedForRoute } from './i18n/config';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -91,6 +91,50 @@ function RootRoute() {
   return <LoginPage />;
 }
 
+function PortalNamespaceGate({ children }) {
+  const { pathname } = useLocation();
+  const { user } = useAuth();
+  const { i18n } = useTranslation();
+  const activeLang = i18n.resolvedLanguage || i18n.language;
+  const [ready, setReady] = useState(() => areNamespacesLoadedForRoute(pathname, user, activeLang));
+
+  useEffect(() => {
+    let active = true;
+    if (areNamespacesLoadedForRoute(pathname, user, activeLang)) {
+      setReady(true);
+      return () => {
+        active = false;
+      };
+    }
+    setReady(false);
+    preloadNamespacesForRoute(pathname, user, activeLang).then(() => {
+      if (active) setReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [pathname, user, activeLang]);
+
+  if (!ready) {
+    return (
+      <div style={{ minHeight: '50vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div
+          style={{
+            width: '36px',
+            height: '36px',
+            border: '3px solid var(--border)',
+            borderTopColor: 'var(--color-primary)',
+            borderRadius: '50%',
+            animation: 'spin 0.8s linear infinite'
+          }}
+        />
+      </div>
+    );
+  }
+
+  return children;
+}
+
 function MainLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -101,7 +145,8 @@ function MainLayout() {
         <Header onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
         <main className="main-content">
           <ErrorBoundary>
-            <Routes>
+            <PortalNamespaceGate>
+              <Routes>
               <Route path="/discover" element={<SearchPage />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/hospital/:id" element={<HospitalDetailsPage />} />
@@ -145,7 +190,8 @@ function MainLayout() {
               />
 
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+              </Routes>
+            </PortalNamespaceGate>
           </ErrorBoundary>
         </main>
         <Footer />

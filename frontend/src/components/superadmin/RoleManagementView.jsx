@@ -15,59 +15,58 @@ import {
   Info
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import i18n from '../../i18n/config';
 
 const PERMISSION_CATALOG = [
   // Patient Permissions
-  { id: 'patient.dashboard.view', label: i18n.t('superAdmin.roleManagement.viewPatientDashboard'), role: 'patient' },
-  { id: 'hospitals.discover', label: i18n.t('superAdmin.roleManagement.searchDiscoverHospitals'), role: 'patient' },
-  { id: 'appointments.book', label: i18n.t('superAdmin.roleManagement.bookOpdAppointments'), role: 'patient' },
-  { id: 'appointments.view_own', label: i18n.t('superAdmin.roleManagement.viewOwnBookings'), role: 'patient' },
-  { id: 'appointments.cancel_own', label: i18n.t('superAdmin.roleManagement.cancelOwnBookings'), role: 'patient' },
-  { id: 'vault.manage', label: i18n.t('superAdmin.roleManagement.manageHealthVaultRecords'), role: 'patient' },
-  { id: 'consent.grant_revoke', label: i18n.t('superAdmin.roleManagement.grantRevokeDoctorConsent'), role: 'patient' },
-  { id: 'family.manage', label: i18n.t('superAdmin.roleManagement.manageFamilyProfiles'), role: 'patient' },
-  { id: 'referrals.view_own', label: i18n.t('superAdmin.roleManagement.viewOwnTertiaryReferrals'), role: 'patient' },
-  { id: 'followups.view_own', label: i18n.t('superAdmin.roleManagement.viewClinicalFollowUps'), role: 'patient' },
+  { id: 'patient.dashboard.view', labelKey: 'superAdmin.roleManagement.viewPatientDashboard', role: 'patient' },
+  { id: 'hospitals.discover', labelKey: 'superAdmin.roleManagement.searchDiscoverHospitals', role: 'patient' },
+  { id: 'appointments.book', labelKey: 'superAdmin.roleManagement.bookOpdAppointments', role: 'patient' },
+  { id: 'appointments.view_own', labelKey: 'superAdmin.roleManagement.viewOwnBookings', role: 'patient' },
+  { id: 'appointments.cancel_own', labelKey: 'superAdmin.roleManagement.cancelOwnBookings', role: 'patient' },
+  { id: 'vault.manage', labelKey: 'superAdmin.roleManagement.manageHealthVaultRecords', role: 'patient' },
+  { id: 'consent.grant_revoke', labelKey: 'superAdmin.roleManagement.grantRevokeDoctorConsent', role: 'patient' },
+  { id: 'family.manage', labelKey: 'superAdmin.roleManagement.manageFamilyProfiles', role: 'patient' },
+  { id: 'referrals.view_own', labelKey: 'superAdmin.roleManagement.viewOwnTertiaryReferrals', role: 'patient' },
+  { id: 'followups.view_own', labelKey: 'superAdmin.roleManagement.viewClinicalFollowUps', role: 'patient' },
 
   // Doctor Permissions
-  { id: 'doctor.dashboard.view', label: i18n.t('superAdmin.roleManagement.viewClinicalDoctorDashboard'), role: 'doctor' },
-  { id: 'doctor.profile.edit', label: i18n.t('superAdmin.roleManagement.editProfessionalBioQualifications'), role: 'doctor' },
-  { id: 'doctor.credentials.submit', label: i18n.t('superAdmin.roleManagement.submitStateMedicalCouncilCredentials'), role: 'doctor' },
-  { id: 'availability.manage', label: i18n.t('superAdmin.roleManagement.manageClinicalScheduleDutyHours'), role: 'doctor' },
-  { id: 'appointments.view_assigned', label: i18n.t('superAdmin.roleManagement.viewAssignedOpdQueue'), role: 'doctor' },
-  { id: 'clinical_desk.manage', label: i18n.t('superAdmin.roleManagement.executeConsultationsTeleconsult'), role: 'doctor' },
-  { id: 'prescriptions.write', label: i18n.t('superAdmin.roleManagement.generateSignDigitalPrescriptions'), role: 'doctor' },
-  { id: 'diagnostics.request', label: i18n.t('superAdmin.roleManagement.orderDiagnosticTests'), role: 'doctor' },
-  { id: 'referrals.initiate_accept', label: i18n.t('superAdmin.roleManagement.initiateAcceptReferrals'), role: 'doctor' },
-  { id: 'patient_records.view_consented', label: i18n.t('superAdmin.roleManagement.readConsentedHealthRecords'), role: 'doctor' },
+  { id: 'doctor.dashboard.view', labelKey: 'superAdmin.roleManagement.viewClinicalDoctorDashboard', role: 'doctor' },
+  { id: 'doctor.profile.edit', labelKey: 'superAdmin.roleManagement.editProfessionalBioQualifications', role: 'doctor' },
+  { id: 'doctor.credentials.submit', labelKey: 'superAdmin.roleManagement.submitStateMedicalCouncilCredentials', role: 'doctor' },
+  { id: 'availability.manage', labelKey: 'superAdmin.roleManagement.manageClinicalScheduleDutyHours', role: 'doctor' },
+  { id: 'appointments.view_assigned', labelKey: 'superAdmin.roleManagement.viewAssignedOpdQueue', role: 'doctor' },
+  { id: 'clinical_desk.manage', labelKey: 'superAdmin.roleManagement.executeConsultationsTeleconsult', role: 'doctor' },
+  { id: 'prescriptions.write', labelKey: 'superAdmin.roleManagement.generateSignDigitalPrescriptions', role: 'doctor' },
+  { id: 'diagnostics.request', labelKey: 'superAdmin.roleManagement.orderDiagnosticTests', role: 'doctor' },
+  { id: 'referrals.initiate_accept', labelKey: 'superAdmin.roleManagement.initiateAcceptReferrals', role: 'doctor' },
+  { id: 'patient_records.view_consented', labelKey: 'superAdmin.roleManagement.readConsentedHealthRecords', role: 'doctor' },
 
   // Hospital Admin Permissions
-  { id: 'hospital.dashboard.view', label: i18n.t('superAdmin.roleManagement.viewHospitalAdministrativeDashboard'), role: 'hospital_admin' },
-  { id: 'hospital.profile.manage', label: i18n.t('superAdmin.roleManagement.updateHospitalProfileFacilityData'), role: 'hospital_admin' },
-  { id: 'doctors.manage', label: i18n.t('superAdmin.roleManagement.addManageMedicalStaff'), role: 'hospital_admin' },
-  { id: 'doctors.verify_hospital_stage', label: i18n.t('superAdmin.roleManagement.stage1HospitalCredentialReview'), role: 'hospital_admin' },
-  { id: 'departments.manage', label: i18n.t('superAdmin.roleManagement.manageClinicalDepartments'), role: 'hospital_admin' },
-  { id: 'services.manage', label: i18n.t('superAdmin.roleManagement.manageHospitalMedicalServices'), role: 'hospital_admin' },
-  { id: 'slots.manage', label: i18n.t('superAdmin.roleManagement.generateManageOpdTimeSlots'), role: 'hospital_admin' },
-  { id: 'appointments.coordinate', label: i18n.t('superAdmin.roleManagement.coordinateFacilityAppointments'), role: 'hospital_admin' },
-  { id: 'cancellations.reassign', label: i18n.t('superAdmin.roleManagement.executeDoctorReplacementReassignments'), role: 'hospital_admin' },
-  { id: 'beds.broadcast_capacity', label: i18n.t('superAdmin.roleManagement.broadcastLive108EmergencyBeds'), role: 'hospital_admin' },
-  { id: 'referrals.coordinate', label: i18n.t('superAdmin.roleManagement.coordinateInboundOutboundPatientTransfers'), role: 'hospital_admin' },
-  { id: 'hospital.reports.view', label: i18n.t('superAdmin.roleManagement.accessHospitalOperationalAnalytics'), role: 'hospital_admin' },
-  { id: 'hospital.audit.view', label: i18n.t('superAdmin.roleManagement.reviewInstitutionalAuditLogs'), role: 'hospital_admin' },
+  { id: 'hospital.dashboard.view', labelKey: 'superAdmin.roleManagement.viewHospitalAdministrativeDashboard', role: 'hospital_admin' },
+  { id: 'hospital.profile.manage', labelKey: 'superAdmin.roleManagement.updateHospitalProfileFacilityData', role: 'hospital_admin' },
+  { id: 'doctors.manage', labelKey: 'superAdmin.roleManagement.addManageMedicalStaff', role: 'hospital_admin' },
+  { id: 'doctors.verify_hospital_stage', labelKey: 'superAdmin.roleManagement.stage1HospitalCredentialReview', role: 'hospital_admin' },
+  { id: 'departments.manage', labelKey: 'superAdmin.roleManagement.manageClinicalDepartments', role: 'hospital_admin' },
+  { id: 'services.manage', labelKey: 'superAdmin.roleManagement.manageHospitalMedicalServices', role: 'hospital_admin' },
+  { id: 'slots.manage', labelKey: 'superAdmin.roleManagement.generateManageOpdTimeSlots', role: 'hospital_admin' },
+  { id: 'appointments.coordinate', labelKey: 'superAdmin.roleManagement.coordinateFacilityAppointments', role: 'hospital_admin' },
+  { id: 'cancellations.reassign', labelKey: 'superAdmin.roleManagement.executeDoctorReplacementReassignments', role: 'hospital_admin' },
+  { id: 'beds.broadcast_capacity', labelKey: 'superAdmin.roleManagement.broadcastLive108EmergencyBeds', role: 'hospital_admin' },
+  { id: 'referrals.coordinate', labelKey: 'superAdmin.roleManagement.coordinateInboundOutboundPatientTransfers', role: 'hospital_admin' },
+  { id: 'hospital.reports.view', labelKey: 'superAdmin.roleManagement.accessHospitalOperationalAnalytics', role: 'hospital_admin' },
+  { id: 'hospital.audit.view', labelKey: 'superAdmin.roleManagement.reviewInstitutionalAuditLogs', role: 'hospital_admin' },
 
   // Super Admin Permissions
-  { id: 'platform.dashboard.view', label: i18n.t('superAdmin.roleManagement.viewPlatformOverviewDashboard'), role: 'super_admin' },
-  { id: 'hospitals.manage_all', label: i18n.t('superAdmin.roleManagement.manageAllRegisteredHealthcareCenters'), role: 'super_admin' },
-  { id: 'hospitals.approve_reject', label: i18n.t('superAdmin.roleManagement.approveRejectHospitalEmpanelments'), role: 'super_admin' },
-  { id: 'users.manage_all', label: i18n.t('superAdmin.roleManagement.manageAllPlatformAccountsSessions'), role: 'super_admin' },
-  { id: 'roles.manage_matrix', label: i18n.t('superAdmin.roleManagement.configureRolePermissionMatrix'), role: 'super_admin' },
-  { id: 'monitoring.view_telemetry', label: i18n.t('superAdmin.roleManagement.inspectLiveMicroserviceHealthLatency'), role: 'super_admin' },
-  { id: 'incidents.manage', label: i18n.t('superAdmin.roleManagement.openTriageResolveOperationalIncidents'), role: 'super_admin' },
-  { id: 'audit.view_platform_chain', label: i18n.t('superAdmin.roleManagement.inspectImmutablePlatformAuditTrail'), role: 'super_admin' },
-  { id: 'reports.generate_statewide', label: i18n.t('superAdmin.roleManagement.generateStatewideHealthcareReportsCsv'), role: 'super_admin' },
-  { id: 'system.configure_settings', label: i18n.t('superAdmin.roleManagement.configureGovernanceSecurityPolicies'), role: 'super_admin' }
+  { id: 'platform.dashboard.view', labelKey: 'superAdmin.roleManagement.viewPlatformOverviewDashboard', role: 'super_admin' },
+  { id: 'hospitals.manage_all', labelKey: 'superAdmin.roleManagement.manageAllRegisteredHealthcareCenters', role: 'super_admin' },
+  { id: 'hospitals.approve_reject', labelKey: 'superAdmin.roleManagement.approveRejectHospitalEmpanelments', role: 'super_admin' },
+  { id: 'users.manage_all', labelKey: 'superAdmin.roleManagement.manageAllPlatformAccountsSessions', role: 'super_admin' },
+  { id: 'roles.manage_matrix', labelKey: 'superAdmin.roleManagement.configureRolePermissionMatrix', role: 'super_admin' },
+  { id: 'monitoring.view_telemetry', labelKey: 'superAdmin.roleManagement.inspectLiveMicroserviceHealthLatency', role: 'super_admin' },
+  { id: 'incidents.manage', labelKey: 'superAdmin.roleManagement.openTriageResolveOperationalIncidents', role: 'super_admin' },
+  { id: 'audit.view_platform_chain', labelKey: 'superAdmin.roleManagement.inspectImmutablePlatformAuditTrail', role: 'super_admin' },
+  { id: 'reports.generate_statewide', labelKey: 'superAdmin.roleManagement.generateStatewideHealthcareReportsCsv', role: 'super_admin' },
+  { id: 'system.configure_settings', labelKey: 'superAdmin.roleManagement.configureGovernanceSecurityPolicies', role: 'super_admin' }
 ];
 
 export default function RoleManagementView({ onToast }) {
@@ -326,7 +325,7 @@ export default function RoleManagementView({ onToast }) {
                 />
                 <div>
                   <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text, #29252A)' }}>
-                    {perm.label}
+                    {t(perm.labelKey)}
                   </div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '2px', fontFamily: 'monospace' }}>
                     {perm.id}

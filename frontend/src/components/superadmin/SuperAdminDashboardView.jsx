@@ -415,7 +415,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
       </div>
 
       {/* 2-Column Content Layout (Pending Approvals + Recent Platform Activity) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: '20px' }}>
         {/* Left Column: Pending Hospital Empanelment Reviews */}
         <div
           style={{
