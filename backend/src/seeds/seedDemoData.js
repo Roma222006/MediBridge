@@ -52,6 +52,26 @@ function prevMatchingDayStr(startOffset, allowedDays) {
 }
 
 async function upsertBySeedKey(Model, seedKey, data) {
+  const naturalFilter = data.referenceNumber
+    ? { referenceNumber: data.referenceNumber }
+    : data.referralNumber
+      ? { referralNumber: data.referralNumber }
+      : data.eventId
+        ? { eventId: data.eventId }
+        : data.licenseNumber
+          ? { licenseNumber: data.licenseNumber }
+          : data.incidentNumber
+            ? { incidentNumber: data.incidentNumber }
+            : data.consentId
+              ? { consentId: data.consentId }
+              : null;
+  if (naturalFilter) {
+    await Model.deleteMany({
+      ...naturalFilter,
+      seedKey: { $ne: seedKey },
+      isDemo: { $ne: false }
+    });
+  }
   return Model.findOneAndUpdate(
     { seedKey },
     { $set: { ...data, isDemo: true, seedKey } },
@@ -815,6 +835,9 @@ async function seedDemoData(options = {}) {
 
   // Scenario 2: Dr. K. Sundaram leave tomorrow affecting Rengadurai K & Rithika KP
   const leaveEventId = `LV-${tomorrowStr.replace(/-/g, '')}-DEMO`;
+  const erodeLeaveEventId = `LV-${dayAfterStr.replace(/-/g, '')}-ERO`;
+  await DoctorLeave.deleteMany({ eventId: leaveEventId, seedKey: { $ne: 'leave_sundaram_demo' } });
+  await DoctorLeave.deleteMany({ eventId: erodeLeaveEventId, seedKey: { $ne: 'leave_erode_demo' } });
   await upsertBySeedKey(DoctorLeave, 'leave_sundaram_demo', {
     eventId: leaveEventId,
     hospitalId: hospitalsMap.hosp_kmch._id,
@@ -826,7 +849,7 @@ async function seedDemoData(options = {}) {
     recordedBy: adminUsers.hosp_kmch._id
   });
   await upsertBySeedKey(DoctorLeave, 'leave_erode_demo', {
-    eventId: `LV-${dayAfterStr.replace(/-/g, '')}-ERO`,
+    eventId: erodeLeaveEventId,
     hospitalId: hospitalsMap.hosp_erode._id,
     doctorId: doctorsByKey.doc_ext_20.doc._id,
     startDate: dayAfterStr,

@@ -1,10 +1,5 @@
-import { jsPDF } from 'jspdf';
-
-/**
- * Generates an official, beautiful, printable and downloadable medical prescription PDF
- * conforming to the MediBridge Design System & National Digital Health Mission (NDHM) standards.
- */
-export function generatePrescriptionPDF(rx, doctor = {}) {
+export async function generatePrescriptionPDF(rx, doctor = {}) {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',

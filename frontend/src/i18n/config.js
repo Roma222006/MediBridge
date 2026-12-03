@@ -16,7 +16,8 @@ export const SUPPORTED_LANGUAGES = TIER1_LANGUAGES;
 export { normalizeLanguageCode };
 import { buildPseudoResource } from './pseudoLocale';
 
-// App-shell & core namespaces loaded synchronously for instant first paint without FOUC
+// App-shell & English fallback core namespaces loaded synchronously for instant first paint;
+// non-English core namespaces (ta, hi, te, kn, ml) load on-demand via localeImporters.
 import enCommon from './locales/en/common.json';
 import enEmergency from './locales/en/emergency.json';
 import enErrors from './locales/en/errors.json';
@@ -24,46 +25,6 @@ import enValidation from './locales/en/validation.json';
 import enStatus from './locales/en/status.json';
 import enLegal from './locales/en/legal.json';
 import enAuth from './locales/en/auth.json';
-
-import taCommon from './locales/ta/common.json';
-import taEmergency from './locales/ta/emergency.json';
-import taErrors from './locales/ta/errors.json';
-import taValidation from './locales/ta/validation.json';
-import taStatus from './locales/ta/status.json';
-import taLegal from './locales/ta/legal.json';
-import taAuth from './locales/ta/auth.json';
-
-import hiCommon from './locales/hi/common.json';
-import hiEmergency from './locales/hi/emergency.json';
-import hiErrors from './locales/hi/errors.json';
-import hiValidation from './locales/hi/validation.json';
-import hiStatus from './locales/hi/status.json';
-import hiLegal from './locales/hi/legal.json';
-import hiAuth from './locales/hi/auth.json';
-
-import teCommon from './locales/te/common.json';
-import teEmergency from './locales/te/emergency.json';
-import teErrors from './locales/te/errors.json';
-import teValidation from './locales/te/validation.json';
-import teStatus from './locales/te/status.json';
-import teLegal from './locales/te/legal.json';
-import teAuth from './locales/te/auth.json';
-
-import knCommon from './locales/kn/common.json';
-import knEmergency from './locales/kn/emergency.json';
-import knErrors from './locales/kn/errors.json';
-import knValidation from './locales/kn/validation.json';
-import knStatus from './locales/kn/status.json';
-import knLegal from './locales/kn/legal.json';
-import knAuth from './locales/kn/auth.json';
-
-import mlCommon from './locales/ml/common.json';
-import mlEmergency from './locales/ml/emergency.json';
-import mlErrors from './locales/ml/errors.json';
-import mlValidation from './locales/ml/validation.json';
-import mlStatus from './locales/ml/status.json';
-import mlLegal from './locales/ml/legal.json';
-import mlAuth from './locales/ml/auth.json';
 
 export const CORE_NAMESPACES = ['common', 'auth', 'emergency', 'errors', 'validation', 'status', 'legal'];
 export const PORTAL_NAMESPACES = [
@@ -98,7 +59,16 @@ const PORTAL_NS_MAP = {
   superAdmin: ['superAdmin', 'hospitalAdmin', 'notifications', 'settings']
 };
 
-const localeImporters = import.meta.glob('./locales/*/*.json');
+const localeImporters = import.meta.glob([
+  './locales/*/*.json',
+  '!./locales/en/common.json',
+  '!./locales/en/auth.json',
+  '!./locales/en/emergency.json',
+  '!./locales/en/errors.json',
+  '!./locales/en/validation.json',
+  '!./locales/en/status.json',
+  '!./locales/en/legal.json'
+]);
 
 function getBrowserPreferredLanguage() {
   if (typeof navigator === 'undefined') return DEFAULT_LANGUAGE;
@@ -165,7 +135,7 @@ export function applyHtmlLang(lng) {
   }
 }
 
-const loadedDynamicTracker = new Set();
+const loadedDynamicTracker = new Set(CORE_NAMESPACES.map((ns) => `en:${ns}`));
 
 function registerBundleWithLegacyAliases(lng, ns, data) {
   i18n.addResourceBundle(lng, ns, data, true, true);
@@ -215,32 +185,48 @@ export async function loadNamespaceChunk(lng, ns) {
 
 export async function loadPortalNamespaces(portal = 'guest', lng = i18n.resolvedLanguage || i18n.language) {
   const targetLang = normalizeLanguageCode(lng);
-  const namespaces = PORTAL_NS_MAP[portal] || PORTAL_NS_MAP.guest;
-  const langsToLoad = targetLang === 'en' ? ['en'] : ['en', targetLang];
-
+  const portalNs = PORTAL_NS_MAP[portal] || PORTAL_NS_MAP.guest;
   const tasks = [];
+
+  if (targetLang !== 'en') {
+    for (const coreNs of CORE_NAMESPACES) {
+      tasks.push(loadNamespaceChunk(targetLang, coreNs));
+    }
+  }
+
+  const langsToLoad = targetLang === 'en' ? ['en'] : ['en', targetLang];
   for (const langCode of langsToLoad) {
-    for (const ns of namespaces) {
+    for (const ns of portalNs) {
       tasks.push(loadNamespaceChunk(langCode, ns));
     }
   }
   await Promise.all(tasks);
 }
 
-export async function preloadNamespacesForRoute(pathname = '/', user = null, lng = i18n.resolvedLanguage || i18n.language) {
+export async function preloadNamespacesForRoute(pathname = '/', user = null, lng = i18n.language || i18n.resolvedLanguage) {
+  const targetLang = normalizeLanguageCode(lng);
   const portal = resolvePortalFromContext(pathname, user);
-  await loadPortalNamespaces(portal, lng);
+  await loadPortalNamespaces(portal, targetLang);
+  if (i18n.isInitialized && normalizeLanguageCode(i18n.resolvedLanguage) !== targetLang) {
+    await i18n.changeLanguage(targetLang);
+  }
 }
 
-export function areNamespacesLoadedForRoute(pathname = '/', user = null, lng = i18n.resolvedLanguage || i18n.language) {
+export function areNamespacesLoadedForRoute(pathname = '/', user = null, lng = i18n.language || i18n.resolvedLanguage) {
+  const isAuthOnlyRoute = pathname === '/' || pathname === '/login' || pathname === '/register';
   const portal = resolvePortalFromContext(pathname, user);
   const targetLang = normalizeLanguageCode(lng);
-  const namespaces = PORTAL_NS_MAP[portal] || PORTAL_NS_MAP.guest;
+  const portalNs = isAuthOnlyRoute ? [] : (PORTAL_NS_MAP[portal] || PORTAL_NS_MAP.guest);
+  const namespaces = targetLang === 'en' ? portalNs : [...CORE_NAMESPACES, ...portalNs];
   const langsToCheck = targetLang === 'en' ? ['en'] : ['en', targetLang];
   for (const langCode of langsToCheck) {
-    for (const ns of namespaces) {
-      if (!loadedDynamicTracker.has(`${langCode}:${ns}`)) {
-        return false;
+    if (langCode === 'en') {
+      for (const ns of portalNs) {
+        if (!loadedDynamicTracker.has(`en:${ns}`)) return false;
+      }
+    } else {
+      for (const ns of namespaces) {
+        if (!loadedDynamicTracker.has(`${langCode}:${ns}`)) return false;
       }
     }
   }
@@ -256,51 +242,6 @@ const CORE_BUNDLES = {
     validation: enValidation,
     status: enStatus,
     legal: enLegal
-  },
-  ta: {
-    common: taCommon,
-    auth: taAuth,
-    emergency: taEmergency,
-    errors: taErrors,
-    validation: taValidation,
-    status: taStatus,
-    legal: taLegal
-  },
-  hi: {
-    common: hiCommon,
-    auth: hiAuth,
-    emergency: hiEmergency,
-    errors: hiErrors,
-    validation: hiValidation,
-    status: hiStatus,
-    legal: hiLegal
-  },
-  te: {
-    common: teCommon,
-    auth: teAuth,
-    emergency: teEmergency,
-    errors: teErrors,
-    validation: teValidation,
-    status: teStatus,
-    legal: teLegal
-  },
-  kn: {
-    common: knCommon,
-    auth: knAuth,
-    emergency: knEmergency,
-    errors: knErrors,
-    validation: knValidation,
-    status: knStatus,
-    legal: knLegal
-  },
-  ml: {
-    common: mlCommon,
-    auth: mlAuth,
-    emergency: mlEmergency,
-    errors: mlErrors,
-    validation: mlValidation,
-    status: mlStatus,
-    legal: mlLegal
   }
 };
 
@@ -351,6 +292,7 @@ i18n
   .use(initReactI18next)
   .init({
     resources: buildInitialResources(),
+    partialBundledLanguages: true,
     lng: initialLanguage,
     fallbackLng: DEFAULT_LANGUAGE,
     supportedLngs: supportedLangList,

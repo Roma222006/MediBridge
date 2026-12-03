@@ -1,10 +1,5 @@
-import { jsPDF } from 'jspdf';
-
-/**
- * Generates an official, printable and downloadable clinical summary PDF
- * conforming to the MediBridge Healthcare Design System & NDHM / DPDP Act 2023 standards.
- */
-export function generateClinicalSummaryPDF(followup = {}, user = {}, activeProfile = {}) {
+export async function generateClinicalSummaryPDF(followup = {}, user = {}, activeProfile = {}) {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',

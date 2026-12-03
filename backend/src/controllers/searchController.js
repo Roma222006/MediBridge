@@ -3,10 +3,12 @@ const searchService = require('../services/searchService');
 class SearchController {
   async search(req, res, next) {
     try {
-      const results = await searchService.searchHospitals(req.query);
+      const { results, pagination } = await searchService.searchHospitals(req.query);
+      res.set('Cache-Control', 'public, max-age=15');
       res.json({
         success: true,
         count: results.length,
+        pagination,
         data: results
       });
     } catch (err) {

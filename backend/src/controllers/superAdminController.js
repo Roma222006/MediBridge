@@ -13,6 +13,7 @@ const PlatformIncident = require('../models/PlatformIncident');
 const SystemSetting = require('../models/SystemSetting');
 const RolePermission = require('../models/RolePermission');
 const notificationTemplateService = require('../services/notificationTemplateService');
+const { invalidatePublicSearchCache } = require('../utils/publicCache');
 
 class SuperAdminController {
   // =========================================================================
@@ -323,6 +324,7 @@ class SuperAdminController {
       });
 
       await hospital.save();
+      invalidatePublicSearchCache();
 
       // Audit Log
       await AuditLog.create({
@@ -409,6 +411,7 @@ class SuperAdminController {
       }
 
       await hospital.save();
+      invalidatePublicSearchCache();
 
       await AuditLog.create({
         eventType: 'HOSPITAL_PROFILE_UPDATED',
@@ -579,6 +582,7 @@ class SuperAdminController {
       });
 
       await hospital.save();
+      invalidatePublicSearchCache();
 
       // Audit Log
       await AuditLog.create({

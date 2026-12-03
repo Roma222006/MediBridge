@@ -70,6 +70,7 @@ app.use('/api/v1/auth', authLimiter);
 app.get('/health', (req, res) => {
   res.json({
     status: 'UP',
+    realtime: Boolean(req.app.get('io')),
     timestamp: new Date().toISOString(),
     uptime: process.uptime()
   });

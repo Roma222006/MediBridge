@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { preloadNamespacesForRoute, areNamespacesLoadedForRoute } from './i18n/config';
@@ -8,15 +8,32 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import ErrorBoundary from './components/ErrorBoundary';
 
-import SearchPage from './pages/SearchPage';
-import HospitalDetailsPage from './pages/HospitalDetailsPage';
-import PatientDashboardPage from './pages/PatientDashboardPage';
-import DoctorPortalPage from './pages/DoctorPortalPage';
-import AdminConsolePage from './pages/AdminConsolePage';
-import EmergencyPage from './pages/EmergencyPage';
-import TeleconsultRoomPage from './pages/TeleconsultRoomPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const HospitalDetailsPage = lazy(() => import('./pages/HospitalDetailsPage'));
+const PatientDashboardPage = lazy(() => import('./pages/PatientDashboardPage'));
+const DoctorPortalPage = lazy(() => import('./pages/DoctorPortalPage'));
+const AdminConsolePage = lazy(() => import('./pages/AdminConsolePage'));
+const EmergencyPage = lazy(() => import('./pages/EmergencyPage'));
+const TeleconsultRoomPage = lazy(() => import('./pages/TeleconsultRoomPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+
+function PageFallbackSpinner() {
+  return (
+    <div style={{ minHeight: '50vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div
+        style={{
+          width: '36px',
+          height: '36px',
+          border: '3px solid var(--border)',
+          borderTopColor: 'var(--color-primary)',
+          borderRadius: '50%',
+          animation: 'spin 0.8s linear infinite'
+        }}
+      />
+    </div>
+  );
+}
 
 function getHomePathForRole(role) {
   if (role === 'doctor') return '/doctor-portal';
@@ -95,7 +112,7 @@ function PortalNamespaceGate({ children }) {
   const { pathname } = useLocation();
   const { user } = useAuth();
   const { i18n } = useTranslation();
-  const activeLang = i18n.resolvedLanguage || i18n.language;
+  const activeLang = i18n.language || i18n.resolvedLanguage;
   const [ready, setReady] = useState(() => areNamespacesLoadedForRoute(pathname, user, activeLang));
 
   useEffect(() => {
@@ -146,51 +163,53 @@ function MainLayout() {
         <main className="main-content">
           <ErrorBoundary>
             <PortalNamespaceGate>
-              <Routes>
-              <Route path="/discover" element={<SearchPage />} />
-              <Route path="/search" element={<SearchPage />} />
-              <Route path="/hospital/:id" element={<HospitalDetailsPage />} />
-              <Route path="/emergency" element={<EmergencyPage />} />
+              <Suspense fallback={<PageFallbackSpinner />}>
+                <Routes>
+                  <Route path="/discover" element={<SearchPage />} />
+                  <Route path="/search" element={<SearchPage />} />
+                  <Route path="/hospital/:id" element={<HospitalDetailsPage />} />
+                  <Route path="/emergency" element={<EmergencyPage />} />
 
-              {/* Protected Routes */}
-              <Route
-                path="/patient-dashboard"
-                element={
-                  <ProtectedRoute allowedRoles={['patient']}>
-                    <PatientDashboardPage />
-                  </ProtectedRoute>
-                }
-              />
+                  {/* Protected Routes */}
+                  <Route
+                    path="/patient-dashboard"
+                    element={
+                      <ProtectedRoute allowedRoles={['patient']}>
+                        <PatientDashboardPage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-              <Route
-                path="/doctor-portal"
-                element={
-                  <ProtectedRoute allowedRoles={['doctor']}>
-                    <DoctorPortalPage />
-                  </ProtectedRoute>
-                }
-              />
+                  <Route
+                    path="/doctor-portal"
+                    element={
+                      <ProtectedRoute allowedRoles={['doctor']}>
+                        <DoctorPortalPage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-              <Route
-                path="/admin-console"
-                element={
-                  <ProtectedRoute allowedRoles={['hospital_admin', 'super_admin']}>
-                    <AdminConsolePage />
-                  </ProtectedRoute>
-                }
-              />
+                  <Route
+                    path="/admin-console"
+                    element={
+                      <ProtectedRoute allowedRoles={['hospital_admin', 'super_admin']}>
+                        <AdminConsolePage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-              <Route
-                path="/teleconsult/room/:id"
-                element={
-                  <ProtectedRoute>
-                    <TeleconsultRoomPage />
-                  </ProtectedRoute>
-                }
-              />
+                  <Route
+                    path="/teleconsult/room/:id"
+                    element={
+                      <ProtectedRoute>
+                        <TeleconsultRoomPage />
+                      </ProtectedRoute>
+                    }
+                  />
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
             </PortalNamespaceGate>
           </ErrorBoundary>
         </main>
@@ -232,15 +251,19 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <DocumentTitleSync />
-        <Routes>
-          {/* Default Root / Route directly displays Login Page (or role dashboard if authenticated) */}
-          <Route path="/" element={<RootRoute />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+        <PortalNamespaceGate>
+          <Suspense fallback={<PageFallbackSpinner />}>
+            <Routes>
+              {/* Default Root / Route directly displays Login Page (or role dashboard if authenticated) */}
+              <Route path="/" element={<RootRoute />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
 
-          {/* All other routes render within MainLayout */}
-          <Route path="/*" element={<MainLayout />} />
-        </Routes>
+              {/* All other routes render within MainLayout */}
+              <Route path="/*" element={<MainLayout />} />
+            </Routes>
+          </Suspense>
+        </PortalNamespaceGate>
       </BrowserRouter>
     </AuthProvider>
   );

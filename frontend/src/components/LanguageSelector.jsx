@@ -8,7 +8,7 @@ import {
   normalizeLanguageCode,
   resolvePortalFromContext
 } from '../i18n/languageConfig';
-import { loadPortalNamespaces } from '../i18n/config';
+import { applyHtmlLang, loadPortalNamespaces } from '../i18n/config';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 
@@ -18,15 +18,18 @@ export default function LanguageSelector({ compact = false, style = {} }) {
   const location = useLocation();
   const portal = resolvePortalFromContext(location.pathname, auth?.user);
   const enabledLanguages = getEnabledLanguagesForPortal(portal);
-  const currentLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language);
+  const currentLang = normalizeLanguageCode(i18n.language || i18n.resolvedLanguage);
   const selectedValue = enabledLanguages.some((l) => l.code === currentLang) ? currentLang : 'en';
 
   const handleLanguageChange = async (event) => {
     const nextLang = normalizeLanguageCode(event.target.value);
-    if (nextLang === currentLang) return;
+    if (nextLang === currentLang && typeof document !== 'undefined' && document.documentElement.lang === nextLang) {
+      return;
+    }
 
     await loadPortalNamespaces(portal, nextLang);
     await i18n.changeLanguage(nextLang);
+    applyHtmlLang(nextLang);
 
     // Section 6 persistence rule:
     // Logged-in changes write ONLY to the user account; logged-out changes write ONLY to device 'language'.

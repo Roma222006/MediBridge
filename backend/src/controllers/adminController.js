@@ -9,6 +9,7 @@ const AuditLog = require('../models/AuditLog');
 const CredentialDocument = require('../models/CredentialDocument');
 const User = require('../models/User');
 const vaultStorageService = require('../services/vaultStorageService');
+const { invalidatePublicSearchCache } = require('../utils/publicCache');
 
 class AdminController {
   async getOverview(req, res, next) {
@@ -89,6 +90,7 @@ class AdminController {
         type: type || 'consultation_in_person',
         status: 'AVAILABLE'
       });
+      invalidatePublicSearchCache();
 
       await AuditLog.create({
         eventType: 'SLOT_CREATED',
@@ -159,6 +161,7 @@ class AdminController {
         operatingDays: operatingDays || [1, 2, 3, 4, 5, 6],
         slotDurationMinutes: slotDurationMinutes || 30
       });
+      invalidatePublicSearchCache();
 
       res.status(201).json({
         success: true,

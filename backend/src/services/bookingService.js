@@ -8,6 +8,7 @@ const OutboxEvent = require('../models/OutboxEvent');
 const AuditLog = require('../models/AuditLog');
 const User = require('../models/User');
 const notificationTemplateService = require('./notificationTemplateService');
+const { invalidatePublicSearchCache } = require('../utils/publicCache');
 
 function generateReferenceNumber(dateStr) {
   const cleanDate = (dateStr || new Date().toISOString().split('T')[0]).replace(/-/g, '');
@@ -218,6 +219,7 @@ class BookingService {
     slot.heldByPatientId = null;
     slot.holdExpiresAt = null;
     await slot.save();
+    invalidatePublicSearchCache();
 
     const recipientUser = profile?.userId
       ? await User.findById(profile.userId).select('preferredLanguage').lean()
@@ -359,6 +361,7 @@ class BookingService {
     });
     appointment.version += 1;
     await appointment.save();
+    invalidatePublicSearchCache();
 
     // Release slot back to AVAILABLE
     if (appointment.slotId) {
@@ -370,6 +373,7 @@ class BookingService {
           holdExpiresAt: null
         }
       });
+      invalidatePublicSearchCache();
 
       if (io) {
         io.to(`hospital:${appointment.hospitalId}`).emit('slot_status_changed', {
@@ -487,6 +491,7 @@ class BookingService {
     });
     appointment.version += 1;
     await appointment.save();
+    invalidatePublicSearchCache();
 
     if (io) {
       io.to(`hospital:${appointment.hospitalId}`).emit('slot_status_changed', {
