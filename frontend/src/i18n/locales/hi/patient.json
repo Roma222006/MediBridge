@@ -28,8 +28,15 @@
       "Mysuru": "मैसूरु",
       "Mangaluru": "मंगलुरु",
       "Kochi": "कोच्चि",
+      "Ernakulam": "एर्नाकुलम",
+      "Thrissur": "त्रिशूर",
       "Thiruvananthapuram": "तिरुवनंतपुरम",
-      "Kozhikode": "कोझिकोड"
+      "Kozhikode": "कोझिकोड",
+      "Kollam": "कोल्लम",
+      "Kottayam": "कोट्टायम",
+      "Palakkad": "पलक्कड़",
+      "Kannur": "कन्नूर",
+      "Malappuram": "मलप्पुरम"
     },
     "ratingReviews": "{{rating}} ({{count}} समीक्षाएँ)",
     "allDistricts": "सभी जिले",
@@ -59,7 +66,17 @@
       "Tamil Nadu": "तमिलनाडु",
       "Karnataka": "कर्नाटक",
       "Kerala": "केरल"
-    }
+    },
+    "allLocations": "सभी स्थान",
+    "quickCoimbatore": "कोयंबटूर",
+    "quickBangalore": "बेंगलुरु (Bangalore)",
+    "quickKerala": "केरल",
+    "allEmergency": "सभी देखभाल प्रकार",
+    "emergencyOnly": "केवल 24/7 आपातकाल",
+    "bookAppointmentBtn": "अपॉइंटमेंट बुक करें",
+    "demoFacilityBadge": "सिंथेटिक डेमो सुविधा",
+    "bookingGuideBanner": "चरण 1: नीचे अस्पताल चुनें, विशेषज्ञ डॉक्टर चुनें और उपलब्ध समय स्लॉट चुनें।",
+    "clearFilters": "फ़िल्टर हटाएँ"
   },
   "hospitalDetails": {
     "loading": "अस्पताल प्रोफ़ाइल लोड हो रही है...",
@@ -110,7 +127,8 @@
     "modesLabel": "प्रत्यक्ष एवं टेलीपरामर्श उपलब्ध",
     "dialEmergencyBtn": "आपातकाल 108 / 112",
     "schemesAccepted": "स्वीकृत योजनाएं:",
-    "operatingHoursLabel": "कार्य समय:"
+    "operatingHoursLabel": "कार्य समय:",
+    "facilitiesTitle": "चिकित्सा सुविधाएँ और सेवाएँ"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "एंजियोप्लास्टी स्टेंट रिकवरी एवं ECG जाँच",

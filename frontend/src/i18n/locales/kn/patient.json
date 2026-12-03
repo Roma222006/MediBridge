@@ -28,8 +28,15 @@
       "Mysuru": "ಮೈಸೂರು",
       "Mangaluru": "ಮಂಗಳೂರು",
       "Kochi": "ಕೊಚ್ಚಿ",
+      "Ernakulam": "ಎರ್ನಾಕುಲಂ",
+      "Thrissur": "ತ್ರಿಶೂರ್",
       "Thiruvananthapuram": "ತಿರುವನಂತಪುರಂ",
-      "Kozhikode": "ಕೋಝಿಕೋಡ್"
+      "Kozhikode": "ಕೋಝಿಕೋಡ್",
+      "Kollam": "ಕೊಲ್ಲಂ",
+      "Kottayam": "ಕೊಟ್ಟಾಯಂ",
+      "Palakkad": "ಪಾಲಕ್ಕಾಡ್",
+      "Kannur": "ಕಣ್ಣೂರು",
+      "Malappuram": "ಮಲಪ್ಪುರಂ"
     },
     "ratingReviews": "{{rating}} ({{count}} ವಿಮರ್ಶೆಗಳು)",
     "allDistricts": "ಎಲ್ಲಾ ಜಿಲ್ಲೆಗಳು",
@@ -59,7 +66,17 @@
       "Tamil Nadu": "ತಮಿಳುನಾಡು",
       "Karnataka": "ಕರ್ನಾಟಕ",
       "Kerala": "ಕೇರಳ"
-    }
+    },
+    "allLocations": "ಎಲ್ಲಾ ಸ್ಥಳಗಳು",
+    "quickCoimbatore": "ಕೊಯಮತ್ತೂರು",
+    "quickBangalore": "ಬೆಂಗಳೂರು (Bangalore)",
+    "quickKerala": "ಕೇರಳ",
+    "allEmergency": "ಎಲ್ಲಾ ಆರೈಕೆ ವಿಧಗಳು",
+    "emergencyOnly": "24/7 ತುರ್ತು ಸೇವೆ ಮಾತ್ರ",
+    "bookAppointmentBtn": "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಬುಕ್ ಮಾಡಿ",
+    "demoFacilityBadge": "ಸಿಂಥೆಟಿಕ್ ಡೆಮೊ ಕೇಂದ್ರ",
+    "bookingGuideBanner": "ಹಂತ 1: ಕೆಳಗಿನ ಆಸ್ಪತ್ರೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ, ತಜ್ಞ ವೈದ್ಯರು ಮತ್ತು ಲಭ್ಯವಿರುವ ಸಮಯದ ಸ್ಲಾಟ್ ಅನ್ನು ಆರಿಸಿ.",
+    "clearFilters": "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ"
   },
   "hospitalDetails": {
     "loading": "ಆಸ್ಪತ್ರೆ ಪ್ರೊಫೈಲ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
@@ -110,7 +127,8 @@
     "modesLabel": "ನೇರ ಮತ್ತು ಟೆಲಿಕನ್ಸಲ್ಟೇಶನ್ ಲಭ್ಯ",
     "dialEmergencyBtn": "ತುರ್ತು 108 / 112",
     "schemesAccepted": "ಅಂಗೀಕೃತ ಯೋಜನೆಗಳು:",
-    "operatingHoursLabel": "ಕಾರ್ಯನಿರ್ವಹಣಾ ಸಮಯ:"
+    "operatingHoursLabel": "ಕಾರ್ಯನಿರ್ವಹಣಾ ಸಮಯ:",
+    "facilitiesTitle": "ವೈದ್ಯಕೀಯ ಸೌಲಭ್ಯಗಳು ಮತ್ತು ಸೇವೆಗಳು"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "ಆಂಜಿಯೋಪ್ಲಾಸ್ಟಿ ನಂತರದ ಸ್ಟೆಂಟ್ ಚೇತರಿಕೆ ಮತ್ತು ECG ತಪಾಸಣೆ",

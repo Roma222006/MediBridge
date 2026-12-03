@@ -27,6 +27,7 @@ class SearchService {
     serviceQuery,
     scheme,
     maxPrice,
+    emergency,
     availability,
     date,
     query,
@@ -35,7 +36,7 @@ class SearchService {
     limit = 15
   }) {
     const parsedPage = Math.max(1, parseInt(page, 10) || 1);
-    const parsedLimit = Math.min(35, Math.max(1, parseInt(limit, 10) || 15));
+    const parsedLimit = Math.min(50, Math.max(1, parseInt(limit, 10) || 15));
     const skip = (parsedPage - 1) * parsedLimit;
 
     // Cache key strictly over public discovery parameters
@@ -50,6 +51,7 @@ class SearchService {
       serviceQuery: serviceQuery || null,
       scheme: scheme || null,
       maxPrice: maxPrice || null,
+      emergency: emergency || null,
       availability: availability || null,
       date: date || null,
       query: query || null,
@@ -92,27 +94,27 @@ class SearchService {
       hospitalFilter.schemesSupported = scheme;
     }
 
+    if (emergency === 'true' || emergency === '1' || emergency === 'only' || emergency === true) {
+      hospitalFilter.emergencyAvailable = true;
+    }
+
     const cleanQuery = query ? String(query).trim() : '';
     const hasCoordinates =
       lat !== undefined && lng !== undefined && lat !== '' && lng !== '' && !isNaN(Number(lat)) && !isNaN(Number(lng));
 
     if (cleanQuery) {
       const isBangaloreAlias = /^bangalore$/i.test(cleanQuery);
-      const isStateKeyword = /^(karnataka|kerala|tamil\s*nadu)$/i.test(cleanQuery);
       const safeQ = escapeRegex(cleanQuery);
       const qRegex = isBangaloreAlias ? /(Bengaluru|Bangalore)/i : new RegExp(safeQ, 'i');
-      if (!hasCoordinates && !isBangaloreAlias && !isStateKeyword && cleanQuery.length >= 2 && !/[^a-zA-Z0-9\s]/.test(cleanQuery)) {
-        // Use MongoDB compound text index when searching without $geoNear
-        hospitalFilter.$text = { $search: cleanQuery };
-      } else {
-        hospitalFilter.$or = [
-          { name: qRegex },
-          { 'address.city': qRegex },
-          { 'address.district': qRegex },
-          { 'address.state': qRegex },
-          { departments: qRegex }
-        ];
-      }
+      hospitalFilter.$or = [
+        { name: qRegex },
+        { 'address.city': qRegex },
+        { 'address.district': qRegex },
+        { 'address.area': qRegex },
+        { 'address.state': qRegex },
+        { departments: qRegex },
+        { facilities: qRegex }
+      ];
     }
 
     // Pre-filter candidate hospital IDs when specialty / serviceQuery / maxPrice is requested
@@ -251,6 +253,7 @@ class SearchService {
         .sort({ isVerified: -1, name: 1 })
         .skip(skip)
         .limit(parsedLimit + 1)
+        .maxTimeMS(5000)
         .lean();
 
       // If $text returned zero results on partial prefix search (e.g. "Kov"), fallback once to anchored/safe regex

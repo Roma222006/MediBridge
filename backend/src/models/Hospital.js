@@ -37,6 +37,7 @@ const hospitalSchema = new mongoose.Schema(
       city: { type: String, required: true, index: true },
       district: { type: String, required: true, index: true },
       state: { type: String, default: 'Tamil Nadu' },
+      country: { type: String, default: 'India' },
       pincode: { type: String, required: true }
     },
     phone: {
@@ -166,6 +167,16 @@ hospitalSchema.index({
   'address.district': 1,
   type: 1
 });
+hospitalSchema.index({
+  isVerified: 1,
+  approvalStatus: 1,
+  accountStatus: 1,
+  'address.state': 1,
+  'address.district': 1,
+  emergencyAvailable: 1
+});
+hospitalSchema.index({ 'address.area': 1 });
+hospitalSchema.index({ departments: 1 });
 hospitalSchema.index({ schemesSupported: 1, isVerified: 1, approvalStatus: 1, accountStatus: 1 });
 hospitalSchema.index({ 'address.district': 1, type: 1 });
 

@@ -28,8 +28,15 @@
       "Mysuru": "മൈസൂരു",
       "Mangaluru": "മംഗളൂരു",
       "Kochi": "കൊച്ചി",
+      "Ernakulam": "എറണാകുളം",
+      "Thrissur": "തൃശ്ശൂർ",
       "Thiruvananthapuram": "തിരുവനന്തപുരം",
-      "Kozhikode": "കോഴിക്കോട്"
+      "Kozhikode": "കോഴിക്കോട്",
+      "Kollam": "കൊല്ലം",
+      "Kottayam": "കോട്ടയം",
+      "Palakkad": "പാലക്കാട്",
+      "Kannur": "കണ്ണൂർ",
+      "Malappuram": "മലപ്പുറം"
     },
     "ratingReviews": "{{rating}} ({{count}} അവലോകനങ്ങൾ)",
     "allDistricts": "എല്ലാ ജില്ലകളും",
@@ -59,7 +66,17 @@
       "Tamil Nadu": "തമിഴ്‌നാട്",
       "Karnataka": "കർണാടക",
       "Kerala": "കേരളം"
-    }
+    },
+    "allLocations": "എല്ലാ സ്ഥലങ്ങളും",
+    "quickCoimbatore": "കോയമ്പത്തൂർ",
+    "quickBangalore": "ബെംഗളൂരു (Bangalore)",
+    "quickKerala": "കേരളം",
+    "allEmergency": "എല്ലാ സേവന തരങ്ങളും",
+    "emergencyOnly": "24/7 അടിയന്തര സേവനം മാത്രം",
+    "bookAppointmentBtn": "അപ്പോയിന്റ്മെന്റ് ബുക്ക് ചെയ്യുക",
+    "demoFacilityBadge": "സിന്തറ്റിക് ഡെമോ കേന്ദ്രം",
+    "bookingGuideBanner": "ഘട്ടം 1: താഴെ നിന്ന് ഒരു ആശുപത്രിയും ഡോക്ടറും ലഭ്യമായ സമയ സ്ലോട്ടും തിരഞ്ഞെടുക്കുക.",
+    "clearFilters": "ഫിൽട്ടറുകൾ മായ്ക്കുക"
   },
   "hospitalDetails": {
     "loading": "ആശുപത്രി പ്രൊഫൈൽ ലോഡ് ചെയ്യുന്നു...",
@@ -110,7 +127,8 @@
     "modesLabel": "നേരിട്ടും ടെലികൺസൾട്ടേഷനും ലഭ്യമാണ്",
     "dialEmergencyBtn": "അടിയന്തരം 108 / 112",
     "schemesAccepted": "സ്വീകരിക്കുന്ന പദ്ധതികൾ:",
-    "operatingHoursLabel": "പ്രവർത്തന സമയം:"
+    "operatingHoursLabel": "പ്രവർത്തന സമയം:",
+    "facilitiesTitle": "ക്ലിനിക്കൽ സൗകര്യങ്ങളും സേവനങ്ങളും"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "ആൻജിയോപ്ലാസ്റ്റിക്ക് ശേഷമുള്ള സ്റ്റെന്റ് വീണ്ടെടുക്കലും ECG പരിശോധനയും",

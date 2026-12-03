@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, memo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, getApiErrorMessage } from '../services/api';
 import { socket } from '../services/socket';
@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   Stethoscope,
   CheckCircle2,
+  CalendarPlus,
   ChevronLeft,
   ChevronRight,
   RefreshCw
@@ -104,8 +105,9 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
             >
               {localizeDisplayName(h.name)}
             </h3>
-            {h.isVerified && (
+            {h.isDemo ? (
               <span
+                data-testid="hospital-demo-badge"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -114,19 +116,38 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                   fontWeight: '700',
                   padding: '2px 8px',
                   borderRadius: '9999px',
-                  backgroundColor: '#ECFDF5',
-                  color: '#15803D',
-                  border: '1px solid #A7F3D0'
+                  backgroundColor: '#FAF6F7',
+                  color: 'var(--color-heading)',
+                  border: '1px solid var(--border)'
                 }}
               >
-                <CheckCircle2 size={11} />
-                <span>{t('patient.search.verifiedBadge')}</span>
+                <span>{t('patient.search.demoFacilityBadge')}</span>
               </span>
+            ) : (
+              h.isVerified && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    fontSize: '0.6875rem',
+                    fontWeight: '700',
+                    padding: '2px 8px',
+                    borderRadius: '9999px',
+                    backgroundColor: '#ECFDF5',
+                    color: '#15803D',
+                    border: '1px solid #A7F3D0'
+                  }}
+                >
+                  <CheckCircle2 size={11} />
+                  <span>{t('patient.search.verifiedBadge')}</span>
+                </span>
+              )
             )}
           </div>
 
           <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
-            {typeLabel} {'•'} {translateTerm(h.address?.city || '')}, {translateTerm(h.address?.district || '')}{h.address?.state ? ` • ${translateTerm(h.address.state)}` : ''}
+            {typeLabel} {'•'} {h.address?.area ? `${h.address.area}, ` : ''}{translateTerm(h.address?.city || '')}, {translateTerm(h.address?.district || '')}{h.address?.state ? ` • ${translateTerm(h.address.state)}` : ''}
           </div>
 
           {/* Location Distance, Doctors Count, Consultation Fee */}
@@ -251,22 +272,55 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
         </div>
       </div>
 
-      {/* Right Action CTA */}
-      <div style={{ flexShrink: 0 }}>
+      {/* Right Action CTAs */}
+      <div style={{ flex: '0 1 210px', maxWidth: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch' }}>
+        <Link
+          to={`/hospital/${h.id}#book-appointment`}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '6px',
+            backgroundColor: 'var(--color-primary)',
+            color: '#FFFFFF',
+            padding: '10px 14px',
+            borderRadius: '9999px',
+            fontSize: '0.84rem',
+            fontWeight: '700',
+            textDecoration: 'none',
+            boxShadow: '0 2px 8px rgba(184, 61, 131, 0.25)',
+            maxWidth: '100%',
+            boxSizing: 'border-box',
+            whiteSpace: 'normal',
+            overflowWrap: 'anywhere',
+            textAlign: 'center',
+            lineHeight: '1.25'
+          }}
+        >
+          <CalendarPlus size={15} style={{ flexShrink: 0 }} />
+          <span>{t('patient.search.bookAppointmentBtn')}</span>
+        </Link>
         <Link
           to={`/hospital/${h.id}`}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
+            justifyContent: 'center',
             gap: '6px',
-            backgroundColor: 'var(--color-primary)',
-            color: '#FFFFFF',
-            padding: '10px 22px',
+            backgroundColor: '#FAF6F7',
+            color: 'var(--color-heading)',
+            border: '1px solid var(--border)',
+            padding: '8px 14px',
             borderRadius: '9999px',
-            fontSize: '0.875rem',
+            fontSize: '0.8125rem',
             fontWeight: '700',
             textDecoration: 'none',
-            boxShadow: '0 2px 8px rgba(184, 61, 131, 0.25)'
+            maxWidth: '100%',
+            boxSizing: 'border-box',
+            whiteSpace: 'normal',
+            overflowWrap: 'anywhere',
+            textAlign: 'center',
+            lineHeight: '1.25'
           }}
         >
           {t('patient.search.viewDetails')}
@@ -278,6 +332,8 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
 
 export default function SearchPage() {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const isBookingAction = searchParams.get('action') === 'book';
   const [hospitals, setHospitals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState(null);
@@ -288,6 +344,7 @@ export default function SearchPage() {
   const [selectedDistrict, setSelectedDistrict] = useState('all');
   const [selectedSpecialty, setSelectedSpecialty] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
+  const [emergencyOnly, setEmergencyOnly] = useState('all');
   const [availabilityFilter, setAvailabilityFilter] = useState('all');
   const [sortBy, setSortBy] = useState('distance');
   const [page, setPage] = useState(1);
@@ -319,7 +376,7 @@ export default function SearchPage() {
       const params = {
         sortBy,
         page,
-        limit: 20
+        limit: 25
       };
       if (selectedState === 'all' && selectedDistrict === 'all' && !debouncedQuery) {
         params.lat = userLocation.lat;
@@ -330,6 +387,7 @@ export default function SearchPage() {
       if (selectedDistrict !== 'all') params.district = selectedDistrict;
       if (selectedSpecialty !== 'all') params.specialty = selectedSpecialty;
       if (selectedType !== 'all') params.type = selectedType;
+      if (emergencyOnly === 'only') params.emergency = 'true';
       if (availabilityFilter !== 'all') params.availability = availabilityFilter;
       if (debouncedQuery) params.query = debouncedQuery;
 
@@ -348,7 +406,7 @@ export default function SearchPage() {
         setLoading(false);
       }
     }
-  }, [userLocation.lat, userLocation.lng, selectedState, selectedDistrict, selectedSpecialty, selectedType, availabilityFilter, sortBy, page, debouncedQuery]);
+  }, [userLocation.lat, userLocation.lng, selectedState, selectedDistrict, selectedSpecialty, selectedType, emergencyOnly, availabilityFilter, sortBy, page, debouncedQuery]);
 
   useEffect(() => {
     fetchHospitals();
@@ -412,6 +470,28 @@ export default function SearchPage() {
         </p>
       </div>
 
+      {isBookingAction && (
+        <div
+          data-testid="booking-guide-banner"
+          style={{
+            marginBottom: '16px',
+            padding: '12px 16px',
+            borderRadius: '14px',
+            backgroundColor: '#F8DDE3',
+            border: '1px solid #F2B9CA',
+            color: 'var(--color-heading)',
+            fontSize: '0.875rem',
+            fontWeight: '700',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}
+        >
+          <CalendarPlus size={16} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
+          <span>{t('patient.search.bookingGuideBanner')}</span>
+        </div>
+      )}
+
       {/* Filter Bar Row */}
       <form
         onSubmit={handleSearchSubmit}
@@ -427,6 +507,43 @@ export default function SearchPage() {
           boxShadow: 'var(--shadow-card)'
         }}
       >
+        {/* Quick Regional Location Pills: Coimbatore, Bangalore, Kerala */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {[
+            { id: 'all', label: t('patient.search.allLocations'), state: 'all', district: 'all' },
+            { id: 'coimbatore', label: t('patient.search.quickCoimbatore'), state: 'Tamil Nadu', district: 'Coimbatore' },
+            { id: 'bangalore', label: t('patient.search.quickBangalore'), state: 'Karnataka', district: 'Bengaluru' },
+            { id: 'kerala', label: t('patient.search.quickKerala'), state: 'Kerala', district: 'all' }
+          ].map((loc) => {
+            const isActive =
+              (loc.id === 'all' && selectedState === 'all' && selectedDistrict === 'all') ||
+              (loc.id !== 'all' && selectedState === loc.state && (loc.district === 'all' || selectedDistrict === loc.district));
+            return (
+              <button
+                key={loc.id}
+                type="button"
+                data-testid={`quick-loc-${loc.id}`}
+                onClick={() => {
+                  setPage(1);
+                  setSelectedState(loc.state);
+                  setSelectedDistrict(loc.district);
+                }}
+                style={{
+                  padding: '5px 14px',
+                  borderRadius: '9999px',
+                  border: isActive ? '1px solid var(--color-primary)' : '1px solid var(--border)',
+                  backgroundColor: isActive ? 'var(--color-primary)' : '#FAF6F7',
+                  color: isActive ? '#FFFFFF' : 'var(--color-heading)',
+                  fontSize: '0.78rem',
+                  fontWeight: '700',
+                  cursor: 'pointer'
+                }}
+              >
+                {loc.label}
+              </button>
+            );
+          })}
+        </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           {/* Debounced Text Search */}
           <div style={{ position: 'relative', flex: '1 1 260px' }}>
@@ -500,8 +617,15 @@ export default function SearchPage() {
             {(selectedState === 'all' || selectedState === 'Kerala') && (
               <>
                 <option value="Kochi">{t('patient.search.districts.Kochi')}</option>
-                <option value="Thiruvananthapuram">{t('patient.search.districts.Thiruvananthapuram')}</option>
+                <option value="Ernakulam">{t('patient.search.districts.Ernakulam')}</option>
+                <option value="Thrissur">{t('patient.search.districts.Thrissur')}</option>
                 <option value="Kozhikode">{t('patient.search.districts.Kozhikode')}</option>
+                <option value="Thiruvananthapuram">{t('patient.search.districts.Thiruvananthapuram')}</option>
+                <option value="Kollam">{t('patient.search.districts.Kollam')}</option>
+                <option value="Kottayam">{t('patient.search.districts.Kottayam')}</option>
+                <option value="Palakkad">{t('patient.search.districts.Palakkad')}</option>
+                <option value="Kannur">{t('patient.search.districts.Kannur')}</option>
+                <option value="Malappuram">{t('patient.search.districts.Malappuram')}</option>
               </>
             )}
             {(selectedState === 'all' || selectedState === 'Tamil Nadu') && (
@@ -584,6 +708,20 @@ export default function SearchPage() {
           </select>
 
           <select
+            value={emergencyOnly}
+            onChange={(e) => {
+              setPage(1);
+              setEmergencyOnly(e.target.value);
+            }}
+            aria-label={t('patient.search.allEmergency')}
+            className="form-select"
+            style={{ width: 'auto', minWidth: '150px', height: '36px', borderRadius: '9999px', fontSize: '0.8rem' }}
+          >
+            <option value="all">{t('patient.search.allEmergency')}</option>
+            <option value="only">{t('patient.search.emergencyOnly')}</option>
+          </select>
+
+          <select
             value={availabilityFilter}
             onChange={(e) => {
               setPage(1);
@@ -651,7 +789,24 @@ export default function SearchPage() {
         <div style={{ padding: '48px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
           <Building2 size={36} style={{ color: 'var(--text-muted)', margin: '0 auto 12px auto' }} />
           <h3 style={{ margin: '0 0 4px 0', color: 'var(--color-heading)', fontSize: '1.125rem' }}>{t('patient.search.noHospitalsTitle')}</h3>
-          <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.875rem' }}>{t('patient.search.noHospitalsDesc')}</p>
+          <p style={{ color: 'var(--text-muted)', margin: '0 0 16px 0', fontSize: '0.875rem' }}>{t('patient.search.noHospitalsDesc')}</p>
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            onClick={() => {
+              setQuery('');
+              setDebouncedQuery('');
+              setSelectedState('all');
+              setSelectedDistrict('all');
+              setSelectedSpecialty('all');
+              setSelectedType('all');
+              setEmergencyOnly('all');
+              setAvailabilityFilter('all');
+              setPage(1);
+            }}
+          >
+            {t('patient.search.clearFilters')}
+          </button>
         </div>
       ) : (
         <>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatRelativeTime } from '../utils/formatters';
@@ -20,6 +20,7 @@ import BookingReviewModal from '../components/BookingReviewModal';
 
 export default function HospitalDetailsPage() {
   const { id } = useParams();
+  const { hash } = useLocation();
   const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -41,12 +42,24 @@ export default function HospitalDetailsPage() {
         if (res.data?.success) {
           const payload = res.data.data;
           setData(payload);
+          const availList = Array.isArray(payload.availabilitySummary) ? payload.availabilitySummary : [];
           if (payload.doctors?.length > 0) {
-            setSelectedDoctor(payload.doctors[0]);
+            const firstWithSlot = payload.doctors.find((doc) =>
+              availList.some((a) => String(a._id?.doctorId || '') === String(doc._id))
+            );
+            const chosenDoc = firstWithSlot || payload.doctors[0];
+            setSelectedDoctor(chosenDoc);
             setSelectedService(null);
+            const matchSummary = availList.find((a) => String(a._id?.doctorId || '') === String(chosenDoc._id));
+            if (matchSummary?.earliestDate) {
+              setSelectedDate(matchSummary.earliestDate);
+            }
           } else if (payload.services?.length > 0) {
             setSelectedService(payload.services[0]);
             setSelectedDoctor(null);
+            if (availList[0]?.earliestDate) {
+              setSelectedDate(availList[0].earliestDate);
+            }
           }
         }
       })
@@ -78,6 +91,13 @@ export default function HospitalDetailsPage() {
 
     return () => controller.abort();
   }, [id]);
+
+  useEffect(() => {
+    if (!loading && hash === '#book-appointment') {
+      const target = document.getElementById('book-appointment');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [loading, hash]);
 
   const fetchSlots = async () => {
     if (slotsAbortRef.current) slotsAbortRef.current.abort();
@@ -245,6 +265,11 @@ export default function HospitalDetailsPage() {
                 <span style={{ padding: '3px 12px', borderRadius: '9999px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--text-muted)', fontSize: '0.72rem', fontWeight: '600' }}>
                   {t('patient.hospitalDetails.license', { license: hospital.licenseNumber || t('patient.hospitalDetails.verifiedFacility') })}
                 </span>
+                {hospital.isDemo && (
+                  <span style={{ padding: '3px 10px', borderRadius: '9999px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--color-heading)', fontSize: '0.72rem', fontWeight: '700' }}>
+                    {t('patient.search.demoFacilityBadge')}
+                  </span>
+                )}
               </div>
 
               <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.65rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 6px 0' }}>
@@ -255,7 +280,7 @@ export default function HospitalDetailsPage() {
               <p style={{ margin: '0 0 10px 0', fontSize: '0.875rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <MapPin size={14} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
                 <span>
-                  {hospital.address?.street}, {translateTerm(hospital.address?.city)}, {translateTerm(hospital.address?.district)} - {hospital.address?.pincode}
+                  {hospital.address?.street}{hospital.address?.area ? `, ${hospital.address.area}` : ''}, {translateTerm(hospital.address?.city)}, {translateTerm(hospital.address?.district)}{hospital.address?.state ? `, ${translateTerm(hospital.address.state)}` : ''}{hospital.address?.country ? `, ${hospital.address.country}` : ''} - {hospital.address?.pincode}
                 </span>
               </p>
 
@@ -324,13 +349,27 @@ export default function HospitalDetailsPage() {
           <h3 style={{ margin: '0 0 10px 0', fontSize: '0.95rem', fontWeight: '800', color: 'var(--color-heading)' }}>
             {t('patient.hospitalDetails.departmentsTitle')}
           </h3>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
             {departments.map((dept) => (
               <span key={dept} style={{ fontSize: '0.75rem', fontWeight: '600', padding: '3px 10px', borderRadius: '9999px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--color-heading)' }}>
                 {translateTerm(dept)}
               </span>
             ))}
           </div>
+          {Array.isArray(hospital.facilities) && hospital.facilities.length > 0 && (
+            <>
+              <h4 style={{ margin: '0 0 6px 0', fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-muted)' }}>
+                {t('patient.hospitalDetails.facilitiesTitle')}
+              </h4>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                {hospital.facilities.map((fac) => (
+                  <span key={fac} style={{ fontSize: '0.72rem', fontWeight: '600', padding: '2px 9px', borderRadius: '9999px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
+                    {fac}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
         <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid var(--border)', padding: '18px 20px' }}>
@@ -364,7 +403,7 @@ export default function HospitalDetailsPage() {
       </div>
 
       {/* 5. DOCTORS & QUALIFICATIONS + 6. APPOINTMENT AVAILABILITY + 10. BOOK APPOINTMENT */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) 1.8fr', gap: '24px' }}>
+      <div id="book-appointment" style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) 1.8fr', gap: '24px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Specialists Card */}
           <div style={{ backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)', padding: '22px', boxShadow: 'var(--shadow-card)' }}>

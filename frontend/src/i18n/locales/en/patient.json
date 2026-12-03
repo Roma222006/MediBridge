@@ -28,8 +28,15 @@
       "Mysuru": "Mysuru",
       "Mangaluru": "Mangaluru",
       "Kochi": "Kochi",
+      "Ernakulam": "Ernakulam",
+      "Thrissur": "Thrissur",
       "Thiruvananthapuram": "Thiruvananthapuram",
-      "Kozhikode": "Kozhikode"
+      "Kozhikode": "Kozhikode",
+      "Kollam": "Kollam",
+      "Kottayam": "Kottayam",
+      "Palakkad": "Palakkad",
+      "Kannur": "Kannur",
+      "Malappuram": "Malappuram"
     },
     "ratingReviews": "{{rating}} ({{count}} reviews)",
     "allDistricts": "All Districts",
@@ -59,7 +66,17 @@
       "Tamil Nadu": "Tamil Nadu",
       "Karnataka": "Karnataka",
       "Kerala": "Kerala"
-    }
+    },
+    "allLocations": "All Locations",
+    "quickCoimbatore": "Coimbatore",
+    "quickBangalore": "Bangalore",
+    "quickKerala": "Kerala",
+    "allEmergency": "All Care Types",
+    "emergencyOnly": "24/7 Emergency Only",
+    "bookAppointmentBtn": "Book Appointment",
+    "demoFacilityBadge": "Synthetic Demo Facility",
+    "bookingGuideBanner": "Step 1: Choose a hospital below, select a specialist doctor, and pick an available appointment time slot.",
+    "clearFilters": "Clear Filters"
   },
   "hospitalDetails": {
     "loading": "Loading hospital profile...",
@@ -110,7 +127,8 @@
     "modesLabel": "In-person & Teleconsult available",
     "dialEmergencyBtn": "Emergency 108 / 112",
     "schemesAccepted": "Accepted Schemes:",
-    "operatingHoursLabel": "Operating Hours:"
+    "operatingHoursLabel": "Operating Hours:",
+    "facilitiesTitle": "Clinical Facilities & Amenities"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "Post-Angioplasty Stent Recovery & ECG Check",

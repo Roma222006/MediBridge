@@ -380,20 +380,18 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await ctxB.close();
   });
 
-  test('6. Patient Quick Actions navigate to /discover and multi-state Discovery works for Karnataka & Kerala', async ({ page }) => {
+  test('7. Patient Quick Actions navigate to /discover, multi-city Coimbatore/Bangalore/Kerala & locality search work end-to-end', async ({ page }) => {
     await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
     await expect(page).toHaveURL(/\/patient-dashboard$/);
 
-    // Quick Action 1: Book Appointment -> /discover
-    const bookQuickAction = page.locator('a[href="/discover"]', { hasText: /Book Appointment/i }).first();
+    // Quick Action 1: Book Appointment -> /discover?action=book
+    const bookQuickAction = page.locator('a[href="/discover?action=book"]', { hasText: /Book Appointment/i }).first();
     await expect(bookQuickAction).toBeVisible();
     await bookQuickAction.click();
-    await expect(page).toHaveURL(/\/discover$/);
+    await expect(page).toHaveURL(/\/discover\?action=book$/);
+    await expect(page.locator('[data-testid="booking-guide-banner"]')).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('[data-testid^="hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
-
-    // Confirm realistic card presentation without synthetic clutter pill
-    const firstCardText = await page.locator('[data-testid^="hospital-card-"]').first().innerText();
-    expect(firstCardText).not.toMatch(/Synthetic Data/i);
+    await expect(page.locator('[data-testid="hospital-demo-badge"]').first()).toBeVisible();
 
     // Quick Action 2: Find a Hospital -> /discover
     await page.goto('/patient-dashboard');
@@ -403,26 +401,41 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(page).toHaveURL(/\/discover$/);
     await expect(page.locator('[data-testid^="hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
 
-    // Filter by State: Karnataka & City/District: Bengaluru
-    const stateSelect = page.locator('form select').first();
-    const districtSelect = page.locator('form select').nth(1);
-    await stateSelect.selectOption('Karnataka');
-    await expect(page.locator('text=Indiranagar Institute of Cardiac & Neuro Sciences')).toBeVisible({ timeout: 10_000 });
-    await districtSelect.selectOption('Bengaluru');
-    await expect(page.locator('text=Whitefield Apex Multispecialty Hospital')).toBeVisible({ timeout: 10_000 });
-
-    // Search "Bangalore" alias while All States / All Districts selected
-    await stateSelect.selectOption('all');
+    // Coimbatore quick pill + locality search (Saravanampatti / Singanallur)
+    await page.locator('[data-testid="quick-loc-coimbatore"]').click();
     const searchInput = page.locator('form input[type="text"]').first();
-    await searchInput.fill('Bangalore');
+    await searchInput.fill('Saravanampatti');
     await page.locator('form button[type="submit"]').click();
-    await expect(page.locator('text=Indiranagar Institute of Cardiac & Neuro Sciences')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('text=Saravanampatti TechPark Neuro & Spine Hospital')).toBeVisible({ timeout: 10_000 });
 
-    // Filter by State: Kerala & City/District: Kochi
+    // Complete booking directly from the Book Appointment button on the card (slot date auto-defaults to earliest slot)
+    await page.locator('a', { hasText: /Book Appointment/i }).first().click();
+    await expect(page).toHaveURL(/\/hospital\/.+#book-appointment$/);
+    await expect(page.locator('h1')).toContainText('Saravanampatti TechPark');
+    const firstSlotBtn = page.locator('#book-appointment button:not([disabled]):has-text("Available")').first();
+    await expect(firstSlotBtn).toBeVisible({ timeout: 10_000 });
+    await firstSlotBtn.click();
+    const confirmModalBtn = page.locator('button', { hasText: /Confirm Booking|Confirm/i }).last();
+    await expect(confirmModalBtn).toBeVisible();
+    await confirmModalBtn.click();
+    await expect(page.locator('text=/Reference:|MB-/i').first()).toBeVisible({ timeout: 15_000 });
+
+    // Bangalore quick pill + locality search (Electronic City)
+    await page.goto('/discover');
+    await page.locator('[data-testid="quick-loc-bangalore"]').click();
+    await searchInput.fill('Electronic City');
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.locator('text=Electronic City Phase-1 Cardiac & Trauma Institute')).toBeVisible({ timeout: 10_000 });
+
+    // Kerala quick pill + individual cities filtering (Thrissur, Kozhikode, Kochi)
     await searchInput.fill('');
     await page.waitForTimeout(400);
-    await stateSelect.selectOption('Kerala');
-    await expect(page.locator('text=Ernakulam Malabar Heart & Transplant Institute')).toBeVisible({ timeout: 10_000 });
+    await page.locator('[data-testid="quick-loc-kerala"]').click();
+    const districtSelect = page.locator('form select').nth(1);
+    await districtSelect.selectOption('Thrissur');
+    await expect(page.locator('text=Swaraj Round Heritage Heart & Neuro Hospital')).toBeVisible({ timeout: 10_000 });
+    await districtSelect.selectOption('Kozhikode');
+    await expect(page.locator('text=Malabar North Bay Multispecialty Hospital')).toBeVisible({ timeout: 10_000 });
     await districtSelect.selectOption('Kochi');
     await expect(page.locator('text=Lakeshore Spine & Women Care Centre')).toBeVisible({ timeout: 10_000 });
   });

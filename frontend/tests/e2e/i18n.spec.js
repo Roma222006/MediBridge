@@ -85,7 +85,7 @@ async function signOut(page) {
   const logoutBtn = page.locator('header button:has(svg.lucide-log-out):visible').first();
   await expect(logoutBtn).toBeVisible();
   await logoutBtn.click();
-  await page.waitForURL((url) => url.pathname.endsWith('/login') || url.pathname === '/', { timeout: 15_000 });
+  await page.waitForURL((url) => url.pathname.endsWith('/login'), { timeout: 15_000 });
 }
 
 test.describe.serial('MediBridge Multilingual (i18n) End-to-End Verification', () => {

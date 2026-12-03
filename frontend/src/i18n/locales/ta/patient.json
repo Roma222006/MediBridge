@@ -28,8 +28,15 @@
       "Mysuru": "மைசூரு",
       "Mangaluru": "மங்களூரு",
       "Kochi": "கொச்சி",
+      "Ernakulam": "எர்ணாகுளம்",
+      "Thrissur": "திருச்சூர்",
       "Thiruvananthapuram": "திருவனந்தபுரம்",
-      "Kozhikode": "கோழிக்கோடு"
+      "Kozhikode": "கோழிக்கோடு",
+      "Kollam": "கொல்லம்",
+      "Kottayam": "கோட்டயம்",
+      "Palakkad": "பாலக்காடு",
+      "Kannur": "கண்ணூர்",
+      "Malappuram": "மலப்புரம்"
     },
     "ratingReviews": "{{rating}} ({{count}} மதிப்புரைகள்)",
     "allDistricts": "அனைத்து மாவட்டங்கள்",
@@ -59,7 +66,17 @@
       "Tamil Nadu": "தமிழ்நாடு",
       "Karnataka": "கர்நாடகா",
       "Kerala": "கேரளா"
-    }
+    },
+    "allLocations": "அனைத்து இடங்களும்",
+    "quickCoimbatore": "கோயம்புத்தூர்",
+    "quickBangalore": "பெங்களூரு (Bangalore)",
+    "quickKerala": "கேரளா",
+    "allEmergency": "அனைத்து சிகிச்சை வகைகளும்",
+    "emergencyOnly": "24/7 அவசர சிகிச்சை மட்டும்",
+    "bookAppointmentBtn": "நேர ஒதுக்கீடு முன்பதிவு",
+    "demoFacilityBadge": "செயல்முறை டெமோ மருத்துவமனை",
+    "bookingGuideBanner": "படி 1: கீழே உள்ள மருத்துவமனையைத் தேர்ந்தெடுத்து, மருத்துவ நிபுணர் மற்றும் கிடைக்கும் நேரத்தைத் தேர்வு செய்யவும்.",
+    "clearFilters": "வடிகட்டிகளை நீக்கு"
   },
   "hospitalDetails": {
     "loading": "மருத்துவமனை சுயவிவரம் ஏற்றப்படுகிறது...",
@@ -110,7 +127,8 @@
     "modesLabel": "நேரடி & தொலைமருத்துவ ஆலோசனை",
     "dialEmergencyBtn": "அவசர உதவி 108 / 112",
     "schemesAccepted": "ஏற்கப்படும் திட்டங்கள்:",
-    "operatingHoursLabel": "செயல்பாட்டு நேரம்:"
+    "operatingHoursLabel": "செயல்பாட்டு நேரம்:",
+    "facilitiesTitle": "மருத்துவ வசதிகள் & சேவைகள்"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "ஆஞ்சியோபிளாஸ்டி ஸ்டென்ட் குணமடைதல் & ECG பரிசோதனை",

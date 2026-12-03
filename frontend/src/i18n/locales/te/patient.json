@@ -28,8 +28,15 @@
       "Mysuru": "మైసూరు",
       "Mangaluru": "మంగళూరు",
       "Kochi": "కొచ్చి",
+      "Ernakulam": "ఎర్నాకులం",
+      "Thrissur": "త్రిస్సూర్",
       "Thiruvananthapuram": "తిరువనంతపురం",
-      "Kozhikode": "కోజికోడ్"
+      "Kozhikode": "కోజికోడ్",
+      "Kollam": "కొల్లాం",
+      "Kottayam": "కొట్టాయం",
+      "Palakkad": "పాలక్కాడ్",
+      "Kannur": "కన్నూర్",
+      "Malappuram": "మలప్పురం"
     },
     "ratingReviews": "{{rating}} ({{count}} సమీక్షలు)",
     "allDistricts": "అన్ని జిల్లాలు",
@@ -59,7 +66,17 @@
       "Tamil Nadu": "తమిళనాడు",
       "Karnataka": "కర్ణాటక",
       "Kerala": "కేరళ"
-    }
+    },
+    "allLocations": "అన్ని ప్రాంతాలు",
+    "quickCoimbatore": "కోయంబత్తూరు",
+    "quickBangalore": "బెంగళూరు (Bangalore)",
+    "quickKerala": "కేరళ",
+    "allEmergency": "అన్ని సంరక్షణ రకాలు",
+    "emergencyOnly": "24/7 అత్యవసర సేవలు మాత్రమే",
+    "bookAppointmentBtn": "అపాయింట్‌మెంట్ బుక్ చేయండి",
+    "demoFacilityBadge": "సింథటిక్ డెమో సౌకర్యం",
+    "bookingGuideBanner": "దశ 1: దిగువ ఆసుపత్రిని ఎంచుకుని, నిపుణులైన వైద్యుడు మరియు అందుబాటులో ఉన్న సమయాన్ని ఎంచుకోండి.",
+    "clearFilters": "ఫిల్టర్‌లను క్లియర్ చేయండి"
   },
   "hospitalDetails": {
     "loading": "ఆసుపత్రి ప్రొఫైల్ లోడ్ అవుతోంది...",
@@ -110,7 +127,8 @@
     "modesLabel": "నేరుగా & టెలికన్సల్టేషన్ అందుబాటులో ఉంది",
     "dialEmergencyBtn": "అత్యవసర 108 / 112",
     "schemesAccepted": "ఆమోదించబడిన పథకాలు:",
-    "operatingHoursLabel": "పని వేళలు:"
+    "operatingHoursLabel": "పని వేళలు:",
+    "facilitiesTitle": "వైద్య సౌకర్యాలు & సేవలు"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "యాంజియోప్లాస్టీ తర్వాత స్టెంట్ రికవరీ & ECG తనిఖీ",
