@@ -17,6 +17,7 @@ import {
   Check
 } from 'lucide-react';
 import hospitalBg from '../assets/hospital-login-bg.jpg';
+import { localizeDisplayName } from '../i18n/terms';
 
 export default function SearchPage() {
   const { t } = useTranslation();
@@ -255,7 +256,7 @@ export default function SearchPage() {
                 }}
               >
                 {/* Left & Middle Info */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '22px', flex: '1 1 500px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '22px', flex: '1 1 280px', minWidth: 0 }}>
                   {/* Hospital Thumbnail */}
                   <div
                     style={{
@@ -272,7 +273,7 @@ export default function SearchPage() {
                   />
 
                   {/* Middle Content */}
-                  <div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
                     <h3
                       style={{
                         margin: '0 0 4px 0',
@@ -281,7 +282,7 @@ export default function SearchPage() {
                         color: 'var(--color-heading)'
                       }}
                     >
-                      {h.name}
+                      {localizeDisplayName(h.name)}
                     </h3>
 
                     <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '8px' }}>

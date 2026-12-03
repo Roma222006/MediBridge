@@ -57,7 +57,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n/config';
-import { translateTerm } from '../i18n/terms';
+import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatDate, formatDateTime, formatNumber } from '../utils/formatters';
 import { getEnabledLanguagesForPortal, normalizeLanguageCode } from '../i18n/languageConfig';
 
@@ -836,7 +836,7 @@ export default function PatientDashboardPage() {
                     color: 'var(--color-heading)',
                     fontFamily: 'var(--font-heading)'
                   }}
-                > {t('patient.dashboard.welcome')} {activeProfile?.fullName || currentActiveMember?.fullName || user?.fullName || 'Patient'}
+                > {t('patient.dashboard.welcome')} {localizeDisplayName(activeProfile?.fullName || currentActiveMember?.fullName || user?.fullName || t('auth.roles.patient'))}
                 </h1>
                 <span
                   style={{
@@ -849,7 +849,9 @@ export default function PatientDashboardPage() {
                     border: '1px solid var(--color-soft-rose)'
                   }}
                 >
-                  {activeProfile?.relationship || currentActiveMember?.relationship || 'Self'}
+                  {t(`common.relationship.${(activeProfile?.relationship || currentActiveMember?.relationship || 'self').toLowerCase()}`, {
+                    defaultValue: translateTerm(activeProfile?.relationship || currentActiveMember?.relationship || 'Self')
+                  })}
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.manageYourHealthcareAppointmentsAnd')} </p>
@@ -1069,15 +1071,15 @@ export default function PatientDashboardPage() {
                 </div>
 
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--color-heading)' }} lang="en">
-                    {'Dr. Sundar M'}
+                  <div style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--color-heading)' }}>
+                    {localizeDisplayName('Dr. Sundar M')}
                   </div>
                   <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.cardiologistInterventionalCardiology')} </div>
                   <div style={{ fontSize: '0.8125rem', color: 'var(--color-heading)', fontWeight: '600', marginTop: '6px' }}>
                     {formatDateTime('2026-11-24T10:30:00+05:30')}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }} lang="en">
-                    {'Kovai Medical Center & Hospital (KMCH)'}
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    {localizeDisplayName('Kovai Medical Center & Hospital (KMCH)')}
                   </div>
                   <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
                     <Link
@@ -1259,11 +1261,11 @@ export default function PatientDashboardPage() {
                         {'MB-20261124-7891'}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }} lang="en">{'Dr. Sundar M'}</div>
+                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{localizeDisplayName('Dr. Sundar M')}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{translateTerm('Interventional Cardiology')}</div>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.875rem' }} lang="en">
-                        {'Kovai Medical Center & Hospital (KMCH)'}
+                      <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
+                        {localizeDisplayName('Kovai Medical Center & Hospital (KMCH)')}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{t('patient.dashboard.demoAppt1Date')}</div>
@@ -1288,11 +1290,11 @@ export default function PatientDashboardPage() {
                         {'MB-20261205-4412'}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }} lang="en">{'Dr. K. Sundaram'}</div>
+                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{localizeDisplayName('Dr. K. Sundaram')}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.cardiologyOpdRoom', { room: '204' })}</div>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.875rem' }} lang="en">
-                        {'Kovai Medical Center & Hospital (KMCH)'}
+                      <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
+                        {localizeDisplayName('Kovai Medical Center & Hospital (KMCH)')}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{t('patient.dashboard.demoAppt2Date')}</div>
@@ -1313,11 +1315,11 @@ export default function PatientDashboardPage() {
                         {appt.referenceNumber}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{appt.doctorId?.name || t('patient.dashboard.attendingPhysician')}</div>
+                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{appt.doctorId?.name ? localizeDisplayName(appt.doctorId.name) : t('patient.dashboard.attendingPhysician')}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{translateTerm(appt.doctorId?.specialty || 'General')}</div>
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
-                        {appt.hospitalId?.name || 'Medical Center'}
+                        {localizeDisplayName(appt.hospitalId?.name || 'Medical Center')}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{appt.slotId?.date} {t('patient.dashboard.at')} {appt.slotId?.startTime}</div>
@@ -1508,7 +1510,7 @@ export default function PatientDashboardPage() {
                           <FileText size={16} style={{ color: 'var(--color-primary)' }} />
                           <span>{r.title}</span>
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.uploaded')} {formatDate(r.createdAt)} {'•'} {r.doctorName || 'Dr. Sundar M'}
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.uploaded')} {formatDate(r.createdAt)} {'•'} {localizeDisplayName(r.doctorName || 'Dr. Sundar M')}
                         </div>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
@@ -1517,7 +1519,7 @@ export default function PatientDashboardPage() {
                         </span>
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                        {r.hospitalName || 'Kovai Medical Center (KMCH)'}
+                        {localizeDisplayName(r.hospitalName || 'Kovai Medical Center (KMCH)')}
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
                         {Math.round((r.fileSize || 512 * 1024) / 1024)} KB
@@ -1696,10 +1698,10 @@ export default function PatientDashboardPage() {
                         )}
                       </div>
                       <div style={{ fontSize: '0.875rem', color: 'var(--color-heading)', fontWeight: '600', marginTop: '4px' }}>
-                        {fol.doctorName} {'•'} <span style={{ color: 'var(--text-muted)' }}>{translateTerm(fol.specialty)}</span>
+                        {localizeDisplayName(fol.doctorName)} {'•'} <span style={{ color: 'var(--text-muted)' }}>{translateTerm(fol.specialty)}</span>
                       </div>
                       <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        {fol.hospitalName}
+                        {localizeDisplayName(fol.hospitalName)}
                       </div>
                     </div>
                   </div>
@@ -1901,14 +1903,14 @@ export default function PatientDashboardPage() {
                       </div>
                       <div>
                         <div style={{ fontWeight: '800', fontSize: '1.125rem', color: 'var(--color-heading)' }}>
-                          {member.fullName}
+                          {localizeDisplayName(member.fullName)}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                           <span
                             className="badge badge-pill badge-primary"
                             style={{ fontSize: '0.7rem', textTransform: 'capitalize' }}
                           >
-                            {member.relationship}
+                            {t(`common.relationship.${(member.relationship || 'other').toLowerCase()}`, { defaultValue: translateTerm(member.relationship) })}
                           </span>
                           <span
                             style={{
@@ -2042,8 +2044,8 @@ export default function PatientDashboardPage() {
                     <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
                       {'REF-202611-0982'}
                     </td>
-                    <td style={{ padding: '14px 20px' }} lang="en">{'Sri Ramakrishna Hospital, Coimbatore'}</td>
-                    <td style={{ padding: '14px 20px' }} lang="en">{'Kovai Medical Center & Hospital (KMCH)'}</td>
+                    <td style={{ padding: '14px 20px' }}>{localizeDisplayName('Sri Ramakrishna Hospital')}, {translateTerm('Coimbatore')}</td>
+                    <td style={{ padding: '14px 20px' }}>{localizeDisplayName('Kovai Medical Center & Hospital (KMCH)')}</td>
                     <td style={{ padding: '14px 20px' }}>{translateTerm('Interventional Cardiology')}</td>
                     <td style={{ padding: '14px 20px' }}>
                       <span className="badge badge-pill badge-warning">{t('common.status.URGENT')}</span>
@@ -2755,9 +2757,9 @@ export default function PatientDashboardPage() {
               <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                 {viewingRecord.title}
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('patient.dashboard.issuingHospital')} <strong>{viewingRecord.hospitalName || 'Kovai Medical Center (KMCH)'}</strong>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('patient.dashboard.issuingHospital')} <strong>{localizeDisplayName(viewingRecord.hospitalName || 'Kovai Medical Center (KMCH)')}</strong>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.attendingPhysician')} <strong>{viewingRecord.doctorName || 'Dr. Sundar M'}</strong>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.attendingPhysician')} <strong>{localizeDisplayName(viewingRecord.doctorName || 'Dr. Sundar M')}</strong>
               </div>
             </div>
 

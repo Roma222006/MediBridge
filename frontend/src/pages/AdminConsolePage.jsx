@@ -75,7 +75,7 @@ import SuperAdminAuditLogsView from '../components/superadmin/SuperAdminAuditLog
 import SuperAdminReportsView from '../components/superadmin/SuperAdminReportsView';
 import SystemSettingsView from '../components/superadmin/SystemSettingsView';
 import { useTranslation } from 'react-i18next';
-import { translateTerm } from '../i18n/terms';
+import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatDate, formatTime } from '../utils/formatters';
 
 export default function AdminConsolePage() {
@@ -139,7 +139,7 @@ export default function AdminConsolePage() {
     if (saved) {
       try {
         return JSON.parse(saved);
-      } catch (e) {}
+      } catch (e) { }
     }
     const initialDocs = [
       { id: 'doc-1', name: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology', regNumber: 'TNMC/2012/04818', qualifications: 'MBBS, MD, DM', verification: 'Verified', availability: 'Available' },
@@ -151,7 +151,7 @@ export default function AdminConsolePage() {
     ];
     try {
       localStorage.setItem('medibridge_hospital_doctors', JSON.stringify(initialDocs));
-    } catch (e) {}
+    } catch (e) { }
     return initialDocs;
   });
 
@@ -175,7 +175,7 @@ export default function AdminConsolePage() {
     let docs = screen8Doctors;
     const savedDocs = localStorage.getItem('medibridge_hospital_doctors');
     if (savedDocs) {
-      try { docs = JSON.parse(savedDocs); } catch (e) {}
+      try { docs = JSON.parse(savedDocs); } catch (e) { }
     }
     const totalDocs = Math.max(64, 64 + (docs.length - 6));
     const verifiedDocs = 58 + docs.filter((d) => !['doc-1', 'doc-2', 'doc-3', 'doc-4', 'doc-5', 'doc-6'].includes(d.id) && d.verification === 'Verified').length;
@@ -187,7 +187,7 @@ export default function AdminConsolePage() {
       try {
         const verList = JSON.parse(savedVer);
         docVerPending = verList.filter((v) => v.status !== 'Verified').length;
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // 2. Appointments
@@ -201,7 +201,7 @@ export default function AdminConsolePage() {
           todayApts = apts.length;
           pendingApts = apts.filter((a) => a.status === 'Pending').length;
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // 3. Bed Capacity
@@ -219,7 +219,7 @@ export default function AdminConsolePage() {
         gTotal = genWards.reduce((acc, w) => acc + (w.total || 0), 0);
         iAvail = icuWards.reduce((acc, w) => acc + (w.available || 0), 0);
         iTotal = icuWards.reduce((acc, w) => acc + (w.total || 0), 0);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // 4. Cancellations & Replacements
@@ -229,7 +229,7 @@ export default function AdminConsolePage() {
       try {
         const cancs = JSON.parse(savedCanc);
         cancPending = cancs.filter((c) => c.status === 'Pending' || c.status === 'Submitted').length;
-      } catch (e) {}
+      } catch (e) { }
     }
 
     let repCount = 1;
@@ -238,7 +238,7 @@ export default function AdminConsolePage() {
       try {
         const reps = JSON.parse(savedRep);
         repCount = reps.length;
-      } catch (e) {}
+      } catch (e) { }
     }
 
     setDynamicMetrics({
@@ -262,7 +262,7 @@ export default function AdminConsolePage() {
       refreshDynamicMetrics();
       const savedDocs = localStorage.getItem('medibridge_hospital_doctors');
       if (savedDocs) {
-        try { setScreen8Doctors(JSON.parse(savedDocs)); } catch (e) {}
+        try { setScreen8Doctors(JSON.parse(savedDocs)); } catch (e) { }
       }
     };
     window.addEventListener('storage', handleSync);
@@ -344,7 +344,7 @@ export default function AdminConsolePage() {
     if (savedLogs) {
       try {
         currentLogs = JSON.parse(savedLogs);
-      } catch (e) {}
+      } catch (e) { }
     }
     const randomHex = Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
     const newLog = {
@@ -405,7 +405,7 @@ export default function AdminConsolePage() {
           return v;
         });
         localStorage.setItem('medibridge_doctor_verifications', JSON.stringify(updatedVerList));
-      } catch (err) {}
+      } catch (err) { }
     }
 
     // Also update in medibridge_doctor_availability_schedules if doctor name or department changed
@@ -425,7 +425,7 @@ export default function AdminConsolePage() {
           return s;
         });
         localStorage.setItem('medibridge_doctor_availability_schedules', JSON.stringify(updatedSchList));
-      } catch (err) {}
+      } catch (err) { }
     }
 
     // Record in Audit Trail
@@ -474,7 +474,7 @@ export default function AdminConsolePage() {
     let verifications = [];
     const savedVer = localStorage.getItem('medibridge_doctor_verifications');
     if (savedVer) {
-      try { verifications = JSON.parse(savedVer); } catch (e) {}
+      try { verifications = JSON.parse(savedVer); } catch (e) { }
     } else {
       verifications = [
         { id: 'ver-1', doctorName: 'Dr. Lavanya S', specialty: 'Neurology', department: 'Neurology', regNumber: 'TNMC/2017/09841', status: 'Under Verification', currentStep: 3, submissionDate: '21 Nov 2026', documents: [{ name: 'Medical_Registration.pdf', type: 'Registration Certificate', status: 'Verified' }] },
@@ -507,7 +507,7 @@ export default function AdminConsolePage() {
     let schedules = [];
     const savedSch = localStorage.getItem('medibridge_doctor_availability_schedules');
     if (savedSch) {
-      try { schedules = JSON.parse(savedSch); } catch (e) {}
+      try { schedules = JSON.parse(savedSch); } catch (e) { }
     } else {
       schedules = [
         { id: 'sch-1', doctorName: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology', days: 'Monday - Friday', time: '09:00 AM - 01:00 PM', mode: 'In-Person OPD', room: 'OPD 204', maxTokens: 20, booked: 16, status: 'Active' },
@@ -671,7 +671,7 @@ export default function AdminConsolePage() {
             </div>
             <div>
               <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-                {'Kovai Medical Center & Hospital (KMCH)'}
+                {localizeDisplayName('Kovai Medical Center & Hospital (KMCH)')}
               </h1>
               <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.hospitalAdminDashboardLicense')} <strong lang="en">{'LIC-TN-CBE-001'}</strong> {t('admin.console.level1TraumaCenter')} </p>
             </div>
@@ -800,7 +800,7 @@ export default function AdminConsolePage() {
           </div>
 
           {/* 2-Column Main Content Layout */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px' }}>
             {/* Left Card: Pending Approvals */}
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
@@ -921,266 +921,266 @@ export default function AdminConsolePage() {
               ================================================================ */}
           {currentTab === 'profile' && <HospitalProfileView onToast={setMsg} />}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 2: DOCTOR MANAGEMENT (Screen 8 from Reference Image)
           ================================================================ */}
-      {currentTab === 'doctors' && (
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '16px' }}>
+          {currentTab === 'doctors' && (
             <div>
-              <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.console.doctorManagement')} </h1>
-              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.addVerifyAndManageDoctors')} </p>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '16px' }}>
+                <div>
+                  <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.console.doctorManagement')} </h1>
+                  <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.addVerifyAndManageDoctors')} </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddDoctorModal(true)}
+                  style={{
+                    backgroundColor: 'var(--color-primary)',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    borderRadius: '9999px',
+                    padding: '9px 20px',
+                    fontSize: '0.875rem',
+                    fontWeight: '700',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    cursor: 'pointer',
+                    boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+                  }}
+                > {t('admin.console.addDoctor')} </button>
+              </div>
+
+              {/* Filter Bar */}
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap' }}>
+                <div style={{ position: 'relative', flex: '1 1 280px' }}>
+                  <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                  <input
+                    type="text"
+                    value={doctorSearchQuery}
+                    onChange={(e) => setDoctorSearchQuery(e.target.value)}
+                    placeholder={t('admin.console.searchDoctorByNameOr')}
+                    style={{ width: '100%', padding: '9px 12px 9px 36px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.875rem', outline: 'none' }}
+                  />
+                </div>
+
+                <select
+                  value={doctorDeptFilter}
+                  onChange={(e) => setDoctorDeptFilter(e.target.value)}
+                  style={{ padding: '9px 16px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
+                >
+                  <option value="All">{t('admin.console.allDepartments')}</option>
+                  <option value="Cardiology">{t('admin.console.cardiology')}</option>
+                  <option value="Neurology">{t('admin.console.neurology')}</option>
+                  <option value="Orthopedics">{t('admin.console.orthopedics')}</option>
+                  <option value="General Medicine">{t('admin.console.generalMedicine')}</option>
+                </select>
+
+                <select
+                  value={doctorStatusFilter}
+                  onChange={(e) => setDoctorStatusFilter(e.target.value)}
+                  style={{ padding: '9px 16px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
+                >
+                  <option value="All">{t('admin.console.allStatus')}</option>
+                  <option value="Verified">{t('admin.console.verified')}</option>
+                  <option value="Pending">{t('admin.console.pending')}</option>
+                </select>
+              </div>
+
+              {/* Doctor Table */}
+              <div className="card" style={{ padding: 0, overflow: 'hidden', backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', boxShadow: 'var(--shadow-card)' }}>
+                <div className="table-container">
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                    <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
+                      <tr>
+                        <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.doctor')}</th>
+                        <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.specialty')}</th>
+                        <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.verification')}</th>
+                        <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.availability')}</th>
+                        <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.action')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredDoctors.map((doc) => (
+                        <tr key={doc.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                          <td style={{ padding: '14px 20px', fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
+                            {doc.name}
+                          </td>
+                          <td style={{ padding: '14px 20px', fontSize: '0.875rem', color: 'var(--text)' }}>
+                            {doc.specialty}
+                          </td>
+                          <td style={{ padding: '14px 20px' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: doc.verification === 'Verified' ? '#DCFCE7' : '#FEF3C7', color: doc.verification === 'Verified' ? '#15803D' : '#B77A32' }}>
+                              {doc.verification === 'Verified' ? <Check size={13} strokeWidth={2.5} /> : '●'} {doc.verification}
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 20px' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: doc.availability === 'Available' ? '#DCFCE7' : '#FEE2E2', color: doc.availability === 'Available' ? '#15803D' : '#B83245' }}>
+                              {'●'} {translateTerm(doc.availability)}
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 20px' }}>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                              <button className="btn-action-view" onClick={() => handleInspectDoctorDocs(doc)}> {t('admin.console.view')} </button>
+                              <button
+                                className="btn-action-view"
+                                style={{
+                                  borderColor: 'var(--color-primary)',
+                                  color: 'var(--color-primary)',
+                                  backgroundColor: '#FAF6F7'
+                                }}
+                                onClick={() => handleOpenEditDoctorModal(doc)}
+                              > {t('admin.console.edit')} </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowAddDoctorModal(true)}
-              style={{
-                backgroundColor: 'var(--color-primary)',
-                color: '#FFFFFF',
-                border: 'none',
-                borderRadius: '9999px',
-                padding: '9px 20px',
-                fontSize: '0.875rem',
-                fontWeight: '700',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                cursor: 'pointer',
-                boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
-              }}
-            > {t('admin.console.addDoctor')} </button>
-          </div>
+          )}
 
-          {/* Filter Bar */}
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative', flex: '1 1 280px' }}>
-              <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-              <input
-                type="text"
-                value={doctorSearchQuery}
-                onChange={(e) => setDoctorSearchQuery(e.target.value)}
-                placeholder={t('admin.console.searchDoctorByNameOr')}
-                style={{ width: '100%', padding: '9px 12px 9px 36px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.875rem', outline: 'none' }}
-              />
-            </div>
-
-            <select
-              value={doctorDeptFilter}
-              onChange={(e) => setDoctorDeptFilter(e.target.value)}
-              style={{ padding: '9px 16px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
-            >
-              <option value="All">{t('admin.console.allDepartments')}</option>
-              <option value="Cardiology">{t('admin.console.cardiology')}</option>
-              <option value="Neurology">{t('admin.console.neurology')}</option>
-              <option value="Orthopedics">{t('admin.console.orthopedics')}</option>
-              <option value="General Medicine">{t('admin.console.generalMedicine')}</option>
-            </select>
-
-            <select
-              value={doctorStatusFilter}
-              onChange={(e) => setDoctorStatusFilter(e.target.value)}
-              style={{ padding: '9px 16px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
-            >
-              <option value="All">{t('admin.console.allStatus')}</option>
-              <option value="Verified">{t('admin.console.verified')}</option>
-              <option value="Pending">{t('admin.console.pending')}</option>
-            </select>
-          </div>
-
-          {/* Doctor Table */}
-          <div className="card" style={{ padding: 0, overflow: 'hidden', backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', boxShadow: 'var(--shadow-card)' }}>
-            <div className="table-container">
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
-                  <tr>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.doctor')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.specialty')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.verification')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.availability')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.console.action')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredDoctors.map((doc) => (
-                    <tr key={doc.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td style={{ padding: '14px 20px', fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                        {doc.name}
-                      </td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.875rem', color: 'var(--text)' }}>
-                        {doc.specialty}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: doc.verification === 'Verified' ? '#DCFCE7' : '#FEF3C7', color: doc.verification === 'Verified' ? '#15803D' : '#B77A32' }}>
-                          {doc.verification === 'Verified' ? <Check size={13} strokeWidth={2.5} /> : '●'} {doc.verification}
-                        </span>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: doc.availability === 'Available' ? '#DCFCE7' : '#FEE2E2', color: doc.availability === 'Available' ? '#15803D' : '#B83245' }}>
-                          {'●'} {translateTerm(doc.availability)}
-                        </span>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                          <button className="btn-action-view" onClick={() => handleInspectDoctorDocs(doc)}> {t('admin.console.view')} </button>
-                          <button
-                            className="btn-action-view"
-                            style={{
-                              borderColor: 'var(--color-primary)',
-                              color: 'var(--color-primary)',
-                              backgroundColor: '#FAF6F7'
-                            }}
-                            onClick={() => handleOpenEditDoctorModal(doc)}
-                          > {t('admin.console.edit')} </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ================================================================
+          {/* ================================================================
           MODULE 3: DOCTOR CREDENTIAL VERIFICATION
           ================================================================ */}
-      {currentTab === 'doctor-verification' && (
-        <DoctorVerificationView
-          onToast={setMsg}
-          onDoctorUpdated={(docName, status) => {
-            const updated = screen8Doctors.map((d) => (d.name === docName ? { ...d, verification: status } : d));
-            setScreen8Doctors(updated);
-            localStorage.setItem('medibridge_hospital_doctors', JSON.stringify(updated));
-          }}
-        />
-      )}
+          {currentTab === 'doctor-verification' && (
+            <DoctorVerificationView
+              onToast={setMsg}
+              onDoctorUpdated={(docName, status) => {
+                const updated = screen8Doctors.map((d) => (d.name === docName ? { ...d, verification: status } : d));
+                setScreen8Doctors(updated);
+                localStorage.setItem('medibridge_hospital_doctors', JSON.stringify(updated));
+              }}
+            />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 4: DOCTOR AVAILABILITY & SLOTS
           ================================================================ */}
-      {(currentTab === 'doctor-availability' || currentTab === 'slots') && (
-        <DoctorAvailabilityView onToast={setMsg} />
-      )}
+          {(currentTab === 'doctor-availability' || currentTab === 'slots') && (
+            <DoctorAvailabilityView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 5: LEAVE MANAGEMENT
           ================================================================ */}
-      {currentTab === 'leave-management' && (
-        <LeaveManagementView onToast={setMsg} />
-      )}
+          {currentTab === 'leave-management' && (
+            <LeaveManagementView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 6: DEPARTMENT MANAGEMENT
           ================================================================ */}
-      {currentTab === 'departments' && (
-        <DepartmentManagementView onToast={setMsg} />
-      )}
+          {currentTab === 'departments' && (
+            <DepartmentManagementView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 7: SERVICE MANAGEMENT
           ================================================================ */}
-      {currentTab === 'services' && (
-        <ServiceManagementView onToast={setMsg} />
-      )}
+          {currentTab === 'services' && (
+            <ServiceManagementView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 8: DIAGNOSTIC SERVICES
           ================================================================ */}
-      {currentTab === 'diagnostics' && (
-        <DiagnosticServicesView onToast={setMsg} />
-      )}
+          {currentTab === 'diagnostics' && (
+            <DiagnosticServicesView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 9: APPOINTMENT MANAGEMENT
           ================================================================ */}
-      {currentTab === 'appointments' && (
-        <AppointmentManagementView onToast={setMsg} defaultPendingOnly={false} />
-      )}
+          {currentTab === 'appointments' && (
+            <AppointmentManagementView onToast={setMsg} defaultPendingOnly={false} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 10: PENDING APPOINTMENTS
           ================================================================ */}
-      {currentTab === 'pending-appointments' && (
-        <AppointmentManagementView onToast={setMsg} defaultPendingOnly={true} />
-      )}
+          {currentTab === 'pending-appointments' && (
+            <AppointmentManagementView onToast={setMsg} defaultPendingOnly={true} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 11: CANCELLATION REQUESTS
           ================================================================ */}
-      {currentTab === 'cancellations' && (
-        <CancellationReplacementView onToast={setMsg} defaultTab="cancellations" />
-      )}
+          {currentTab === 'cancellations' && (
+            <CancellationReplacementView onToast={setMsg} defaultTab="cancellations" />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 12: REPLACEMENT DOCTOR MANAGEMENT
           ================================================================ */}
-      {currentTab === 'replacements' && (
-        <CancellationReplacementView onToast={setMsg} defaultTab="replacements" />
-      )}
+          {currentTab === 'replacements' && (
+            <CancellationReplacementView onToast={setMsg} defaultTab="replacements" />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 13: BED MANAGEMENT
           ================================================================ */}
-      {currentTab === 'beds' && (
-        <BedManagementView onToast={setMsg} />
-      )}
+          {currentTab === 'beds' && (
+            <BedManagementView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 14: FACILITY AVAILABILITY
           ================================================================ */}
-      {currentTab === 'facilities' && (
-        <FacilityManagementView onToast={setMsg} />
-      )}
+          {currentTab === 'facilities' && (
+            <FacilityManagementView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 15: REFERRAL MANAGEMENT
           ================================================================ */}
-      {currentTab === 'referrals' && (
-        <ReferralManagementView onToast={setMsg} />
-      )}
+          {currentTab === 'referrals' && (
+            <ReferralManagementView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 16: PATIENT CHECK-IN
           ================================================================ */}
-      {currentTab === 'checkin' && (
-        <PatientCheckinView onToast={setMsg} />
-      )}
+          {currentTab === 'checkin' && (
+            <PatientCheckinView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 17: PATIENT COORDINATION
           ================================================================ */}
-      {currentTab === 'patient-coordination' && (
-        <PatientCoordinationView onToast={setMsg} />
-      )}
+          {currentTab === 'patient-coordination' && (
+            <PatientCoordinationView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 18: OPERATIONAL REPORTS
           ================================================================ */}
-      {currentTab === 'reports' && (
-        <ReportsAnalyticsView onToast={setMsg} />
-      )}
+          {currentTab === 'reports' && (
+            <ReportsAnalyticsView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 19: NOTIFICATIONS
           ================================================================ */}
-      {currentTab === 'notifications' && (
-        <NotificationsView onToast={setMsg} />
-      )}
+          {currentTab === 'notifications' && (
+            <NotificationsView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 20: AUDIT LOGS
           ================================================================ */}
-      {currentTab === 'audit' && (
-        <AuditLogsView onToast={setMsg} />
-      )}
+          {currentTab === 'audit' && (
+            <AuditLogsView onToast={setMsg} />
+          )}
 
-      {/* ================================================================
+          {/* ================================================================
           MODULE 21: HOSPITAL SETTINGS
           ================================================================ */}
-      {currentTab === 'settings' && (
-        <HospitalSettingsView onToast={setMsg} />
-      )}
+          {currentTab === 'settings' && (
+            <HospitalSettingsView onToast={setMsg} />
+          )}
         </>
       )}
 

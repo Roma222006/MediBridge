@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
-import { translateTerm } from '../i18n/terms';
+import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatNumber, formatRelativeTime } from '../utils/formatters';
 import { Phone, AlertTriangle, MapPin } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
@@ -225,7 +225,7 @@ export default function EmergencyPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.1875rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                    {h.name}
+                    {localizeDisplayName(h.name)}
                   </h3>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '6px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>

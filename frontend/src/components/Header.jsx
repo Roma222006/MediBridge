@@ -16,6 +16,7 @@ import {
 import SuperAdminSearchModal from './superadmin/SuperAdminSearchModal';
 import SuperAdminNotificationModal from './superadmin/SuperAdminNotificationModal';
 import LanguageSelector from './LanguageSelector';
+import { localizeDisplayName, translateTerm } from '../i18n/terms';
 
 export default function Header({ onMenuClick }) {
   const { t } = useTranslation();
@@ -309,7 +310,7 @@ export default function Header({ onMenuClick }) {
             >
               {profiles.map((p) => (
                 <option key={p._id} value={p._id}>
-                  {p.fullName} ({t(`common.relationship.${(p.relationship || 'other').toLowerCase()}`, { defaultValue: p.relationship })})
+                  {localizeDisplayName(p.fullName)} ({t(`common.relationship.${(p.relationship || 'other').toLowerCase()}`, { defaultValue: translateTerm(p.relationship) })})
                 </option>
               ))}
             </select>
@@ -379,7 +380,7 @@ export default function Header({ onMenuClick }) {
                     ? t('common.nav.superAdmin')
                     : user.role === 'hospital_admin' || user.fullName === 'Hospital Administrator'
                       ? t('common.nav.hospitalAdmin')
-                      : user.fullName || (user.role === 'doctor' ? t('common.nav.doctor') : user.email?.split('@')[0] || t('common.nav.user'))}
+                      : localizeDisplayName(user.fullName || (user.role === 'doctor' ? t('common.nav.doctor') : user.email?.split('@')[0] || t('common.nav.user')))}
                 </span>
                 <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)', lineHeight: '1.2' }}>
                   {getRoleDisplayName(user.role)}

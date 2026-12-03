@@ -53,7 +53,7 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { translateTerm } from '../i18n/terms';
+import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatDate } from '../utils/formatters';
 
 export default function DoctorPortalPage() {
@@ -678,13 +678,13 @@ export default function DoctorPortalPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.welcome')} {doctorSettings.fullName}
+                <h1 style={{ margin: 0, fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.welcome')} {localizeDisplayName(doctorSettings.fullName)}
                 </h1>
                 <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                   <Check size={12} strokeWidth={2.5} /> {t('doctor.portal.verifiedDoctor')} </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-muted)' }}>
-                {translateTerm(doctorSettings.specialty)} {'•'} {doctorSettings.hospitalName} {'•'} {translateTerm(doctorSettings.department)}
+                {translateTerm(doctorSettings.specialty)} {'•'} {localizeDisplayName(doctorSettings.hospitalName)} {'•'} {translateTerm(doctorSettings.department)}
               </p>
             </div>
 
@@ -820,7 +820,7 @@ export default function DoctorPortalPage() {
                     pendingRequests.map((req) => (
                       <tr key={req.id} style={{ borderBottom: '1px solid var(--border)' }}>
                         <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--color-heading)' }}>
-                          {req.patient}
+                          {localizeDisplayName(req.patient)}
                         </td>
                         <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
                           {req.dateTime}
@@ -837,11 +837,11 @@ export default function DoctorPortalPage() {
                               color: req.mode === 'Online' ? 'var(--color-primary)' : 'var(--text)'
                             }}
                           >
-                            {req.mode}
+                            {translateTerm(req.mode)}
                           </span>
                         </td>
                         <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                          {req.reason}
+                          {translateTerm(req.reason)}
                         </td>
                         <td style={{ padding: '14px 20px' }}>
                           <div style={{ display: 'flex', gap: '8px' }}>
@@ -1296,7 +1296,7 @@ export default function DoctorPortalPage() {
                         {rx.rxNumber}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{rx.patientName}</div>
+                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{localizeDisplayName(rx.patientName)}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{rx.patientAge} {'•'} {rx.date}</div>
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
@@ -1506,13 +1506,13 @@ export default function DoctorPortalPage() {
                         {ref.referralNo}
                       </td>
                       <td style={{ padding: '14px 20px', fontWeight: '700' }}>
-                        {ref.patientName}
+                        {localizeDisplayName(ref.patientName)}
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                        {ref.fromHospital}
+                        {localizeDisplayName(ref.fromHospital)}
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                        {ref.toHospital}
+                        {localizeDisplayName(ref.toHospital)}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <span className={`badge badge-pill ${ref.priority === 'CRITICAL' ? 'badge-danger' : ref.priority === 'URGENT' ? 'badge-warning' : 'badge-neutral'}`}>
@@ -1855,13 +1855,13 @@ export default function DoctorPortalPage() {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                   <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                    {doctorSettings.fullName}
+                    {localizeDisplayName(doctorSettings.fullName)}
                   </h1>
                   <span className="badge badge-pill badge-primary">{t('doctor.portal.consultantSpecialist')}</span>
                   <span className="badge badge-pill badge-success">{doctorSettings.verificationBadgeText || 'Verified Active'}</span>
                 </div>
                 <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--color-heading)', fontWeight: '600' }}>
-                  {translateTerm(doctorSettings.specialty)} {doctorSettings.subSpecialty ? `(${translateTerm(doctorSettings.subSpecialty)})` : ''} {'•'} {doctorSettings.hospitalName}
+                  {translateTerm(doctorSettings.specialty)} {doctorSettings.subSpecialty ? `(${translateTerm(doctorSettings.subSpecialty)})` : ''} {'•'} {localizeDisplayName(doctorSettings.hospitalName)}
                 </p>
                 <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '6px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                   <span><strong>{t('doctor.portal.councilReg')}</strong> {doctorSettings.regNumber} ({doctorSettings.councilName})</span>

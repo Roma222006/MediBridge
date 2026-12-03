@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { translateTerm } from '../i18n/terms';
+import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { api } from '../services/api';
 import { socket } from '../services/socket';
 import { useAuth } from '../context/AuthContext';
@@ -262,7 +262,7 @@ export default function HospitalDetailsPage() {
             </div>
 
             <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 6px 0' }}>
-              {hospital.name}
+              {localizeDisplayName(hospital.name)}
             </h1>
 
             <p style={{ margin: '0 0 14px 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
@@ -384,7 +384,7 @@ export default function HospitalDetailsPage() {
                       }}
                     >
                       <div style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
-                        {doc.name}
+                        {localizeDisplayName(doc.name)}
                       </div>
                       <div style={{ fontSize: '0.8125rem', color: 'var(--color-primary)', fontWeight: '600', marginTop: '2px' }}>
                         {translateTerm(doc.specialty)}
