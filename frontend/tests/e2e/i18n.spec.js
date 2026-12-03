@@ -86,6 +86,7 @@ async function signOut(page) {
   await expect(logoutBtn).toBeVisible();
   await logoutBtn.click();
   await page.waitForURL((url) => url.pathname.endsWith('/login'), { timeout: 15_000 });
+  await expect(page.locator('form input[type="email"]')).toBeVisible({ timeout: 15_000 });
 }
 
 test.describe.serial('MediBridge Multilingual (i18n) End-to-End Verification', () => {

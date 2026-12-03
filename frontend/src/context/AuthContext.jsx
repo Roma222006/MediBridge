@@ -161,12 +161,7 @@ export function AuthProvider({ children }) {
       if (keptDeviceLang) {
         localStorage.setItem(GUEST_STORAGE_KEY, keptDeviceLang);
       }
-      setUser(null);
-      setProfiles([]);
-      setActiveProfile(null);
-      const guestLng = getGuestDeviceLanguage();
-      await i18n.changeLanguage(guestLng);
-      window.location.href = '/login';
+      window.location.replace('/login');
     }
   };
 
