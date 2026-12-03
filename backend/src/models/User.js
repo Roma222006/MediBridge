@@ -58,7 +58,7 @@ const userSchema = new mongoose.Schema(
     preferredLanguage: {
       type: String,
       enum: {
-        values: ['en', 'ta', 'hi'],
+        values: ['en', 'ta', 'hi', 'te', 'kn', 'ml'],
         message: 'Unsupported language code.'
       },
       default: null

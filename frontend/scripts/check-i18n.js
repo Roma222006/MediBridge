@@ -8,8 +8,8 @@ const __dirname = path.dirname(__filename);
 const LOCALES_DIR = path.resolve(__dirname, '../src/i18n/locales');
 const SRC_DIR = path.resolve(__dirname, '../src');
 
-const TIER1_LANGS = ['en', 'ta', 'hi'];
-const FUTURE_LANGS = ['te', 'kn', 'ml'];
+const TIER1_LANGS = ['en', 'ta', 'hi', 'te', 'kn', 'ml'];
+const FUTURE_LANGS = [];
 const NAMESPACES = [
   'common',
   'auth',
@@ -246,7 +246,7 @@ function main() {
     process.exit(1);
   }
 
-  console.log('\n[SUCCESS] Tier-1 locales (en, ta, hi), 15 namespaces, plural rules, and code references passed 100%.');
+  console.log('\n[SUCCESS] All 6 locales (en, ta, hi, te, kn, ml), 15 namespaces, plural rules, and code references passed 100%.');
 }
 
 main();

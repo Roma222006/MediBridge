@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medibridge-emergency-v2';
+const CACHE_NAME = 'medibridge-emergency-v3';
 const OFFLINE_URLS = [
   '/',
   '/emergency',
@@ -8,12 +8,21 @@ const OFFLINE_URLS = [
   '/locales/en/emergency.json',
   '/locales/ta/emergency.json',
   '/locales/hi/emergency.json',
+  '/locales/te/emergency.json',
+  '/locales/kn/emergency.json',
+  '/locales/ml/emergency.json',
   '/fonts/inter-400-latin.woff2',
   '/fonts/manrope-700-latin.woff2',
   '/fonts/noto-sans-tamil-tamil-400-normal.woff2',
   '/fonts/noto-sans-tamil-tamil-700-normal.woff2',
   '/fonts/noto-sans-devanagari-devanagari-400-normal.woff2',
-  '/fonts/noto-sans-devanagari-devanagari-700-normal.woff2'
+  '/fonts/noto-sans-devanagari-devanagari-700-normal.woff2',
+  '/fonts/noto-sans-telugu-telugu-400-normal.woff2',
+  '/fonts/noto-sans-telugu-telugu-700-normal.woff2',
+  '/fonts/noto-sans-kannada-kannada-400-normal.woff2',
+  '/fonts/noto-sans-kannada-kannada-700-normal.woff2',
+  '/fonts/noto-sans-malayalam-malayalam-400-normal.woff2',
+  '/fonts/noto-sans-malayalam-malayalam-700-normal.woff2'
 ];
 
 self.addEventListener('install', (event) => {

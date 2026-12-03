@@ -3,16 +3,15 @@ export const DEFAULT_LANGUAGE = 'en';
 
 export const TIER1_LANGUAGES = Object.freeze([
   { code: 'en', nativeLabel: 'English', localeTag: 'en-IN', dir: 'ltr' },
-  { code: 'ta', nativeLabel: 'தமிழ்', localeTag: 'ta-IN', dir: 'ltr' },
-  { code: 'hi', nativeLabel: 'हिन्दी', localeTag: 'hi-IN', dir: 'ltr' }
+  { code: 'ta', nativeLabel: 'தமிழ் (Tamil)', localeTag: 'ta-IN', dir: 'ltr' },
+  { code: 'hi', nativeLabel: 'हिन्दी (Hindi)', localeTag: 'hi-IN', dir: 'ltr' },
+  { code: 'te', nativeLabel: 'తెలుగు (Telugu)', localeTag: 'te-IN', dir: 'ltr' },
+  { code: 'kn', nativeLabel: 'ಕನ್ನಡ (Kannada)', localeTag: 'kn-IN', dir: 'ltr' },
+  { code: 'ml', nativeLabel: 'മലയാളം (Malayalam)', localeTag: 'ml-IN', dir: 'ltr' }
 ]);
 
-// Retained as Future until each language has 100% portal parity and a named reviewer
-export const FUTURE_LANGUAGES = Object.freeze([
-  { code: 'te', nativeLabel: 'తెలుగు', localeTag: 'te-IN', status: 'Future' },
-  { code: 'kn', nativeLabel: 'ಕನ್ನಡ', localeTag: 'kn-IN', status: 'Future' },
-  { code: 'ml', nativeLabel: 'മലയാളം', localeTag: 'ml-IN', status: 'Future' }
-]);
+// Retained empty export for backward compatibility now that all 6 languages are enabled
+export const FUTURE_LANGUAGES = Object.freeze([]);
 
 export const PSEUDO_LANGUAGE = Object.freeze({
   code: 'qps',
@@ -28,11 +27,11 @@ export const PSEUDO_LANGUAGE = Object.freeze({
  * Updated portal-by-portal across Phases 3–7.
  */
 export const PORTAL_LANGUAGE_MAP = Object.freeze({
-  guest: ['en', 'ta', 'hi'],
-  patient: ['en', 'ta', 'hi'],
-  doctor: ['en', 'ta', 'hi'],
-  hospitalAdmin: ['en', 'ta', 'hi'],
-  superAdmin: ['en', 'ta', 'hi']
+  guest: ['en', 'ta', 'hi', 'te', 'kn', 'ml'],
+  patient: ['en', 'ta', 'hi', 'te', 'kn', 'ml'],
+  doctor: ['en', 'ta', 'hi', 'te', 'kn', 'ml'],
+  hospitalAdmin: ['en', 'ta', 'hi', 'te', 'kn', 'ml'],
+  superAdmin: ['en', 'ta', 'hi', 'te', 'kn', 'ml']
 });
 
 export const SUPPORTED_TIER1_CODES = TIER1_LANGUAGES.map((l) => l.code);

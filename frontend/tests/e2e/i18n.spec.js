@@ -100,13 +100,20 @@ test.describe.serial('MediBridge Multilingual (i18n) End-to-End Verification', (
     await page.goto('/discover');
     await assertCleanI18nPage(page, 'Guest Search (en)', { checkViewports: true });
 
-    // Own-script selector labels only (English, தமிழ், हिन्दी), never Future te/kn/ml
+    // All 6 language selector labels in native script + English reference
     const options = await page.locator('[data-testid="language-selector"]:visible').first().locator('option').allTextContents();
-    expect(options).toEqual(['English', 'தமிழ்', 'हिन्दी']);
+    expect(options).toEqual([
+      'English',
+      'தமிழ் (Tamil)',
+      'हिन्दी (Hindi)',
+      'తెలుగు (Telugu)',
+      'ಕನ್ನಡ (Kannada)',
+      'മലയാളം (Malayalam)'
+    ]);
 
     await page.screenshot({ path: path.join(screenshotDir, 'guest-search-en-1280.png'), fullPage: false });
 
-    // Switch to Tamil & Hindi with viewport checks
+    // Switch through Tamil, Hindi, Telugu, Kannada, Malayalam with clean rendering & viewport checks
     await selectLanguage(page, 'ta');
     await assertCleanI18nPage(page, 'Guest Search (ta)', { checkViewports: true });
     await page.screenshot({ path: path.join(screenshotDir, 'guest-search-ta-1280.png'), fullPage: false });
@@ -119,6 +126,11 @@ test.describe.serial('MediBridge Multilingual (i18n) End-to-End Verification', (
     await selectLanguage(page, 'hi');
     await assertCleanI18nPage(page, 'Guest Search (hi)', { checkViewports: true });
     await page.screenshot({ path: path.join(screenshotDir, 'guest-search-hi-1280.png'), fullPage: false });
+
+    for (const langCode of ['te', 'kn', 'ml']) {
+      await selectLanguage(page, langCode);
+      await assertCleanI18nPage(page, `Guest Search (${langCode})`, { checkViewports: true });
+    }
 
     // Footer authoritative English legal reference toggle while UI is in Tamil
     await selectLanguage(page, 'ta');

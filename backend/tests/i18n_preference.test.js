@@ -15,8 +15,8 @@ describe('Phase 2: User preferredLanguage & Runtime Translation Removal', () => 
     expect(user.preferredLanguage).toBeNull();
   });
 
-  it('validates allowed languages (en, ta, hi) and rejects unsupported codes (fr, te, etc.)', () => {
-    for (const code of ['en', 'ta', 'hi']) {
+  it('validates all 6 allowed languages (en, ta, hi, te, kn, ml) and rejects unsupported codes (fr, de, es)', () => {
+    for (const code of ['en', 'ta', 'hi', 'te', 'kn', 'ml']) {
       const user = new User({
         email: `valid_${code}@example.com`,
         phone: '+919876543210',
@@ -26,7 +26,7 @@ describe('Phase 2: User preferredLanguage & Runtime Translation Removal', () => 
       expect(user.validateSync()).toBeUndefined();
     }
 
-    for (const bad of ['fr', 'de', 'te']) {
+    for (const bad of ['fr', 'de', 'es']) {
       const invalidUser = new User({
         email: `bad_${bad}@example.com`,
         phone: '+919876543210',
@@ -91,7 +91,7 @@ describe('Phase 2: User preferredLanguage & Runtime Translation Removal', () => 
     const badRes = await request(app)
       .patch('/api/v1/auth/preferred-language')
       .set('Authorization', `Bearer ${token}`)
-      .send({ preferredLanguage: 'te' });
+      .send({ preferredLanguage: 'es' });
     expect(badRes.status).toBe(400);
     expect(badRes.body.error.code).toBe('INVALID_LANGUAGE');
 

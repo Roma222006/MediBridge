@@ -1799,27 +1799,51 @@ tr.selected td {
 /* Indic Script Shaping & Legibility Rules (Section 9) */
 html[lang='ta'] body,
 html[lang='hi'] body,
+html[lang='te'] body,
+html[lang='kn'] body,
+html[lang='ml'] body,
 :lang(ta),
-:lang(hi) {
+:lang(hi),
+:lang(te),
+:lang(kn),
+:lang(ml) {
   line-height: 1.65;
 }
 
 html[lang='ta'] *,
 html[lang='hi'] *,
+html[lang='te'] *,
+html[lang='kn'] *,
+html[lang='ml'] *,
 [lang='ta'],
-[lang='hi'] {
+[lang='hi'],
+[lang='te'],
+[lang='kn'],
+[lang='ml'] {
   letter-spacing: normal !important;
   text-transform: none !important;
 }
 
 html[lang='ta'] p,
 html[lang='hi'] p,
+html[lang='te'] p,
+html[lang='kn'] p,
+html[lang='ml'] p,
 html[lang='ta'] li,
 html[lang='hi'] li,
+html[lang='te'] li,
+html[lang='kn'] li,
+html[lang='ml'] li,
 html[lang='ta'] td,
 html[lang='hi'] td,
+html[lang='te'] td,
+html[lang='kn'] td,
+html[lang='ml'] td,
 html[lang='ta'] label,
-html[lang='hi'] label {
+html[lang='hi'] label,
+html[lang='te'] label,
+html[lang='kn'] label,
+html[lang='ml'] label {
   line-height: 1.65;
 }
 

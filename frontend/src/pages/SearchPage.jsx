@@ -290,7 +290,7 @@ export default function SearchPage() {
                     </div>
 
                     {/* Rating & Distance */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 16px', fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '10px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#B77A32', fontWeight: '700' }}>
                         <Star size={14} fill="#B77A32" />
                         <span>{rating}</span>

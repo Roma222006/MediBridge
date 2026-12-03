@@ -41,6 +41,30 @@ import hiStatus from './locales/hi/status.json';
 import hiLegal from './locales/hi/legal.json';
 import hiAuth from './locales/hi/auth.json';
 
+import teCommon from './locales/te/common.json';
+import teEmergency from './locales/te/emergency.json';
+import teErrors from './locales/te/errors.json';
+import teValidation from './locales/te/validation.json';
+import teStatus from './locales/te/status.json';
+import teLegal from './locales/te/legal.json';
+import teAuth from './locales/te/auth.json';
+
+import knCommon from './locales/kn/common.json';
+import knEmergency from './locales/kn/emergency.json';
+import knErrors from './locales/kn/errors.json';
+import knValidation from './locales/kn/validation.json';
+import knStatus from './locales/kn/status.json';
+import knLegal from './locales/kn/legal.json';
+import knAuth from './locales/kn/auth.json';
+
+import mlCommon from './locales/ml/common.json';
+import mlEmergency from './locales/ml/emergency.json';
+import mlErrors from './locales/ml/errors.json';
+import mlValidation from './locales/ml/validation.json';
+import mlStatus from './locales/ml/status.json';
+import mlLegal from './locales/ml/legal.json';
+import mlAuth from './locales/ml/auth.json';
+
 export const CORE_NAMESPACES = ['common', 'auth', 'emergency', 'errors', 'validation', 'status', 'legal'];
 export const PORTAL_NAMESPACES = [
   'patient',
@@ -250,6 +274,33 @@ const CORE_BUNDLES = {
     validation: hiValidation,
     status: hiStatus,
     legal: hiLegal
+  },
+  te: {
+    common: teCommon,
+    auth: teAuth,
+    emergency: teEmergency,
+    errors: teErrors,
+    validation: teValidation,
+    status: teStatus,
+    legal: teLegal
+  },
+  kn: {
+    common: knCommon,
+    auth: knAuth,
+    emergency: knEmergency,
+    errors: knErrors,
+    validation: knValidation,
+    status: knStatus,
+    legal: knLegal
+  },
+  ml: {
+    common: mlCommon,
+    auth: mlAuth,
+    emergency: mlEmergency,
+    errors: mlErrors,
+    validation: mlValidation,
+    status: mlStatus,
+    legal: mlLegal
   }
 };
 

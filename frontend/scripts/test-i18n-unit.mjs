@@ -75,9 +75,15 @@ function testPseudoLocale() {
 function testLanguageConfigAndErrorMapping() {
   assert.equal(normalizeLanguageCode('ta-IN'), 'ta');
   assert.equal(normalizeLanguageCode('hi'), 'hi');
+  assert.equal(normalizeLanguageCode('te-IN'), 'te');
+  assert.equal(normalizeLanguageCode('kn'), 'kn');
+  assert.equal(normalizeLanguageCode('ml-IN'), 'ml');
   assert.equal(normalizeLanguageCode('fr'), 'en');
   assert.equal(getLocaleTagForLanguage('ta'), 'ta-IN');
   assert.equal(getLocaleTagForLanguage('hi'), 'hi-IN');
+  assert.equal(getLocaleTagForLanguage('te'), 'te-IN');
+  assert.equal(getLocaleTagForLanguage('kn'), 'kn-IN');
+  assert.equal(getLocaleTagForLanguage('ml'), 'ml-IN');
 
   assert.equal(resolvePortalFromContext('/doctor-portal', { role: 'doctor' }), 'doctor');
   assert.equal(resolvePortalFromContext('/admin-console', { role: 'super_admin' }), 'superAdmin');

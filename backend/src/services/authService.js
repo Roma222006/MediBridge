@@ -8,7 +8,7 @@ const Doctor = require('../models/Doctor');
 const Hospital = require('../models/Hospital');
 const AuditLog = require('../models/AuditLog');
 
-const SUPPORTED_LANGUAGES = ['en', 'ta', 'hi'];
+const SUPPORTED_LANGUAGES = ['en', 'ta', 'hi', 'te', 'kn', 'ml'];
 
 function normalizePreferredLanguage(code) {
   if (!code || typeof code !== 'string') return null;

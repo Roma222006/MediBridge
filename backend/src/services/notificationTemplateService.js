@@ -10,7 +10,7 @@
  *   Tamil & Hindi SMS delivery as "Needs verification with the SMS provider".
  */
 
-const ALLOWED_LANGUAGES = ['en', 'ta', 'hi'];
+const ALLOWED_LANGUAGES = ['en', 'ta', 'hi', 'te', 'kn', 'ml'];
 
 const BANNED_CLINICAL_KEYS = new Set([
   'diagnosis',
@@ -166,6 +166,33 @@ const TEMPLATES = {
       sms: 'MediBridge: {{hospitalName}} की स्थिति {{status}} हुई। विवरण के लिए लॉगिन करें।',
       pushTitle: 'अस्पताल पैनल स्थिति: {{status}}',
       pushBody: '{{hospitalName}} की स्थिति अपडेट की गई।'
+    },
+    te: {
+      title: 'ఆసుపత్రి ప్యానెల్ స్థితి: {{status}}',
+      message: 'మీ ఆసుపత్రి ప్యానెల్ స్థితి {{status}} గా నవీకరించబడింది. వివరాల కోసం అడ్మిన్ కన్సోల్ చూడండి.',
+      emailSubject: 'MediBridge: ఆసుపత్రి ప్యానెల్ స్థితి నవీకరణ ({{status}})',
+      emailBody: '{{hospitalName}} స్థితి ఇప్పుడు {{status}}. వివరాల కోసం MediBridge లో సైన్ ఇన్ చేయండి.',
+      sms: 'MediBridge: {{hospitalName}} స్థితి {{status}} కు మారింది. పోర్టల్ చూడండి.',
+      pushTitle: 'ఆసుపత్రి ప్యానెల్ స్థితి: {{status}}',
+      pushBody: '{{hospitalName}} స్థితి నవీకరించబడింది.'
+    },
+    kn: {
+      title: 'ಆಸ್ಪತ್ರೆ ಪ್ಯಾನೆಲ್ ಸ್ಥಿತಿ: {{status}}',
+      message: 'ನಿಮ್ಮ ಆಸ್ಪತ್ರೆ ಪ್ಯಾನೆಲ್ ಸ್ಥಿತಿಯನ್ನು {{status}} ಗೆ ನವೀಕರಿಸಲಾಗಿದೆ. ವಿವರಗಳಿಗಾಗಿ ಅಡ್ಮಿನ್ ಕನ್ಸೋಲ್ ನೋಡಿ.',
+      emailSubject: 'MediBridge: ಆಸ್ಪತ್ರೆ ಪ್ಯಾನೆಲ್ ಸ್ಥಿತಿ ನವೀಕರಣ ({{status}})',
+      emailBody: '{{hospitalName}} ಸ್ಥಿತಿ ಈಗ {{status}} ಆಗಿದೆ. ವಿವರಗಳಿಗಾಗಿ MediBridge ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.',
+      sms: 'MediBridge: {{hospitalName}} ಸ್ಥಿತಿ {{status}} ಆಗಿದೆ. ಪೋರ್ಟಲ್ ನೋಡಿ.',
+      pushTitle: 'ಆಸ್ಪತ್ರೆ ಪ್ಯಾನೆಲ್ ಸ್ಥಿತಿ: {{status}}',
+      pushBody: '{{hospitalName}} ಸ್ಥಿತಿ ನವೀಕರಿಸಲಾಗಿದೆ.'
+    },
+    ml: {
+      title: 'ആശുപത്രി പാനൽ നില: {{status}}',
+      message: 'നിങ്ങളുടെ ആശുപത്രി പാനൽ നില {{status}} ആയി പുതുക്കി. വിവരങ്ങൾക്ക് അഡ്മിൻ കൺസോൾ പരിശോധിക്കുക.',
+      emailSubject: 'MediBridge: ആശുപത്രി പാനൽ നില അപ്ഡേറ്റ് ({{status}})',
+      emailBody: '{{hospitalName}} നില ഇപ്പോൾ {{status}} ആണ്. വിവരങ്ങൾക്ക് MediBridge-ൽ സൈൻ ഇൻ ചെയ്യുക.',
+      sms: 'MediBridge: {{hospitalName}} നില {{status}} ആയി. പോർട്ടൽ കാണുക.',
+      pushTitle: 'ആശുപത്രി പാനൽ നില: {{status}}',
+      pushBody: '{{hospitalName}} നില പുതുക്കി.'
     }
   },
   HOSPITAL_REGISTRATION: {
@@ -195,6 +222,33 @@ const TEMPLATES = {
       sms: 'MediBridge: {{hospitalName}} का नया पंजीकरण समीक्षा के लिए है।',
       pushTitle: 'नया अस्पताल पंजीकरण',
       pushBody: '{{hospitalName}} सत्यापन की प्रतीक्षा में है।'
+    },
+    te: {
+      title: 'కొత్త ఆసుపత్రి నమోదు',
+      message: '{{hospitalName}} ధృవీకరణ కోసం నమోదు దరఖాస్తును సమర్పించింది.',
+      emailSubject: 'MediBridge: కొత్త ఆసుపత్రి నమోదు ({{hospitalName}})',
+      emailBody: '{{hospitalName}} నమోదు దరఖాస్తు సూపర్-అడ్మిన్ సమీక్షలో ఉంది.',
+      sms: 'MediBridge: {{hospitalName}} కొత్త నమోదు సమీక్షలో ఉంది.',
+      pushTitle: 'కొత్త ఆసుపత్రి నమోదు',
+      pushBody: '{{hospitalName}} ధృవీకరణ కోసం వేచి ఉంది.'
+    },
+    kn: {
+      title: 'ಹೊಸ ಆಸ್ಪತ್ರೆ ನೋಂದಣಿ',
+      message: '{{hospitalName}} ಪರಿಶೀಲನೆಗಾಗಿ ನೋಂದಣಿ ಅರ್ಜಿಯನ್ನು ಸಲ್ಲಿಸಿದೆ.',
+      emailSubject: 'MediBridge: ಹೊಸ ಆಸ್ಪತ್ರೆ ನೋಂದಣಿ ({{hospitalName}})',
+      emailBody: '{{hospitalName}} ನೋಂದಣಿ ಅರ್ಜಿ ಸೂಪರ್-ಅಡ್ಮಿನ್ ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ.',
+      sms: 'MediBridge: {{hospitalName}} ಹೊಸ ನೋಂದಣಿ ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ.',
+      pushTitle: 'ಹೊಸ ಆಸ್ಪತ್ರೆ ನೋಂದಣಿ',
+      pushBody: '{{hospitalName}} ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿದೆ.'
+    },
+    ml: {
+      title: 'പുതിയ ആശുപത്രി രജിസ്ട്രേഷൻ',
+      message: '{{hospitalName}} പരിശോധനയ്ക്കായി രജിസ്ട്രേഷൻ അപേക്ഷ സമർപ്പിച്ചു.',
+      emailSubject: 'MediBridge: പുതിയ ആശുപത്രി രജിസ്ട്രേഷൻ ({{hospitalName}})',
+      emailBody: '{{hospitalName}} രജിസ്ട്രേഷൻ അപേക്ഷ സൂപ്പർ-അഡ്മിൻ പരിശോധനയിലാണ്.',
+      sms: 'MediBridge: {{hospitalName}} പുതിയ രജിസ്ട്രേഷൻ പരിശോധനയിലാണ്.',
+      pushTitle: 'പുതിയ ആശുപത്രി രജിസ്ട്രേഷൻ',
+      pushBody: '{{hospitalName}} പരിശോധന കാത്തിരിക്കുന്നു.'
     }
   },
   SECURITY_ALERT: {
@@ -224,6 +278,33 @@ const TEMPLATES = {
       sms: 'MediBridge सुरक्षा: खाता स्थिति {{status}} हुई। पोर्टल देखें।',
       pushTitle: 'खाता सुरक्षा अपडेट',
       pushBody: 'स्थिति {{status}} में अपडेट की गई।'
+    },
+    te: {
+      title: 'ఖాతా స్థితి {{status}}',
+      message: 'మీ ఖాతా స్థితి {{status}} గా నవీకరించబడింది. వివరాల కోసం MediBridge లో సైన్ ఇన్ చేయండి.',
+      emailSubject: 'MediBridge భద్రతా నోటీసు: ఖాతా స్థితి {{status}}',
+      emailBody: 'మీ MediBridge ఖాతా స్థితి {{status}} గా మారింది. పోర్టల్‌లో వివరాలు చూడండి.',
+      sms: 'MediBridge భద్రత: ఖాతా స్థితి {{status}}. పోర్టల్ చూడండి.',
+      pushTitle: 'ఖాతా భద్రతా నవీకరణ',
+      pushBody: 'స్థితి {{status}} గా నవీకరించబడింది.'
+    },
+    kn: {
+      title: 'ಖಾತೆ ಸ್ಥಿತಿ {{status}}',
+      message: 'ನಿಮ್ಮ ಖಾತೆ ಸ್ಥಿತಿಯನ್ನು {{status}} ಗೆ ನವೀಕರಿಸಲಾಗಿದೆ. ವಿವರಗಳಿಗಾಗಿ MediBridge ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.',
+      emailSubject: 'MediBridge ಭದ್ರತಾ ಸೂಚನೆ: ಖಾತೆ ಸ್ಥಿತಿ {{status}}',
+      emailBody: 'ನಿಮ್ಮ MediBridge ಖಾತೆ ಸ್ಥಿತಿ {{status}} ಗೆ ಬದಲಾಗಿದೆ. ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ವಿವರಗಳನ್ನು ನೋಡಿ.',
+      sms: 'MediBridge ಭದ್ರತೆ: ಖಾತೆ ಸ್ಥಿತಿ {{status}}. ಪೋರ್ಟಲ್ ನೋಡಿ.',
+      pushTitle: 'ಖಾತೆ ಭದ್ರತಾ ನವೀಕರಣ',
+      pushBody: 'ಸ್ಥಿತಿ {{status}} ಗೆ ನವೀಕರಿಸಲಾಗಿದೆ.'
+    },
+    ml: {
+      title: 'അക്കൗണ്ട് നില {{status}}',
+      message: 'നിങ്ങളുടെ അക്കൗണ്ട് നില {{status}} ആയി പുതുക്കി. വിവരങ്ങൾക്ക് MediBridge-ൽ സൈൻ ഇൻ ചെയ്യുക.',
+      emailSubject: 'MediBridge സുരക്ഷാ അറിയിപ്പ്: അക്കൗണ്ട് നില {{status}}',
+      emailBody: 'നിങ്ങളുടെ MediBridge അക്കൗണ്ട് നില {{status}} ആയി മാറി. പോർട്ടലിൽ വിവരങ്ങൾ കാണുക.',
+      sms: 'MediBridge സുരക്ഷ: അക്കൗണ്ട് നില {{status}}. പോർട്ടൽ കാണുക.',
+      pushTitle: 'അക്കൗണ്ട് സുരക്ഷാ അപ്ഡേറ്റ്',
+      pushBody: 'നില {{status}} ആയി പുതുക്കി.'
     }
   },
   APPOINTMENT_NEW: {
@@ -253,6 +334,33 @@ const TEMPLATES = {
       sms: 'MediBridge: {{referenceNumber}} ({{date}} {{startTime}}) कन्फर्म। पोर्टल देखें।',
       pushTitle: 'अपॉइंटमेंट कन्फर्म',
       pushBody: '{{referenceNumber}} — {{date}} {{startTime}}।'
+    },
+    te: {
+      title: 'అపాయింట్‌మెంట్ నిర్ధారించబడింది ({{referenceNumber}})',
+      message: '{{date}} తేదీన {{startTime}} గంటలకు మీ అపాయింట్‌మెంట్ ({{referenceNumber}}) నిర్ధారించబడింది.',
+      emailSubject: 'MediBridge: అపాయింట్‌మెంట్ నిర్ధారణ ({{referenceNumber}})',
+      emailBody: 'అపాయింట్‌మెంట్ {{referenceNumber}} ({{date}}, {{startTime}}) నిర్ధారించబడింది. వివరాల కోసం పోర్టల్ చూడండి.',
+      sms: 'MediBridge: {{referenceNumber}} ({{date}} {{startTime}}) నిర్ధారించబడింది.',
+      pushTitle: 'అపాయింట్‌మెంట్ నిర్ధారించబడింది',
+      pushBody: '{{referenceNumber}} — {{date}} {{startTime}}.'
+    },
+    kn: {
+      title: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ ({{referenceNumber}})',
+      message: '{{date}} ರಂದು {{startTime}} ಗಂಟೆಗೆ ನಿಮ್ಮ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ({{referenceNumber}}) ದೃಢೀಕರಿಸಲಾಗಿದೆ.',
+      emailSubject: 'MediBridge: ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ದೃಢೀಕರಣ ({{referenceNumber}})',
+      emailBody: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ {{referenceNumber}} ({{date}}, {{startTime}}) ದೃಢೀಕರಿಸಲಾಗಿದೆ. ವಿವರಗಳಿಗಾಗಿ ಪೋರ್ಟಲ್ ನೋಡಿ.',
+      sms: 'MediBridge: {{referenceNumber}} ({{date}} {{startTime}}) ದೃಢೀಕರಿಸಲಾಗಿದೆ.',
+      pushTitle: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ',
+      pushBody: '{{referenceNumber}} — {{date}} {{startTime}}.'
+    },
+    ml: {
+      title: 'അപ്പോയിന്റ്മെന്റ് സ്ഥിരീകരിച്ചു ({{referenceNumber}})',
+      message: '{{date}}-ന് {{startTime}}-ന് നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റ് ({{referenceNumber}}) സ്ഥിരീകരിച്ചു.',
+      emailSubject: 'MediBridge: അപ്പോയിന്റ്മെന്റ് സ്ഥിരീകരണം ({{referenceNumber}})',
+      emailBody: 'അപ്പോയിന്റ്മെന്റ് {{referenceNumber}} ({{date}}, {{startTime}}) സ്ഥിരീകരിച്ചു. വിവരങ്ങൾക്ക് പോർട്ടൽ കാണുക.',
+      sms: 'MediBridge: {{referenceNumber}} ({{date}} {{startTime}}) സ്ഥിരീകരിച്ചു.',
+      pushTitle: 'അപ്പോയിന്റ്മെന്റ് സ്ഥിരീകരിച്ചു',
+      pushBody: '{{referenceNumber}} — {{date}} {{startTime}}.'
     }
   },
   APPOINTMENT_CANCELLED: {
@@ -282,6 +390,33 @@ const TEMPLATES = {
       sms: 'MediBridge: {{referenceNumber}} रद्द हुआ। नया स्लॉट पोर्टल पर बुक करें।',
       pushTitle: 'अपॉइंटमेंट रद्द',
       pushBody: 'संदर्भ {{referenceNumber}} रद्द हो गया।'
+    },
+    te: {
+      title: 'అపాయింట్‌మెంట్ రద్దు చేయబడింది ({{referenceNumber}})',
+      message: 'అపాయింట్‌మెంట్ {{referenceNumber}} రద్దు చేయబడింది. మళ్లీ బుక్ చేయడానికి పోర్టల్ తెరవండి.',
+      emailSubject: 'MediBridge: అపాయింట్‌మెంట్ రద్దు ({{referenceNumber}})',
+      emailBody: 'అపాయింట్‌మెంట్ {{referenceNumber}} రద్దు చేయబడింది. కొత్త స్లాట్ కోసం MediBridge చూడండి.',
+      sms: 'MediBridge: {{referenceNumber}} రద్దు చేయబడింది. పోర్టల్‌లో మళ్లీ బుక్ చేయండి.',
+      pushTitle: 'అపాయింట్‌మెంట్ రద్దు',
+      pushBody: '{{referenceNumber}} రద్దు చేయబడింది.'
+    },
+    kn: {
+      title: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ ({{referenceNumber}})',
+      message: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ {{referenceNumber}} ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ. ಮತ್ತೆ ಬುಕ್ ಮಾಡಲು ಪೋರ್ಟಲ್ ತೆರೆಯಿರಿ.',
+      emailSubject: 'MediBridge: ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ರದ್ದು ({{referenceNumber}})',
+      emailBody: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ {{referenceNumber}} ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ. ಹೊಸ ಸ್ಲಾಟ್‌ಗಾಗಿ MediBridge ತೆರೆಯಿರಿ.',
+      sms: 'MediBridge: {{referenceNumber}} ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ. ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ.',
+      pushTitle: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ರದ್ದು',
+      pushBody: '{{referenceNumber}} ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.'
+    },
+    ml: {
+      title: 'അപ്പോയിന്റ്മെന്റ് റദ്ദാക്കി ({{referenceNumber}})',
+      message: 'അപ്പോയിന്റ്മെന്റ് {{referenceNumber}} റദ്ദാക്കി. വീണ്ടും ബുക്ക് ചെയ്യാൻ പോർട്ടൽ തുറക്കുക.',
+      emailSubject: 'MediBridge: അപ്പോയിന്റ്മെന്റ് റദ്ദാക്കൽ ({{referenceNumber}})',
+      emailBody: 'അപ്പോയിന്റ്മെന്റ് {{referenceNumber}} റദ്ദാക്കി. പുതിയ സ്ലോട്ടിനായി MediBridge തുറക്കുക.',
+      sms: 'MediBridge: {{referenceNumber}} റദ്ദാക്കി. പോർട്ടലിൽ ബുക്ക് ചെയ്യുക.',
+      pushTitle: 'അപ്പോയിന്റ്മെന്റ് റദ്ദാക്കി',
+      pushBody: '{{referenceNumber}} റദ്ദാക്കി.'
     }
   },
   APPOINTMENT_RESCHEDULED: {
@@ -311,6 +446,33 @@ const TEMPLATES = {
       sms: 'MediBridge: {{referenceNumber}} नया समय {{date}} {{startTime}}।',
       pushTitle: 'अपॉइंटमेंट समय बदला',
       pushBody: '{{referenceNumber}}: {{date}} {{startTime}}।'
+    },
+    te: {
+      title: 'అపాయింట్‌మెంట్ సమయం మార్చబడింది ({{referenceNumber}})',
+      message: 'అపాయింట్‌మెంట్ {{referenceNumber}} ఇప్పుడు {{date}} న {{startTime}} కు మార్చబడింది.',
+      emailSubject: 'MediBridge: అపాయింట్‌మెంట్ సమయం మార్పు ({{referenceNumber}})',
+      emailBody: 'అపాయింట్‌మెంట్ {{referenceNumber}} ఇప్పుడు {{date}} న {{startTime}} గంటలకు షెడ్యూల్ చేయబడింది.',
+      sms: 'MediBridge: {{referenceNumber}} కొత్త సమయం {{date}} {{startTime}}.',
+      pushTitle: 'అపాయింట్‌మెంట్ సమయం మార్పు',
+      pushBody: '{{referenceNumber}}: {{date}} {{startTime}}.'
+    },
+    kn: {
+      title: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಮರುನಿಗದಿಪಡಿಸಲಾಗಿದೆ ({{referenceNumber}})',
+      message: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ {{referenceNumber}} ಅನ್ನು {{date}} ರಂದು {{startTime}} ಕ್ಕೆ ನವೀಕರಿಸಲಾಗಿದೆ.',
+      emailSubject: 'MediBridge: ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಸಮಯ ಬದಲಾವಣೆ ({{referenceNumber}})',
+      emailBody: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ {{referenceNumber}} ಈಗ {{date}} ರಂದು {{startTime}} ಕ್ಕೆ ನಿಗದಿಯಾಗಿದೆ.',
+      sms: 'MediBridge: {{referenceNumber}} ಹೊಸ ಸಮಯ {{date}} {{startTime}}.',
+      pushTitle: 'ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಸಮಯ ಬದಲಾವಣೆ',
+      pushBody: '{{referenceNumber}}: {{date}} {{startTime}}.'
+    },
+    ml: {
+      title: 'അപ്പോയിന്റ്മെന്റ് സമയം മാറ്റി ({{referenceNumber}})',
+      message: 'അപ്പോയിന്റ്മെന്റ് {{referenceNumber}} ഇപ്പോൾ {{date}}-ന് {{startTime}}-ലേക്ക് മാറ്റി.',
+      emailSubject: 'MediBridge: അപ്പോയിന്റ്മെന്റ് സമയം മാറ്റം ({{referenceNumber}})',
+      emailBody: 'അപ്പോയിന്റ്മെന്റ് {{referenceNumber}} ഇപ്പോൾ {{date}}-ന് {{startTime}}-ന് ഷെഡ്യൂൾ ചെയ്തിരിക്കുന്നു.',
+      sms: 'MediBridge: {{referenceNumber}} പുതിയ സമയം {{date}} {{startTime}}.',
+      pushTitle: 'അപ്പോയിന്റ്മെന്റ് സമയം മാറ്റി',
+      pushBody: '{{referenceNumber}}: {{date}} {{startTime}}.'
     }
   },
   REASSIGNMENT_OUTCOME: {
@@ -340,6 +502,33 @@ const TEMPLATES = {
       sms: 'MediBridge: {{referenceNumber}} के लिए {{deadlineAt}} तक पोर्टल देखें।',
       pushTitle: 'शेड्यूल बदलाव सूचना',
       pushBody: '{{referenceNumber}} के विकल्प देखें।'
+    },
+    te: {
+      title: 'వైద్యుల షెడ్యూల్ నవీకరణ ({{referenceNumber}})',
+      message: 'దయచేసి {{deadlineAt}} లోపు అపాయింట్‌మెంట్ {{referenceNumber}} కోసం ప్రత్యామ్నాయాలను చూడండి.',
+      emailSubject: 'MediBridge: {{referenceNumber}} కోసం చర్య అవసరం',
+      emailBody: 'షెడ్యూల్ మార్పు {{referenceNumber}} ను ప్రభావితం చేస్తుంది. {{deadlineAt}} లోపు పోర్టల్‌లో ఎంచుకోండి.',
+      sms: 'MediBridge: {{referenceNumber}} కోసం {{deadlineAt}} లోపు పోర్టల్ చూడండి.',
+      pushTitle: 'షెడ్యూల్ మార్పు నోటీసు',
+      pushBody: '{{referenceNumber}} కోసం ఎంపికలను చూడండి.'
+    },
+    kn: {
+      title: 'ವೈದ್ಯರ ವೇಳಾಪಟ್ಟಿ ನವೀಕರಣ ({{referenceNumber}})',
+      message: 'ದಯವಿಟ್ಟು {{deadlineAt}} ರ ಮೊದಲು ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ {{referenceNumber}} ಗಾಗಿ ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
+      emailSubject: 'MediBridge: {{referenceNumber}} ಗಾಗಿ ಕ್ರಮ ಅಗತ್ಯವಿದೆ',
+      emailBody: 'ವೇಳಾಪಟ್ಟಿ ಬದಲಾವಣೆಯು {{referenceNumber}} ಮೇಲೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ. {{deadlineAt}} ರೊಳಗೆ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿ.',
+      sms: 'MediBridge: {{referenceNumber}} ಗಾಗಿ {{deadlineAt}} ರೊಳಗೆ ಪೋರ್ಟಲ್ ನೋಡಿ.',
+      pushTitle: 'ವೇಳಾಪಟ್ಟಿ ಬದಲಾವಣೆ ಸೂಚನೆ',
+      pushBody: '{{referenceNumber}} ಗಾಗಿ ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ.'
+    },
+    ml: {
+      title: 'ഡോക്ടറുടെ ഷെഡ്യൂൾ അപ്ഡേറ്റ് ({{referenceNumber}})',
+      message: 'ദയവായി {{deadlineAt}}-ന് മുമ്പ് അപ്പോയിന്റ്മെന്റ് {{referenceNumber}}-നുള്ള ഓപ്ഷനുകൾ പരിശോധിക്കുക.',
+      emailSubject: 'MediBridge: {{referenceNumber}}-ന് നടപടി ആവശ്യമാണ്',
+      emailBody: 'ഷെഡ്യൂൾ മാറ്റം {{referenceNumber}}-നെ ബാധിക്കുന്നു. {{deadlineAt}}-ന് മുമ്പ് പോർട്ടലിൽ തിരഞ്ഞെടുക്കുക.',
+      sms: 'MediBridge: {{referenceNumber}}-നായി {{deadlineAt}}-ന് മുമ്പ് പോർട്ടൽ കാണുക.',
+      pushTitle: 'ഷെഡ്യൂൾ മാറ്റ അറിയിപ്പ്',
+      pushBody: '{{referenceNumber}} ഓപ്ഷനുകൾ കാണുക.'
     }
   },
   REFERRAL_NEW: {
@@ -369,6 +558,33 @@ const TEMPLATES = {
       sms: 'MediBridge: रेफरल {{referralNumber}} जारी। विवरण पोर्टल पर देखें।',
       pushTitle: 'रेफरल सूचना',
       pushBody: 'रेफरल {{referralNumber}} सक्रिय है।'
+    },
+    te: {
+      title: 'కొత్త ఆసుపత్రి రెఫరల్ ({{referralNumber}})',
+      message: 'రెఫరల్ {{referralNumber}} పంపబడింది. వివరాల కోసం పోర్టల్ తెరవండి.',
+      emailSubject: 'MediBridge: రెఫరల్ నోటీసు ({{referralNumber}})',
+      emailBody: 'రెఫరల్ {{referralNumber}} సృష్టించబడింది. బదిలీ స్థితి చూడటానికి సైన్ ఇన్ చేయండి.',
+      sms: 'MediBridge: రెఫరల్ {{referralNumber}} జారీ చేయబడింది. పోర్టల్ చూడండి.',
+      pushTitle: 'రెఫరల్ నోటీసు',
+      pushBody: 'రెఫరల్ {{referralNumber}} సక్రియంగా ఉంది.'
+    },
+    kn: {
+      title: 'ಹೊಸ ಆಸ್ಪತ್ರೆ ರೆಫರಲ್ ({{referralNumber}})',
+      message: 'ರೆಫರಲ್ {{referralNumber}} ಅನ್ನು ರವಾನಿಸಲಾಗಿದೆ. ವಿವರಗಳಿಗಾಗಿ ಪೋರ್ಟಲ್ ತೆರೆಯಿರಿ.',
+      emailSubject: 'MediBridge: ರೆಫರಲ್ ಸೂಚನೆ ({{referralNumber}})',
+      emailBody: 'ರೆಫರಲ್ {{referralNumber}} ರಚಿಸಲಾಗಿದೆ. ವರ್ಗಾವಣೆ ಸ್ಥಿತಿಗಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ.',
+      sms: 'MediBridge: ರೆಫರಲ್ {{referralNumber}} ನೀಡಲಾಗಿದೆ. ಪೋರ್ಟಲ್ ನೋಡಿ.',
+      pushTitle: 'ರೆಫರಲ್ ಸೂಚನೆ',
+      pushBody: 'ರೆಫರಲ್ {{referralNumber}} ಸಕ್ರಿಯವಾಗಿದೆ.'
+    },
+    ml: {
+      title: 'പുതിയ ആശുപത്രി റഫറൽ ({{referralNumber}})',
+      message: 'റഫറൽ {{referralNumber}} അയച്ചു. വിവരങ്ങൾക്ക് പോർട്ടൽ തുറക്കുക.',
+      emailSubject: 'MediBridge: റഫറൽ അറിയിപ്പ് ({{referralNumber}})',
+      emailBody: 'റഫറൽ {{referralNumber}} സൃഷ്ടിച്ചു. കൈമാറ്റ നില കാണാൻ സൈൻ ഇൻ ചെയ്യുക.',
+      sms: 'MediBridge: റഫറൽ {{referralNumber}} നൽകി. പോർട്ടൽ കാണുക.',
+      pushTitle: 'റഫറൽ അറിയിപ്പ്',
+      pushBody: 'റഫറൽ {{referralNumber}} സജീവമാണ്.'
     }
   },
   REFERRAL_STATUS: {
@@ -398,6 +614,33 @@ const TEMPLATES = {
       sms: 'MediBridge: रेफरल {{referralNumber}} की स्थिति {{status}} है।',
       pushTitle: 'रेफरल अपडेट',
       pushBody: '{{referralNumber}}: {{status}}।'
+    },
+    te: {
+      title: 'రెఫరల్ స్థితి నవీకరించబడింది ({{referralNumber}})',
+      message: 'రెఫరల్ {{referralNumber}} స్థితి ఇప్పుడు {{status}}. పోర్టల్‌లో చూడండి.',
+      emailSubject: 'MediBridge: రెఫరల్ నవీకరణ ({{referralNumber}})',
+      emailBody: 'రెఫరల్ {{referralNumber}} స్థితి {{status}} గా నవీకరించబడింది.',
+      sms: 'MediBridge: రెఫరల్ {{referralNumber}} స్థితి {{status}}.',
+      pushTitle: 'రెఫరల్ నవీకరణ',
+      pushBody: '{{referralNumber}}: {{status}}.'
+    },
+    kn: {
+      title: 'ರೆಫರಲ್ ಸ್ಥಿತಿ ನವೀಕರಿಸಲಾಗಿದೆ ({{referralNumber}})',
+      message: 'ರೆಫರಲ್ {{referralNumber}} ಸ್ಥಿತಿ ಈಗ {{status}}. ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ನೋಡಿ.',
+      emailSubject: 'MediBridge: ರೆಫರಲ್ ನವೀಕರಣ ({{referralNumber}})',
+      emailBody: 'ರೆಫರಲ್ {{referralNumber}} ಅನ್ನು {{status}} ಗೆ ನವೀಕರಿಸಲಾಗಿದೆ.',
+      sms: 'MediBridge: ರೆಫರಲ್ {{referralNumber}} ಸ್ಥಿತಿ {{status}}.',
+      pushTitle: 'ರೆಫರಲ್ ನವೀಕರಣ',
+      pushBody: '{{referralNumber}}: {{status}}.'
+    },
+    ml: {
+      title: 'റഫറൽ നില പുതുക്കി ({{referralNumber}})',
+      message: 'റഫറൽ {{referralNumber}} നില ഇപ്പോൾ {{status}} ആണ്. പോർട്ടലിൽ കാണുക.',
+      emailSubject: 'MediBridge: റഫറൽ അപ്ഡേറ്റ് ({{referralNumber}})',
+      emailBody: 'റഫറൽ {{referralNumber}} നില {{status}} ആയി പുതുക്കി.',
+      sms: 'MediBridge: റഫറൽ {{referralNumber}} നില {{status}}.',
+      pushTitle: 'റഫറൽ അപ്ഡേറ്റ്',
+      pushBody: '{{referralNumber}}: {{status}}.'
     }
   },
   CONSENT_GRANTED: {
@@ -427,6 +670,33 @@ const TEMPLATES = {
       sms: 'MediBridge: रिकॉर्ड सहमति अपडेट हुई। पोर्टल पर देखें।',
       pushTitle: 'सहमति प्रदान की गई',
       pushBody: 'रिकॉर्ड एक्सेस सहमति अपडेट हुई।'
+    },
+    te: {
+      title: 'రికార్డ్ సమ్మతి మంజూరు చేయబడింది',
+      message: 'మీ వాల్ట్‌లో ఆరోగ్య రికార్డ్ యాక్సెస్ సమ్మతి నమోదు చేయబడింది.',
+      emailSubject: 'MediBridge: రికార్డ్ యాక్సెస్ సమ్మతి',
+      emailBody: 'మీ ఖాతాలో రికార్డ్ యాక్సెస్ సమ్మతి మంజూరు చేయబడింది.',
+      sms: 'MediBridge: రికార్డ్ యాక్సెస్ సమ్మతి నవీకరించబడింది.',
+      pushTitle: 'సమ్మతి మంజూరు చేయబడింది',
+      pushBody: 'రికార్డ్ యాక్సెస్ సమ్మతి నవీకరించబడింది.'
+    },
+    kn: {
+      title: 'ದಾಖಲೆ ಸಮ್ಮತಿ ನೀಡಲಾಗಿದೆ',
+      message: 'ನಿಮ್ಮ ವಾಲ್ಟ್‌ನಲ್ಲಿ ಆರೋಗ್ಯ ದಾಖಲೆ ಪ್ರವೇಶ ಸಮ್ಮತಿಯನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ.',
+      emailSubject: 'MediBridge: ದಾಖಲೆ ಪ್ರವೇಶ ಸಮ್ಮತಿ',
+      emailBody: 'ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ದಾಖಲೆ ಪ್ರವೇಶ ಸಮ್ಮತಿಯನ್ನು ನೀಡಲಾಗಿದೆ.',
+      sms: 'MediBridge: ದಾಖಲೆ ಪ್ರವೇಶ ಸಮ್ಮತಿ ನವೀಕರಿಸಲಾಗಿದೆ.',
+      pushTitle: 'ಸಮ್ಮತಿ ನೀಡಲಾಗಿದೆ',
+      pushBody: 'ದಾಖಲೆ ಪ್ರವೇಶ ಸಮ್ಮತಿ ನವೀಕರಿಸಲಾಗಿದೆ.'
+    },
+    ml: {
+      title: 'രേഖാ സമ്മതം നൽകി',
+      message: 'നിങ്ങളുടെ വോൾട്ടിൽ ആരോഗ്യ രേഖാ ആക്സസ് സമ്മതം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.',
+      emailSubject: 'MediBridge: രേഖാ ആക്സസ് സമ്മതം',
+      emailBody: 'നിങ്ങളുടെ അക്കൗണ്ടിൽ രേഖാ ആക്സസ് സമ്മതം നൽകിയിട്ടുണ്ട്.',
+      sms: 'MediBridge: രേഖാ ആക്സസ് സമ്മതം പുതുക്കി.',
+      pushTitle: 'സമ്മതം നൽകി',
+      pushBody: 'രേഖാ ആക്സസ് സമ്മതം പുതുക്കി.'
     }
   },
   CONSENT_REVOKED: {
@@ -456,6 +726,33 @@ const TEMPLATES = {
       sms: 'MediBridge: रिकॉर्ड सहमति वापस ली गई। पोर्टल देखें।',
       pushTitle: 'सहमति वापस ली गई',
       pushBody: 'रिकॉर्ड एक्सेस सहमति रद्द हुई।'
+    },
+    te: {
+      title: 'రికార్డ్ సమ్మతి రద్దు చేయబడింది',
+      message: 'ఆరోగ్య రికార్డ్ యాక్సెస్ సమ్మతి రద్దు చేయబడింది.',
+      emailSubject: 'MediBridge: రికార్డ్ యాక్సెస్ సమ్మతి రద్దు',
+      emailBody: 'మీ ఖాతాలో రికార్డ్ యాక్సెస్ సమ్మతి రద్దు చేయబడింది.',
+      sms: 'MediBridge: రికార్డ్ సమ్మతి రద్దు చేయబడింది.',
+      pushTitle: 'సమ్మతి రద్దు చేయబడింది',
+      pushBody: 'రికార్డ్ యాక్సెస్ సమ్మతి రద్దు చేయబడింది.'
+    },
+    kn: {
+      title: 'ದಾಖಲೆ ಸಮ್ಮತಿ ಹಿಂಪಡೆಯಲಾಗಿದೆ',
+      message: 'ಆರೋಗ್ಯ ದಾಖಲೆ ಪ್ರವೇಶ ಸಮ್ಮತಿಯನ್ನು ಹಿಂಪಡೆಯಲಾಗಿದೆ.',
+      emailSubject: 'MediBridge: ದಾಖಲೆ ಪ್ರವೇಶ ಸಮ್ಮತಿ ರದ್ದು',
+      emailBody: 'ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ದಾಖಲೆ ಪ್ರವೇಶ ಸಮ್ಮತಿಯನ್ನು ಹಿಂಪಡೆಯಲಾಗಿದೆ.',
+      sms: 'MediBridge: ದಾಖಲೆ ಸಮ್ಮತಿ ಹಿಂಪಡೆಯಲಾಗಿದೆ.',
+      pushTitle: 'ಸಮ್ಮತಿ ಹಿಂಪಡೆಯಲಾಗಿದೆ',
+      pushBody: 'ದಾಖಲೆ ಪ್ರವೇಶ ಸಮ್ಮತಿ ರದ್ದಾಗಿದೆ.'
+    },
+    ml: {
+      title: 'രേഖാ സമ്മതം പിൻവലിച്ചു',
+      message: 'ആരോഗ്യ രേഖാ ആക്സസ് സമ്മതം പിൻവലിച്ചിരിക്കുന്നു.',
+      emailSubject: 'MediBridge: രേഖാ ആക്സസ് സമ്മതം റദ്ദാക്കി',
+      emailBody: 'നിങ്ങളുടെ അക്കൗണ്ടിൽ രേഖാ ആക്സസ് സമ്മതം പിൻവലിച്ചു.',
+      sms: 'MediBridge: രേഖാ സമ്മതം പിൻവലിച്ചു.',
+      pushTitle: 'സമ്മതം പിൻവലിച്ചു',
+      pushBody: 'രേഖാ ആക്സസ് സമ്മതം റദ്ദാക്കി.'
     }
   },
   LEAVE_STATUS: {
@@ -485,6 +782,33 @@ const TEMPLATES = {
       sms: 'MediBridge: अवकाश स्थिति {{status}} है। पोर्टल देखें।',
       pushTitle: 'अवकाश स्थिति {{status}}',
       pushBody: 'अवकाश अनुरोध अपडेट हुआ।'
+    },
+    te: {
+      title: 'సెలవు స్థితి నవీకరణ ({{status}})',
+      message: 'మీ సెలవు అభ్యర్థన స్థితి ఇప్పుడు {{status}}.',
+      emailSubject: 'MediBridge: సెలవు అభ్యర్థన నవీకరణ ({{status}})',
+      emailBody: 'మీ సెలవు అభ్యర్థన {{status}} గా నవీకరించబడింది.',
+      sms: 'MediBridge: సెలవు స్థితి {{status}}.',
+      pushTitle: 'సెలవు స్థితి {{status}}',
+      pushBody: 'సెలవు అభ్యర్థన నవీకరించబడింది.'
+    },
+    kn: {
+      title: 'ರಜೆ ಸ್ಥಿತಿ ನವೀಕರಣ ({{status}})',
+      message: 'ನಿಮ್ಮ ರಜೆ ವಿನಂತಿಯ ಸ್ಥಿತಿ ಈಗ {{status}} ಆಗಿದೆ.',
+      emailSubject: 'MediBridge: ರಜೆ ವಿನಂತಿ ನವೀಕರಣ ({{status}})',
+      emailBody: 'ನಿಮ್ಮ ರಜೆ ವಿನಂತಿಯನ್ನು {{status}} ಗೆ ನವೀಕರಿಸಲಾಗಿದೆ.',
+      sms: 'MediBridge: ರಜೆ ಸ್ಥಿತಿ {{status}}.',
+      pushTitle: 'ರಜೆ ಸ್ಥಿತಿ {{status}}',
+      pushBody: 'ರಜೆ ವಿನಂತಿ ನವೀಕರಿಸಲಾಗಿದೆ.'
+    },
+    ml: {
+      title: 'അവധി നില അപ്ഡേറ്റ് ({{status}})',
+      message: 'നിങ്ങളുടെ അവധി അഭ്യർത്ഥന നില ഇപ്പോൾ {{status}} ആണ്.',
+      emailSubject: 'MediBridge: അവധി അഭ്യർത്ഥന അപ്ഡേറ്റ് ({{status}})',
+      emailBody: 'നിങ്ങളുടെ അവധി അഭ്യർത്ഥന {{status}} ആയി പുതുക്കി.',
+      sms: 'MediBridge: അവധി നില {{status}}.',
+      pushTitle: 'അവധി നില {{status}}',
+      pushBody: 'അവധി അഭ്യർത്ഥന പുതുക്കി.'
     }
   },
   EMERGENCY_ALERT: {
@@ -514,6 +838,33 @@ const TEMPLATES = {
       sms: 'MediBridge अलर्ट: {{hospitalName}} के लिए सूचना। पोर्टल खोलें।',
       pushTitle: 'आपातकालीन अलर्ट',
       pushBody: '{{hospitalName}} के लिए जरूरी सूचना।'
+    },
+    te: {
+      title: 'అత్యవసర సమన్వయ హెచ్చరిక',
+      message: '{{hospitalName}} నుండి సక్రియ అత్యవసర సూచన. వెంటనే డిస్పాచ్ డెస్క్ చూడండి.',
+      emailSubject: 'MediBridge: అత్యవసర సమన్వయ హెచ్చరిక',
+      emailBody: '{{hospitalName}} కోసం అత్యవసర హెచ్చరిక సక్రియంగా ఉంది.',
+      sms: 'MediBridge హెచ్చరిక: {{hospitalName}} అత్యవసర నోటీసు.',
+      pushTitle: 'అత్యవసర హెచ్చరిక',
+      pushBody: '{{hospitalName}} కోసం తక్షణ సూచన.'
+    },
+    kn: {
+      title: 'ತುರ್ತು ಸಮನ್ವಯ ಎಚ್ಚರಿಕೆ',
+      message: '{{hospitalName}} ನಿಂದ ಸಕ್ರಿಯ ತುರ್ತು ಸೂಚನೆ. ತಕ್ಷಣ ಡಿಸ್ಪ್ಯಾಚ್ ಡೆಸ್ಕ್ ಪರಿಶೀಲಿಸಿ.',
+      emailSubject: 'MediBridge: ತುರ್ತು ಸಮನ್ವಯ ಎಚ್ಚರಿಕೆ',
+      emailBody: '{{hospitalName}} ಗಾಗಿ ತುರ್ತು ಎಚ್ಚರಿಕೆ ಸಕ್ರಿಯವಾಗಿದೆ.',
+      sms: 'MediBridge ಎಚ್ಚರಿಕೆ: {{hospitalName}} ತುರ್ತು ಸೂಚನೆ.',
+      pushTitle: 'ತುರ್ತು ಎಚ್ಚರಿಕೆ',
+      pushBody: '{{hospitalName}} ಗಾಗಿ ತುರ್ತು ಸೂಚನೆ.'
+    },
+    ml: {
+      title: 'അടിയന്തര ഏകോപന മുന്നറിയിപ്പ്',
+      message: '{{hospitalName}}-ൽ നിന്നുള്ള സജീവ അടിയന്തര അറിയിപ്പ്. ഉടൻ ഡിസ്പാച്ച് ഡെസ്ക് പരിശോധിക്കുക.',
+      emailSubject: 'MediBridge: അടിയന്തര ഏകോപന മുന്നറിയിപ്പ്',
+      emailBody: '{{hospitalName}}-നായി അടിയന്തര മുന്നറിയിപ്പ് സജീവമാണ്.',
+      sms: 'MediBridge മുന്നറിയിപ്പ്: {{hospitalName}} അടിയന്തര അറിയിപ്പ്.',
+      pushTitle: 'അടിയന്തര മുന്നറിയിപ്പ്',
+      pushBody: '{{hospitalName}}-നുള്ള അടിയന്തര അറിയിപ്പ്.'
     }
   },
   PLATFORM_INCIDENT: {
@@ -543,6 +894,33 @@ const TEMPLATES = {
       sms: 'MediBridge: परिचालन सूचना ({{status}})।',
       pushTitle: 'परिचालन सूचना',
       pushBody: 'स्थिति: {{status}}।'
+    },
+    te: {
+      title: 'ప్లాట్‌ఫారమ్ నిర్వహణ నోటీసు ({{status}})',
+      message: 'ప్లాట్‌ఫారమ్ నిర్వహణ నోటీసు సక్రియంగా ఉంది. కమాండ్ సెంటర్ చూడండి.',
+      emailSubject: 'MediBridge: ప్లాట్‌ఫారమ్ నిర్వహణ నోటీసు',
+      emailBody: 'నిర్వహణ నోటీసు స్థితి: {{status}}.',
+      sms: 'MediBridge: నిర్వహణ నోటీసు ({{status}}).',
+      pushTitle: 'నిర్వహణ నోటీసు',
+      pushBody: 'స్థితి: {{status}}.'
+    },
+    kn: {
+      title: 'ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಕಾರ್ಯಾಚರಣೆ ಸೂಚನೆ ({{status}})',
+      message: 'ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಕಾರ್ಯಾಚರಣೆ ಸೂಚನೆ ಸಕ್ರಿಯವಾಗಿದೆ. ಕಮಾಂಡ್ ಸೆಂಟರ್ ನೋಡಿ.',
+      emailSubject: 'MediBridge: ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಕಾರ್ಯಾಚರಣೆ ಸೂಚನೆ',
+      emailBody: 'ಕಾರ್ಯಾಚರಣೆ ಸೂಚನೆ ಸ್ಥಿತಿ: {{status}}.',
+      sms: 'MediBridge: ಕಾರ್ಯಾಚರಣೆ ಸೂಚನೆ ({{status}}).',
+      pushTitle: 'ಕಾರ್ಯಾಚರಣೆ ಸೂಚನೆ',
+      pushBody: 'ಸ್ಥಿತಿ: {{status}}.'
+    },
+    ml: {
+      title: 'പ്ലാറ്റ്‌ഫോം പ്രവർത്തന അറിയിപ്പ് ({{status}})',
+      message: 'പ്ലാറ്റ്‌ഫോം പ്രവർത്തന അറിയിപ്പ് സജീവമാണ്. കമാൻഡ് സെന്റർ കാണുക.',
+      emailSubject: 'MediBridge: പ്ലാറ്റ്‌ഫോം പ്രവർത്തന അറിയിപ്പ്',
+      emailBody: 'പ്രവർത്തന അറിയിപ്പ് നില: {{status}}.',
+      sms: 'MediBridge: പ്രവർത്തന അറിയിപ്പ് ({{status}}).',
+      pushTitle: 'പ്രവർത്തന അറിയിപ്പ്',
+      pushBody: 'നില: {{status}}.'
     }
   },
   GENERAL: {
@@ -572,6 +950,33 @@ const TEMPLATES = {
       sms: 'MediBridge: पोर्टल पर नया अपडेट है। लॉगिन करें।',
       pushTitle: 'MediBridge अपडेट',
       pushBody: 'नया परिचालन अपडेट उपलब्ध है।'
+    },
+    te: {
+      title: 'MediBridge నోటిఫికేషన్',
+      message: 'మీ MediBridge పోర్టల్‌లో కొత్త నిర్వహణ నవీకరణ ఉంది.',
+      emailSubject: 'MediBridge పోర్టల్ నవీకరణ',
+      emailBody: 'మీ MediBridge పోర్టల్‌లో కొత్త నోటిఫికేషన్ ఉంది.',
+      sms: 'MediBridge: పోర్టల్‌లో కొత్త నవీకరణ ఉంది.',
+      pushTitle: 'MediBridge నవీకరణ',
+      pushBody: 'కొత్త నిర్వహణ నవీకరణ అందుబాటులో ఉంది.'
+    },
+    kn: {
+      title: 'MediBridge ಅಧಿಸೂಚನೆ',
+      message: 'ನಿಮ್ಮ MediBridge ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಹೊಸ ಕಾರ್ಯಾಚರಣೆ ನವೀಕರಣವಿದೆ.',
+      emailSubject: 'MediBridge ಪೋರ್ಟಲ್ ನವೀಕರಣ',
+      emailBody: 'ನಿಮ್ಮ MediBridge ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಹೊಸ ಅಧಿಸೂಚನೆ ಇದೆ.',
+      sms: 'MediBridge: ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಹೊಸ ನವೀಕರಣವಿದೆ.',
+      pushTitle: 'MediBridge ನವೀಕರಣ',
+      pushBody: 'ಹೊಸ ಕಾರ್ಯಾಚರಣೆ ನವೀಕರಣ ಲಭ್ಯವಿದೆ.'
+    },
+    ml: {
+      title: 'MediBridge അറിയിപ്പ്',
+      message: 'നിങ്ങളുടെ MediBridge പോർട്ടലിൽ പുതിയ പ്രവർത്തന അപ്ഡേറ്റ് ഉണ്ട്.',
+      emailSubject: 'MediBridge പോർട്ടൽ അപ്ഡേറ്റ്',
+      emailBody: 'നിങ്ങളുടെ MediBridge പോർട്ടലിൽ പുതിയ അറിയിപ്പ് ഉണ്ട്.',
+      sms: 'MediBridge: പോർട്ടലിൽ പുതിയ അപ്ഡേറ്റ് ഉണ്ട്.',
+      pushTitle: 'MediBridge അപ്ഡേറ്റ്',
+      pushBody: 'പുതിയ പ്രവർത്തന അപ്ഡേറ്റ് ലഭ്യമാണ്.'
     }
   }
 };
