@@ -13,35 +13,52 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { api } from '../../services/api';
+
+function buildWardsFromCapacity(bedCapacity) {
+  const gen = bedCapacity?.general || { total: 0, occupied: 0, reserved: 0, available: 0 };
+  const icu = bedCapacity?.icu || { total: 0, occupied: 0, reserved: 0, available: 0 };
+  return [
+    {
+      id: 'ward-general',
+      key: 'general',
+      name: 'General & Inpatient Wards',
+      code: 'GEN-WARD',
+      total: Number(gen.total || 0),
+      occupied: Number(gen.occupied || 0),
+      reserved: Number(gen.reserved || 0),
+      available: Number(gen.available ?? Math.max(0, Number(gen.total || 0) - Number(gen.occupied || 0) - Number(gen.reserved || 0))),
+      floor: 'Main Inpatient Blocks',
+      type: 'General'
+    },
+    {
+      id: 'ward-icu',
+      key: 'icu',
+      name: 'Intensive Critical Care Unit (ICU / CCU)',
+      code: 'ICU-MAIN',
+      total: Number(icu.total || 0),
+      occupied: Number(icu.occupied || 0),
+      reserved: Number(icu.reserved || 0),
+      available: Number(icu.available ?? Math.max(0, Number(icu.total || 0) - Number(icu.occupied || 0) - Number(icu.reserved || 0))),
+      floor: 'Critical Care Wing',
+      type: 'Critical Care'
+    }
+  ];
+}
 
 export default function BedManagementView({ onToast }) {
   const { t } = useTranslation();
-  const [lastUpdated, setLastUpdated] = useState('4 mins ago');
+  const [hospitalId, setHospitalId] = useState(null);
+  const [lastUpdated, setLastUpdated] = useState('—');
   const [isBroadcasting, setIsBroadcasting] = useState(false);
 
-  const [wards, setWards] = useState(() => {
-    const saved = localStorage.getItem('medibridge_hospital_bed_wards');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      { id: 'ward-1', name: 'General Medical Ward (Male)', code: 'GMW-M', total: 120, occupied: 104, reserved: 2, available: 14, floor: '2nd Floor, Wing A', type: 'General' },
-      { id: 'ward-2', name: 'General Surgical Ward (Female)', code: 'GSW-F', total: 100, occupied: 86, reserved: 2, available: 12, floor: '2nd Floor, Wing B', type: 'General' },
-      { id: 'ward-3', name: 'Intensive Critical Care Unit (ICU)', code: 'ICU-MAIN', total: 28, occupied: 21, reserved: 2, available: 5, floor: '3rd Floor, Trauma Wing', type: 'Critical Care' },
-      { id: 'ward-4', name: 'Cardiac Care Unit (CCU)', code: 'CCU-CARD', total: 16, occupied: 13, reserved: 1, available: 2, floor: '3rd Floor, Cath Wing', type: 'Critical Care' },
-      { id: 'ward-5', name: 'Neonatal Intensive Care Unit (NICU)', code: 'NICU-L3', total: 12, occupied: 8, reserved: 1, available: 3, floor: '4th Floor, Maternity', type: 'Critical Care' },
-      { id: 'ward-6', name: 'Emergency Trauma Triage Bays', code: 'EMER-BAY', total: 24, occupied: 16, reserved: 4, available: 4, floor: 'Ground Floor, 108 Bay', type: 'Emergency' },
-      { id: 'ward-7', name: 'Pediatric Inpatient Ward', code: 'PEDI-WARD', total: 20, occupied: 14, reserved: 1, available: 5, floor: '4th Floor, Wing C', type: 'General' }
-    ];
-  });
+  const [wards, setWards] = useState([]);
 
   const [selectedWard, setSelectedWard] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
-  const [editTotal, setEditTotal] = useState(100);
-  const [editOccupied, setEditOccupied] = useState(80);
-  const [editReserved, setEditReserved] = useState(2);
+  const [editTotal, setEditTotal] = useState(0);
+  const [editOccupied, setEditOccupied] = useState(0);
+  const [editReserved, setEditReserved] = useState(0);
 
   const totalCapacity = wards.reduce((acc, w) => acc + w.total, 0);
   const totalOccupied = wards.reduce((acc, w) => acc + w.occupied, 0);
@@ -49,31 +66,58 @@ export default function BedManagementView({ onToast }) {
   const totalIcuBeds = wards.filter((w) => w.type === 'Critical Care').reduce((acc, w) => acc + w.total, 0);
   const availableIcuBeds = wards.filter((w) => w.type === 'Critical Care').reduce((acc, w) => acc + w.available, 0);
 
-  useEffect(() => {
-    if (!localStorage.getItem('medibridge_hospital_bed_wards')) {
-      localStorage.setItem('medibridge_hospital_bed_wards', JSON.stringify(wards));
+  const loadBedCapacity = async () => {
+    try {
+      const res = await api.get('/admin/overview');
+      const hosp = res.data?.data?.hospital;
+      if (hosp?.id) {
+        setHospitalId(hosp.id);
+        setWards(buildWardsFromCapacity(hosp.bedCapacity));
+        setLastUpdated(hosp.updatedAt ? new Date(hosp.updatedAt).toLocaleTimeString('en-IN') : 'Live');
+      }
+    } catch (err) {
+      console.warn('[BedManagement] Failed to load hospital bed capacity:', err.message);
     }
-  }, []);
-
-  const persistWards = (updated) => {
-    setWards(updated);
-    localStorage.setItem('medibridge_hospital_bed_wards', JSON.stringify(updated));
-    window.dispatchEvent(new Event('storage'));
-    setLastUpdated('just now');
   };
 
-  const handleBroadcastTo108 = () => {
+  useEffect(() => {
+    loadBedCapacity();
+  }, []);
+
+  const syncCapacityToBackend = async (nextWards) => {
+    if (!hospitalId) return false;
+    const genWard = nextWards.find((w) => w.key === 'general') || { total: 0, occupied: 0, reserved: 0 };
+    const icuWard = nextWards.find((w) => w.key === 'icu') || { total: 0, occupied: 0, reserved: 0 };
+    const res = await api.patch(`/search/hospitals/${hospitalId}/bed-capacity`, {
+      general: { total: genWard.total, occupied: genWard.occupied, reserved: genWard.reserved },
+      icu: { total: icuWard.total, occupied: icuWard.occupied, reserved: icuWard.reserved }
+    });
+    if (res.data?.success && res.data?.data?.bedCapacity) {
+      setWards(buildWardsFromCapacity(res.data.data.bedCapacity));
+      setLastUpdated(new Date().toLocaleTimeString('en-IN'));
+      window.dispatchEvent(new Event('storage'));
+      return true;
+    }
+    return false;
+  };
+
+  const handleBroadcastTo108 = async () => {
     setIsBroadcasting(true);
-    setTimeout(() => {
-      setIsBroadcasting(false);
-      setLastUpdated('just now');
+    try {
+      await syncCapacityToBackend(wards);
       if (onToast) {
         onToast({
           type: 'success',
           text: `Live bed availability (${totalAvailable} General, ${availableIcuBeds} ICU) broadcasted to Tamil Nadu 108 Emergency Network.`
         });
       }
-    }, 600);
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Bed capacity broadcast failed.' });
+      }
+    } finally {
+      setIsBroadcasting(false);
+    }
   };
 
   const handleOpenEdit = (ward) => {
@@ -84,7 +128,7 @@ export default function BedManagementView({ onToast }) {
     setShowEditModal(true);
   };
 
-  const handleSaveEdit = (e) => {
+  const handleSaveEdit = async (e) => {
     e.preventDefault();
     if (!selectedWard) return;
 
@@ -99,27 +143,31 @@ export default function BedManagementView({ onToast }) {
     }
 
     const calculatedAvail = Math.max(0, Number(editTotal) - Number(editOccupied) - Number(editReserved));
+    const updated = wards.map((w) =>
+      w.id === selectedWard.id
+        ? {
+            ...w,
+            total: Number(editTotal),
+            occupied: Number(editOccupied),
+            reserved: Number(editReserved),
+            available: calculatedAvail
+          }
+        : w
+    );
 
-    const updated = wards.map((w) => {
-      if (w.id === selectedWard.id) {
-        return {
-          ...w,
-          total: Number(editTotal),
-          occupied: Number(editOccupied),
-          reserved: Number(editReserved),
-          available: calculatedAvail
-        };
+    try {
+      await syncCapacityToBackend(updated);
+      setShowEditModal(false);
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: `Ward ${selectedWard.name} capacity updated. Available beds: ${calculatedAvail}.`
+        });
       }
-      return w;
-    });
-
-    persistWards(updated);
-    setShowEditModal(false);
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: `Ward ${selectedWard.name} capacity updated. Available beds: ${calculatedAvail}.`
-      });
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to update bed capacity.' });
+      }
     }
   };
 

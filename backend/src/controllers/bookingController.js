@@ -92,6 +92,8 @@ class BookingController {
         appointmentId: req.params.id,
         reason: req.body.reason,
         userId: req.user._id,
+        userRole: req.user.role,
+        hospitalId: req.user.hospitalId,
         io
       });
 
@@ -120,6 +122,8 @@ class BookingController {
         appointmentId: req.params.id,
         newSlotId,
         userId: req.user._id,
+        userRole: req.user.role,
+        hospitalId: req.user.hospitalId,
         io
       });
 

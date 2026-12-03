@@ -155,145 +155,20 @@ export default function AdminConsolePage() {
     return initialDocs;
   });
 
-  // Dynamic Dashboard Metrics State (Computed Live from Stores)
+  // Dynamic Dashboard Metrics State (Loaded from MongoDB /api/v1/admin/overview)
   const [dynamicMetrics, setDynamicMetrics] = useState({
-    totalDoctors: 64,
-    verifiedDoctors: 58,
-    todayAppointments: 36,
-    pendingRequests: 8,
-    genAvailable: 278,
-    genTotal: 320,
-    icuAvailable: 7,
-    icuTotal: 28,
-    doctorVerificationsPending: 3,
-    cancellationsPending: 2,
-    replacementRequests: 1
+    totalDoctors: 0,
+    verifiedDoctors: 0,
+    todayAppointments: 0,
+    pendingRequests: 0,
+    genAvailable: 0,
+    genTotal: 0,
+    icuAvailable: 0,
+    icuTotal: 0,
+    doctorVerificationsPending: 0,
+    cancellationsPending: 0,
+    replacementRequests: 0
   });
-
-  const refreshDynamicMetrics = () => {
-    // 1. Doctors & Verifications Count
-    let docs = screen8Doctors;
-    const savedDocs = localStorage.getItem('medibridge_hospital_doctors');
-    if (savedDocs) {
-      try { docs = JSON.parse(savedDocs); } catch (e) { }
-    }
-    const totalDocs = Math.max(64, 64 + (docs.length - 6));
-    const verifiedDocs = 58 + docs.filter((d) => !['doc-1', 'doc-2', 'doc-3', 'doc-4', 'doc-5', 'doc-6'].includes(d.id) && d.verification === 'Verified').length;
-
-    // Doctor Verifications Pending
-    let docVerPending = 3;
-    const savedVer = localStorage.getItem('medibridge_doctor_verifications');
-    if (savedVer) {
-      try {
-        const verList = JSON.parse(savedVer);
-        docVerPending = verList.filter((v) => v.status !== 'Verified').length;
-      } catch (e) { }
-    }
-
-    // 2. Appointments
-    let todayApts = 36;
-    let pendingApts = 8;
-    const savedApts = localStorage.getItem('medibridge_hospital_appointments');
-    if (savedApts) {
-      try {
-        const apts = JSON.parse(savedApts);
-        if (apts && apts.length > 0) {
-          todayApts = apts.length;
-          pendingApts = apts.filter((a) => a.status === 'Pending').length;
-        }
-      } catch (e) { }
-    }
-
-    // 3. Bed Capacity
-    let gAvail = 278;
-    let gTotal = 320;
-    let iAvail = 7;
-    let iTotal = 28;
-    const savedBeds = localStorage.getItem('medibridge_hospital_bed_wards');
-    if (savedBeds) {
-      try {
-        const wards = JSON.parse(savedBeds);
-        const genWards = wards.filter((w) => w.type !== 'Critical Care');
-        const icuWards = wards.filter((w) => w.type === 'Critical Care');
-        gAvail = genWards.reduce((acc, w) => acc + (w.available || 0), 0);
-        gTotal = genWards.reduce((acc, w) => acc + (w.total || 0), 0);
-        iAvail = icuWards.reduce((acc, w) => acc + (w.available || 0), 0);
-        iTotal = icuWards.reduce((acc, w) => acc + (w.total || 0), 0);
-      } catch (e) { }
-    }
-
-    // 4. Cancellations & Replacements
-    let cancPending = 2;
-    const savedCanc = localStorage.getItem('medibridge_cancellation_requests');
-    if (savedCanc) {
-      try {
-        const cancs = JSON.parse(savedCanc);
-        cancPending = cancs.filter((c) => c.status === 'Pending' || c.status === 'Submitted').length;
-      } catch (e) { }
-    }
-
-    let repCount = 1;
-    const savedRep = localStorage.getItem('medibridge_active_doctor_replacements');
-    if (savedRep) {
-      try {
-        const reps = JSON.parse(savedRep);
-        repCount = reps.length;
-      } catch (e) { }
-    }
-
-    setDynamicMetrics({
-      totalDoctors: totalDocs,
-      verifiedDoctors: verifiedDocs,
-      todayAppointments: todayApts,
-      pendingRequests: pendingApts,
-      genAvailable: gAvail,
-      genTotal: gTotal,
-      icuAvailable: iAvail,
-      icuTotal: iTotal,
-      doctorVerificationsPending: docVerPending,
-      cancellationsPending: cancPending,
-      replacementRequests: repCount
-    });
-  };
-
-  useEffect(() => {
-    refreshDynamicMetrics();
-    const handleSync = () => {
-      refreshDynamicMetrics();
-      const savedDocs = localStorage.getItem('medibridge_hospital_doctors');
-      if (savedDocs) {
-        try { setScreen8Doctors(JSON.parse(savedDocs)); } catch (e) { }
-      }
-    };
-    window.addEventListener('storage', handleSync);
-    window.addEventListener('focus', handleSync);
-    return () => {
-      window.removeEventListener('storage', handleSync);
-      window.removeEventListener('focus', handleSync);
-    };
-  }, []);
-
-  // Super Admin Platform Approvals (Screen 9)
-  const [platformApprovals, setPlatformApprovals] = useState([
-    { id: 'appr-1', name: 'Ramakrishna Hospital', status: 'Pending', type: 'Tertiary Care', beds: '250 Beds' },
-    { id: 'appr-2', name: 'Aravind Eye Care', status: 'Pending', type: 'Super Specialty Eye Hospital', beds: '180 Beds' },
-    { id: 'appr-3', name: 'Sri Lakshmi Hospital', status: 'Pending', type: 'General Medical Center', beds: '120 Beds' }
-  ]);
-
-  // Audit Logs
-  const [auditLogs, setAuditLogs] = useState(() => {
-    return [
-      { id: 'aud-1', time: '10 mins ago', type: 'DOCTOR_VERIFY_STAGE', actor: 'HOSPITAL_ADMIN', details: 'Dr. Sundar M credential review approved', status: 'SUCCESS' },
-      { id: 'aud-2', time: '25 mins ago', type: 'BED_CAPACITY_BROADCAST', actor: 'HOSPITAL_ADMIN', details: 'Live bed availability broadcasted to Tamil Nadu 108 Emergency Network', status: 'SUCCESS' },
-      { id: 'aud-3', time: '1 hour ago', type: 'LEAVE_REPLACEMENT_MATCH', actor: 'SYSTEM_AUTOPILOT', details: 'Dr. M. Revathi leave processed with Dr. Sundar M covering appointments', status: 'SUCCESS' },
-      { id: 'aud-4', time: '2 hours ago', type: 'REFERRAL_ACCEPTED', actor: 'HOSPITAL_ADMIN', details: 'Annur PHC acute STEMI referral accepted & Cath Lab held', status: 'SUCCESS' },
-      { id: 'aud-5', time: '4 hours ago', type: 'AUDIT_SEAL_VERIFICATION', actor: 'SECURITY_DAEMON', details: 'DPDP 2023 Digital Health integrity hash chain validated', status: 'SUCCESS' }
-    ];
-  });
-
-  useEffect(() => {
-    loadInitialData();
-  }, [user]);
 
   const loadInitialData = async () => {
     try {
@@ -301,17 +176,57 @@ export default function AdminConsolePage() {
       if (res.data?.success) {
         const d = res.data.data;
         setOverview(d);
-        if (d.hospital?.bedCapacity) {
-          setGenTotal(d.hospital.bedCapacity.general?.total || 320);
-          setGenAvail(d.hospital.bedCapacity.general?.available || 278);
-          setIcuTotal(d.hospital.bedCapacity.icu?.total || 28);
-          setIcuAvail(d.hospital.bedCapacity.icu?.available || 7);
+        const gen = d.hospital?.bedCapacity?.general || { total: 0, available: 0 };
+        const icu = d.hospital?.bedCapacity?.icu || { total: 0, available: 0 };
+        setGenTotal(gen.total || 0);
+        setGenAvail(gen.available || 0);
+        setIcuTotal(icu.total || 0);
+        setIcuAvail(icu.available || 0);
+        setDynamicMetrics({
+          totalDoctors: d.metrics?.totalDoctors || 0,
+          verifiedDoctors: d.metrics?.verifiedDoctors || 0,
+          todayAppointments: d.metrics?.todayAppointments || 0,
+          pendingRequests: d.metrics?.pendingRequests || 0,
+          genAvailable: gen.available || 0,
+          genTotal: gen.total || 0,
+          icuAvailable: icu.available || 0,
+          icuTotal: icu.total || 0,
+          doctorVerificationsPending: d.metrics?.pendingDoctorVerifications || 0,
+          cancellationsPending: d.metrics?.reassignmentPendingCount || 0,
+          replacementRequests: d.metrics?.activeLeaves || 0
+        });
+        if (Array.isArray(d.recentAudit)) {
+          setAuditLogs(
+            d.recentAudit.map((entry) => ({
+              id: entry._id,
+              time: entry.timestamp ? new Date(entry.timestamp).toLocaleTimeString('en-IN') : '',
+              type: entry.eventType,
+              actor: entry.actorRole || 'SYSTEM',
+              details: `${entry.eventType} (${entry.action || entry.status})`,
+              status: entry.status || 'EXECUTED'
+            }))
+          );
         }
       }
     } catch (err) {
       console.warn('[AdminConsole] Overview fetch warning:', err.message);
     }
   };
+
+  useEffect(() => {
+    loadInitialData();
+    const handleSync = () => loadInitialData();
+    window.addEventListener('storage', handleSync);
+    window.addEventListener('focus', handleSync);
+    return () => {
+      window.removeEventListener('storage', handleSync);
+      window.removeEventListener('focus', handleSync);
+    };
+  }, [user?._id]);
+
+  // Super Admin Platform Approvals (Screen 9 fallback list if PlatformApprovalsView handles live API)
+  const [platformApprovals, setPlatformApprovals] = useState([]);
+  const [auditLogs, setAuditLogs] = useState([]);
 
   const handleInspectDoctorDocs = (doctor) => {
     setSelectedDoctor(doctor);
@@ -442,7 +357,7 @@ export default function AdminConsolePage() {
     });
 
     window.dispatchEvent(new Event('storage'));
-    refreshDynamicMetrics();
+    loadInitialData();
 
     setShowEditDoctorModal(false);
     setEditingDoctor(null);
@@ -548,7 +463,7 @@ export default function AdminConsolePage() {
     });
 
     window.dispatchEvent(new Event('storage'));
-    refreshDynamicMetrics();
+    loadInitialData();
 
     setShowAddDoctorModal(false);
     setNewDoctorForm({ name: '', specialty: 'Cardiology', regNumber: '', qualifications: '', department: 'Cardiology' });
@@ -671,9 +586,9 @@ export default function AdminConsolePage() {
             </div>
             <div>
               <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-                {localizeDisplayName('Kovai Medical Center & Hospital (KMCH)')}
+                {localizeDisplayName(overview?.hospital?.name || 'MediBridge Hospital')}
               </h1>
-              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.hospitalAdminDashboardLicense')} <strong lang="en">{'LIC-TN-CBE-001'}</strong> {t('admin.console.level1TraumaCenter')} </p>
+              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.hospitalAdminDashboardLicense')} <strong lang="en">{overview?.hospital?.district || 'Coimbatore'}</strong> {overview?.hospital?.type || t('admin.console.level1TraumaCenter')} </p>
             </div>
           </div>
 

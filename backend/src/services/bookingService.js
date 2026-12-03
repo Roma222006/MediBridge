@@ -7,6 +7,7 @@ const Doctor = require('../models/Doctor');
 const OutboxEvent = require('../models/OutboxEvent');
 const AuditLog = require('../models/AuditLog');
 const User = require('../models/User');
+const DoctorLeave = require('../models/DoctorLeave');
 const notificationTemplateService = require('./notificationTemplateService');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
 
@@ -117,16 +118,27 @@ class BookingService {
       throw err;
     }
 
-    // Verify slot is held by this patient (or available)
-    const slot = await Slot.findOne({
-      _id: slotId,
-      $or: [
-        { status: 'HOLD', heldByPatientId: patientProfileId, holdExpiresAt: { $gt: new Date() } },
-        { status: 'AVAILABLE' }
-      ]
-    });
+    // Pre-check slot existence & reservation state cleanly before claiming
+    const existingSlot = await Slot.findById(slotId);
+    if (!existingSlot) {
+      const err = new Error('Slot not found.');
+      err.code = 'SLOT_NOT_FOUND';
+      err.statusCode = 404;
+      throw err;
+    }
 
-    if (!slot) {
+    const isValidHoldForPatient =
+      existingSlot.status === 'HOLD' &&
+      existingSlot.heldByPatientId &&
+      existingSlot.heldByPatientId.toString() === patientProfileId.toString() &&
+      existingSlot.holdExpiresAt &&
+      existingSlot.holdExpiresAt > new Date();
+
+    const isDirectlyAvailable =
+      existingSlot.status === 'AVAILABLE' ||
+      (existingSlot.status === 'HOLD' && existingSlot.holdExpiresAt && existingSlot.holdExpiresAt < new Date());
+
+    if (!isValidHoldForPatient && !isDirectlyAvailable) {
       const err = new Error('Slot reservation has expired or is no longer available.');
       err.code = 'SLOT_RESERVATION_EXPIRED';
       err.statusCode = 409;
@@ -136,16 +148,18 @@ class BookingService {
     // Check for patient schedule overlap on the same date
     const existingAppointments = await Appointment.find({
       patientProfileId,
-      date: slot.date,
+      date: existingSlot.date,
       status: { $in: ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION'] }
     });
 
     for (const appt of existingAppointments) {
-      if (intervalsOverlap(slot.startTime, slot.endTime, appt.startTime, appt.endTime)) {
-        // Release held slot
-        await Slot.findByIdAndUpdate(slotId, {
-          $set: { status: 'AVAILABLE', heldByPatientId: null, holdExpiresAt: null }
-        });
+      if (intervalsOverlap(existingSlot.startTime, existingSlot.endTime, appt.startTime, appt.endTime)) {
+        // Release held slot if held by this patient
+        if (isValidHoldForPatient) {
+          await Slot.findByIdAndUpdate(slotId, {
+            $set: { status: 'AVAILABLE', heldByPatientId: null, holdExpiresAt: null }
+          });
+        }
 
         const err = new Error(
           `Schedule conflict: Patient already has a confirmed appointment (${appt.referenceNumber}) between ${appt.startTime} and ${appt.endTime} on this date.`
@@ -156,14 +170,14 @@ class BookingService {
       }
     }
 
-    // Determine consultation fee
+    // Determine consultation fee and verify doctor eligibility + active leave status
     let fee = 0;
-    if (slot.serviceId) {
-      const service = await Service.findById(slot.serviceId);
+    if (existingSlot.serviceId) {
+      const service = await Service.findById(existingSlot.serviceId);
       if (service) fee = service.price;
     }
-    if (slot.doctorId) {
-      const doctor = await Doctor.findById(slot.doctorId);
+    if (existingSlot.doctorId) {
+      const doctor = await Doctor.findById(existingSlot.doctorId);
       if (doctor) {
         const isVerified =
           doctor.verificationStatus === 'VERIFIED' || doctor.verificationStatus === 'DEMO_NOT_VERIFIED';
@@ -174,7 +188,57 @@ class BookingService {
           throw err;
         }
         if (fee === 0) fee = doctor.consultationFee;
+
+        const overlappingLeaves = await DoctorLeave.find({
+          doctorId: existingSlot.doctorId,
+          status: 'ACTIVE',
+          startDate: { $lte: existingSlot.date },
+          endDate: { $gte: existingSlot.date }
+        }).lean();
+        const blockedByLeave = overlappingLeaves.some((lv) =>
+          intervalsOverlap(
+            lv.startTime || '00:00',
+            lv.endTime || '23:59',
+            existingSlot.startTime,
+            existingSlot.endTime
+          )
+        );
+        if (blockedByLeave) {
+          const err = new Error('Selected doctor is on approved leave during this slot window.');
+          err.code = 'DOCTOR_ON_LEAVE';
+          err.statusCode = 409;
+          throw err;
+        }
       }
+    }
+
+    // Atomic slot lock BEFORE creating the appointment (prevents double-booking in concurrent confirm calls)
+    const now = new Date();
+    const slot = await Slot.findOneAndUpdate(
+      {
+        _id: slotId,
+        $or: [
+          { status: 'HOLD', heldByPatientId: patientProfileId, holdExpiresAt: { $gt: now } },
+          { status: 'AVAILABLE' },
+          { status: 'HOLD', holdExpiresAt: { $lt: now } }
+        ]
+      },
+      {
+        $set: {
+          status: 'BOOKED',
+          heldByPatientId: null,
+          holdExpiresAt: null
+        },
+        $inc: { version: 1 }
+      },
+      { new: true }
+    );
+
+    if (!slot) {
+      const err = new Error('Slot reservation has expired or is no longer available.');
+      err.code = 'SLOT_TAKEN';
+      err.statusCode = 409;
+      throw err;
     }
 
     // Generate unique reference
@@ -186,39 +250,46 @@ class BookingService {
       if (attempts > 5) break;
     }
 
-    // Create Appointment
-    const appointment = await Appointment.create({
-      referenceNumber,
-      hospitalId: slot.hospitalId,
-      patientProfileId: profile._id,
-      doctorId: slot.doctorId || null,
-      serviceId: slot.serviceId,
-      slotId: slot._id,
-      date: slot.date,
-      startTime: slot.startTime,
-      endTime: slot.endTime,
-      type: slot.type,
-      consultationFee: fee,
-      schemeApplied,
-      status: 'CONFIRMED',
-      statusHistory: [
-        {
-          fromStatus: 'RESERVED',
-          toStatus: 'CONFIRMED',
-          reason: 'Initial patient booking confirmation',
-          changedBy: userId,
-          timestamp: new Date()
-        }
-      ],
-      version: 1
-    });
+    // Create Appointment (rollback slot claim if creation fails)
+    let appointment;
+    try {
+      appointment = await Appointment.create({
+        referenceNumber,
+        hospitalId: slot.hospitalId,
+        patientProfileId: profile._id,
+        doctorId: slot.doctorId || null,
+        serviceId: slot.serviceId,
+        slotId: slot._id,
+        date: slot.date,
+        startTime: slot.startTime,
+        endTime: slot.endTime,
+        type: slot.type,
+        consultationFee: fee,
+        schemeApplied,
+        status: 'CONFIRMED',
+        statusHistory: [
+          {
+            fromStatus: 'RESERVED',
+            toStatus: 'CONFIRMED',
+            reason: 'Initial patient booking confirmation',
+            changedBy: userId,
+            timestamp: new Date()
+          }
+        ],
+        version: 1
+      });
+    } catch (createErr) {
+      await Slot.findByIdAndUpdate(slot._id, {
+        $set: { status: 'AVAILABLE', bookedAppointmentId: null, heldByPatientId: null, holdExpiresAt: null },
+        $inc: { version: 1 }
+      }).catch(() => {});
+      throw createErr;
+    }
 
-    // Mark Slot as BOOKED
-    slot.status = 'BOOKED';
-    slot.bookedAppointmentId = appointment._id;
-    slot.heldByPatientId = null;
-    slot.holdExpiresAt = null;
-    await slot.save();
+    // Link Appointment ID onto claimed Slot
+    await Slot.findByIdAndUpdate(slot._id, {
+      $set: { bookedAppointmentId: appointment._id }
+    });
     invalidatePublicSearchCache();
 
     const recipientUser = profile?.userId
@@ -334,14 +405,44 @@ class BookingService {
       .lean();
   }
 
-  async cancelBooking({ appointmentId, reason = 'Patient cancellation', userId, io }) {
-    const appointment = await Appointment.findById(appointmentId);
+  async _assertAppointmentAccess(appointment, { userId, userRole, hospitalId }) {
     if (!appointment) {
       const err = new Error('Appointment not found.');
       err.code = 'APPOINTMENT_NOT_FOUND';
       err.statusCode = 404;
       throw err;
     }
+
+    const effectiveRole = userRole || 'patient';
+    if (effectiveRole === 'super_admin') {
+      return;
+    }
+
+    if (effectiveRole === 'hospital_admin' || effectiveRole === 'doctor') {
+      if (!hospitalId || appointment.hospitalId.toString() !== hospitalId.toString()) {
+        const err = new Error('Appointment not found.');
+        err.code = 'APPOINTMENT_NOT_FOUND';
+        err.statusCode = 404;
+        throw err;
+      }
+      return;
+    }
+
+    const ownerProfile = await PatientProfile.findOne({
+      _id: appointment.patientProfileId,
+      userId
+    }).select('_id').lean();
+    if (!ownerProfile) {
+      const err = new Error('Appointment not found.');
+      err.code = 'APPOINTMENT_NOT_FOUND';
+      err.statusCode = 404;
+      throw err;
+    }
+  }
+
+  async cancelBooking({ appointmentId, reason = 'Patient cancellation', userId, userRole, hospitalId, io }) {
+    const appointment = await Appointment.findById(appointmentId);
+    await this._assertAppointmentAccess(appointment, { userId, userRole, hospitalId });
 
     if (appointment.status === 'CANCELLED' || appointment.status === 'COMPLETED') {
       const err = new Error(`Cannot cancel an appointment that is already ${appointment.status}.`);
@@ -411,20 +512,42 @@ class BookingService {
     return appointment;
   }
 
-  async rescheduleBooking({ appointmentId, newSlotId, userId, io }) {
+  async rescheduleBooking({ appointmentId, newSlotId, userId, userRole, hospitalId, io }) {
     const appointment = await Appointment.findById(appointmentId);
-    if (!appointment) {
-      const err = new Error('Appointment not found.');
-      err.code = 'APPOINTMENT_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
-    }
+    await this._assertAppointmentAccess(appointment, { userId, userRole, hospitalId });
 
     if (appointment.status === 'COMPLETED' || appointment.status === 'CANCELLED') {
       const err = new Error(`Cannot reschedule an appointment in status ${appointment.status}.`);
       err.code = 'INVALID_STATE_TRANSITION';
       err.statusCode = 400;
       throw err;
+    }
+
+    const previewNewSlot = await Slot.findById(newSlotId).lean();
+    if (!previewNewSlot) {
+      const err = new Error('Replacement slot not found.');
+      err.code = 'SLOT_NOT_FOUND';
+      err.statusCode = 404;
+      throw err;
+    }
+
+    // Enforce patient overlap check BEFORE reserving the new slot so existing booking & new slot stay untouched on conflict
+    const sameDateAppointments = await Appointment.find({
+      _id: { $ne: appointment._id },
+      patientProfileId: appointment.patientProfileId,
+      date: previewNewSlot.date,
+      status: { $in: ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION'] }
+    }).lean();
+
+    for (const other of sameDateAppointments) {
+      if (intervalsOverlap(previewNewSlot.startTime, previewNewSlot.endTime, other.startTime, other.endTime)) {
+        const err = new Error(
+          `Schedule conflict: Patient already has another appointment (${other.referenceNumber}) between ${other.startTime} and ${other.endTime} on ${previewNewSlot.date}.`
+        );
+        err.code = 'PATIENT_SCHEDULE_CONFLICT';
+        err.statusCode = 409;
+        throw err;
+      }
     }
 
     // Step 1: ATOMIC RESERVE NEW BEFORE RELEASING OLD
@@ -440,7 +563,9 @@ class BookingService {
       {
         $set: {
           status: 'BOOKED',
-          bookedAppointmentId: appointment._id
+          bookedAppointmentId: appointment._id,
+          heldByPatientId: null,
+          holdExpiresAt: null
         },
         $inc: { version: 1 }
       },
@@ -475,12 +600,15 @@ class BookingService {
       }
     }
 
-    // Step 3: Update appointment to new slot & mark RESCHEDULED / CONFIRMED
+    // Step 3: Update appointment to new slot (including doctor/service/type sync) & record history/audit/outbox
     const previousStatus = appointment.status;
     appointment.slotId = newSlot._id;
     appointment.date = newSlot.date;
     appointment.startTime = newSlot.startTime;
     appointment.endTime = newSlot.endTime;
+    if (newSlot.doctorId) appointment.doctorId = newSlot.doctorId;
+    if (newSlot.serviceId) appointment.serviceId = newSlot.serviceId;
+    if (newSlot.type) appointment.type = newSlot.type;
     appointment.status = 'CONFIRMED';
     appointment.statusHistory.push({
       fromStatus: previousStatus,
@@ -492,6 +620,47 @@ class BookingService {
     appointment.version += 1;
     await appointment.save();
     invalidatePublicSearchCache();
+
+    await AuditLog.create({
+      eventType: 'APPOINTMENT_RESCHEDULED',
+      actorId: userId,
+      actorRole: userRole || 'patient',
+      hospitalId: appointment.hospitalId,
+      resourceType: 'Appointment',
+      resourceId: appointment._id.toString(),
+      action: 'RESCHEDULE',
+      status: 'EXECUTED',
+      metadata: { oldSlotId, newSlotId: newSlot._id, date: newSlot.date, startTime: newSlot.startTime }
+    });
+
+    const reschedProfile = await PatientProfile.findById(appointment.patientProfileId).select('userId').lean();
+    const reschedRecipient = reschedProfile?.userId
+      ? await User.findById(reschedProfile.userId).select('preferredLanguage').lean()
+      : null;
+    const reschedLang = notificationTemplateService.normalizeLanguage(reschedRecipient?.preferredLanguage);
+    const reschedChannels = notificationTemplateService.renderMultiChannelNotification(
+      'BOOKING_CONFIRMED',
+      {
+        referenceNumber: appointment.referenceNumber,
+        date: newSlot.date,
+        startTime: newSlot.startTime
+      },
+      reschedLang
+    );
+
+    await OutboxEvent.create({
+      eventType: 'BOOKING_CONFIRMED',
+      aggregateId: appointment._id.toString(),
+      payload: {
+        appointmentId: appointment._id,
+        referenceNumber: appointment.referenceNumber,
+        date: newSlot.date,
+        startTime: newSlot.startTime,
+        rescheduled: true,
+        recipientLanguage: reschedLang,
+        renderedChannels: reschedChannels
+      }
+    });
 
     if (io) {
       io.to(`hospital:${appointment.hospitalId}`).emit('slot_status_changed', {

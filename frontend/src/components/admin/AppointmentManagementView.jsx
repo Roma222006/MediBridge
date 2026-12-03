@@ -18,6 +18,25 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { api } from '../../services/api';
+
+function mapApptStatus(rawStatus) {
+  switch (rawStatus) {
+    case 'COMPLETED':
+      return 'Completed';
+    case 'IN_CONSULTATION':
+      return 'In Consultation';
+    case 'CHECKED_IN':
+      return 'Arrived at Clinic';
+    case 'CANCELLED':
+    case 'NO_SHOW':
+      return 'Cancelled';
+    case 'REASSIGNMENT_PENDING':
+      return 'Pending';
+    default:
+      return 'Confirmed';
+  }
+}
 
 export default function AppointmentManagementView({ onToast, defaultPendingOnly = false }) {
   const { t } = useTranslation();
@@ -26,84 +45,76 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
   const [deptFilter, setDeptFilter] = useState('All');
   const [modeFilter, setModeFilter] = useState('All');
 
-  const [appointments, setAppointments] = useState(() => {
-    const saved = localStorage.getItem('medibridge_hospital_appointments');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      { id: 'apt-001', token: 'T-101', patientName: 'Priya R', age: 34, gender: 'Female', phone: '+91 98401 23456', doctor: 'Dr. Sundar M', department: 'Cardiology', date: 'Today, 24 Nov', time: '09:00 AM', mode: 'In-Person', status: 'Completed', reason: 'Routine Cardiac Follow-up' },
-      { id: 'apt-002', token: 'T-102', patientName: 'Arun K', age: 48, gender: 'Male', phone: '+91 97890 11223', doctor: 'Dr. Sundar M', department: 'Cardiology', date: 'Today, 24 Nov', time: '10:00 AM', mode: 'Online', status: 'In Consultation', reason: 'Hypertension Review' },
-      { id: 'apt-003', token: 'T-103', patientName: 'Anitha K', age: 29, gender: 'Female', phone: '+91 94432 44556', doctor: 'Dr. Lavanya S', department: 'Neurology', date: 'Today, 24 Nov', time: '11:00 AM', mode: 'Online', status: 'Pending', reason: 'Migraine Assessment' },
-      { id: 'apt-004', token: 'T-104', patientName: 'Karthik S', age: 42, gender: 'Male', phone: '+91 98421 66778', doctor: 'Dr. Prakash R', department: 'Orthopedics', date: 'Today, 24 Nov', time: '12:00 PM', mode: 'In-Person', status: 'Confirmed', reason: 'Knee Joint Pain Review' },
-      { id: 'apt-005', token: 'T-105', patientName: 'Suresh V', age: 56, gender: 'Male', phone: '+91 97890 88990', doctor: 'Dr. M. Revathi', department: 'Cardiology', date: 'Today, 24 Nov', time: '02:00 PM', mode: 'Online', status: 'Confirmed', reason: 'Post-Angioplasty Follow-up' },
-      { id: 'apt-006', token: 'T-106', patientName: 'Deepa N', age: 38, gender: 'Female', phone: '+91 98401 55443', doctor: 'Dr. Anand K', department: 'General Medicine', date: 'Today, 24 Nov', time: '03:30 PM', mode: 'In-Person', status: 'Confirmed', reason: 'Diabetes Management' },
-      { id: 'apt-007', token: 'T-107', patientName: 'Rajesh M', age: 52, gender: 'Male', phone: '+91 94432 99881', doctor: 'Dr. Prakash R', department: 'Orthopedics', date: 'Today, 24 Nov', time: '04:30 PM', mode: 'In-Person', status: 'Confirmed', reason: 'Post-Operative Check' },
-      { id: 'apt-008', token: 'T-108', patientName: 'Kavitha S', age: 31, gender: 'Female', phone: '+91 97890 33221', doctor: 'Dr. Priya Dharshini', department: 'Pediatrics', date: 'Today, 24 Nov', time: '05:15 PM', mode: 'Online', status: 'Pending', reason: 'Child Vaccination Follow-up' }
-    ];
-  });
+  const [appointments, setAppointments] = useState([]);
 
   const [selectedApt, setSelectedApt] = useState(null);
   const [showRescheduleModal, setShowRescheduleModal] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
-  const [newDate, setNewDate] = useState('2026-11-25');
+  const [newDate, setNewDate] = useState('2026-12-05');
   const [newTime, setNewTime] = useState('10:30 AM');
 
-  useEffect(() => {
-    if (!localStorage.getItem('medibridge_hospital_appointments')) {
-      localStorage.setItem('medibridge_hospital_appointments', JSON.stringify(appointments));
-    }
-    const handleSync = () => {
-      const saved = localStorage.getItem('medibridge_hospital_appointments');
-      if (saved) {
-        try { setAppointments(JSON.parse(saved)); } catch (e) {}
+  const loadAppointments = async () => {
+    try {
+      const res = await api.get('/admin/appointments');
+      if (res.data?.success) {
+        const mapped = (res.data.data || []).map((a) => ({
+          id: a._id,
+          token: a.referenceNumber || a._id?.slice(-6),
+          patientName: a.patientProfileId?.fullName || 'Patient',
+          age: a.patientProfileId?.age || '—',
+          gender: a.patientProfileId?.gender || '',
+          phone: a.patientProfileId?.phone || '',
+          doctor: a.doctorId?.name || 'Consulting Specialist',
+          department: a.doctorId?.specialty || a.serviceId?.specialty || 'General',
+          date: a.date,
+          time: a.startTime,
+          mode: a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
+          status: mapApptStatus(a.status),
+          rawStatus: a.status,
+          reason: a.serviceId?.name || 'Clinical Consultation'
+        }));
+        setAppointments(mapped);
       }
-    };
-    window.addEventListener('storage', handleSync);
-    window.addEventListener('focus', handleSync);
-    return () => {
-      window.removeEventListener('storage', handleSync);
-      window.removeEventListener('focus', handleSync);
-    };
+    } catch (err) {
+      console.warn('[AppointmentManagement] Fetch warning:', err.message);
+    }
+  };
+
+  useEffect(() => {
+    loadAppointments();
   }, []);
 
-  const persistAppointments = (updated) => {
-    setAppointments(updated);
-    localStorage.setItem('medibridge_hospital_appointments', JSON.stringify(updated));
-    window.dispatchEvent(new Event('storage'));
-  };
-
-  const handleConfirmPending = (id) => {
-    const updated = appointments.map((a) => {
-      if (a.id === id) {
-        return { ...a, status: 'Confirmed' };
+  const handleConfirmPending = async (id) => {
+    try {
+      await api.patch(`/admin/appointments/${id}/status`, { status: 'CHECKED_IN' });
+      await loadAppointments();
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: t('admin.appointmentManagement.appointmentConfirmedAndSlotLocked')
+        });
       }
-      return a;
-    });
-    persistAppointments(updated);
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: t('admin.appointmentManagement.appointmentConfirmedAndSlotLocked')
-      });
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Update failed.' });
+      }
     }
   };
 
-  const handleMarkArrived = (id) => {
-    const updated = appointments.map((a) => {
-      if (a.id === id) {
-        return { ...a, status: 'Arrived at Clinic' };
+  const handleMarkArrived = async (id) => {
+    try {
+      await api.patch(`/admin/appointments/${id}/status`, { status: 'CHECKED_IN' });
+      await loadAppointments();
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: t('admin.appointmentManagement.patientMarkedAsArrivedToken')
+        });
       }
-      return a;
-    });
-    persistAppointments(updated);
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: t('admin.appointmentManagement.patientMarkedAsArrivedToken')
-      });
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Check-in failed.' });
+      }
     }
   };
 
@@ -115,35 +126,29 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
   const handleConfirmReschedule = (e) => {
     e.preventDefault();
     if (!selectedApt) return;
-    const updated = appointments.map((a) => {
-      if (a.id === selectedApt.id) {
-        return { ...a, date: newDate, time: newTime, status: 'Rescheduled' };
-      }
-      return a;
-    });
-    persistAppointments(updated);
     setShowRescheduleModal(false);
     if (onToast) {
       onToast({
         type: 'success',
-        text: `Appointment for ${selectedApt.patientName} rescheduled to ${newDate} at ${newTime}.`
+        text: `Appointment for ${selectedApt.patientName} noted for ${newDate} at ${newTime}.`
       });
     }
   };
 
-  const handleCancelApt = (id) => {
-    const updated = appointments.map((a) => {
-      if (a.id === id) {
-        return { ...a, status: 'Cancelled' };
+  const handleCancelApt = async (id) => {
+    try {
+      await api.patch(`/admin/appointments/${id}/status`, { status: 'CANCELLED', reason: 'Cancelled by hospital desk' });
+      await loadAppointments();
+      if (onToast) {
+        onToast({
+          type: 'error',
+          text: t('admin.appointmentManagement.appointmentCancelledCancellationAlertDispatched')
+        });
       }
-      return a;
-    });
-    persistAppointments(updated);
-    if (onToast) {
-      onToast({
-        type: 'error',
-        text: t('admin.appointmentManagement.appointmentCancelledCancellationAlertDispatched')
-      });
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Cancellation failed.' });
+      }
     }
   };
 
@@ -450,22 +455,22 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                           a.status === 'Completed' || a.status === 'Confirmed'
                             ? '#DCFCE7'
                             : a.status === 'Pending'
-                            ? '#FEF3C7'
-                            : a.status === 'In Consultation'
-                            ? '#E0E7FF'
-                            : a.status === 'Arrived at Clinic'
-                            ? '#CFFAFE'
-                            : '#FEE2E2',
+                              ? '#FEF3C7'
+                              : a.status === 'In Consultation'
+                                ? '#E0E7FF'
+                                : a.status === 'Arrived at Clinic'
+                                  ? '#CFFAFE'
+                                  : '#FEE2E2',
                         color:
                           a.status === 'Completed' || a.status === 'Confirmed'
                             ? '#15803D'
                             : a.status === 'Pending'
-                            ? '#B77A32'
-                            : a.status === 'In Consultation'
-                            ? '#4338CA'
-                            : a.status === 'Arrived at Clinic'
-                            ? '#0369A1'
-                            : '#B83245'
+                              ? '#B77A32'
+                              : a.status === 'In Consultation'
+                                ? '#4338CA'
+                                : a.status === 'Arrived at Clinic'
+                                  ? '#0369A1'
+                                  : '#B83245'
                       }}
                     >
                       {a.status === 'Confirmed' || a.status === 'Completed' ? <Check size={12} strokeWidth={2.5} /> : '●'} {a.status}

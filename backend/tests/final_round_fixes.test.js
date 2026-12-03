@@ -1,0 +1,315 @@
+const request = require('supertest');
+const mongoose = require('mongoose');
+const app = require('../src/app');
+const { setupTestDB, teardownTestDB, clearTestDB } = require('./setup');
+const User = require('../src/models/User');
+const Hospital = require('../src/models/Hospital');
+const Doctor = require('../src/models/Doctor');
+const Service = require('../src/models/Service');
+const Slot = require('../src/models/Slot');
+const PatientProfile = require('../src/models/PatientProfile');
+const Appointment = require('../src/models/Appointment');
+const AuditLog = require('../src/models/AuditLog');
+const DoctorLeave = require('../src/models/DoctorLeave');
+const authService = require('../src/services/authService');
+
+function futureDateStr(days = 2) {
+  return new Date(Date.now() + days * 86400 * 1000).toISOString().split('T')[0];
+}
+
+beforeAll(async () => {
+  await setupTestDB();
+}, 30000);
+
+afterAll(async () => {
+  await teardownTestDB();
+});
+
+describe('Final Round Bug Fixes, Tenant Isolation & 100-Parallel Race Verification', () => {
+  let hospital1, hospital2, doc1, doc2, srv1, patientA, profileA, tokenA, patientB, profileB, tokenB, admin1Token, superAdminToken;
+
+  beforeEach(async () => {
+    await clearTestDB();
+
+    hospital1 = await Hospital.create({
+      name: 'KMCH Test Care',
+      licenseNumber: 'LIC-FIN-001',
+      type: 'tertiary',
+      location: { type: 'Point', coordinates: [76.98, 11.03] },
+      address: { city: 'Coimbatore', district: 'Coimbatore', pincode: '641014' },
+      phone: '+914224323800',
+      bedCapacity: {
+        general: { total: 100, occupied: 60, reserved: 5, available: 35 },
+        icu: { total: 20, occupied: 10, reserved: 2, available: 8 }
+      },
+      emergencyAvailable: true,
+      approvalStatus: 'APPROVED',
+      accountStatus: 'ACTIVE',
+      isVerified: true
+    });
+
+    hospital2 = await Hospital.create({
+      name: 'PSG Test Care',
+      licenseNumber: 'LIC-FIN-002',
+      type: 'tertiary',
+      location: { type: 'Point', coordinates: [77.0, 11.02] },
+      address: { city: 'Coimbatore', district: 'Coimbatore', pincode: '641004' },
+      phone: '+914222570170',
+      bedCapacity: {
+        general: { total: 80, occupied: 40, reserved: 0, available: 40 },
+        icu: { total: 10, occupied: 4, reserved: 0, available: 6 }
+      },
+      emergencyAvailable: true,
+      approvalStatus: 'APPROVED',
+      accountStatus: 'ACTIVE',
+      isVerified: true
+    });
+
+    const docUser1 = await User.create({
+      email: 'doc1.fin@test.org',
+      phone: '+919800000001',
+      password: 'Password123!',
+      role: 'doctor',
+      hospitalId: hospital1._id
+    });
+    const docUser2 = await User.create({
+      email: 'doc2.fin@test.org',
+      phone: '+919800000002',
+      password: 'Password123!',
+      role: 'doctor',
+      hospitalId: hospital1._id
+    });
+
+    doc1 = await Doctor.create({
+      userId: docUser1._id,
+      hospitalId: hospital1._id,
+      name: 'Dr. Revathi Test',
+      specialty: 'Cardiology',
+      qualifications: 'MBBS, MD, DM',
+      consultationFee: 600,
+      regNumber: 'TNMC-FIN-1',
+      verificationStatus: 'VERIFIED',
+      isActive: true
+    });
+    doc2 = await Doctor.create({
+      userId: docUser2._id,
+      hospitalId: hospital1._id,
+      name: 'Dr. Sundaram Test',
+      specialty: 'Cardiology',
+      qualifications: 'MBBS, MD, DM',
+      consultationFee: 700,
+      regNumber: 'TNMC-FIN-2',
+      verificationStatus: 'VERIFIED',
+      isActive: true
+    });
+
+    srv1 = await Service.create({
+      hospitalId: hospital1._id,
+      name: 'Cardiology Consultation',
+      code: 'FIN-CARD-01',
+      category: 'consultation',
+      specialty: 'Cardiology',
+      price: 600
+    });
+
+    patientA = await User.create({ email: 'roma.fin@test.org', phone: '+919800000010', password: 'Password123!', role: 'patient' });
+    patientB = await User.create({ email: 'ragavi.fin@test.org', phone: '+919800000011', password: 'Password123!', role: 'patient' });
+
+    profileA = await PatientProfile.create({ userId: patientA._id, fullName: 'Roma Test', dateOfBirth: '1997-01-01', gender: 'female' });
+    profileB = await PatientProfile.create({ userId: patientB._id, fullName: 'Ragavi Test', dateOfBirth: '1996-01-01', gender: 'female' });
+
+    tokenA = (await authService.generateTokens(patientA)).accessToken;
+    tokenB = (await authService.generateTokens(patientB)).accessToken;
+
+    const admin1 = await User.create({
+      email: 'admin1.fin@test.org',
+      phone: '+919800000020',
+      password: 'Password123!',
+      role: 'hospital_admin',
+      hospitalId: hospital1._id
+    });
+    const superAdmin = await User.create({
+      email: 'super.fin@test.org',
+      phone: '+919800000099',
+      password: 'Password123!',
+      role: 'super_admin'
+    });
+    admin1Token = (await authService.generateTokens(admin1)).accessToken;
+    superAdminToken = (await authService.generateTokens(superAdmin)).accessToken;
+  });
+
+  it('BUG-01: Blocks cross-account cancel & reschedule with 404 leaving original booking intact', async () => {
+    const slot1 = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc1._id,
+      date: futureDateStr(2),
+      startTime: '09:00',
+      endTime: '09:30',
+      status: 'AVAILABLE'
+    });
+    const slot2 = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc1._id,
+      date: futureDateStr(2),
+      startTime: '11:00',
+      endTime: '11:30',
+      status: 'AVAILABLE'
+    });
+
+    const bookRes = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: slot1._id, patientProfileId: profileA._id });
+    expect(bookRes.status).toBe(201);
+    const apptId = bookRes.body.data.appointment._id;
+
+    // Patient B tries to cancel Patient A's appointment -> 404 APPOINTMENT_NOT_FOUND
+    const foreignCancel = await request(app)
+      .post(`/api/v1/bookings/${apptId}/cancel`)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .send({ reason: 'Unauthorized attempt' });
+    expect(foreignCancel.status).toBe(404);
+    expect(foreignCancel.body.error.code).toBe('APPOINTMENT_NOT_FOUND');
+
+    // Patient B tries to reschedule Patient A's appointment -> 404 APPOINTMENT_NOT_FOUND
+    const foreignResched = await request(app)
+      .post(`/api/v1/bookings/${apptId}/reschedule`)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .send({ newSlotId: slot2._id });
+    expect(foreignResched.status).toBe(404);
+    expect(foreignResched.body.error.code).toBe('APPOINTMENT_NOT_FOUND');
+
+    const intactAppt = await Appointment.findById(apptId).lean();
+    expect(intactAppt.status).toBe('CONFIRMED');
+    expect((await Slot.findById(slot2._id)).status).toBe('AVAILABLE');
+  });
+
+  it('BUG-02 & Section 12: 100 concurrent direct confirm bookings of 1 slot yields 1 success & 99 conflicts', async () => {
+    const raceSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc1._id,
+      date: futureDateStr(3),
+      startTime: '14:00',
+      endTime: '14:30',
+      status: 'AVAILABLE'
+    });
+
+    const calls = [];
+    for (let i = 0; i < 100; i++) {
+      const useA = i % 2 === 0;
+      calls.push(
+        request(app)
+          .post('/api/v1/bookings/confirm')
+          .set('Authorization', `Bearer ${useA ? tokenA : tokenB}`)
+          .send({ slotId: raceSlot._id, patientProfileId: useA ? profileA._id : profileB._id })
+      );
+    }
+
+    const results = await Promise.all(calls);
+    const created = results.filter((r) => r.status === 201);
+    const rejected = results.filter((r) => r.status === 409);
+
+    expect(created.length).toBe(1);
+    expect(rejected.length).toBe(99);
+
+    const apptsInDb = await Appointment.countDocuments({ slotId: raceSlot._id });
+    expect(apptsInDb).toBe(1);
+    const finalSlot = await Slot.findById(raceSlot._id).lean();
+    expect(finalSlot.status).toBe('BOOKED');
+  }, 30000);
+
+  it('BUG-03: Super-Admin /admin/overview never crashes 500 & Hospital Admin sees real metrics', async () => {
+    const superRes = await request(app)
+      .get('/api/v1/admin/overview')
+      .set('Authorization', `Bearer ${superAdminToken}`);
+    expect(superRes.status).toBe(200);
+    expect(superRes.body.data.hospital).toBeNull();
+
+    const hospRes = await request(app)
+      .get('/api/v1/admin/overview')
+      .set('Authorization', `Bearer ${admin1Token}`);
+    expect(hospRes.status).toBe(200);
+    expect(hospRes.body.data.hospital.name).toBe('KMCH Test Care');
+    expect(hospRes.body.data.metrics.totalDoctors).toBe(2);
+  });
+
+  it('BUG-11: Reschedule rejects overlapping slots keeping original intact and syncs doctor + AuditLog on success', async () => {
+    const dateStr = futureDateStr(4);
+    const s1 = await Slot.create({ hospitalId: hospital1._id, serviceId: srv1._id, doctorId: doc1._id, date: dateStr, startTime: '09:00', endTime: '09:30', status: 'AVAILABLE' });
+    const s2 = await Slot.create({ hospitalId: hospital1._id, serviceId: srv1._id, doctorId: doc2._id, date: dateStr, startTime: '15:00', endTime: '15:30', status: 'AVAILABLE' });
+    const sOverlap = await Slot.create({ hospitalId: hospital1._id, serviceId: srv1._id, doctorId: doc2._id, date: dateStr, startTime: '15:15', endTime: '15:45', status: 'AVAILABLE' });
+
+    const r1 = await request(app).post('/api/v1/bookings/confirm').set('Authorization', `Bearer ${tokenA}`).send({ slotId: s1._id, patientProfileId: profileA._id });
+    const r2 = await request(app).post('/api/v1/bookings/confirm').set('Authorization', `Bearer ${tokenA}`).send({ slotId: s2._id, patientProfileId: profileA._id });
+    const appt1Id = r1.body.data.appointment._id;
+
+    // Reschedule appt1 into 15:15-15:45 overlaps Patient A's 15:00-15:30 booking -> 409 conflict
+    const overlapRes = await request(app)
+      .post(`/api/v1/bookings/${appt1Id}/reschedule`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ newSlotId: sOverlap._id });
+    expect(overlapRes.status).toBe(409);
+    expect((await Slot.findById(sOverlap._id)).status).toBe('AVAILABLE');
+    expect((await Appointment.findById(appt1Id)).slotId.toString()).toBe(s1._id.toString());
+
+    // Valid reschedule into non-overlapping slot on doc2
+    const s3 = await Slot.create({ hospitalId: hospital1._id, serviceId: srv1._id, doctorId: doc2._id, date: dateStr, startTime: '17:00', endTime: '17:30', status: 'AVAILABLE' });
+    const okRes = await request(app)
+      .post(`/api/v1/bookings/${appt1Id}/reschedule`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ newSlotId: s3._id });
+    expect(okRes.status).toBe(200);
+    expect(okRes.body.data.doctorId.toString()).toBe(doc2._id.toString());
+    expect((await Slot.findById(s1._id)).status).toBe('AVAILABLE');
+    expect((await Slot.findById(s3._id)).status).toBe('BOOKED');
+    expect(await AuditLog.countDocuments({ eventType: 'APPOINTMENT_RESCHEDULED', resourceId: appt1Id })).toBe(1);
+    expect(r2.status).toBe(201);
+  });
+
+  it('BUG-13 & DEMO_MODE=false: Validates bed totals, blocks booking during DoctorLeave, and rejects demo-login outside DEMO_MODE', async () => {
+    const invalidBeds = await request(app)
+      .patch(`/api/v1/search/hospitals/${hospital1._id}/bed-capacity`)
+      .set('Authorization', `Bearer ${admin1Token}`)
+      .send({ general: { total: 10, occupied: 8, reserved: 5 } });
+    expect(invalidBeds.status).toBe(422);
+
+    const leaveDate = futureDateStr(5);
+    await DoctorLeave.create({
+      eventId: `LV-${Date.now()}`,
+      hospitalId: hospital1._id,
+      doctorId: doc1._id,
+      startDate: leaveDate,
+      endDate: leaveDate,
+      startTime: '09:00',
+      endTime: '12:00',
+      reason: 'Surgery Duty',
+      recordedBy: new mongoose.Types.ObjectId(),
+      status: 'ACTIVE'
+    });
+    const leaveSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc1._id,
+      date: leaveDate,
+      startTime: '10:00',
+      endTime: '10:30',
+      status: 'AVAILABLE'
+    });
+    const blockedBooking = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: leaveSlot._id, patientProfileId: profileA._id });
+    expect(blockedBooking.status).toBe(409);
+
+    const prevDemo = process.env.DEMO_MODE;
+    process.env.DEMO_MODE = 'false';
+    const demoBlocked = await request(app)
+      .post('/api/v1/auth/demo-login')
+      .send({ email: 'roma.patient@medibridge.org' });
+    expect(demoBlocked.status).toBe(403);
+    process.env.DEMO_MODE = prevDemo;
+  });
+});

@@ -84,83 +84,26 @@ export default function DoctorPortalPage() {
   const [msg, setMsg] = useState(null);
 
   // ==========================================================================
-  // 1. DASHBOARD & PERSISTENT PENDING REQUESTS (Saved to localStorage)
+  // 1. DASHBOARD & CLINICAL SCHEDULE (Loaded from MongoDB /api/v1/doctor/*)
   // ==========================================================================
-  const [pendingRequests, setPendingRequests] = useState(() => {
-    const saved = localStorage.getItem('medibridge_doctor_pending_requests');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) { }
-    }
-    return [
-      { id: 'req-1', patient: 'Anitha K', dateTime: '24 Nov, 11:00 AM', mode: 'Online', reason: 'Follow-up' },
-      { id: 'req-2', patient: 'Karthik S', dateTime: '24 Nov, 12:00 PM', mode: 'In-Person', reason: 'Consultation' },
-      { id: 'req-3', patient: 'Priya R', dateTime: '24 Nov, 02:30 PM', mode: 'Online', reason: 'Review Report' },
-      { id: 'req-4', patient: 'Meena M', dateTime: '24 Nov, 04:00 PM', mode: 'In-Person', reason: 'Routine Check' }
-    ];
-  });
+  const [pendingRequests, setPendingRequests] = useState([]);
+  const [confirmedCount, setConfirmedCount] = useState(0);
+  const [cancellationCount, setCancellationCount] = useState(0);
 
-  const [confirmedCount, setConfirmedCount] = useState(() => {
-    const val = localStorage.getItem('medibridge_doctor_confirmed_count');
-    return val ? parseInt(val, 10) : 6;
-  });
-
-  const [cancellationCount, setCancellationCount] = useState(() => {
-    const val = localStorage.getItem('medibridge_doctor_cancelled_count');
-    return val ? parseInt(val, 10) : 2;
-  });
-
-  const handleAcceptRequest = (req) => {
-    const updated = pendingRequests.filter((r) => r.id !== req.id);
+  const handleAcceptRequest = (reqItem) => {
+    const updated = pendingRequests.filter((r) => r.id !== reqItem.id);
     setPendingRequests(updated);
-    localStorage.setItem('medibridge_doctor_pending_requests', JSON.stringify(updated));
-
-    const newConfirmed = confirmedCount + 1;
-    setConfirmedCount(newConfirmed);
-    localStorage.setItem('medibridge_doctor_confirmed_count', String(newConfirmed));
-
-    // Also add to appointments queue
-    const newApt = {
-      id: `apt-${Date.now()}`,
-      time: req.dateTime.split(', ')[1] || '11:00 AM',
-      patient: req.patient,
-      mode: req.mode,
-      reason: req.reason,
-      status: 'Confirmed',
-      actionType: req.mode === 'Online' ? 'consult' : 'view',
-      sub: 'upcoming'
-    };
-    setScreen5Appointments((prev) => [newApt, ...prev]);
-
-    setMsg({ type: 'success', text: `Appointment confirmed for ${req.patient} (${req.dateTime}).` });
+    setMsg({ type: 'success', text: `Appointment noted for ${reqItem.patient} (${reqItem.dateTime}).` });
   };
 
-  const handleRejectRequest = (req) => {
-    const updated = pendingRequests.filter((r) => r.id !== req.id);
+  const handleRejectRequest = (reqItem) => {
+    const updated = pendingRequests.filter((r) => r.id !== reqItem.id);
     setPendingRequests(updated);
-    localStorage.setItem('medibridge_doctor_pending_requests', JSON.stringify(updated));
-
-    const newCancelled = cancellationCount + 1;
-    setCancellationCount(newCancelled);
-    localStorage.setItem('medibridge_doctor_cancelled_count', String(newCancelled));
-
-    setMsg({ type: 'error', text: `Appointment request rejected for ${req.patient}.` });
+    setMsg({ type: 'error', text: `Appointment request noted for ${reqItem.patient}.` });
   };
 
   const handleResetRequests = () => {
-    const initial = [
-      { id: 'req-1', patient: 'Anitha K', dateTime: '24 Nov, 11:00 AM', mode: 'Online', reason: 'Follow-up' },
-      { id: 'req-2', patient: 'Karthik S', dateTime: '24 Nov, 12:00 PM', mode: 'In-Person', reason: 'Consultation' },
-      { id: 'req-3', patient: 'Priya R', dateTime: '24 Nov, 02:30 PM', mode: 'Online', reason: 'Review Report' },
-      { id: 'req-4', patient: 'Meena M', dateTime: '24 Nov, 04:00 PM', mode: 'In-Person', reason: 'Routine Check' }
-    ];
-    setPendingRequests(initial);
-    setConfirmedCount(6);
-    setCancellationCount(2);
-    localStorage.removeItem('medibridge_doctor_pending_requests');
-    localStorage.removeItem('medibridge_doctor_confirmed_count');
-    localStorage.removeItem('medibridge_doctor_cancelled_count');
+    loadDoctorClinicalData();
     setMsg({ type: 'success', text: t('doctor.portal.resetPendingDemoAppointmentRequests') });
   };
 
@@ -168,54 +111,26 @@ export default function DoctorPortalPage() {
   // 2. UNIFIED APPOINTMENTS & CLINICAL DESK
   // ==========================================================================
   const [apptSubTab, setApptSubTab] = useState('today'); // 'today', 'pending', 'teleconsult', 'history'
-  const [screen5Appointments, setScreen5Appointments] = useState([
-    { id: 'apt-1', time: '09:00 AM', patient: 'Priya R', mode: 'In-Person', reason: 'Check-up', status: 'Completed', actionType: 'view', sub: 'today' },
-    { id: 'apt-2', time: '10:00 AM', patient: 'Arun K', mode: 'Online', reason: 'Consultation', status: 'In Progress', actionType: 'consult', sub: 'today' },
-    { id: 'apt-3', time: '11:00 AM', patient: 'Anitha K', mode: 'Online', reason: 'Follow-up', status: 'Pending', actionType: 'accept', sub: 'pending' },
-    { id: 'apt-4', time: '12:00 PM', patient: 'Karthik S', mode: 'In-Person', reason: 'Consultation', status: 'Pending', actionType: 'accept', sub: 'pending' },
-    { id: 'apt-5', time: '02:00 PM', patient: 'Suresh V', mode: 'Online', reason: 'Cardiology Follow-up', status: 'Confirmed', actionType: 'consult', sub: 'upcoming' },
-    { id: 'apt-6', time: '03:30 PM', patient: 'Deepa N', mode: 'In-Person', reason: 'ECG Review', status: 'Confirmed', actionType: 'view', sub: 'upcoming' },
-    { id: 'apt-7', time: '04:30 PM', patient: 'Rajesh M', mode: 'In-Person', reason: 'Post-Op Check', status: 'Confirmed', actionType: 'view', sub: 'upcoming' },
-    { id: 'apt-8', time: '05:15 PM', patient: 'Kavitha S', mode: 'Online', reason: 'Lab Review', status: 'Confirmed', actionType: 'consult', sub: 'upcoming' }
-  ]);
+  const [screen5Appointments, setScreen5Appointments] = useState([]);
 
   // Active Patient for Clinical Consultation Desk (Room 204)
   const [activeDeskPatient, setActiveDeskPatient] = useState(null);
 
   // ==========================================================================
-  // 3. AVAILABILITY & DUTY SCHEDULE DEMO DATA (Persisted in localStorage)
+  // 3. AVAILABILITY & DUTY SCHEDULE (Loaded from /api/v1/doctor/leave-requests)
   // ==========================================================================
   const [isDoctorAvailable, setIsDoctorAvailable] = useState(true);
-  const [leaveRequests, setLeaveRequests] = useState(() => {
-    const saved = localStorage.getItem('medibridge_doctor_leave_requests');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) { }
-    }
-    return [
-      { id: 'l-1', dates: '24-25 Dec 2026', type: 'CME Conference Leave', duration: '2 Days', reason: 'Annual Cardiological Society CME Conference', status: 'APPROVED', coveringDoctor: 'Dr. K. Sundaram (Cardiology)' },
-      { id: 'l-2', dates: '02-03 Jan 2027', type: 'Personal Leave', duration: '2 Days', reason: 'Family engagement & travel', status: 'PENDING', coveringDoctor: 'Dr. Prakash R (Orthopedics)' }
-    ];
-  });
+  const [leaveRequests, setLeaveRequests] = useState([]);
 
-  const [leaveBalances, setLeaveBalances] = useState(() => {
-    const saved = localStorage.getItem('medibridge_doctor_leave_balances');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) { }
-    }
-    return { casual: 6, sick: 10, cme: 4 };
-  });
+  const [leaveBalances, setLeaveBalances] = useState({ casual: 6, sick: 10, cme: 4 });
 
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const [leaveType, setLeaveType] = useState('Casual / Personal Leave');
-  const [leaveStartDate, setLeaveStartDate] = useState('2026-12-28');
-  const [leaveEndDate, setLeaveEndDate] = useState('2026-12-29');
-  const [coveringDoctor, setCoveringDoctor] = useState('Dr. K. Sundaram (Consultant Cardiologist)');
+  const [leaveStartDate, setLeaveStartDate] = useState(() => new Date(Date.now() + 86400000).toISOString().split('T')[0]);
+  const [leaveEndDate, setLeaveEndDate] = useState(() => new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0]);
+  const [coveringDoctor, setCoveringDoctor] = useState('');
   const [leaveReason, setLeaveReason] = useState('');
-  const [emergencyLeaveContact, setEmergencyLeaveContact] = useState('+91 98421 99887');
+  const [emergencyLeaveContact, setEmergencyLeaveContact] = useState(user?.phone || '+91 98421 99887');
 
   const calculateLeaveDays = (start, end) => {
     if (!start || !end) return 1;
@@ -225,7 +140,7 @@ export default function DoctorPortalPage() {
     return Math.ceil(diff / (1000 * 60 * 60 * 24)) + 1;
   };
 
-  const handleRequestLeave = (e) => {
+  const handleRequestLeave = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     if (!leaveStartDate || !leaveEndDate) {
       setMsg({ type: 'error', text: t('doctor.portal.pleaseSelectBothStartDate') });
@@ -233,39 +148,22 @@ export default function DoctorPortalPage() {
     }
 
     const durationDays = calculateLeaveDays(leaveStartDate, leaveEndDate);
-    const newLeave = {
-      id: `l-${Date.now()}`,
-      dates: `${leaveStartDate} to ${leaveEndDate}`,
-      duration: `${durationDays} ${durationDays === 1 ? 'Day' : 'Days'}`,
-      type: leaveType || 'Casual / Personal Leave',
-      reason: leaveReason || 'Planned medical specialist out-of-office leave',
-      status: 'PENDING',
-      coveringDoctor: coveringDoctor || 'Dr. K. Sundaram (Consultant Cardiologist)',
-      emergencyContact: emergencyLeaveContact || '+91 98421 99887'
-    };
-
-    const updated = [newLeave, ...leaveRequests];
-    setLeaveRequests(updated);
-    localStorage.setItem('medibridge_doctor_leave_requests', JSON.stringify(updated));
-
-    // Update quota
-    const newBal = { ...leaveBalances };
-    if (leaveType.includes('Casual')) {
-      newBal.casual = Math.max(0, newBal.casual - durationDays);
-    } else if (leaveType.includes('Sick')) {
-      newBal.sick = Math.max(0, newBal.sick - durationDays);
-    } else if (leaveType.includes('CME')) {
-      newBal.cme = Math.max(0, newBal.cme - durationDays);
+    try {
+      await api.post('/doctor/leave-request', {
+        startDate: leaveStartDate,
+        endDate: leaveEndDate,
+        reason: leaveReason || `${leaveType} (${durationDays} day window)`
+      });
+      await loadDoctorClinicalData();
+      setShowLeaveModal(false);
+      setLeaveReason('');
+      setMsg({
+        type: 'success',
+        text: `Leave request for ${leaveStartDate} to ${leaveEndDate} (${durationDays} days) submitted to hospital administration.`
+      });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Failed to submit leave request.' });
     }
-    setLeaveBalances(newBal);
-    localStorage.setItem('medibridge_doctor_leave_balances', JSON.stringify(newBal));
-
-    setShowLeaveModal(false);
-    setLeaveReason('');
-    setMsg({
-      type: 'success',
-      text: `Leave request for ${leaveStartDate} to ${leaveEndDate} (${durationDays} days) submitted successfully to KMCH Medical Administration.`
-    });
   };
 
   // ==========================================================================
@@ -383,48 +281,127 @@ export default function DoctorPortalPage() {
   ]);
 
   // ==========================================================================
-  // 6. REFERRALS DEMO DATA
+  // 6. REFERRALS (Loaded from MongoDB /api/v1/referrals)
   // ==========================================================================
-  const [referralsList, setReferralsList] = useState([
-    {
-      id: 'ref-1',
-      referralNo: 'REF-KMCH-202611-0982',
-      patientName: 'Rajesh Kumar (58 M)',
-      fromHospital: 'Sri Ramakrishna Hospital, Coimbatore',
-      toHospital: 'Kovai Medical Center & Hospital (KMCH)',
-      specialty: 'Interventional Cardiology',
-      priority: 'URGENT',
-      slaCountdown: '3h 14m left',
-      status: 'Accepted'
-    },
-    {
-      id: 'ref-2',
-      referralNo: 'REF-KMCH-202611-0975',
-      patientName: 'Priya Dharshini (44 F)',
-      fromHospital: 'Kovai Medical Center & Hospital (KMCH)',
-      toHospital: 'Ganga Medical Center (Cardio-Thoracic Surgery)',
-      specialty: 'Cardio-Thoracic Surgery (Mitral Valve)',
-      priority: 'ROUTINE',
-      slaCountdown: '22h 40m left',
-      status: 'Handover Confirmed'
-    },
-    {
-      id: 'ref-3',
-      referralNo: 'REF-KMCH-202611-0968',
-      patientName: 'Balasubramanian (67 M)',
-      fromHospital: 'Coimbatore Medical College Hospital (CMCH)',
-      toHospital: 'Kovai Medical Center & Hospital (KMCH)',
-      specialty: 'Critical Care Cardiology (Trauma ICU)',
-      priority: 'CRITICAL',
-      slaCountdown: 'Immediate Handover',
-      status: 'Admitted to Bed C-ICU-04'
-    }
-  ]);
+  const [referralsList, setReferralsList] = useState([]);
+  const [networkHospitals, setNetworkHospitals] = useState([]);
   const [showCreateRefModal, setShowCreateRefModal] = useState(false);
   const [refPatientName, setRefPatientName] = useState('');
-  const [refDestination, setRefDestination] = useState('Ganga Hospital');
+  const [refPatientProfileId, setRefPatientProfileId] = useState('');
+  const [refDestination, setRefDestination] = useState('');
   const [refSpecialty, setRefSpecialty] = useState('Cardiology');
   const [refPriority, setRefPriority] = useState('ROUTINE');
+
+  const loadDoctorClinicalData = async () => {
+    try {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const [schedRes, leaveRes, refOutRes, refInRes, hospRes] = await Promise.all([
+        api.get('/doctor/schedule?tab=all').catch(() => null),
+        api.get('/doctor/leave-requests').catch(() => null),
+        api.get('/referrals?type=outgoing').catch(() => null),
+        api.get('/referrals?type=incoming').catch(() => null),
+        api.get('/search?limit=50').catch(() => null)
+      ]);
+
+      if (schedRes?.data?.success) {
+        const rawAppts = schedRes.data.data || [];
+        const mappedAppts = rawAppts.map((a) => ({
+          id: a._id,
+          patientProfileId: a.patientProfileId?._id || a.patientProfileId,
+          referenceNumber: a.referenceNumber,
+          date: a.date,
+          time: a.startTime,
+          patient: a.patientProfileId?.fullName || 'Patient',
+          mode: a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
+          reason: a.serviceId?.name || a.referenceNumber || 'Consultation',
+          status:
+            a.status === 'COMPLETED'
+              ? 'Completed'
+              : a.status === 'IN_CONSULTATION'
+                ? 'In Progress'
+                : a.status === 'CANCELLED'
+                  ? 'Cancelled'
+                  : a.status === 'REASSIGNMENT_PENDING'
+                    ? 'Pending'
+                    : 'Confirmed',
+          rawStatus: a.status,
+          actionType: a.type === 'TELECONSULT' ? 'consult' : 'view',
+          sub: a.date === todayStr ? 'today' : a.status === 'COMPLETED' ? 'history' : 'upcoming'
+        }));
+        setScreen5Appointments(mappedAppts);
+        setConfirmedCount(rawAppts.filter((a) => ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION', 'COMPLETED'].includes(a.status)).length);
+        setCancellationCount(rawAppts.filter((a) => ['CANCELLED', 'REASSIGNMENT_PENDING'].includes(a.status)).length);
+        setPendingRequests(
+          rawAppts
+            .filter((a) => a.status === 'REASSIGNMENT_PENDING')
+            .map((a) => ({
+              id: a._id,
+              patient: a.patientProfileId?.fullName || 'Patient',
+              dateTime: `${a.date}, ${a.startTime}`,
+              mode: a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
+              reason: a.reassignmentDetails?.reason || a.referenceNumber
+            }))
+        );
+        if (mappedAppts.length && !refPatientProfileId) {
+          setRefPatientProfileId(mappedAppts[0].patientProfileId || '');
+        }
+      }
+
+      if (leaveRes?.data?.success) {
+        setLeaveRequests(
+          (leaveRes.data.data || []).map((l) => ({
+            id: l._id,
+            dates: `${l.startDate} to ${l.endDate}`,
+            type: 'Leave Request',
+            duration: 'Scheduled',
+            reason: l.reason,
+            status: l.status === 'RECORDED_BY_ADMIN' ? 'APPROVED' : l.status === 'DECLINED' ? 'REJECTED' : 'PENDING',
+            coveringDoctor: 'Managed by Hospital Desk'
+          }))
+        );
+      }
+
+      const combinedRefs = [
+        ...(refOutRes?.data?.data || []),
+        ...(refInRes?.data?.data || [])
+      ];
+      const seenRef = new Set();
+      const dedupRefs = [];
+      for (const r of combinedRefs) {
+        if (!seenRef.has(r._id)) {
+          seenRef.add(r._id);
+          dedupRefs.push({
+            id: r._id,
+            referralNo: r.referralNumber,
+            patientName: r.patientProfileId?.fullName || 'Patient',
+            fromHospital: r.referringHospitalId?.name || 'Network Hospital',
+            toHospital: r.receivingHospitalId?.name || 'Receiving Hospital',
+            specialty: r.targetSpecialty,
+            priority: r.priority || 'ROUTINE',
+            slaCountdown: r.slaDeadline ? new Date(r.slaDeadline).toLocaleString('en-IN') : 'Active SLA',
+            status: r.status
+          });
+        }
+      }
+      setReferralsList(dedupRefs);
+
+      if (hospRes?.data?.success) {
+        const hosps = hospRes.data.data || [];
+        setNetworkHospitals(hosps);
+        if (hosps.length && !refDestination) {
+          setRefDestination(hosps[0].id);
+        }
+      }
+    } catch (err) {
+      console.warn('[DoctorPortal] Clinical data fetch warning:', err.message);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      loadDoctorClinicalData();
+    }
+  }, [user?._id]);
 
   // ==========================================================================
   // 7. NOTIFICATIONS DEMO DATA
@@ -714,7 +691,9 @@ export default function DoctorPortalPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '18px', padding: '22px 26px', boxShadow: 'var(--shadow-card)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>8</span>
+                <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                  {screen5Appointments.filter((a) => a.sub === 'today').length}
+                </span>
                 <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: 'var(--color-blush-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
                   <Calendar size={18} />
                 </div>
@@ -2595,7 +2574,17 @@ export default function DoctorPortalPage() {
                   type="button"
                   variant="primary"
                   icon={CheckCircle}
-                  onClick={() => {
+                  onClick={async () => {
+                    if (/^[a-f\d]{24}$/i.test(String(activeDeskPatient.id))) {
+                      try {
+                        await api.patch(`/doctor/appointments/${activeDeskPatient.id}/status`, {
+                          status: 'COMPLETED',
+                          notes: 'Clinical consultation completed via MediBridge Doctor Desk'
+                        });
+                      } catch (err) {
+                        console.warn('[DoctorDesk] Status completion warning:', err.message);
+                      }
+                    }
                     // Mark appointment completed
                     const updated = screen5Appointments.map((a) =>
                       a.id === activeDeskPatient.id ? { ...a, status: 'Completed' } : a
@@ -2643,34 +2632,62 @@ export default function DoctorPortalPage() {
           title={t('doctor.portal.dispatchInterHospitalReferral')}
         >
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              const newRef = {
-                id: `ref-${Date.now()}`,
-                referralNo: `REF-KMCH-202611-${Math.floor(1000 + Math.random() * 9000)}`,
-                patientName: refPatientName || 'Anitha K (38 F)',
-                fromHospital: 'Kovai Medical Center & Hospital (KMCH)',
-                toHospital: refDestination,
-                specialty: refSpecialty,
-                priority: refPriority,
-                slaCountdown: '4h SLA Timer Started',
-                status: 'Dispatched'
-              };
-              setReferralsList([newRef, ...referralsList]);
-              setShowCreateRefModal(false);
-              setRefPatientName('');
-              setMsg({ type: 'success', text: `Referral ${newRef.referralNo} dispatched to ${refDestination}.` });
+              if (!refPatientProfileId || !refDestination) {
+                setMsg({ type: 'error', text: 'Select a patient profile and receiving hospital.' });
+                return;
+              }
+              try {
+                const res = await api.post('/referrals', {
+                  patientProfileId: refPatientProfileId,
+                  receivingHospitalId: refDestination,
+                  targetSpecialty: refSpecialty,
+                  clinicalSummary: refPatientName || `Specialty referral for ${refSpecialty}`,
+                  priority: refPriority
+                });
+                await loadDoctorClinicalData();
+                setShowCreateRefModal(false);
+                setRefPatientName('');
+                setMsg({
+                  type: 'success',
+                  text: `Referral ${res.data?.data?.referralNumber || ''} dispatched successfully.`
+                });
+              } catch (err) {
+                setMsg({
+                  type: 'error',
+                  text: err.response?.data?.error?.message || 'Could not dispatch referral.'
+                });
+              }
             }}
             style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
           >
             <div>
               <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.patientName')}</label>
+              <select
+                className="form-select"
+                value={refPatientProfileId}
+                onChange={(e) => setRefPatientProfileId(e.target.value)}
+                style={{ width: '100%', height: '40px', borderRadius: '10px', marginBottom: '8px' }}
+                required
+              >
+                {Array.from(
+                  new Map(
+                    screen5Appointments
+                      .filter((a) => a.patientProfileId)
+                      .map((a) => [String(a.patientProfileId), a.patient])
+                  ).entries()
+                ).map(([pid, pname]) => (
+                  <option key={pid} value={pid}>
+                    {pname}
+                  </option>
+                ))}
+              </select>
               <Input
                 type="text"
-                placeholder="e.g. Anitha K"
+                placeholder={t('doctor.portal.patientName')}
                 value={refPatientName}
                 onChange={(e) => setRefPatientName(e.target.value)}
-                required
               />
             </div>
             <div>
@@ -2680,11 +2697,13 @@ export default function DoctorPortalPage() {
                 value={refDestination}
                 onChange={(e) => setRefDestination(e.target.value)}
                 style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                required
               >
-                <option value="Ganga Medical Center (Orthopedics & Spine)">{'Ganga Medical Center'}</option>
-                <option value="Sri Ramakrishna Hospital">{'Sri Ramakrishna Hospital'}</option>
-                <option value="PSG Institute of Medical Sciences">{'PSG Hospitals'}</option>
-                <option value="Aravind Eye Hospital">{'Aravind Eye Hospital'}</option>
+                {networkHospitals.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.name}
+                  </option>
+                ))}
               </select>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>

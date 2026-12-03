@@ -8,6 +8,7 @@ const AuditLog = require('../models/AuditLog');
 const PatientProfile = require('../models/PatientProfile');
 const User = require('../models/User');
 const notificationTemplateService = require('./notificationTemplateService');
+const { invalidatePublicSearchCache } = require('../utils/publicCache');
 
 function generateLeaveEventId(dateStr) {
   const cleanDate = (dateStr || new Date().toISOString().split('T')[0]).replace(/-/g, '');
@@ -163,6 +164,7 @@ class ReassignmentService {
       status: 'EXECUTED',
       metadata: { eventId, affectedCount: affectedAppointments.length }
     });
+    invalidatePublicSearchCache();
 
     if (io) {
       io.to(`hospital:${hospitalId}`).emit('doctor_leave_announced', {
@@ -309,6 +311,7 @@ class ReassignmentService {
         status: 'BOOKED'
       });
     }
+    invalidatePublicSearchCache();
 
     return {
       appointment,

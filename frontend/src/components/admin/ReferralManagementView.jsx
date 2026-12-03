@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Send,
   Search,
@@ -15,6 +15,25 @@ import {
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
+import { api } from '../../services/api';
+
+function mapReferralStatusLabel(status) {
+  switch (status) {
+    case 'ACCEPTED':
+    case 'PATIENT_CONFIRMED':
+      return 'Accepted';
+    case 'ARRIVED':
+      return 'Patient Arrived';
+    case 'COMPLETED':
+      return 'Completed';
+    case 'REJECTED':
+      return 'Rejected';
+    case 'UNDER_REVIEW':
+      return 'Under Review';
+    default:
+      return 'Received';
+  }
+}
 
 export default function ReferralManagementView({ onToast }) {
   const { t } = useTranslation();
@@ -22,82 +41,48 @@ export default function ReferralManagementView({ onToast }) {
   const [statusFilter, setStatusFilter] = useState('All');
   const [urgencyFilter, setUrgencyFilter] = useState('All');
 
-  const [referrals, setReferrals] = useState(() => {
-    const saved = localStorage.getItem('medibridge_hospital_referrals');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      {
-        id: 'REF-2026-089',
-        patientName: 'Muthusamy K',
-        age: 62,
-        gender: 'Male',
-        referringHospital: 'Annur Primary Health Center (PHC)',
-        referringDoctor: 'Dr. R. Selvan (Medical Officer)',
-        department: 'Cardiology',
-        urgency: 'Emergency (Red)',
-        clinicalBrief: 'Acute ST-elevation myocardial infarction (STEMI). Thrombolysis completed at PHC, referred for primary PCI and Cath Lab rescue.',
-        status: 'Received',
-        date: '35 mins ago',
-        assignedWard: 'Pending'
-      },
-      {
-        id: 'REF-2026-088',
-        patientName: 'Lakshmi V',
-        age: 45,
-        gender: 'Female',
-        referringHospital: 'Pollachi Taluk Headquarters Hospital',
-        referringDoctor: 'Dr. M. Sangeetha (Civil Surgeon)',
-        department: 'Neurology',
-        urgency: 'Urgent (Amber)',
-        clinicalBrief: 'Sudden onset left-sided hemiparesis and dysarthria. CT brain suggests acute ischemic stroke. Candidate for advanced neuro-intervention.',
-        status: 'Accepted',
-        date: '1 hour ago',
-        assignedWard: 'ICU Bed 04'
-      },
-      {
-        id: 'REF-2026-087',
-        patientName: 'Praveen Kumar',
-        age: 28,
-        gender: 'Male',
-        referringHospital: 'Mettupalayam Government Hospital',
-        referringDoctor: 'Dr. K. Vignesh',
-        department: 'Orthopedics',
-        urgency: 'Routine (Green)',
-        clinicalBrief: 'Complex compound tibia-fibula fracture with soft tissue loss. Reconstructed splinting applied, referred for definitive joint fixation.',
-        status: 'Patient Arrived',
-        date: '3 hours ago',
-        assignedWard: 'General Ward 2'
-      },
-      {
-        id: 'REF-2026-086',
-        patientName: 'Saradha M',
-        age: 58,
-        gender: 'Female',
-        referringHospital: 'Valparai Estate Health Center',
-        referringDoctor: 'Dr. T. James',
-        department: 'Cardiology',
-        urgency: 'Urgent (Amber)',
-        clinicalBrief: 'Severe decompensated heart failure with bilateral pulmonary edema. Refractory to oral diuretics.',
-        status: 'Completed',
-        date: 'Yesterday',
-        assignedWard: 'CCU Bed 02'
-      }
-    ];
-  });
+  const [referrals, setReferrals] = useState([]);
 
   const [selectedRef, setSelectedRef] = useState(null);
   const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [targetDept, setTargetDept] = useState('Cardiology');
   const [reserveBedType, setReserveBedType] = useState('ICU Bed');
 
-  const persistReferrals = (updated) => {
-    setReferrals(updated);
-    localStorage.setItem('medibridge_hospital_referrals', JSON.stringify(updated));
+  const loadReferrals = async () => {
+    try {
+      const res = await api.get('/referrals?type=incoming');
+      if (res.data?.success) {
+        const mapped = (res.data.data || []).map((r) => ({
+          id: r.referralNumber || r._id,
+          _id: r._id,
+          patientName: r.patientProfileId?.fullName || 'Patient',
+          age: r.patientProfileId?.age || '—',
+          gender: r.patientProfileId?.gender || '',
+          referringHospital: r.referringHospitalId?.name || 'Network Hospital',
+          referringDoctor: r.referringDoctorId?.name || 'Referring Doctor',
+          department: r.targetSpecialty || 'General',
+          urgency:
+            r.priority === 'CRITICAL'
+              ? 'Emergency (Red)'
+              : r.priority === 'URGENT'
+                ? 'Urgent (Amber)'
+                : 'Routine (Green)',
+          clinicalBrief: r.clinicalSummary || '',
+          status: mapReferralStatusLabel(r.status),
+          rawStatus: r.status,
+          date: r.createdAt ? new Date(r.createdAt).toLocaleString('en-IN') : '',
+          assignedWard: r.bedTypeReserved || 'Pending'
+        }));
+        setReferrals(mapped);
+      }
+    } catch (err) {
+      console.warn('[ReferralManagement] Load warning:', err.message);
+    }
   };
+
+  useEffect(() => {
+    loadReferrals();
+  }, []);
 
   const handleOpenAccept = (ref) => {
     setSelectedRef(ref);
@@ -105,45 +90,49 @@ export default function ReferralManagementView({ onToast }) {
     setShowAcceptModal(true);
   };
 
-  const handleConfirmAccept = (e) => {
+  const handleConfirmAccept = async (e) => {
     e.preventDefault();
     if (!selectedRef) return;
-
-    const updated = referrals.map((r) => {
-      if (r.id === selectedRef.id) {
-        return {
-          ...r,
-          status: 'Accepted',
-          assignedWard: reserveBedType,
-          department: targetDept
-        };
+    try {
+      const targetId = selectedRef._id || selectedRef.id;
+      if (selectedRef.rawStatus === 'SENT') {
+        await api.patch(`/referrals/${targetId}/receive`, {}).catch(() => {});
       }
-      return r;
-    });
-
-    persistReferrals(updated);
-    setShowAcceptModal(false);
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: `Referral ${selectedRef.id} accepted. Assigned to ${targetDept} triage with ${reserveBedType} held.`
-      });
+      if (['SENT', 'RECEIVED'].includes(selectedRef.rawStatus)) {
+        await api.patch(`/referrals/${targetId}/review`, {}).catch(() => {});
+      }
+      await api.patch(`/referrals/${targetId}/accept`, { bedTypeReserved: reserveBedType });
+      await loadReferrals();
+      setShowAcceptModal(false);
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: `Referral ${selectedRef.id} accepted. Assigned to ${targetDept} triage with ${reserveBedType} held.`
+        });
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Could not accept referral.' });
+      }
     }
   };
 
-  const handleMarkTransitArrived = (id) => {
-    const updated = referrals.map((r) => {
-      if (r.id === id) {
-        return { ...r, status: 'Patient Arrived' };
+  const handleMarkTransitArrived = async (id) => {
+    const found = referrals.find((r) => r.id === id || r._id === id);
+    const targetId = found?._id || id;
+    try {
+      await api.patch(`/referrals/${targetId}/arrive`, {});
+      await loadReferrals();
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: t('admin.referralManagement.patientTransitConfirmedCaseHanded')
+        });
       }
-      return r;
-    });
-    persistReferrals(updated);
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: t('admin.referralManagement.patientTransitConfirmedCaseHanded')
-      });
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to mark arrived.' });
+      }
     }
   };
 

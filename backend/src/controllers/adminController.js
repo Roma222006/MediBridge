@@ -17,33 +17,87 @@ class AdminController {
       const hospitalId = req.user.hospitalId;
       const today = new Date().toISOString().split('T')[0];
 
-      const hospital = await Hospital.findById(hospitalId).lean();
+      if (!hospitalId) {
+        if (req.user.role === 'super_admin') {
+          return res.json({
+            success: true,
+            data: {
+              hospital: null,
+              slots: { total: 0, available: 0, booked: 0 },
+              metrics: {
+                totalDoctors: 0,
+                verifiedDoctors: 0,
+                pendingDoctorVerifications: 0,
+                todayAppointments: 0,
+                pendingRequests: 0,
+                pendingLeaveRequests: 0,
+                pendingReferrals: 0,
+                activeLeaves: 0
+              },
+              pendingReferrals: 0,
+              activeLeaves: 0,
+              recentAudit: []
+            }
+          });
+        }
+        return res.status(404).json({
+          success: false,
+          error: { code: 'HOSPITAL_NOT_FOUND', message: 'Hospital workspace not found for administrator.' }
+        });
+      }
 
-      // Slots today
-      const slotsToday = await Slot.find({ hospitalId, date: today }).lean();
+      const hospital = await Hospital.findById(hospitalId).lean();
+      if (!hospital) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'HOSPITAL_NOT_FOUND', message: 'Hospital record not found.' }
+        });
+      }
+
+      const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
+      const [
+        slotsToday,
+        pendingReferrals,
+        activeLeaves,
+        recentAudit,
+        totalDoctors,
+        verifiedDoctors,
+        pendingDoctorVerifications,
+        todayAppointments,
+        pendingLeaveRequests,
+        reassignmentPendingCount
+      ] = await Promise.all([
+        Slot.find({ hospitalId, date: today }).lean(),
+        Referral.countDocuments({
+          receivingHospitalId: hospitalId,
+          status: { $in: ['SENT', 'RECEIVED', 'UNDER_REVIEW'] }
+        }),
+        DoctorLeave.countDocuments({
+          hospitalId,
+          startDate: { $lte: today },
+          endDate: { $gte: today },
+          status: 'ACTIVE'
+        }),
+        AuditLog.find({ hospitalId }).sort({ timestamp: -1 }).limit(20).lean(),
+        Doctor.countDocuments({ hospitalId, isActive: true }),
+        Doctor.countDocuments({
+          hospitalId,
+          isActive: true,
+          verificationStatus: { $in: ['VERIFIED', 'DEMO_NOT_VERIFIED'] }
+        }),
+        Doctor.countDocuments({
+          hospitalId,
+          isActive: true,
+          verificationStatus: { $in: ['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'INFO_REQUESTED'] }
+        }),
+        Appointment.countDocuments({ hospitalId, date: today, status: { $ne: 'CANCELLED' } }),
+        DoctorLeaveRequest.countDocuments({ hospitalId, status: 'SUBMITTED' }),
+        Appointment.countDocuments({ hospitalId, status: 'REASSIGNMENT_PENDING' })
+      ]);
+
       const totalSlotsToday = slotsToday.length;
       const availableSlotsToday = slotsToday.filter((s) => s.status === 'AVAILABLE').length;
       const bookedSlotsToday = slotsToday.filter((s) => s.status === 'BOOKED').length;
-
-      // Pending referrals
-      const pendingReferrals = await Referral.countDocuments({
-        receivingHospitalId: hospitalId,
-        status: { $in: ['SENT', 'RECEIVED', 'UNDER_REVIEW'] }
-      });
-
-      // Active doctor leaves
-      const activeLeaves = await DoctorLeave.countDocuments({
-        hospitalId,
-        startDate: { $lte: today },
-        endDate: { $gte: today },
-        status: 'ACTIVE'
-      });
-
-      // Recent audit log entries for this hospital
-      const recentAudit = await AuditLog.find({ hospitalId })
-        .sort({ timestamp: -1 })
-        .limit(10)
-        .lean();
 
       res.json({
         success: true,
@@ -51,18 +105,147 @@ class AdminController {
           hospital: {
             id: hospital._id,
             name: hospital.name,
-            bedCapacity: hospital.bedCapacity
+            type: hospital.type,
+            district: hospital.address?.district,
+            city: hospital.address?.city,
+            bedCapacity: hospital.bedCapacity,
+            approvalStatus: hospital.approvalStatus,
+            accountStatus: hospital.accountStatus,
+            updatedAt: hospital.updatedAt
           },
           slots: {
             total: totalSlotsToday,
             available: availableSlotsToday,
             booked: bookedSlotsToday
           },
+          metrics: {
+            totalDoctors,
+            verifiedDoctors,
+            pendingDoctorVerifications,
+            todayAppointments,
+            pendingRequests: pendingLeaveRequests + pendingReferrals,
+            pendingLeaveRequests,
+            pendingReferrals,
+            activeLeaves,
+            reassignmentPendingCount
+          },
           pendingReferrals,
           activeLeaves,
           recentAudit
         }
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getAppointments(req, res, next) {
+    try {
+      const targetHospitalId =
+        req.user.role === 'super_admin' && req.query.hospitalId
+          ? req.query.hospitalId
+          : req.user.hospitalId;
+
+      if (!targetHospitalId) {
+        return res.json({ success: true, count: 0, data: [] });
+      }
+
+      const query = { hospitalId: targetHospitalId };
+      if (req.query.status) query.status = req.query.status;
+      if (req.query.date) query.date = req.query.date;
+
+      const appointments = await Appointment.find(query)
+        .populate('patientProfileId', 'fullName phone age gender bloodGroup')
+        .populate('doctorId', 'name specialty')
+        .populate('serviceId', 'name specialty price')
+        .sort({ date: -1, startTime: 1 })
+        .limit(100)
+        .lean();
+
+      res.json({
+        success: true,
+        count: appointments.length,
+        data: appointments
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateAppointmentStatus(req, res, next) {
+    try {
+      const { id } = req.params;
+      const { status: targetStatus, reason = 'Hospital desk status update' } = req.body;
+      const allowedTargets = ['CHECKED_IN', 'IN_CONSULTATION', 'COMPLETED', 'CANCELLED', 'NO_SHOW'];
+      if (!allowedTargets.includes(targetStatus)) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'INVALID_STATUS', message: 'Invalid appointment target status.' }
+        });
+      }
+
+      const appointment = await Appointment.findById(id);
+      if (!appointment) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found.' }
+        });
+      }
+
+      if (
+        req.user.role === 'hospital_admin' &&
+        (!req.user.hospitalId || appointment.hospitalId.toString() !== req.user.hospitalId.toString())
+      ) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found in this hospital.' }
+        });
+      }
+
+      const previousStatus = appointment.status;
+      appointment.status = targetStatus;
+      appointment.statusHistory.push({
+        fromStatus: previousStatus,
+        toStatus: targetStatus,
+        reason,
+        changedBy: req.user._id,
+        timestamp: new Date()
+      });
+      appointment.version += 1;
+      await appointment.save();
+
+      if (targetStatus === 'CANCELLED' && appointment.slotId) {
+        await Slot.findByIdAndUpdate(appointment.slotId, {
+          $set: {
+            status: 'AVAILABLE',
+            bookedAppointmentId: null,
+            heldByPatientId: null,
+            holdExpiresAt: null
+          }
+        });
+        const io = req.app.get('io');
+        if (io) {
+          io.to(`hospital:${appointment.hospitalId}`).emit('slot_status_changed', {
+            slotId: appointment.slotId,
+            status: 'AVAILABLE'
+          });
+        }
+      }
+
+      await AuditLog.create({
+        eventType: 'ADMIN_APPOINTMENT_STATUS_UPDATED',
+        actorId: req.user._id,
+        actorRole: req.user.role,
+        hospitalId: appointment.hospitalId,
+        resourceType: 'Appointment',
+        resourceId: appointment._id.toString(),
+        action: `TRANSITION_${previousStatus}_TO_${targetStatus}`,
+        status: 'EXECUTED',
+        metadata: { reason }
+      });
+
+      invalidatePublicSearchCache();
+      res.json({ success: true, data: appointment });
     } catch (err) {
       next(err);
     }

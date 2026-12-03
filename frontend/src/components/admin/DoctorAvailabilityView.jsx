@@ -15,6 +15,12 @@ import {
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
+import { api } from '../../services/api';
+
+function formatTomorrowIso() {
+  const d = new Date(Date.now() + 86400000);
+  return d.toISOString().split('T')[0];
+}
 
 export default function DoctorAvailabilityView({ onToast }) {
   const { t } = useTranslation();
@@ -22,85 +28,76 @@ export default function DoctorAvailabilityView({ onToast }) {
   const [dayFilter, setDayFilter] = useState('All');
   const [deptFilter, setDeptFilter] = useState('All');
 
-  const [schedules, setSchedules] = useState(() => {
-    const saved = localStorage.getItem('medibridge_doctor_availability_schedules');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      { id: 'sch-1', doctorName: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology', days: 'Monday - Friday', time: '09:00 AM - 01:00 PM', mode: 'In-Person OPD', room: 'OPD 204', maxTokens: 20, booked: 16, status: 'Active' },
-      { id: 'sch-2', doctorName: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology', days: 'Monday, Wednesday, Friday', time: '02:30 PM - 05:00 PM', mode: 'Teleconsultation', room: 'Virtual Desk', maxTokens: 12, booked: 8, status: 'Active' },
-      { id: 'sch-3', doctorName: 'Dr. Lavanya S', specialty: 'Neurology', department: 'Neurology', days: 'Tuesday, Thursday, Saturday', time: '09:00 AM - 01:30 PM', mode: 'In-Person OPD', room: 'OPD 310', maxTokens: 18, booked: 12, status: 'Active' },
-      { id: 'sch-4', doctorName: 'Dr. Prakash R', specialty: 'Orthopedics', department: 'Orthopedics', days: 'Monday - Saturday', time: '10:00 AM - 02:00 PM', mode: 'In-Person OPD', room: 'OPD 108', maxTokens: 25, booked: 21, status: 'Active' },
-      { id: 'sch-5', doctorName: 'Dr. Anand K', specialty: 'General Medicine', department: 'General Medicine', days: 'Monday - Saturday', time: '08:30 AM - 12:30 PM', mode: 'In-Person OPD', room: 'OPD 102', maxTokens: 30, booked: 28, status: 'Active' },
-      { id: 'sch-6', doctorName: 'Dr. M. Revathi', specialty: 'Cardiology', department: 'Cardiology', days: 'Tuesday, Thursday, Saturday', time: '02:00 PM - 06:00 PM', mode: 'Teleconsultation', room: 'Virtual Desk', maxTokens: 15, booked: 9, status: 'Active' }
-    ];
-  });
-
-  // Dynamic Doctor list loaded from medibridge_hospital_doctors
-  const [availableDoctors, setAvailableDoctors] = useState(() => {
-    const saved = localStorage.getItem('medibridge_hospital_doctors');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      { name: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology' },
-      { name: 'Dr. Lavanya S', specialty: 'Neurology', department: 'Neurology' },
-      { name: 'Dr. Prakash R', specialty: 'Orthopedics', department: 'Orthopedics' },
-      { name: 'Dr. Anand K', specialty: 'General Medicine', department: 'General Medicine' },
-      { name: 'Dr. Priya Dharshini', specialty: 'Pediatrics', department: 'Pediatrics' },
-      { name: 'Dr. M. Revathi', specialty: 'Cardiology', department: 'Cardiology' }
-    ];
-  });
-
-  useEffect(() => {
-    if (!localStorage.getItem('medibridge_doctor_availability_schedules')) {
-      localStorage.setItem('medibridge_doctor_availability_schedules', JSON.stringify(schedules));
-    }
-    const handleSync = () => {
-      const savedSch = localStorage.getItem('medibridge_doctor_availability_schedules');
-      if (savedSch) {
-        try { setSchedules(JSON.parse(savedSch)); } catch (e) {}
-      }
-      const savedDocs = localStorage.getItem('medibridge_hospital_doctors');
-      if (savedDocs) {
-        try { setAvailableDoctors(JSON.parse(savedDocs)); } catch (e) {}
-      }
-    };
-    window.addEventListener('storage', handleSync);
-    window.addEventListener('focus', handleSync);
-    return () => {
-      window.removeEventListener('storage', handleSync);
-      window.removeEventListener('focus', handleSync);
-    };
-  }, []);
+  const [schedules, setSchedules] = useState([]);
+  const [availableDoctors, setAvailableDoctors] = useState([]);
+  const [servicesList, setServicesList] = useState([]);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newSchedule, setNewSchedule] = useState({
-    doctorName: 'Dr. Sundar M',
-    specialty: 'Cardiology',
-    department: 'Cardiology',
-    days: 'Monday - Friday',
-    time: '09:00 AM - 01:00 PM',
+    doctorName: '',
+    doctorId: '',
+    serviceId: '',
+    specialty: '',
+    department: '',
+    days: formatTomorrowIso(),
+    time: '15:00 - 15:30',
     mode: 'In-Person OPD',
-    room: 'OPD 205',
-    maxTokens: 20
+    room: 'OPD',
+    maxTokens: 1
   });
 
-  const handleToggleStatus = (id) => {
-    const updated = schedules.map((s) => {
-      if (s.id === id) {
-        const nextStatus = s.status === 'Active' ? 'Paused' : 'Active';
-        return { ...s, status: nextStatus };
+  const loadAvailabilityData = async () => {
+    try {
+      const [slotsRes, docsRes, srvRes] = await Promise.all([
+        api.get('/admin/slots'),
+        api.get('/admin/doctors'),
+        api.get('/admin/services')
+      ]);
+      const docs = docsRes.data?.data || [];
+      const srvs = srvRes.data?.data || [];
+      const slots = slotsRes.data?.data || [];
+      setAvailableDoctors(docs);
+      setServicesList(srvs);
+      if (docs.length && !newSchedule.doctorId) {
+        const firstDoc = docs[0];
+        const matchSrv = srvs.find((sv) => sv.specialty === firstDoc.specialty) || srvs[0];
+        setNewSchedule((prev) => ({
+          ...prev,
+          doctorName: firstDoc.name,
+          doctorId: firstDoc._id,
+          serviceId: matchSrv?._id || '',
+          specialty: firstDoc.specialty || '',
+          department: firstDoc.department || firstDoc.specialty || ''
+        }));
       }
-      return s;
-    });
-    setSchedules(updated);
-    localStorage.setItem('medibridge_doctor_availability_schedules', JSON.stringify(updated));
+      setSchedules(
+        slots.map((sl) => ({
+          id: sl._id,
+          doctorName: sl.doctorId?.name || 'OPD Consultant',
+          specialty: sl.doctorId?.specialty || sl.serviceId?.specialty || 'General',
+          department: sl.serviceId?.specialty || sl.doctorId?.specialty || 'OPD',
+          days: sl.date,
+          time: `${sl.startTime} - ${sl.endTime}`,
+          mode: sl.type === 'TELECONSULT' ? 'Teleconsultation' : 'In-Person OPD',
+          room: sl.type === 'TELECONSULT' ? 'Virtual Desk' : 'OPD Wing',
+          maxTokens: 1,
+          booked: sl.status === 'BOOKED' ? 1 : 0,
+          status: sl.status === 'AVAILABLE' ? 'Active' : sl.status === 'BOOKED' ? 'Booked' : 'Paused'
+        }))
+      );
+    } catch (err) {
+      console.warn('[DoctorAvailability] Fetch warning:', err.message);
+    }
+  };
+
+  useEffect(() => {
+    loadAvailabilityData();
+  }, []);
+
+  const handleToggleStatus = (id) => {
+    setSchedules((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, status: s.status === 'Active' ? 'Paused' : 'Active' } : s))
+    );
     if (onToast) {
       onToast({
         type: 'success',
@@ -109,23 +106,41 @@ export default function DoctorAvailabilityView({ onToast }) {
     }
   };
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
-    const entry = {
-      id: `sch-${Date.now()}`,
-      ...newSchedule,
-      booked: 0,
-      status: 'Active'
-    };
-    const updated = [entry, ...schedules];
-    setSchedules(updated);
-    localStorage.setItem('medibridge_doctor_availability_schedules', JSON.stringify(updated));
-    setShowAddModal(false);
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: `New OPD availability window added for ${newSchedule.doctorName}.`
+    const doc = availableDoctors.find((d) => d.name === newSchedule.doctorName || d._id === newSchedule.doctorId) || availableDoctors[0];
+    const srv = servicesList.find((sv) => sv._id === newSchedule.serviceId || sv.specialty === doc?.specialty) || servicesList[0];
+    if (!srv?._id) {
+      if (onToast) onToast({ type: 'error', text: 'Create at least one hospital service before adding slots.' });
+      return;
+    }
+    const timeParts = String(newSchedule.time || '10:00 - 10:30').split('-').map((p) => p.trim());
+    const startTime = /^\d{2}:\d{2}$/.test(timeParts[0]) ? timeParts[0] : '15:00';
+    const endTime = /^\d{2}:\d{2}$/.test(timeParts[1]) ? timeParts[1] : '15:30';
+    const slotDate = /^\d{4}-\d{2}-\d{2}$/.test(String(newSchedule.days || '').trim())
+      ? String(newSchedule.days).trim()
+      : formatTomorrowIso();
+    try {
+      await api.post('/admin/slots', {
+        doctorId: doc?._id || null,
+        serviceId: srv._id,
+        date: slotDate,
+        startTime,
+        endTime,
+        type: newSchedule.mode.includes('Teleconsult') ? 'TELECONSULT' : 'IN_PERSON'
       });
+      await loadAvailabilityData();
+      setShowAddModal(false);
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: `New OPD availability slot published for ${doc?.name || newSchedule.doctorName} on ${slotDate}.`
+        });
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to publish slot.' });
+      }
     }
   };
 

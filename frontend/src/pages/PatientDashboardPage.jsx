@@ -317,9 +317,9 @@ export default function PatientDashboardPage() {
   const [vaultSearch, setVaultSearch] = useState('');
   const [viewingRecord, setViewingRecord] = useState(null);
 
-  // Follow-ups States
+  // Follow-ups States (computed dynamically from real appointments)
   const [followupFilter, setFollowupFilter] = useState('all');
-  const [followupsList, setFollowupsList] = useState(DEFAULT_FOLLOWUPS);
+  const [followupsList, setFollowupsList] = useState([]);
 
   // Reschedule Follow-up Modal State
   const [reschedulingFollowup, setReschedulingFollowup] = useState(null);
@@ -419,7 +419,27 @@ export default function PatientDashboardPage() {
     try {
       // 1. My Bookings
       const apptRes = await api.get('/bookings/my-bookings');
-      if (apptRes.data?.success) setAppointments(apptRes.data.data || []);
+      if (apptRes.data?.success) {
+        const appts = apptRes.data.data || [];
+        setAppointments(appts);
+        const derivedFollowups = appts
+          .filter((a) => ['CONFIRMED', 'COMPLETED', 'CHECKED_IN'].includes(a.status))
+          .slice(0, 8)
+          .map((a) => ({
+            _id: `fu-${a._id}`,
+            appointmentId: a._id,
+            patientName: a.patientProfileId?.fullName || activeProfile?.fullName || user?.fullName || 'Self',
+            doctorName: a.doctorId?.name || 'Consulting Specialist',
+            hospitalName: a.hospitalId?.name || 'MediBridge Network Hospital',
+            specialty: a.doctorId?.specialty || a.serviceId?.specialty || 'General Consultation',
+            date: a.date,
+            time: a.startTime,
+            mode: a.type === 'TELECONSULT' ? 'Teleconsult' : 'In-Person',
+            status: a.status === 'COMPLETED' ? 'Completed' : 'Upcoming',
+            notes: a.referenceNumber
+          }));
+        setFollowupsList(derivedFollowups);
+      }
 
       // 2. Pending Reassignments
       const reassRes = await api.get('/reassignments/pending');
@@ -427,8 +447,8 @@ export default function PatientDashboardPage() {
 
       // 3. Vault records
       const vaultRes = await api.get(`/vault/records?patientProfileId=${activeProfile._id}`);
-      if (vaultRes.data?.success && vaultRes.data.data?.length > 0) {
-        setVaultRecords(vaultRes.data.data);
+      if (vaultRes.data?.success) {
+        setVaultRecords(vaultRes.data.data || []);
       }
 
       // 4. Consents
@@ -739,10 +759,8 @@ export default function PatientDashboardPage() {
     }, 400);
   };
 
-  // Combine uploaded vault records with comprehensive default demo records
-  const allVaultRecords = vaultRecords.length > 0
-    ? [...vaultRecords, ...DEFAULT_VAULT_RECORDS.filter(d => !vaultRecords.some(r => r.title === d.title))]
-    : DEFAULT_VAULT_RECORDS;
+  // Real database vault records strictly isolated per active patient profile
+  const allVaultRecords = vaultRecords;
 
   const filteredVaultRecords = allVaultRecords.filter((rec) => {
     const matchesCategory = vaultFilter === 'all' || rec.category === vaultFilter;
@@ -895,7 +913,7 @@ export default function PatientDashboardPage() {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {appointments.filter((a) => a.status === 'CONFIRMED').length || 2}
+                  {appointments.filter((a) => ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION'].includes(a.status)).length}
                 </span>
                 <div
                   style={{
@@ -928,7 +946,7 @@ export default function PatientDashboardPage() {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {pendingReassignments.length || 1}
+                  {pendingReassignments.length}
                 </span>
                 <div
                   style={{
@@ -961,7 +979,7 @@ export default function PatientDashboardPage() {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {allVaultRecords.length || 5}
+                  {allVaultRecords.length}
                 </span>
                 <div
                   style={{
@@ -994,7 +1012,7 @@ export default function PatientDashboardPage() {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {familyMembers.length || 4}
+                  {familyMembers.length}
                 </span>
                 <div
                   style={{

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { api } from '../../services/api';
 import {
   CalendarX,
   CheckCircle,
@@ -21,78 +22,58 @@ export default function LeaveManagementView({ onToast }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  const [leaveRequests, setLeaveRequests] = useState(() => {
-    const saved = localStorage.getItem('medibridge_doctor_leave_requests');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      {
-        id: 'l-1',
-        doctorName: 'Dr. M. Revathi',
-        specialty: 'Cardiology',
-        dates: '24-25 Dec 2026',
-        duration: '2 Days',
-        type: 'CME Conference Leave',
-        reason: 'Annual Cardiological Society CME Conference',
-        status: 'APPROVED',
-        coveringDoctor: 'Dr. K. Sundaram (Cardiology)',
-        emergencyContact: '+91 98421 99887'
-      },
-      {
-        id: 'l-2',
-        doctorName: 'Dr. Lavanya S',
-        specialty: 'Neurology',
-        dates: '02-03 Jan 2027',
-        duration: '2 Days',
-        type: 'Personal Leave',
-        reason: 'Family engagement & travel',
-        status: 'PENDING',
-        coveringDoctor: 'Dr. Prakash R (Orthopedics)',
-        emergencyContact: '+91 94432 11092'
-      },
-      {
-        id: 'l-3',
-        doctorName: 'Dr. Prakash R',
-        specialty: 'Orthopedics',
-        dates: '28-29 Dec 2026',
-        duration: '2 Days',
-        type: 'Casual Leave',
-        reason: 'Specialist medical conference attendance',
-        status: 'PENDING',
-        coveringDoctor: 'Dr. Anand K (General Medicine)',
-        emergencyContact: '+91 97890 22345'
+  const [leaveRequests, setLeaveRequests] = useState([]);
+
+  const loadLeaveRequests = async () => {
+    try {
+      const res = await api.get('/admin/leave-requests');
+      if (res.data?.success) {
+        setLeaveRequests(
+          (res.data.data || []).map((r) => ({
+            id: r._id,
+            doctorId: r.doctorId?._id || r.doctorId,
+            doctorName: r.doctorId?.name || 'Consulting Doctor',
+            specialty: r.doctorId?.specialty || 'General',
+            dates: `${r.startDate} to ${r.endDate}`,
+            duration: 'Scheduled Window',
+            type: 'Doctor Leave Request',
+            reason: r.reason || '',
+            status: r.status === 'RECORDED_BY_ADMIN' ? 'APPROVED' : r.status === 'DECLINED' ? 'REJECTED' : 'PENDING',
+            rawStatus: r.status,
+            coveringDoctor: 'Auto-suggested on confirmation',
+            emergencyContact: ''
+          }))
+        );
       }
-    ];
-  });
+    } catch (err) {
+      console.warn('[LeaveManagement] Fetch warning:', err.message);
+    }
+  };
+
+  useEffect(() => {
+    loadLeaveRequests();
+  }, []);
 
   const [selectedLeave, setSelectedLeave] = useState(null);
   const [showReassignModal, setShowReassignModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
-  const [newCoveringDoctor, setNewCoveringDoctor] = useState('Dr. Sundar M (Cardiology)');
+  const [newCoveringDoctor, setNewCoveringDoctor] = useState('');
   const [rejectReason, setRejectReason] = useState('');
 
-  // Save changes to localStorage so Doctor Portal reflects updates immediately
-  const persistLeaves = (updated) => {
-    setLeaveRequests(updated);
-    localStorage.setItem('medibridge_doctor_leave_requests', JSON.stringify(updated));
-  };
-
-  const handleApprove = (leaveId) => {
-    const updated = leaveRequests.map((l) => {
-      if (l.id === leaveId) {
-        return { ...l, status: 'APPROVED' };
+  const handleApprove = async (leaveId) => {
+    try {
+      await api.patch(`/admin/leave-requests/${leaveId}/record`, {});
+      await loadLeaveRequests();
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: t('admin.leaveManagement.doctorLeaveRequestApprovedOutpatient')
+        });
       }
-      return l;
-    });
-    persistLeaves(updated);
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: t('admin.leaveManagement.doctorLeaveRequestApprovedOutpatient')
-      });
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to approve leave request.' });
+      }
     }
   };
 
@@ -101,23 +82,26 @@ export default function LeaveManagementView({ onToast }) {
     setShowRejectModal(true);
   };
 
-  const handleConfirmReject = (e) => {
+  const handleConfirmReject = async (e) => {
     e.preventDefault();
     if (!selectedLeave) return;
-    const updated = leaveRequests.map((l) => {
-      if (l.id === selectedLeave.id) {
-        return { ...l, status: 'REJECTED', rejectReason: rejectReason || 'Administrative staffing constraint' };
-      }
-      return l;
-    });
-    persistLeaves(updated);
-    setShowRejectModal(false);
-    setRejectReason('');
-    if (onToast) {
-      onToast({
-        type: 'error',
-        text: `Leave request for ${selectedLeave.doctorName || 'doctor'} rejected.`
+    try {
+      await api.patch(`/admin/leave-requests/${selectedLeave.id}/decline`, {
+        reason: rejectReason || 'Declined due to hospital coverage requirements'
       });
+      await loadLeaveRequests();
+      setShowRejectModal(false);
+      setRejectReason('');
+      if (onToast) {
+        onToast({
+          type: 'error',
+          text: `Leave request for ${selectedLeave.doctorName || 'doctor'} rejected.`
+        });
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to decline leave request.' });
+      }
     }
   };
 
@@ -129,13 +113,9 @@ export default function LeaveManagementView({ onToast }) {
   const handleConfirmReassign = (e) => {
     e.preventDefault();
     if (!selectedLeave) return;
-    const updated = leaveRequests.map((l) => {
-      if (l.id === selectedLeave.id) {
-        return { ...l, coveringDoctor: newCoveringDoctor };
-      }
-      return l;
-    });
-    persistLeaves(updated);
+    setLeaveRequests((prev) =>
+      prev.map((l) => (l.id === selectedLeave.id ? { ...l, coveringDoctor: newCoveringDoctor } : l))
+    );
     setShowReassignModal(false);
     if (onToast) {
       onToast({
