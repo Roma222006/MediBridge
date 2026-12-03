@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
@@ -9,7 +9,7 @@ import Button from './ui/Button';
 
 export default function BookingReviewModal({ slot, hospital, doctor, service, onClose, onBookingSuccess }) {
   const { t } = useTranslation();
-  const { user, profiles, activeProfile } = useAuth();
+  const { user, profiles, activeProfile, fetchPatientProfiles } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [scheme, setScheme] = useState('none');
   const [error, setError] = useState(null);
@@ -17,6 +17,12 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
 
   // Fallback to activeProfile, first profile in list, or user session
   const effectiveProfile = activeProfile || (profiles && profiles.length > 0 ? profiles[0] : null);
+
+  useEffect(() => {
+    if (user && user.role === 'patient' && !effectiveProfile?._id && fetchPatientProfiles) {
+      fetchPatientProfiles();
+    }
+  }, [user, effectiveProfile?._id]);
 
   const calculateAge = (dob) => {
     if (!dob) return 'N/A';
@@ -30,7 +36,17 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
       return;
     }
 
-    if (!effectiveProfile?._id) {
+    let resolvedProfile = effectiveProfile;
+    if (!resolvedProfile?._id && user.role === 'patient' && fetchPatientProfiles) {
+      const refreshed = await fetchPatientProfiles();
+      if (refreshed === null) {
+        setError(t('patient.booking.signInRequired'));
+        return;
+      }
+      resolvedProfile = refreshed.find((p) => p.isDefault) || refreshed[0] || null;
+    }
+
+    if (!resolvedProfile?._id) {
       setError(t('patient.booking.profileRequired'));
       return;
     }
@@ -44,7 +60,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
       // 1. Hold Slot
       await api.post('/bookings/hold', {
         slotId: slot.id || slot._id,
-        patientProfileId: effectiveProfile._id
+        patientProfileId: resolvedProfile._id
       });
 
       // 2. Confirm Booking
@@ -52,7 +68,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
         '/bookings/confirm',
         {
           slotId: slot.id || slot._id,
-          patientProfileId: effectiveProfile._id,
+          patientProfileId: resolvedProfile._id,
           schemeApplied: scheme
         },
         {

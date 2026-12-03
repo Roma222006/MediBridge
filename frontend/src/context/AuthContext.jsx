@@ -63,6 +63,15 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const clearStaleSession = () => {
+    const keptLang = localStorage.getItem(GUEST_STORAGE_KEY);
+    localStorage.clear();
+    if (keptLang) localStorage.setItem(GUEST_STORAGE_KEY, keptLang);
+    setUser(null);
+    setProfiles([]);
+    setActiveProfile(null);
+  };
+
   // Initialize auth state
   useEffect(() => {
     const token = localStorage.getItem('medibridge_access_token');
@@ -77,9 +86,7 @@ export function AuthProvider({ children }) {
           fetchPatientProfiles();
         }
       } catch {
-        const keptLang = localStorage.getItem(GUEST_STORAGE_KEY);
-        localStorage.clear();
-        if (keptLang) localStorage.setItem(GUEST_STORAGE_KEY, keptLang);
+        clearStaleSession();
       }
     }
     setLoading(false);
@@ -89,13 +96,20 @@ export function AuthProvider({ children }) {
     try {
       const res = await api.get('/patient-profiles');
       if (res.data.success) {
-        setProfiles(res.data.data);
-        const defaultProfile = res.data.data.find((p) => p.isDefault) || res.data.data[0];
-        setActiveProfile(defaultProfile || null);
+        const list = res.data.data || [];
+        setProfiles(list);
+        const defaultProfile = list.find((p) => p.isDefault) || list[0] || null;
+        setActiveProfile(defaultProfile);
+        return list;
       }
     } catch (err) {
+      if (err.response?.status === 401) {
+        clearStaleSession();
+        return null;
+      }
       console.error('[Auth] Failed to load family profiles:', err.message);
     }
+    return [];
   };
 
   const login = async (email, password) => {
