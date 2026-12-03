@@ -130,7 +130,7 @@ async function purgeDemoRecords() {
 
 async function seedDemoData(options = {}) {
   const reset = options.reset || process.argv.includes('--reset');
-  const dbName = assertDemoDatabaseSafe(config.mongoUri);
+  const dbName = assertDemoDatabaseSafe(config.mongoUri, options);
 
   console.log(`[Seed] Connecting to MongoDB demo DB "${dbName}" (DEMO_MODE=true)...`);
   await connectDB(config.mongoUri);
