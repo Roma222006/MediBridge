@@ -7,13 +7,11 @@ import {
   PhoneCall,
   LogOut,
   Bell,
-  Search,
   Stethoscope,
   Building2,
   ShieldCheck,
   UserRound
 } from 'lucide-react';
-import SuperAdminSearchModal from './superadmin/SuperAdminSearchModal';
 import SuperAdminNotificationModal from './superadmin/SuperAdminNotificationModal';
 import LanguageSelector from './LanguageSelector';
 import { localizeDisplayName, translateTerm } from '../i18n/terms';
@@ -24,8 +22,6 @@ export default function Header({ onMenuClick }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showSuperAdminSearch, setShowSuperAdminSearch] = useState(false);
   const [showSuperAdminNotifications, setShowSuperAdminNotifications] = useState(false);
   const notificationRef = useRef(null);
 
@@ -114,50 +110,6 @@ export default function Header({ onMenuClick }) {
         >
           <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
         </button>
-
-        {/* Global Search Pill Bar */}
-        <div className="header-search-wrap" style={{ position: 'relative' }}>
-          <Search
-            size={15}
-            style={{
-              position: 'absolute',
-              left: '12px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--text-muted)',
-              pointerEvents: 'none'
-            }}
-          />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onClick={() => {
-              if (user?.role === 'super_admin') setShowSuperAdminSearch(true);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && user?.role === 'super_admin') {
-                setShowSuperAdminSearch(true);
-              }
-            }}
-            placeholder={user?.role === 'super_admin' ? t('common.header.superAdminSearchPlaceholder') : t('common.header.searchPlaceholder')}
-            style={{
-              width: '100%',
-              height: '36px',
-              padding: '0 14px 0 34px',
-              borderRadius: '9999px',
-              border: '1px solid var(--border)',
-              backgroundColor: '#FFFFFF',
-              fontSize: '0.8125rem',
-              color: 'var(--text)',
-              outline: 'none',
-              cursor: user?.role === 'super_admin' ? 'pointer' : 'text',
-              transition: 'border-color 0.15s ease'
-            }}
-            onFocus={(e) => (e.target.style.borderColor = 'var(--color-primary)')}
-            onBlur={(e) => (e.target.style.borderColor = 'var(--border)')}
-          />
-        </div>
       </div>
 
       <div className="header-right">
@@ -362,24 +314,14 @@ export default function Header({ onMenuClick }) {
 
       {/* Super Admin Global Modals */}
       {user?.role === 'super_admin' && (
-        <>
-          <SuperAdminSearchModal
-            isOpen={showSuperAdminSearch}
-            onClose={() => setShowSuperAdminSearch(false)}
-            onNavigate={(tab) => {
-              setShowSuperAdminSearch(false);
-              navigate(`/admin-console?tab=${tab}`);
-            }}
-          />
-          <SuperAdminNotificationModal
-            isOpen={showSuperAdminNotifications}
-            onClose={() => setShowSuperAdminNotifications(false)}
-            onNavigate={(tab) => {
-              setShowSuperAdminNotifications(false);
-              navigate(`/admin-console?tab=${tab}`);
-            }}
-          />
-        </>
+        <SuperAdminNotificationModal
+          isOpen={showSuperAdminNotifications}
+          onClose={() => setShowSuperAdminNotifications(false)}
+          onNavigate={(tab) => {
+            setShowSuperAdminNotifications(false);
+            navigate(`/admin-console?tab=${tab}`);
+          }}
+        />
       )}
     </header>
   );
