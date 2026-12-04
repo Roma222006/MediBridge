@@ -424,7 +424,19 @@
     "clinicalHandoversWithTargetSla": "ಗುರಿ ಪ್ರತಿಕ್ರಿಯೆ ಸಮಯದ ಟ್ರ್ಯಾಕಿಂಗ್‌ನೊಂದಿಗೆ ಅಂತರ-ಆಸ್ಪತ್ರೆ ರೆಫರಲ್‌ಗಳು",
     "emergencyAmbulanceLabel": "ತುರ್ತು: 108",
     "emergencyAlertsDuringIncidents": "ತುರ್ತು ಘಟನೆಗಳ ಸಮಯದಲ್ಲಿ 108 ಎಚ್ಚರಿಕೆಗಳು (ಯಾವಾಗಲೂ ಸಕ್ರಿಯ)",
-    "k4PrivacyAndConsents": "4. ಗೌಪ್ಯತೆ ಮತ್ತು ಸಮ್ಮತಿಗಳು"
+    "k4PrivacyAndConsents": "4. ಗೌಪ್ಯತೆ ಮತ್ತು ಸಮ್ಮತಿಗಳು",
+    "patientUploadedIssuer": "ರೋಗಿಯ ಅಪ್‌ಲೋಡ್ (ಸ್ವಯಂ-ಸೇರಿಸಿದ)",
+    "fileNameLabel": "ಫೈಲ್ ಹೆಸರು:",
+    "filePreviewLabel": "ದಾಖಲೆ ಮುನ್ನೋಟ:",
+    "loadingFilePreview": "ಚೆಕ್‌ಸಮ್ ಪರಿಶೀಲಿಸಿ ದಾಖಲೆ ಮುನ್ನೋಟ ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
+    "previewUnavailable": "ದಾಖಲೆ ಮುನ್ನೋಟವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+    "otherCategory": "ಇತರೆ ದಾಖಲೆ",
+    "uploadingStoring": "ಪರಿಶೀಲಿಸಿ ಸಂಗ್ರಹಿಸಲಾಗುತ್ತಿದೆ...",
+    "sha256Recorded": "SHA-256 ದಾಖಲಾಗಿದೆ",
+    "sha256Verified": "SHA-256 ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+    "sha256Mismatch": "ಚೆಕ್‌ಸಮ್ ಹೊಂದಾಣಿಕೆಯಿಲ್ಲ",
+    "notAvailable": "ದಾಖಲಾಗಿಲ್ಲ",
+    "downloadVerifiedSuccess": "\"{{title}}\" ಪರಿಶೀಲಿಸಿ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ..."
   },
   "booking": {
     "signInRequired": "ಈ ಬುಕಿಂಗ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ MediBridge ರೋಗಿ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",

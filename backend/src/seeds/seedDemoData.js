@@ -1457,18 +1457,66 @@ async function seedDemoData(options = {}) {
   }
 
   console.log('[Seed] Creating Synthetic Health Vault Records, 24h Consent (Scenario 4) & Notifications...');
-  const samplePdf = Buffer.from('%PDF-1.4\n% MediBridge Synthetic Health Record (Not Real Patient Data)\n1 0 obj\n<< /Title (Synthetic MRI Cardiac Scan) >>\nendobj\n%%EOF');
+  const buildSyntheticPdfBuffer = ({ key, title, category, issuerHospital, issuerDoctor }) => {
+    const clean = (value) => String(value || '').replace(/[()\\]/g, ' ');
+    const textCommands = [
+      'BT',
+      '/F1 14 Tf',
+      '50 750 Td',
+      `(MediBridge Health Vault - Synthetic Demo File) Tj`,
+      '0 -24 Td',
+      '/F1 11 Tf',
+      `(Document: ${clean(title)}) Tj`,
+      '0 -18 Td',
+      `(Category: ${clean(category)} | Record Key: ${clean(key)}) Tj`,
+      '0 -18 Td',
+      `(Issuer Facility: ${clean(issuerHospital)}) Tj`,
+      '0 -18 Td',
+      `(Clinician: ${clean(issuerDoctor)}) Tj`,
+      '0 -18 Td',
+      '(Notice: Synthetic demonstration document only. Not clinical data.) Tj',
+      'ET'
+    ].join('\n');
+    const objects = [
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+      `4 0 obj\n<< /Length ${Buffer.byteLength(textCommands, 'utf8')} >>\nstream\n${textCommands}\nendstream\nendobj\n`,
+      '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+    ];
+    let pdf = '%PDF-1.4\n';
+    const offsets = [0];
+    for (const obj of objects) {
+      offsets.push(Buffer.byteLength(pdf, 'utf8'));
+      pdf += obj;
+    }
+    const xrefOffset = Buffer.byteLength(pdf, 'utf8');
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let idx = 1; idx <= objects.length; idx += 1) {
+      pdf += `${String(offsets[idx]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+    return Buffer.from(pdf, 'utf8');
+  };
+
   const vaultFixtures = [
-    { key: 'vault_roma_father_mri', profile: romaFatherProfile, owner: patientsByKey.pat_roma.user, title: 'Cardiac MRI Contrast Assessment (Synthetic)', cat: 'radiology_scan', fname: 'MRI_Cardiac_Evaluation_Synthetic.pdf' },
-    { key: 'vault_roma_lipid', profile: patientsByKey.pat_roma.selfProfile, owner: patientsByKey.pat_roma.user, title: 'Comprehensive Lipid Profile & Fasting Glucose (Synthetic)', cat: 'lab_report', fname: 'Lipid_Panel_Synthetic.pdf' },
-    { key: 'vault_roma_ecg', profile: patientsByKey.pat_roma.selfProfile, owner: patientsByKey.pat_roma.user, title: '12-Lead ECG Cardiology Summary (Synthetic)', cat: 'prescription', fname: 'ECG_Tracing_Synthetic.pdf' },
-    { key: 'vault_ragavi_cbc', profile: patientsByKey.pat_ragavi.selfProfile, owner: patientsByKey.pat_ragavi.user, title: 'Complete Blood Count & Wellness Panel (Synthetic)', cat: 'lab_report', fname: 'CBC_Wellness_Synthetic.pdf' },
-    { key: 'vault_rithika_rx', profile: patientsByKey.pat_rithika.selfProfile, owner: patientsByKey.pat_rithika.user, title: 'Outpatient Cardiology Prescription (Synthetic)', cat: 'prescription', fname: 'Cardio_Rx_Synthetic.pdf' }
+    { key: 'vault_roma_father_mri', profile: romaFatherProfile, owner: patientsByKey.pat_roma.user, title: 'Cardiac MRI Contrast Assessment (Synthetic)', cat: 'radiology_scan', fname: 'MRI_Cardiac_Evaluation_Synthetic.pdf', issuerHospital: 'Kovai Medical Center & Hospital (KMCH)', issuerDoctor: 'Dr. M. Revathi' },
+    { key: 'vault_roma_lipid', profile: patientsByKey.pat_roma.selfProfile, owner: patientsByKey.pat_roma.user, title: 'Comprehensive Lipid Profile & Fasting Glucose (Synthetic)', cat: 'lab_report', fname: 'Lipid_Panel_Synthetic.pdf', issuerHospital: 'Kovai Medical Center & Hospital (KMCH)', issuerDoctor: 'Dr. K. Sundaram' },
+    { key: 'vault_roma_ecg', profile: patientsByKey.pat_roma.selfProfile, owner: patientsByKey.pat_roma.user, title: '12-Lead ECG Cardiology Summary (Synthetic)', cat: 'cardiology', fname: 'ECG_Tracing_Synthetic.pdf', issuerHospital: 'PSG Institute of Medical Sciences & Research', issuerDoctor: 'Dr. K. Sundaram' },
+    { key: 'vault_ragavi_cbc', profile: patientsByKey.pat_ragavi.selfProfile, owner: patientsByKey.pat_ragavi.user, title: 'Complete Blood Count & Wellness Panel (Synthetic)', cat: 'lab_report', fname: 'CBC_Wellness_Synthetic.pdf', issuerHospital: 'PSG Institute of Medical Sciences & Research', issuerDoctor: 'Dr. Sundar M' },
+    { key: 'vault_rithika_rx', profile: patientsByKey.pat_rithika.selfProfile, owner: patientsByKey.pat_rithika.user, title: 'Outpatient Cardiology Prescription (Synthetic)', cat: 'prescription', fname: 'Cardio_Rx_Synthetic.pdf', issuerHospital: 'Sri Ramakrishna Hospital, Coimbatore', issuerDoctor: 'Dr. Prakash R' }
   ];
 
   const vaultDocs = {};
   for (const vf of vaultFixtures) {
-    const saved = vaultStorageService.saveFile(samplePdf, vf.fname, 'application/pdf');
+    const pdfBuffer = buildSyntheticPdfBuffer({
+      key: vf.key,
+      title: vf.title,
+      category: vf.cat,
+      issuerHospital: vf.issuerHospital,
+      issuerDoctor: vf.issuerDoctor
+    });
+    const saved = vaultStorageService.saveFile(pdfBuffer, vf.fname, 'application/pdf');
     vaultDocs[vf.key] = await upsertBySeedKey(HealthRecord, vf.key, {
       patientProfileId: vf.profile._id,
       ownerUserId: vf.owner._id,
@@ -1480,7 +1528,11 @@ async function seedDemoData(options = {}) {
       fileSizeBytes: saved.fileSizeBytes,
       sha256Hash: saved.sha256Hash,
       version: 1,
-      metadata: { synthetic: true }
+      metadata: {
+        synthetic: true,
+        issuerHospital: vf.issuerHospital,
+        issuerDoctor: vf.issuerDoctor
+      }
     });
   }
 

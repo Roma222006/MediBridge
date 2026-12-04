@@ -74,5 +74,7 @@
   "SLOT_IN_PAST": "This slot cannot be booked because its start time has passed or is within the minimum booking cutoff window.",
   "OUTSIDE_AVAILABILITY_WINDOW": "This slot is outside the doctor's configured availability window or day of week.",
   "CONSULT_MODE_UNAVAILABLE": "The selected consultation mode is not offered by this doctor.",
-  "DOCTOR_INACTIVE": "Selected doctor is currently inactive."
+  "DOCTOR_INACTIVE": "Selected doctor is currently inactive.",
+  "FILE_TOO_LARGE": "Uploaded file exceeds the 10 MB maximum size limit.",
+  "FILE_INTEGRITY_MISMATCH": "File integrity verification failed: SHA-256 checksum does not match stored record."
 }

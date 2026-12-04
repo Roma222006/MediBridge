@@ -424,7 +424,19 @@
     "clinicalHandoversWithTargetSla": "లక్ష్య ప్రతిస్పందన సమయ ట్రాకింగ్‌తో ఆసుపత్రుల మధ్య రిఫరల్స్",
     "emergencyAmbulanceLabel": "అత్యవసరం: 108",
     "emergencyAlertsDuringIncidents": "అత్యవసర సంఘటనల సమయంలో 108 హెచ్చరికలు (ఎల్లప్పుడూ సక్రియం)",
-    "k4PrivacyAndConsents": "4. గోప్యత & సమ్మతులు"
+    "k4PrivacyAndConsents": "4. గోప్యత & సమ్మతులు",
+    "patientUploadedIssuer": "రోగి అప్‌లోడ్ (స్వీయంగా జోడించబడింది)",
+    "fileNameLabel": "ఫైల్ పేరు:",
+    "filePreviewLabel": "డాక్యుమెంట్ ప్రివ్యూ:",
+    "loadingFilePreview": "చెక్‌సమ్ తనిఖీ చేసి డాక్యుమెంట్ ప్రివ్యూ లోడ్ అవుతోంది...",
+    "previewUnavailable": "డాక్యుమెంట్ ప్రివ్యూ లోడ్ చేయలేకపోయింది.",
+    "otherCategory": "ఇతర రికార్డ్",
+    "uploadingStoring": "ధృవీకరించి నిల్వ చేస్తోంది...",
+    "sha256Recorded": "SHA-256 నమోదైంది",
+    "sha256Verified": "SHA-256 ధృవీకరించబడింది",
+    "sha256Mismatch": "చెక్‌సమ్ సరిపోలలేదు",
+    "notAvailable": "నమోదు కాలేదు",
+    "downloadVerifiedSuccess": "\"{{title}}\" ధృవీకరించి డౌన్‌లోడ్ అవుతోంది..."
   },
   "booking": {
     "signInRequired": "ఈ బుకింగ్‌ను పూర్తి చేయడానికి దయచేసి మీ MediBridge రోగి ఖాతాలోకి సైన్ ఇన్ చేయండి.",

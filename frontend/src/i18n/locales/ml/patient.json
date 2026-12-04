@@ -424,7 +424,19 @@
     "clinicalHandoversWithTargetSla": "ലക്ഷ്യ പ്രതികരണ സമയ ട്രാക്കിംഗോടുകൂടിയ ഇന്റർ-ഹോസ്പിറ്റൽ റഫറലുകൾ",
     "emergencyAmbulanceLabel": "അടിയന്തരം: 108",
     "emergencyAlertsDuringIncidents": "അടിയന്തര ഘട്ടങ്ങളിൽ 108 അലർട്ടുകൾ (എപ്പോഴും സജീവം)",
-    "k4PrivacyAndConsents": "4. സ്വകാര്യതയും സമ്മതങ്ങളും"
+    "k4PrivacyAndConsents": "4. സ്വകാര്യതയും സമ്മതങ്ങളും",
+    "patientUploadedIssuer": "രോഗി അപ്‌ലോഡ് (സ്വയം ചേർത്തത്)",
+    "fileNameLabel": "ഫയലിന്റെ പേര്:",
+    "filePreviewLabel": "രേഖയുടെ പ്രിവ്യൂ:",
+    "loadingFilePreview": "ചെക്ക്സം പരിശോധിച്ച് രേഖയുടെ പ്രിവ്യൂ ലോഡ് ചെയ്യുന്നു...",
+    "previewUnavailable": "രേഖയുടെ പ്രിവ്യൂ ലോഡ് ചെയ്യാനായില്ല.",
+    "otherCategory": "മറ്റ് രേഖ",
+    "uploadingStoring": "പരിശോധിച്ച് സംഭരിക്കുന്നു...",
+    "sha256Recorded": "SHA-256 രേഖപ്പെടുത്തി",
+    "sha256Verified": "SHA-256 പരിശോധിച്ചു",
+    "sha256Mismatch": "ചെക്ക്സം പൊരുത്തക്കേട്",
+    "notAvailable": "രേഖപ്പെടുത്തിയിട്ടില്ല",
+    "downloadVerifiedSuccess": "\"{{title}}\" പരിശോധിച്ച് ഡൗൺലോഡ് ചെയ്യുന്നു..."
   },
   "booking": {
     "signInRequired": "ഈ ബുക്കിംഗ് പൂർത്തിയാക്കാൻ ദയവായി നിങ്ങളുടെ MediBridge രോഗി അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്യുക.",

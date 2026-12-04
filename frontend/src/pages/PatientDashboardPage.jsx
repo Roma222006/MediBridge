@@ -71,66 +71,8 @@ import {
 } from '../utils/slotTime';
 
 // ============================================================================
-// COMPREHENSIVE CLINICAL DEMO DATASETS (For realistic patient experience)
+// COMPREHENSIVE CLINICAL DEMO DATASETS (Follow-ups / Family baselines)
 // ============================================================================
-
-const DEFAULT_VAULT_RECORDS = [
-  {
-    _id: 'vault-demo-1',
-    title: 'Comprehensive Lipid Profile & Blood Panel.pdf',
-    category: 'lab_report',
-    fileSize: 420 * 1024,
-    sha256: '9f8e4a7b2c1d3e5f88410294bba8912ebc4d3e2f1a9087654321fedcba098765',
-    createdAt: '2026-11-20T10:30:00Z',
-    hospitalName: 'Kovai Medical Center & Hospital (KMCH)',
-    doctorName: 'Dr. K. Sundaram',
-    summary: 'Total Cholesterol: 182 mg/dL, HDL: 48 mg/dL, LDL: 104 mg/dL, Triglycerides: 140 mg/dL. Fasting Blood Glucose: 98 mg/dL, HbA1c: 5.6%. Normal markers.'
-  },
-  {
-    _id: 'vault-demo-2',
-    title: 'Siemens 3T MRI Brain Axial Scan Report.pdf',
-    category: 'radiology_scan',
-    fileSize: 1843 * 1024,
-    sha256: '3c4b5a6d7e8f9012bb514083aef8821dca990145231fedcba0987654321fedcb',
-    createdAt: '2026-11-18T14:15:00Z',
-    hospitalName: 'KMCH Advanced Neuro-Imaging Center',
-    doctorName: 'Dr. M. Revathi',
-    summary: 'Axial T1/T2 FLAIR MRI images demonstrate normal brain parenchyma. No acute infarct, hemorrhage, midline shift, or mass lesions detected.'
-  },
-  {
-    _id: 'vault-demo-3',
-    title: '12-Lead Electrocardiogram (ECG) Tracing.pdf',
-    category: 'cardiology',
-    fileSize: 310 * 1024,
-    sha256: 'a1b2c3d4e5f67890aa410382eff1234c890123456789abcdef0123456789abcd',
-    createdAt: '2026-11-12T09:00:00Z',
-    hospitalName: 'PSG Institute of Medical Sciences & Research',
-    doctorName: 'Dr. Sundar M',
-    summary: 'Normal sinus rhythm at 72 bpm. PR interval: 140 ms, QRS duration: 88 ms, QTc: 410 ms. Axis normal. No acute ischemic ST-T changes.'
-  },
-  {
-    _id: 'vault-demo-4',
-    title: 'Inpatient Discharge Clinical Summary.pdf',
-    category: 'discharge_summary',
-    fileSize: 640 * 1024,
-    sha256: 'd8e7f6a5b4c3d2e1cc710492bdd4567e1234567890abcdef1234567890abcdef',
-    createdAt: '2026-11-05T16:45:00Z',
-    hospitalName: 'Sri Ramakrishna Hospital, Coimbatore',
-    doctorName: 'Dr. Prakash R',
-    summary: 'Admitted for diagnostic angiography workup. Discharged in stable condition. Dual antiplatelet therapy prescribed with outpatient cardiology follow-up.'
-  },
-  {
-    _id: 'vault-demo-5',
-    title: 'Prescription & Medication Schedule.pdf',
-    category: 'prescription',
-    fileSize: 185 * 1024,
-    sha256: 'e5f6a7b8c9d01234ee910283caa8901f4567890abcdef1234567890abcdef12',
-    createdAt: '2026-10-24T11:20:00Z',
-    hospitalName: 'Kovai Medical Center (KMCH)',
-    doctorName: 'Dr. Sundar M',
-    summary: 'Rx: Tab Atorvastatin 10mg OD (Post-dinner), Tab Metoprolol Succinate 25mg OD (Morning), Tab Ecosprin 75mg OD. Refill authorized for 90 days.'
-  }
-];
 
 const DEFAULT_FOLLOWUPS = [
   {
@@ -324,6 +266,99 @@ export default function PatientDashboardPage() {
   const [vaultFilter, setVaultFilter] = useState('all');
   const [vaultSearch, setVaultSearch] = useState('');
   const [viewingRecord, setViewingRecord] = useState(null);
+  const [previewState, setPreviewState] = useState({
+    status: 'idle',
+    blobUrl: null,
+    mimeType: '',
+    verifiedSha256: '',
+    error: ''
+  });
+  const [uploadError, setUploadError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    let createdUrl = null;
+
+    if (!viewingRecord) {
+      setPreviewState({ status: 'idle', blobUrl: null, mimeType: '', verifiedSha256: '', error: '' });
+      return undefined;
+    }
+
+    const recordId = viewingRecord._id;
+    if (!recordId || !/^[a-f\d]{24}$/i.test(String(recordId))) {
+      setPreviewState({
+        status: 'error',
+        blobUrl: null,
+        mimeType: viewingRecord.mimeType || '',
+        verifiedSha256: '',
+        error: t('patient.dashboard.previewUnavailable')
+      });
+      return undefined;
+    }
+
+    setPreviewState({
+      status: 'loading',
+      blobUrl: null,
+      mimeType: viewingRecord.mimeType || '',
+      verifiedSha256: '',
+      error: ''
+    });
+
+    (async () => {
+      try {
+        const res = await api.get(`/vault/records/${recordId}/download-url`);
+        const dlUrl = res.data?.data?.downloadUrl;
+        if (!dlUrl) {
+          throw new Error(t('patient.dashboard.previewUnavailable'));
+        }
+        const baseOrigin = (api.defaults.baseURL || '').replace(/\/api\/v1\/?$/, '');
+        const fileRes = await fetch(`${baseOrigin}${dlUrl}`);
+        if (!fileRes.ok) {
+          let errPayload = null;
+          try {
+            errPayload = await fileRes.json();
+          } catch {
+            // Non-JSON error body
+          }
+          const code = errPayload?.error?.code;
+          const localized = code ? t(`errors.${code}`, { defaultValue: '' }) : '';
+          throw new Error(localized || errPayload?.error?.message || t('patient.dashboard.previewUnavailable'));
+        }
+        const headerSha = fileRes.headers.get('x-content-sha256') || '';
+        const blob = await fileRes.blob();
+        createdUrl = URL.createObjectURL(blob);
+        if (!active) {
+          URL.revokeObjectURL(createdUrl);
+          return;
+        }
+        setPreviewState({
+          status: 'ready',
+          blobUrl: createdUrl,
+          mimeType: blob.type || viewingRecord.mimeType || 'application/pdf',
+          verifiedSha256: headerSha,
+          error: ''
+        });
+      } catch (err) {
+        if (!active) return;
+        const code = err?.response?.data?.error?.code;
+        const localized = code ? t(`errors.${code}`, { defaultValue: '' }) : '';
+        setPreviewState({
+          status: 'error',
+          blobUrl: null,
+          mimeType: viewingRecord.mimeType || '',
+          verifiedSha256: '',
+          error: localized || err?.response?.data?.error?.message || err?.message || t('patient.dashboard.previewUnavailable')
+        });
+      }
+    })();
+
+    return () => {
+      active = false;
+      if (createdUrl) {
+        URL.revokeObjectURL(createdUrl);
+      }
+    };
+  }, [viewingRecord, t]);
 
   // Follow-ups & Dashboard loading states (strict single source of truth)
   const [loadingDashboard, setLoadingDashboard] = useState(true);
@@ -531,9 +566,49 @@ export default function PatientDashboardPage() {
     }
   };
 
+  const getVaultCategoryLabel = (category) => {
+    const map = {
+      lab_report: t('patient.dashboard.laboratoryTestReport'),
+      prescription: t('patient.dashboard.doctorPrescription'),
+      discharge_summary: t('patient.dashboard.dischargeSummary'),
+      radiology_scan: t('patient.dashboard.radiologyMriCtScan'),
+      cardiology: t('patient.dashboard.cardiologyEcgTracing'),
+      other: t('patient.dashboard.otherCategory')
+    };
+    return map[category] || String(category || 'other').replace(/_/g, ' ');
+  };
+
+  const formatVaultFileSize = (record) => {
+    const bytes = Number(record?.fileSizeBytes ?? record?.fileSize ?? 0);
+    if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  };
+
+  const validateSelectedUploadFile = (file) => {
+    if (!file) return t('errors.FILE_REQUIRED');
+    const allowedMimes = ['application/pdf', 'image/jpeg', 'image/png'];
+    if (!allowedMimes.includes(file.type)) {
+      return t('errors.INVALID_MIME_TYPE');
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return t('errors.FILE_TOO_LARGE');
+    }
+    return '';
+  };
+
   const handleFileUpload = async (e) => {
     e.preventDefault();
-    if (!uploadFile || !uploadTitle) return;
+    if (!uploadFile || !uploadTitle.trim()) return;
+
+    const clientErr = validateSelectedUploadFile(uploadFile);
+    if (clientErr) {
+      setUploadError(clientErr);
+      setMsg({ type: 'error', text: clientErr });
+      return;
+    }
+    setUploadError('');
 
     let profileId = activeProfile?._id;
     if (!profileId && fetchPatientProfiles) {
@@ -557,13 +632,17 @@ export default function PatientDashboardPage() {
       await loadData();
       setMsg({
         type: 'success',
-        text: `Document "${res.data?.data?.title || uploadTitle.trim()}" stored securely in MongoDB Health Vault.`
+        text: `Document "${res.data?.data?.title || uploadTitle.trim()}" stored securely in Health Vault.`
       });
       setUploadFile(null);
       setUploadTitle('');
+      setUploadError('');
       setShowUploadModal(false);
     } catch (err) {
-      const errMsg = err.response?.data?.error?.message || err.message || 'Upload failed. Ensure file is PDF, JPG, or PNG under 10 MB.';
+      const errCode = err.response?.data?.error?.code;
+      const localized = errCode ? t(`errors.${errCode}`, { defaultValue: '' }) : '';
+      const errMsg = localized || err.response?.data?.error?.message || err.message || t('errors.INVALID_MIME_TYPE');
+      setUploadError(errMsg);
       setMsg({ type: 'error', text: errMsg });
     } finally {
       setUploading(false);
@@ -571,45 +650,55 @@ export default function PatientDashboardPage() {
   };
 
   const handleDownloadRecord = async (record) => {
-    if (record?._id && /^[a-f\d]{24}$/i.test(String(record._id))) {
-      try {
-        const res = await api.get(`/vault/records/${record._id}/download-url`);
-        const dlUrl = res.data?.data?.downloadUrl;
-        if (dlUrl) {
-          const baseOrigin = (api.defaults.baseURL || '').replace(/\/api\/v1\/?$/, '');
-          window.open(`${baseOrigin}${dlUrl}`, '_blank', 'noopener,noreferrer');
-          setMsg({
-            type: 'success',
-            text: `Downloading "${record.title}"...`
-          });
-          return;
-        }
-      } catch {
-        // Seeded metadata-only records fall back cleanly to summary export
-      }
+    if (!record?._id || !/^[a-f\d]{24}$/i.test(String(record._id))) {
+      setMsg({ type: 'error', text: t('errors.HTTP_404') });
+      return;
     }
-    setMsg({
-      type: 'success',
-      text: `Downloading "${record.title}"...`
-    });
-    const blob = new Blob([
-      `MEDIBRIDGE HEALTH VAULT - RECORD SUMMARY (DEMO)\n` +
-      `====================================================\n` +
-      `Title: ${record.title}\n` +
-      `Category: ${record.category}\n` +
-      `Facility: ${record.hospitalName || 'KMCH'}\n` +
-      `Physician: ${record.doctorName || 'Attending Specialist'}\n` +
-      `Uploaded: ${formatDate(record.createdAt, { lng: 'en' })}\n` +
-      `SHA-256 Hash: ${record.sha256Hash || record.sha256 || 'Recorded'}\n`
-    ], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = record.title.endsWith('.pdf') ? record.title.replace('.pdf', '-verified.txt') : `${record.title}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    try {
+      const res = await api.get(`/vault/records/${record._id}/download-url`);
+      const dlUrl = res.data?.data?.downloadUrl;
+      if (!dlUrl) {
+        setMsg({ type: 'error', text: t('errors.DOWNLOAD_LINK_EXPIRED') });
+        return;
+      }
+      const baseOrigin = (api.defaults.baseURL || '').replace(/\/api\/v1\/?$/, '');
+      const fileRes = await fetch(`${baseOrigin}${dlUrl}`);
+      if (!fileRes.ok) {
+        let errPayload = null;
+        try {
+          errPayload = await fileRes.json();
+        } catch {
+          // Non-JSON response
+        }
+        const errCode = errPayload?.error?.code;
+        const localized = errCode ? t(`errors.${errCode}`, { defaultValue: '' }) : '';
+        setMsg({
+          type: 'error',
+          text: localized || errPayload?.error?.message || t('patient.dashboard.previewUnavailable')
+        });
+        return;
+      }
+      const blob = await fileRes.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = record.fileName || `${record.title || 'health-record'}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setMsg({
+        type: 'success',
+        text: t('patient.dashboard.downloadVerifiedSuccess', { title: record.title })
+      });
+    } catch (err) {
+      const errCode = err?.response?.data?.error?.code;
+      const localized = errCode ? t(`errors.${errCode}`, { defaultValue: '' }) : '';
+      setMsg({
+        type: 'error',
+        text: localized || err?.response?.data?.error?.message || err?.message || t('errors.HTTP_404')
+      });
+    }
   };
 
   const handleSwitchFamilyMember = (memberId) => {
@@ -1195,10 +1284,15 @@ export default function PatientDashboardPage() {
 
   const filteredVaultRecords = allVaultRecords.filter((rec) => {
     const matchesCategory = vaultFilter === 'all' || rec.category === vaultFilter;
-    const matchesSearch = !vaultSearch || 
-      rec.title.toLowerCase().includes(vaultSearch.toLowerCase()) ||
-      (rec.doctorName && rec.doctorName.toLowerCase().includes(vaultSearch.toLowerCase())) ||
-      (rec.hospitalName && rec.hospitalName.toLowerCase().includes(vaultSearch.toLowerCase()));
+    const q = vaultSearch.trim().toLowerCase();
+    const issuerHospital = rec.metadata?.issuerHospital || rec.hospitalName || '';
+    const issuerDoctor = rec.metadata?.issuerDoctor || rec.doctorName || '';
+    const matchesSearch =
+      !q ||
+      (rec.title && rec.title.toLowerCase().includes(q)) ||
+      (rec.fileName && rec.fileName.toLowerCase().includes(q)) ||
+      issuerDoctor.toLowerCase().includes(q) ||
+      issuerHospital.toLowerCase().includes(q);
     return matchesCategory && matchesSearch;
   });
 
@@ -2006,7 +2100,10 @@ export default function PatientDashboardPage() {
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.activeConsentsTile')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
                 {(() => {
-                  const activeConsents = consents.filter((c) => c.status === 'ACTIVE');
+                  const now = new Date();
+                  const activeConsents = consents.filter(
+                    (c) => c.status === 'ACTIVE' && !c.revokedAt && (!c.expiresAt || new Date(c.expiresAt) > now)
+                  );
                   if (activeConsents.length === 0) return t('patient.dashboard.noActiveConsents');
                   const names = [...new Set(activeConsents.map((c) => c.grantedToHospitalId?.name || c.grantedToDoctorId?.name).filter(Boolean))];
                   return names.length > 0 ? names.slice(0, 2).join(' • ') : `${activeConsents.length}`;
@@ -2111,19 +2208,25 @@ export default function PatientDashboardPage() {
                           <FileText size={16} style={{ color: 'var(--color-primary)' }} />
                           <span>{r.title}</span>
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.uploaded')} {formatDate(r.createdAt)} {'•'} {localizeDisplayName(r.doctorName || 'Dr. Sundar M')}
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          {t('patient.dashboard.uploaded')} {formatDate(r.createdAt)}
+                          {(r.metadata?.issuerDoctor || r.doctorName)
+                            ? ` • ${localizeDisplayName(r.metadata?.issuerDoctor || r.doctorName)}`
+                            : ''}
                         </div>
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <span className="badge badge-pill badge-neutral" style={{ textTransform: 'capitalize' }}>
-                          {(r.category || 'lab_report').replace('_', ' ')}
+                        <span className="badge badge-pill badge-neutral">
+                          {getVaultCategoryLabel(r.category)}
                         </span>
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                        {localizeDisplayName(r.hospitalName || 'Kovai Medical Center (KMCH)')}
+                        {(r.metadata?.issuerHospital || r.hospitalName)
+                          ? localizeDisplayName(r.metadata?.issuerHospital || r.hospitalName)
+                          : t('patient.dashboard.patientUploadedIssuer')}
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                        {Math.round((r.fileSizeBytes || r.fileSize || 512 * 1024) / 1024)} KB
+                        {formatVaultFileSize(r)}
                       </td>
                       <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--color-primary)' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -3305,88 +3408,148 @@ export default function PatientDashboardPage() {
           onClose={() => setViewingRecord(null)}
           title={t('patient.dashboard.clinicalDiagnosticRecordPreview')}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ padding: '16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px', border: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                {viewingRecord.title}
-              </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('patient.dashboard.issuingHospital')} <strong>{localizeDisplayName(viewingRecord.hospitalName || 'Kovai Medical Center (KMCH)')}</strong>
-              </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.attendingPhysician')} <strong>{localizeDisplayName(viewingRecord.doctorName || 'Dr. Sundar M')}</strong>
-              </div>
-            </div>
+          {(() => {
+            const issuerHospital = viewingRecord.metadata?.issuerHospital || viewingRecord.hospitalName;
+            const issuerDoctor = viewingRecord.metadata?.issuerDoctor || viewingRecord.doctorName;
+            const recordDigest = previewState.verifiedSha256 || viewingRecord.sha256Hash || viewingRecord.sha256 || '';
+            return (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ padding: '16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                  <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                    {viewingRecord.title}
+                  </div>
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                    {t('patient.dashboard.fileNameLabel')} <strong>{viewingRecord.fileName || viewingRecord.title}</strong>
+                  </div>
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    {t('patient.dashboard.issuingHospital')}{' '}
+                    <strong>{issuerHospital ? localizeDisplayName(issuerHospital) : t('patient.dashboard.patientUploadedIssuer')}</strong>
+                  </div>
+                  {issuerDoctor && (
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      {t('patient.dashboard.attendingPhysician')}: <strong>{localizeDisplayName(issuerDoctor)}</strong>
+                    </div>
+                  )}
+                </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.8125rem' }}>
-              <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.category2')}</span>
-                <span style={{ fontWeight: '700', textTransform: 'capitalize' }}>
-                  {(viewingRecord.category || 'lab_report').replace('_', ' ')}
-                </span>
-              </div>
-              <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.documentSize')}</span>
-                <span style={{ fontWeight: '700' }}>
-                  {Math.round((viewingRecord.fileSize || 512 * 1024) / 1024)} KB
-                </span>
-              </div>
-              <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.uploadedDate')}</span>
-                <span style={{ fontWeight: '700' }}>
-                  {formatDate(viewingRecord.createdAt)}
-                </span>
-              </div>
-              <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.integritySeal')}</span>
-                <span style={{ fontWeight: '700', color: 'var(--status-success-solid)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <ShieldCheck size={14} /> {t('patient.dashboard.sha256Validated')} </span>
-              </div>
-            </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.8125rem' }}>
+                  <div>
+                    <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.category2')}</span>
+                    <span style={{ fontWeight: '700' }}>
+                      {getVaultCategoryLabel(viewingRecord.category)}
+                    </span>
+                  </div>
+                  <div>
+                    <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.documentSize')}</span>
+                    <span style={{ fontWeight: '700' }}>
+                      {formatVaultFileSize(viewingRecord)}
+                    </span>
+                  </div>
+                  <div>
+                    <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.uploadedDate')}</span>
+                    <span style={{ fontWeight: '700' }}>
+                      {formatDate(viewingRecord.createdAt)}
+                    </span>
+                  </div>
+                  <div>
+                    <span style={{ color: 'var(--text-muted)', display: 'block' }}>{t('patient.dashboard.integritySeal')}</span>
+                    {previewState.status === 'error' ? (
+                      <span style={{ fontWeight: '700', color: 'var(--status-error-solid, #b91c1c)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <AlertTriangle size={14} /> {t('patient.dashboard.sha256Mismatch')}
+                      </span>
+                    ) : (
+                      <span style={{ fontWeight: '700', color: 'var(--status-success-solid)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <ShieldCheck size={14} />{' '}
+                        {previewState.verifiedSha256
+                          ? t('patient.dashboard.sha256Verified')
+                          : t('patient.dashboard.sha256Recorded')}
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-            <div>
-              <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('patient.dashboard.clinicalFindingsBiochemicalSummary')} </span>
-              <div
-                style={{
-                  backgroundColor: '#FAF6F7',
-                  borderRadius: '10px',
-                  padding: '14px',
-                  marginTop: '6px',
-                  fontSize: '0.8125rem',
-                  lineHeight: '1.5',
-                  color: 'var(--color-heading)',
-                  border: '1px solid var(--border)'
-                }}
-              >
-                {viewingRecord.summary || 'Clinical record integrity confirmed. All parameters are within normal physiological bounds.'}
-              </div>
-            </div>
+                <div>
+                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
+                    {t('patient.dashboard.filePreviewLabel')}
+                  </span>
+                  <div
+                    style={{
+                      backgroundColor: '#FAF6F7',
+                      borderRadius: '10px',
+                      padding: '10px',
+                      marginTop: '6px',
+                      border: '1px solid var(--border)'
+                    }}
+                  >
+                    {previewState.status === 'loading' && (
+                      <div style={{ padding: '24px', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                        {t('patient.dashboard.loadingFilePreview')}
+                      </div>
+                    )}
+                    {previewState.status === 'error' && (
+                      <div style={{ padding: '14px', fontSize: '0.8125rem', color: 'var(--status-error-solid, #b91c1c)' }}>
+                        {previewState.error}
+                      </div>
+                    )}
+                    {previewState.status === 'ready' && previewState.blobUrl && (
+                      (previewState.mimeType || '').startsWith('image/') ? (
+                        <img
+                          src={previewState.blobUrl}
+                          alt={viewingRecord.fileName || viewingRecord.title}
+                          style={{
+                            maxWidth: '100%',
+                            maxHeight: '340px',
+                            display: 'block',
+                            margin: '0 auto',
+                            objectFit: 'contain',
+                            borderRadius: '8px'
+                          }}
+                        />
+                      ) : (
+                        <iframe
+                          title={viewingRecord.fileName || viewingRecord.title}
+                          src={previewState.blobUrl}
+                          style={{
+                            width: '100%',
+                            height: '340px',
+                            border: 'none',
+                            borderRadius: '8px',
+                            backgroundColor: '#FFFFFF'
+                          }}
+                        />
+                      )
+                    )}
+                  </div>
+                </div>
 
-            <div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.sha256DigestChecksum')}</span>
-              <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', padding: '6px 10px', backgroundColor: '#FAF6F7', borderRadius: '6px', wordBreak: 'break-all', color: 'var(--color-primary)' }}>
-                {viewingRecord.sha256 || '9f8e4a7b2c1d3e5f88410294bba8912ebc4d3e2f1a9087654321fedcba098765'}
-              </div>
-            </div>
+                <div>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('patient.dashboard.sha256DigestChecksum')}</span>
+                  <div style={{ fontFamily: 'monospace', fontSize: '0.7rem', padding: '6px 10px', backgroundColor: '#FAF6F7', borderRadius: '6px', wordBreak: 'break-all', color: 'var(--color-primary)' }}>
+                    {recordDigest || t('patient.dashboard.notAvailable')}
+                  </div>
+                </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
-              <button
-                type="button"
-                onClick={() => setViewingRecord(null)}
-                className="btn btn-outline"
-              > {t('patient.dashboard.close')} </button>
-              <button
-                type="button"
-                onClick={() => {
-                  handleDownloadRecord(viewingRecord);
-                  setViewingRecord(null);
-                }}
-                className="btn btn-primary"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-              >
-                <Download size={14} />
-                <span>{t('patient.dashboard.downloadReport')}</span>
-              </button>
-            </div>
-          </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setViewingRecord(null)}
+                    className="btn btn-outline"
+                  > {t('patient.dashboard.close')} </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleDownloadRecord(viewingRecord);
+                    }}
+                    className="btn btn-primary"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                  >
+                    <Download size={14} />
+                    <span>{t('patient.dashboard.downloadReport')}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
         </Modal>
       )}
 
@@ -3394,10 +3557,18 @@ export default function PatientDashboardPage() {
       {showUploadModal && (
         <Modal
           isOpen={showUploadModal}
-          onClose={() => setShowUploadModal(false)}
+          onClose={() => {
+            setUploadError('');
+            setShowUploadModal(false);
+          }}
           title={t('patient.dashboard.uploadMedicalRecordToPrivate')}
         >
           <form onSubmit={handleFileUpload} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {uploadError && (
+              <div style={{ padding: '10px 12px', borderRadius: '8px', backgroundColor: '#FEE2E2', color: '#991B1B', fontSize: '0.8125rem' }}>
+                {uploadError}
+              </div>
+            )}
             <div>
               <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.documentTitle')} </label>
               <Input
@@ -3422,6 +3593,7 @@ export default function PatientDashboardPage() {
                 <option value="discharge_summary">{t('patient.dashboard.dischargeSummary')}</option>
                 <option value="radiology_scan">{t('patient.dashboard.radiologyMriCtScan')}</option>
                 <option value="cardiology">{t('patient.dashboard.cardiologyEcgTracing')}</option>
+                <option value="other">{t('patient.dashboard.otherCategory')}</option>
               </select>
             </div>
 
@@ -3429,15 +3601,19 @@ export default function PatientDashboardPage() {
               <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.selectFilePdfOrImage')} </label>
               <input
                 type="file"
-                onChange={(e) => setUploadFile(e.target.files[0])}
+                onChange={(e) => {
+                  const picked = e.target.files?.[0] || null;
+                  setUploadFile(picked);
+                  setUploadError(picked ? validateSelectedUploadFile(picked) : '');
+                }}
                 accept=".pdf,.png,.jpg,.jpeg"
                 required
                 style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '10px' }}
               />
             </div>
 
-            <Button type="submit" variant="primary" disabled={uploading} style={{ marginTop: '10px' }}>
-              {uploading ? t('patient.dashboard.encryptingStoring') : t('patient.dashboard.uploadDocument')}
+            <Button type="submit" variant="primary" disabled={uploading || Boolean(uploadError)} style={{ marginTop: '10px' }}>
+              {uploading ? t('patient.dashboard.uploadingStoring') : t('patient.dashboard.uploadDocument')}
             </Button>
           </form>
         </Modal>

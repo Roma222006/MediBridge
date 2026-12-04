@@ -424,7 +424,19 @@
     "clinicalHandoversWithTargetSla": "लक्ष्य प्रतिक्रिया समय ट्रैकिंग के साथ अंतर-अस्पताल रेफरल",
     "emergencyAmbulanceLabel": "आपातकाल: 108",
     "emergencyAlertsDuringIncidents": "गंभीर घटनाओं के दौरान 108 आपातकालीन अलर्ट (हमेशा सक्रिय)",
-    "k4PrivacyAndConsents": "4. गोपनीयता और सहमतियाँ"
+    "k4PrivacyAndConsents": "4. गोपनीयता और सहमतियाँ",
+    "patientUploadedIssuer": "रोगी अपलोड (स्व-जोड़ा गया)",
+    "fileNameLabel": "फ़ाइल नाम:",
+    "filePreviewLabel": "दस्तावेज़ पूर्वावलोकन:",
+    "loadingFilePreview": "चेकसम सत्यापित किया जा रहा है और दस्तावेज़ पूर्वावलोकन लोड हो रहा है...",
+    "previewUnavailable": "दस्तावेज़ पूर्वावलोकन लोड नहीं किया जा सका।",
+    "otherCategory": "अन्य रिकॉर्ड",
+    "uploadingStoring": "मान्य व सहेजा जा रहा है...",
+    "sha256Recorded": "SHA-256 दर्ज",
+    "sha256Verified": "SHA-256 सत्यापित",
+    "sha256Mismatch": "चेकसम असंगति",
+    "notAvailable": "दर्ज नहीं",
+    "downloadVerifiedSuccess": "\"{{title}}\" सत्यापित कर डाउनलोड किया जा रहा है..."
   },
   "booking": {
     "signInRequired": "इस बुकिंग को पूर्ण करने के लिए कृपया अपने MediBridge रोगी खाते में साइन इन करें।",

@@ -26,6 +26,19 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  if (err.name === 'MulterError') {
+    const isTooLarge = err.code === 'LIMIT_FILE_SIZE';
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: isTooLarge ? 'FILE_TOO_LARGE' : 'UPLOAD_VALIDATION_ERROR',
+        message: isTooLarge
+          ? 'Uploaded file exceeds the 10 MB maximum size limit.'
+          : (err.message || 'Invalid file upload request.')
+      }
+    });
+  }
+
   // Handle MongoDB duplicate key error
   if (err.code === 11000) {
     const field = Object.keys(err.keyValue || {})[0] || 'field';

@@ -424,7 +424,19 @@
     "clinicalHandoversWithTargetSla": "Inter-hospital referrals with target response time tracking",
     "emergencyAmbulanceLabel": "Emergency: 108",
     "emergencyAlertsDuringIncidents": "Emergency 108 alerts during critical incidents (Always Enabled)",
-    "k4PrivacyAndConsents": "4. Privacy & Consents"
+    "k4PrivacyAndConsents": "4. Privacy & Consents",
+    "patientUploadedIssuer": "Patient Upload (Self-Added)",
+    "fileNameLabel": "File Name:",
+    "filePreviewLabel": "Document Preview:",
+    "loadingFilePreview": "Checking checksum and loading document preview...",
+    "previewUnavailable": "Document preview could not be loaded.",
+    "otherCategory": "Other Record",
+    "uploadingStoring": "Validating & Storing...",
+    "sha256Recorded": "SHA-256 Recorded",
+    "sha256Verified": "SHA-256 Verified",
+    "sha256Mismatch": "Checksum Mismatch",
+    "notAvailable": "Not recorded",
+    "downloadVerifiedSuccess": "Verified and downloading \"{{title}}\"..."
   },
   "booking": {
     "signInRequired": "Please sign in to your MediBridge patient account to complete this booking.",

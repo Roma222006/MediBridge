@@ -23,8 +23,9 @@
 
 ## Backend Test Verification Summary
 
-- **Total Test Suites**: 12 passed, 12 total
-- **Total Tests**: 84 passed, 84 total
+- **Total Test Suites**: 13 passed, 13 total
+- **Total Tests**: 91 passed, 91 total
+  - `phase4_vault_gate.test.js`: 4 passed (Upload/download SHA-256 checksum computation & verification, honest `409 FILE_INTEGRITY_MISMATCH` on tampered files, distinct digests, `404` foreign ownership isolation, `403 VAULT_ACCESS_PROHIBITED` for `super_admin`, magic-byte & 10 MB `FILE_TOO_LARGE` rejection).
   - `final_round_fixes.test.js`: Passed (100-parallel booking race, multi-session `generate-slots` with break exclusion, non-overlapping Morning/Afternoon/Evening same-day bookings, `PATIENT_SCHEDULE_CONFLICT`, `DOCTOR_SCHEDULE_CONFLICT`, cross-date midnight-crossing overlap guard, cancellation slot release, notifications persistence, Admin Doctor CRUD & Hospital Profile updates, Doctor `CONFIRMED -> IN_CONSULTATION -> COMPLETED`).
   - `doctor_module.test.js`: 22 passed (Identity, profile, isolation, transitions, leave request idempotency, admin recording, consultation notes draft/commit, clinical safety guard, referral withdrawal, profile updates, credential change reset, unverified booking/referral blocks, document upload sha256/magic-bytes, access controls, multi-stage hospital & platform verification).
   - `performance.test.js`: 1,000 hospital spatial search latency 29ms (<2000ms target), 100 parallel spatial searches 1917ms (100/100 HTTP 200), 50 parallel booking race (1 success, 49 conflicts, 0 orphans).
@@ -41,8 +42,8 @@
 
 ## Frontend Build & Dev Server Status
 
-- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `5.64 s`; `test:claims`: `0` banned claims across `181` files; `i18n:check`: `2403/2403` keys across all 6 locales; `lint:i18n`: `0` errors).
-- **Branch**: `fix-patient-portal` (Phase 3 verified).
+- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `5.83 s`; `test:claims`: `0` banned claims across `181` files; `i18n:check`: `2417/2417` keys across all 6 locales; `lint:i18n`: `0` errors).
+- **Branch**: `fix-patient-portal` (Phase 4 verified).
 
 ---
 
@@ -54,7 +55,7 @@
 | **Phase 1: Remove False Claims** | **Done** | `npm --prefix frontend run test:claims` (`0` violations across `180` source & 6-locale files), `i18n:check` (`2378/2378` keys), `lint:i18n` (`0` errors), Jest (`12/12`, `85/85`), Playwright E2E (`14/14` passed). Removed `DPDP`/`ABDM`/`ABHA`/`NABH`/`statutory`/`Directorate`/`Verified Doctor`/`Zero server dependency`/`immutable` claims, hardcoded `"94% Compliance"`, `"Full recovery recorded"`, `"HD Video"`, and ABHA UI fields; added `"Demo, not verified"` badge alongside doctor `regNumber`; computed Vault storage & active consents from real records. |
 | **Phase 2: Booking & Appointments** | **Done** | Backend Jest (`12/12` suites, `86/86` tests including `SLOT_IN_PAST` 30-min cutoff, doctor schedule-window/day-of-week/mode checks, Discover `nextAvailableSlot` sync, idempotent cancel/reschedule, & 100-parallel concurrency race); Playwright E2E (`15/15` passed across `i18n.spec.js` & `workflows.spec.js`); DB `seed:integrity` (`passed: true`, `errorCount: 0`); `11` patient routes `0` console errors; `test:claims` (`0`), `i18n:check` (`2394/2394`), `lint:i18n` (`0`). |
 | **Phase 3: Dashboard & Follow-ups** | **Done** | Backend `FollowUp` model (`GET /bookings/my-followups`, `GET/POST/PATCH /doctor/followups`), Jest (`12/12` suites, `87/87` tests), Playwright E2E (`16/16` passed including Phase 3 DB-mutation sync test across Dashboard KPI tiles, Next Appointment, Vault, Appointments & Follow-ups), DB `seed:integrity` (`passed: true`, `errorCount: 0`), `11` patient routes `0` console errors, `test:claims` (`0`), `i18n:check` (`2403/2403`), `lint:i18n` (`0`). Removed `Pending Request` tile and mock datasets, added profile-resolved skeleton loading (`loadingDashboard`), computed `Next Appointment` & `Next Scheduled Review` from real queries, gated instructions & Clinical Summary downloads cleanly. |
-| **Phase 4: Health Vault Integrity** | **Partial** | Pending Phase 4 (remove clinical findings sentence, download SHA-256 verification + distinct demo file digests). |
+| **Phase 4: Health Vault Integrity** | **Done** | Backend SHA-256 download verification (`vaultController.js` returning `409 FILE_INTEGRITY_MISMATCH` on tamper + `X-Content-Sha256`), `errorHandler.js` (`400 FILE_TOO_LARGE`), `seedDemoData.js` (distinct per-record PDF buffers & `'cardiology'` ECG category), `PatientDashboardPage.jsx` (removed `"Clinical record integrity confirmed... physiological bounds"` text, honest issuer/size/digest display, real signed-URL `iframe`/`img` file preview, active consent filtering), Jest (`13/13` suites, `91/91` tests including `phase4_vault_gate.test.js`), Playwright E2E (`17/17` passed), DB `seed:integrity` (`errorCount: 0`), `11` patient routes `0` console errors, `test:claims` (`0`), `i18n:check` (`2417/2417`), `lint:i18n` (`0`). |
 | **Phase 5: Consent & Access Log UI** | **Partial** | Backend routes/models exist; Consent & Access navigation tab & UI pending Phase 5. |
 | **Phase 6: Emergency Offline & Age** | **Partial** | SW & offline bundle exist; 5s timeout, retry UI, relative age formatting (`formatRelativeTime`) & stale banner pending Phase 6. |
 | **Phase 7: Data Consistency & Privacy** | **Partial** | Pending Phase 7 (`Dr. K. Sundaram` canonicalization, scheme/language labels, platform Patient ID, unified Intl dates/money, PII log audit). |

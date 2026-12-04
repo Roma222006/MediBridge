@@ -804,4 +804,64 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('13. Phase 4 Gate: Health Vault SHA-256 distinct digests, real file preview, no clinical findings claim & upload integrity', async ({ page }) => {
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto('/patient-dashboard?tab=vault');
+    await expect(page.locator('main')).toContainText('Lipid Profile', { timeout: 12_000 });
+
+    // Remove false clinical findings wording & wrong ECG category
+    await expect(page.locator('text=normal physiological bounds')).toHaveCount(0);
+    await expect(page.locator('text=Clinical record integrity confirmed')).toHaveCount(0);
+
+    const ecgRow = page.locator('tbody tr', { hasText: '12-Lead ECG Cardiology Summary' }).first();
+    await expect(ecgRow).toBeVisible();
+    await expect(ecgRow).toContainText('Cardiology ECG Tracing');
+
+    // Verify Preview Modal for Lipid Report renders real metadata, real preview iframe/img, and real 64-hex SHA-256
+    const lipidRow = page.locator('tbody tr', { hasText: 'Comprehensive Lipid Profile' }).first();
+    await lipidRow.locator('button', { hasText: /Preview/i }).click();
+    const previewModal1 = page.locator('[role="dialog"]');
+    await expect(previewModal1).toBeVisible({ timeout: 10_000 });
+    await expect(previewModal1).toContainText('Lipid_Panel_Synthetic.pdf');
+    await expect(previewModal1).toContainText('Laboratory Test Report');
+    await expect(previewModal1).not.toContainText('Clinical record integrity confirmed');
+    await expect(previewModal1).not.toContainText('normal physiological bounds');
+    await expect(previewModal1.locator('iframe, img').first()).toBeVisible({ timeout: 10_000 });
+
+    const digestText1 = (await previewModal1.locator('div[style*="word-break: break-all"], div[style*="word-break"]').last().innerText()).trim();
+    expect(digestText1).toMatch(/^[a-f0-9]{64}$/i);
+    await previewModal1.locator('button', { hasText: /Close/i }).click();
+
+    // Open ECG Preview -> must show distinct 64-hex SHA-256 digest!
+    await ecgRow.locator('button', { hasText: /Preview/i }).click();
+    const previewModal2 = page.locator('[role="dialog"]');
+    await expect(previewModal2).toBeVisible({ timeout: 10_000 });
+    const digestText2 = (await previewModal2.locator('div[style*="word-break"]').last().innerText()).trim();
+    expect(digestText2).toMatch(/^[a-f0-9]{64}$/i);
+    expect(digestText2).not.toBe(digestText1);
+    await previewModal2.locator('button', { hasText: /Close/i }).click();
+
+    // Upload a new real PDF record and verify honest issuer ("Patient Upload"), distinct SHA-256, and persistence
+    await page.locator('button:has-text("Upload Diagnostic Record")').first().click();
+    const upModal = page.locator('[role="dialog"]');
+    const uniqueVaultTitle = `Phase 4 Verified ECG ${Date.now()}`;
+    await upModal.locator('input[type="text"]').first().fill(uniqueVaultTitle);
+    await upModal.locator('select').first().selectOption('cardiology');
+    await upModal.locator('input[type="file"]').setInputFiles({
+      name: 'phase4-ecg.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(`%PDF-1.4\n% ${uniqueVaultTitle}\n1 0 obj\n<<>>\nendobj\n%%EOF`)
+    });
+    await upModal.locator('button[type="submit"]').click();
+
+    const uploadedRow = page.locator('tbody tr', { hasText: uniqueVaultTitle }).first();
+    await expect(uploadedRow).toBeVisible({ timeout: 15_000 });
+    await expect(uploadedRow).toContainText('Patient Upload');
+    await expect(uploadedRow).toContainText('Cardiology ECG Tracing');
+
+    await page.reload();
+    await expect(page.locator('tbody tr', { hasText: uniqueVaultTitle }).first()).toBeVisible({ timeout: 12_000 });
+    await signOut(page);
+  });
 });

@@ -424,7 +424,19 @@
     "clinicalHandoversWithTargetSla": "இலக்கு பதில் நேரக் கண்காணிப்புடன் மருத்துவமனை இடையிலான பரிந்துரைகள்",
     "emergencyAmbulanceLabel": "அவசரம்: 108",
     "emergencyAlertsDuringIncidents": "அவசர நிகழ்வுகளின் போது 108 எச்சரிக்கைகள் (எப்போதும் இயக்கத்தில்)",
-    "k4PrivacyAndConsents": "4. தனியுரிமை & ஒப்புதல்கள்"
+    "k4PrivacyAndConsents": "4. தனியுரிமை & ஒப்புதல்கள்",
+    "patientUploadedIssuer": "நோயாளர் பதிவேற்றம் (சுயமாகச் சேர்க்கப்பட்டது)",
+    "fileNameLabel": "கோப்பு பெயர்:",
+    "filePreviewLabel": "ஆவண முன்னோட்டம்:",
+    "loadingFilePreview": "செக்சம் சரிபார்த்து ஆவண முன்னோட்டம் ஏற்றப்படுகிறது...",
+    "previewUnavailable": "ஆவண முன்னோட்டத்தை ஏற்ற முடியவில்லை.",
+    "otherCategory": "மற்ற பதிவு",
+    "uploadingStoring": "சரிபார்த்து சேமிக்கிறது...",
+    "sha256Recorded": "SHA-256 பதியப்பட்டது",
+    "sha256Verified": "SHA-256 சரிபார்க்கப்பட்டது",
+    "sha256Mismatch": "செக்சம் பொருந்தவில்லை",
+    "notAvailable": "பதிவு இல்லை",
+    "downloadVerifiedSuccess": "\"{{title}}\" சரிபார்க்கப்பட்டு பதிவிறக்கப்படுகிறது..."
   },
   "booking": {
     "signInRequired": "இந்த முன்பதிவை முடிக்க உங்கள் MediBridge நோயாளர் கணக்கில் உள்நுழையவும்.",

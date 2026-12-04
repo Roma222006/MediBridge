@@ -159,24 +159,52 @@ class VaultController {
       }
 
       const decoded = vaultStorageService.verifyDownloadToken(token);
-      if (fs.existsSync) {
-        try {
-          const filePath = vaultStorageService.getFilePath(decoded.fileKey);
-          res.setHeader('Content-Disposition', `inline; filename="${decoded.fileKey}"`);
-          const stream = fs.createReadStream(filePath);
-          return stream.pipe(res);
-        } catch (diskErr) {
-          const dbRecord = await HealthRecord.findById(decoded.recordId)
-            .select('+fileDataBase64 mimeType fileName')
-            .lean();
-          if (dbRecord?.fileDataBase64) {
-            res.setHeader('Content-Type', dbRecord.mimeType || 'application/octet-stream');
-            res.setHeader('Content-Disposition', `inline; filename="${dbRecord.fileName || decoded.fileKey}"`);
-            return res.send(Buffer.from(dbRecord.fileDataBase64, 'base64'));
+      const dbRecord = await HealthRecord.findById(decoded.recordId)
+        .select('+fileDataBase64 mimeType fileName sha256Hash isDeleted')
+        .lean();
+
+      if (!dbRecord || dbRecord.isDeleted) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'RECORD_NOT_FOUND',
+            message: 'Health record not found or has been deleted.'
           }
+        });
+      }
+
+      let fileBuffer = null;
+      try {
+        const filePath = vaultStorageService.getFilePath(decoded.fileKey);
+        fileBuffer = fs.readFileSync(filePath);
+      } catch (diskErr) {
+        if (dbRecord.fileDataBase64) {
+          fileBuffer = Buffer.from(dbRecord.fileDataBase64, 'base64');
+        } else {
           throw diskErr;
         }
       }
+
+      const crypto = require('crypto');
+      const actualSha256 = crypto.createHash('sha256').update(fileBuffer).digest('hex');
+      if (dbRecord.sha256Hash && actualSha256 !== dbRecord.sha256Hash) {
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'FILE_INTEGRITY_MISMATCH',
+            message: 'File integrity check failed: stored SHA-256 checksum does not match file contents.',
+            expectedSha256: dbRecord.sha256Hash,
+            actualSha256
+          }
+        });
+      }
+
+      const safeName = (dbRecord.fileName || decoded.fileKey || 'record.pdf').replace(/["\r\n]/g, '');
+      res.setHeader('Content-Type', dbRecord.mimeType || 'application/octet-stream');
+      res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
+      res.setHeader('X-Content-Sha256', actualSha256);
+      res.setHeader('Access-Control-Expose-Headers', 'X-Content-Sha256, Content-Disposition');
+      return res.send(fileBuffer);
     } catch (err) {
       next(err);
     }
