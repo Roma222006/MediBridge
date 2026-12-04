@@ -1466,30 +1466,6 @@ export default function PatientDashboardPage() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <Link
-                  to={buildBookingUrl({ action: 'book' })}
-                  data-testid="quick-action-book-appointment"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '12px 18px',
-                    borderRadius: '12px',
-                    border: '1px solid var(--border)',
-                    backgroundColor: '#FAF6F7',
-                    color: 'var(--color-heading)',
-                    textDecoration: 'none',
-                    fontWeight: '700',
-                    fontSize: '0.875rem'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <CalendarPlus size={18} style={{ color: 'var(--color-primary)' }} />
-                    <span>{t('patient.dashboard.bookAppointment')}</span>
-                  </div>
-                  <ChevronRight size={16} style={{ color: 'var(--text-muted)' }} />
-                </Link>
-
-                <Link
                   to="/discover"
                   style={{
                     display: 'flex',

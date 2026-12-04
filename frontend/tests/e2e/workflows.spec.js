@@ -385,22 +385,16 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
     await expect(page).toHaveURL(/\/patient-dashboard$/);
 
-    // Quick Action 1: Book Appointment -> /discover?action=book
-    const bookQuickAction = page.locator('[data-testid="quick-action-book-appointment"]').first();
-    await expect(bookQuickAction).toBeVisible();
-    await bookQuickAction.click();
-    await expect(page).toHaveURL(/\/discover\?action=book$/);
-    await expect(page.locator('[data-testid="booking-guide-banner"]')).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('[data-testid^="hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('[data-testid="hospital-demo-badge"]').first()).toBeVisible();
+    // Book Appointment Quick Action was removed; Find a Hospital remains active
+    await expect(page.locator('[data-testid="quick-action-book-appointment"]')).toHaveCount(0);
 
-    // Quick Action 2: Find a Hospital -> /discover
-    await page.goto('/patient-dashboard');
+    // Quick Action: Find a Hospital -> /discover
     const findQuickAction = page.locator('a[href="/discover"]', { hasText: /Find a Hospital/i }).first();
     await expect(findQuickAction).toBeVisible();
     await findQuickAction.click();
     await expect(page).toHaveURL(/\/discover$/);
     await expect(page.locator('[data-testid^="hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('[data-testid="hospital-demo-badge"]').first()).toBeVisible();
 
     // Appointments tab: Book New Appointment must navigate to /discover?action=book (not dashboard)
     await page.goto('/patient-dashboard?tab=appointments');
@@ -408,6 +402,7 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(bookNewApptBtn).toBeVisible({ timeout: 10_000 });
     await bookNewApptBtn.click();
     await expect(page).toHaveURL(/\/discover\?action=book$/);
+    await expect(page.locator('[data-testid="booking-guide-banner"]')).toBeVisible({ timeout: 10_000 });
 
     // Directory area caps (<= 3 hospitals per area) & synchronized filters
     await page.locator('[data-testid="quick-loc-coimbatore"]').click();
