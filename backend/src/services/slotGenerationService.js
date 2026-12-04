@@ -1,5 +1,6 @@
 const Slot = require('../models/Slot');
 const Service = require('../models/Service');
+const Hospital = require('../models/Hospital');
 const DoctorLeave = require('../models/DoctorLeave');
 const { getTodayIST, addDaysToDateStr, timeToMinutes, minutesToTime, intervalsOverlap, parseSlotStartTimestampMs } = require('../utils/dateTime');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
@@ -117,7 +118,7 @@ async function generateSlotsForDoctor({
     dates.push(addDaysToDateStr(baseDate, i));
   }
 
-  const [activeLeaves, existingSlots] = await Promise.all([
+  const [activeLeaves, existingSlots, hospitalDoc] = await Promise.all([
     DoctorLeave.find({
       hospitalId,
       doctorId: doctor._id,
@@ -129,8 +130,13 @@ async function generateSlotsForDoctor({
       hospitalId,
       doctorId: doctor._id,
       date: { $in: dates }
-    }).lean()
+    }).lean(),
+    Hospital.findById(hospitalId).select('workspaceData').lean()
   ]);
+
+  const hospitalSettings = hospitalDoc?.workspaceData?.settings || {};
+  const opdSchedule = hospitalSettings.opdSchedule || null;
+  const telemedicineEnabled = hospitalSettings.enableTelemedicine !== false;
 
   const existingByDate = new Map();
   existingSlots.forEach((sl) => {
@@ -145,6 +151,12 @@ async function generateSlotsForDoctor({
     if (!availableDays.includes(dow)) continue;
     if (cfg.unavailableDates.includes(dateStr)) continue;
 
+    // Enforce structured hospital OPD weekday hours when configured (S-04)
+    const opdDayCfg = opdSchedule ? (opdSchedule[dow] || opdSchedule[String(dow)]) : null;
+    if (opdDayCfg && opdDayCfg.enabled === false) continue;
+    const opdStartMin = opdDayCfg?.start ? timeToMinutes(opdDayCfg.start) : null;
+    const opdEndMin = opdDayCfg?.end ? timeToMinutes(opdDayCfg.end) : null;
+
     const fullDayLeave = activeLeaves.some(
       (lv) => lv.startDate <= dateStr && lv.endDate >= dateStr && !lv.startTime && !lv.endTime
     );
@@ -156,6 +168,12 @@ async function generateSlotsForDoctor({
 
     for (const [startTime, endTime] of windows) {
       if (dailyCount + addedToday >= cfg.maxDailyCapacity) break;
+
+      if (Number.isFinite(opdStartMin) && Number.isFinite(opdEndMin)) {
+        const sMin = timeToMinutes(startTime);
+        const eMin = timeToMinutes(endTime);
+        if (sMin < opdStartMin || eMin > opdEndMin) continue;
+      }
 
       const blockedByPartialLeave = activeLeaves.some(
         (lv) =>
@@ -175,9 +193,12 @@ async function generateSlotsForDoctor({
       const slotStartMs = parseSlotStartTimestampMs(dateStr, startTime);
       if (Number.isFinite(slotStartMs) && slotStartMs <= Date.now()) continue;
 
-      const slotType = alternateTeleconsult && windowCounter % 4 === 3
+      const rawType = alternateTeleconsult && windowCounter % 4 === 3
         ? 'consultation_tele'
         : consultationType;
+      const slotType = !telemedicineEnabled && rawType === 'consultation_tele'
+        ? 'consultation_in_person'
+        : rawType;
       windowCounter++;
 
       docsToInsert.push({

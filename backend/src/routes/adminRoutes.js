@@ -35,6 +35,7 @@ router.get('/slots', (req, res, next) => adminController.getSlots(req, res, next
 router.patch('/slots/:slotId', (req, res, next) => adminController.updateSlotStatus(req, res, next));
 router.post('/services', (req, res, next) => adminController.createService(req, res, next));
 router.get('/services', (req, res, next) => adminController.getServices(req, res, next));
+router.patch('/services/:serviceId', (req, res, next) => adminController.updateServiceStatus(req, res, next));
 router.get('/audit-logs', (req, res, next) => adminController.getAuditLogs(req, res, next));
 router.get('/audit-logs/:id', (req, res, next) => adminController.getAuditLogById(req, res, next));
 router.get('/leave-requests', (req, res, next) => adminController.getDoctorLeaveRequests(req, res, next));

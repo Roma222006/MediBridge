@@ -633,6 +633,9 @@ class SearchService {
     }
 
     // Check active leave or off-duty status before returning slots if doctorId specified
+    const hospitalDoc = await Hospital.findById(hospitalId).select('workspaceData').lean();
+    const telemedicineEnabled = hospitalDoc?.workspaceData?.settings?.enableTelemedicine !== false;
+
     if (doctorId && mongoose.Types.ObjectId.isValid(doctorId)) {
       const [activeLeave, targetDoctor] = await Promise.all([
         DoctorLeave.findOne({
@@ -653,6 +656,10 @@ class SearchService {
       hospitalId,
       date
     };
+
+    if (!telemedicineEnabled) {
+      filter.type = { $ne: 'consultation_tele' };
+    }
 
     if (!includeAll) {
       filter.$or = [{ status: 'AVAILABLE' }, { status: 'HOLD', holdExpiresAt: { $lt: new Date() } }];

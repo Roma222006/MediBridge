@@ -50,8 +50,6 @@ import HospitalProfileView from '../components/admin/HospitalProfileView';
 import DoctorAvailabilityView from '../components/admin/DoctorAvailabilityView';
 import LeaveManagementView from '../components/admin/LeaveManagementView';
 import DepartmentManagementView from '../components/admin/DepartmentManagementView';
-import ServiceManagementView from '../components/admin/ServiceManagementView';
-import DiagnosticServicesView from '../components/admin/DiagnosticServicesView';
 import AppointmentManagementView from '../components/admin/AppointmentManagementView';
 import BedManagementView from '../components/admin/BedManagementView';
 import FacilityManagementView from '../components/admin/FacilityManagementView';
@@ -978,8 +976,11 @@ export default function AdminConsolePage() {
           {/* ================================================================
           MODULE 4: DOCTOR AVAILABILITY & SLOTS
           ================================================================ */}
-          {(currentTab === 'doctor-availability' || currentTab === 'slots') && (
-            <DoctorAvailabilityView onToast={setMsg} />
+          {/* ================================================================
+          MODULE 4: SCHEDULES & SERVICES (Services & Schedules consolidated per S-08)
+          ================================================================ */}
+          {(currentTab === 'doctor-availability' || currentTab === 'slots' || currentTab === 'services') && (
+            <DoctorAvailabilityView onToast={setMsg} defaultTab={currentTab === 'services' ? 'services' : 'schedules'} />
           )}
 
           {/* MODULE 5: LEAVE & COVER (Cancellations and Replacements consolidated per L-01/L-02) */}
@@ -992,20 +993,6 @@ export default function AdminConsolePage() {
           ================================================================ */}
           {currentTab === 'departments' && (
             <DepartmentManagementView onToast={setMsg} />
-          )}
-
-          {/* ================================================================
-          MODULE 7: SERVICE MANAGEMENT
-          ================================================================ */}
-          {currentTab === 'services' && (
-            <ServiceManagementView onToast={setMsg} />
-          )}
-
-          {/* ================================================================
-          MODULE 8: DIAGNOSTIC SERVICES
-          ================================================================ */}
-          {currentTab === 'diagnostics' && (
-            <DiagnosticServicesView onToast={setMsg} />
           )}
 
           {/* Appointments (with Today tab merged from Check-in; pending-appointments retired per A-01/A-04) */}

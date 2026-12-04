@@ -348,7 +348,33 @@
     "eGOpdRoom204": "e.g. OPD Room 204",
     "maximumPatientTokenCapacity": "Maximum Patient Token Capacity",
     "cancel": "Cancel",
-    "publishOpdWindow": "Publish OPD Window"
+    "publishOpdWindow": "Publish OPD Window",
+    "schedulesServicesHeading": "Doctor Schedules & Services",
+    "tabSchedules": "Schedules & Slots",
+    "tabServices": "Services Catalog",
+    "totalUpcomingSlots": "Total Upcoming Slots",
+    "openSlotsCount": "Available Slots",
+    "bookedSlotsCount": "Booked Slots",
+    "showPastDates": "Show past dates",
+    "bookingSlotState": "Booking Reference",
+    "openSlotLabel": "Open slot",
+    "readOnlyPast": "Past (Read-only)",
+    "lockedBooked": "Booked",
+    "pastStatus": "Past",
+    "teleconsultationShort": "Teleconsultation",
+    "loadFailed": "Failed to load schedules.",
+    "slotPaused": "Open slot paused.",
+    "slotActivated": "Slot activated.",
+    "slotUpdateFailed": "Failed to update slot.",
+    "noDoctorsFound": "Add a doctor first before creating slots.",
+    "noServiceFound": "Create a service first before adding slots.",
+    "slotsGeneratedSuccess": "Schedule slots generated.",
+    "slotPublishedSuccess": "Availability slot published.",
+    "publishFailed": "Failed to publish schedule.",
+    "multiSessionMode": "Generate Multi-Day Slots",
+    "singleSlotMode": "Single Slot Window",
+    "daysCountLabel": "Days Count",
+    "slotDurationMinutesLabel": "Slot Length (min)"
   },
   "doctorVerification": {
     "doctorCredentialsVerificationHub": "Doctor Credentials & Verification Hub",
@@ -498,7 +524,17 @@
     "coveragePlanA": "Coverage Plan A (Demo)",
     "inAppBedWarningThresholds": "In-App Bed Warning Thresholds",
     "icuWarningAtOrBelowLabel": "Warn when ICU available beds at or below (N)",
-    "generalWarningBelowPctLabel": "Warn when General availability drops below (%)"
+    "generalWarningBelowPctLabel": "Warn when General availability drops below (%)",
+    "allowsPatientsToBookTelemedicine": "Allows patients to book video teleconsultation appointments when teleconsult slots exist.",
+    "invalidOpdHoursError": "Each enabled OPD day must have a start time earlier than end time.",
+    "saveFailedError": "Failed to save settings.",
+    "weekday0": "Sunday",
+    "weekday1": "Monday",
+    "weekday2": "Tuesday",
+    "weekday3": "Wednesday",
+    "weekday4": "Thursday",
+    "weekday5": "Friday",
+    "weekday6": "Saturday"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "Doctor leave request approved. Outpatient slots paused and covering doctor assigned.",
@@ -751,6 +787,12 @@
     "fee": "Fee (₹)",
     "dailyTokens": "Daily Tokens",
     "cancel": "Cancel",
-    "registerService": "Register Service"
+    "registerService": "Register Service",
+    "serviceCodeLabel": "Service Code",
+    "codePlaceholder": "DEMO-SRV-001",
+    "loadFailed": "Failed to load services.",
+    "updateFailed": "Failed to update service.",
+    "serviceCreatedSuccess": "Medical service created.",
+    "createFailed": "Failed to create service."
   }
 }

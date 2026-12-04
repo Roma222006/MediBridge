@@ -17,12 +17,21 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 
+const DEFAULT_OPD_SCHEDULE = {
+  1: { enabled: true, start: '09:00', end: '18:00' },
+  2: { enabled: true, start: '09:00', end: '18:00' },
+  3: { enabled: true, start: '09:00', end: '18:00' },
+  4: { enabled: true, start: '09:00', end: '18:00' },
+  5: { enabled: true, start: '09:00', end: '18:00' },
+  6: { enabled: true, start: '09:00', end: '14:00' },
+  0: { enabled: false, start: '09:00', end: '13:00' }
+};
+
 export default function HospitalSettingsView({ onToast }) {
   const { t } = useTranslation();
   const [settings, persistSettings, setSettings] = useAdminWorkspaceState('settings', {
-    opdHours: '09:00 - 17:00',
+    opdSchedule: DEFAULT_OPD_SCHEDULE,
     receptionPhone: '+91 00000 00001',
-    slotDuration: 30,
     cancellationWindow: 2,
     enableTelemedicine: true,
     icuWarningThreshold: 2,
@@ -31,15 +40,40 @@ export default function HospitalSettingsView({ onToast }) {
 
   const [isSaving, setIsSaving] = useState(false);
 
+  const opdSchedule = settings.opdSchedule || DEFAULT_OPD_SCHEDULE;
+  const weekdayKeys = [1, 2, 3, 4, 5, 6, 0];
+
   const handleSave = async (e) => {
     e.preventDefault();
+    for (const d of weekdayKeys) {
+      const dayCfg = opdSchedule[d] || DEFAULT_OPD_SCHEDULE[d];
+      if (dayCfg.enabled && (!dayCfg.start || !dayCfg.end || dayCfg.start >= dayCfg.end)) {
+        if (onToast) {
+          onToast({
+            type: 'error',
+            text: t('admin.hospitalSettings.invalidOpdHoursError')
+          });
+        }
+        return;
+      }
+    }
     setIsSaving(true);
     try {
-      await persistSettings(settings);
+      await persistSettings({
+        ...settings,
+        opdSchedule
+      });
       if (onToast) {
         onToast({
           type: 'success',
           text: t('admin.hospitalSettings.hospitalAdministrativePoliciesAndOperational')
+        });
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({
+          type: 'error',
+          text: err.response?.data?.error?.message || t('admin.hospitalSettings.saveFailedError')
         });
       }
     } finally {
@@ -96,14 +130,63 @@ export default function HospitalSettingsView({ onToast }) {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.outpatientClinicOpdWorkingHours')} </label>
-              <input
-                type="text"
-                value={settings.opdHours}
-                onChange={(e) => setSettings({ ...settings, opdHours: e.target.value })}
-                style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
-              />
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.hoursDuringWhichDoctorConsultation')} </span>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '8px' }}>
+                {t('admin.hospitalSettings.outpatientClinicOpdWorkingHours')}
+              </label>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                {weekdayKeys.map((d) => {
+                  const row = opdSchedule[d] || DEFAULT_OPD_SCHEDULE[d];
+                  const updateDay = (patch) => {
+                    setSettings({
+                      ...settings,
+                      opdSchedule: {
+                        ...opdSchedule,
+                        [d]: { ...row, ...patch }
+                      }
+                    });
+                  };
+                  return (
+                    <div
+                      key={d}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '90px 1fr 1fr',
+                        gap: '8px',
+                        alignItems: 'center',
+                        padding: '6px 8px',
+                        borderRadius: '6px',
+                        backgroundColor: row.enabled ? '#FAF6F7' : '#F3F4F6'
+                      }}
+                    >
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', fontWeight: '700', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={row.enabled !== false}
+                          onChange={(e) => updateDay({ enabled: e.target.checked })}
+                        />
+                        {t(`admin.hospitalSettings.weekday${d}`)}
+                      </label>
+                      <input
+                        type="time"
+                        disabled={row.enabled === false}
+                        value={row.start || '09:00'}
+                        onChange={(e) => updateDay({ start: e.target.value })}
+                        style={{ padding: '4px 6px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8rem' }}
+                      />
+                      <input
+                        type="time"
+                        disabled={row.enabled === false}
+                        value={row.end || '18:00'}
+                        onChange={(e) => updateDay({ end: e.target.value })}
+                        style={{ padding: '4px 6px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8rem' }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                {t('admin.hospitalSettings.hoursDuringWhichDoctorConsultation')}
+              </span>
             </div>
 
             <div>
@@ -114,17 +197,6 @@ export default function HospitalSettingsView({ onToast }) {
                 onChange={(e) => setSettings({ ...settings, receptionPhone: e.target.value })}
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
               />
-            </div>
-
-            <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#B83245', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.emergency108DirectHotline')} </label>
-              <input
-                type="text"
-                value={settings.emergencyHotline}
-                onChange={(e) => setSettings({ ...settings, emergencyHotline: e.target.value })}
-                style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid #FCA5A5', backgroundColor: '#FEF2F2', fontSize: '0.875rem', color: '#B83245', fontWeight: '700' }}
-              />
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.connectedDirectlyTo108Ambulance')} </span>
             </div>
           </div>
         </div>
@@ -146,20 +218,6 @@ export default function HospitalSettingsView({ onToast }) {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.timeAllocatedPerPatientConsultation')} </label>
-              <select
-                value={settings.slotDuration}
-                onChange={(e) => setSettings({ ...settings, slotDuration: Number(e.target.value) })}
-                style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
-              >
-                <option value={15}>{t('admin.hospitalSettings.k15MinutesPerPatientGeneral')}</option>
-                <option value={20}>{t('admin.hospitalSettings.k20MinutesPerPatientRecommended')}</option>
-                <option value={30}>{t('admin.hospitalSettings.k30MinutesPerPatientComprehensive')}</option>
-              </select>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.ensuresAdequateDoctorTimeFor')} </span>
-            </div>
-
-            <div>
               <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.freePatientCancellationWindow')} </label>
               <select
                 value={settings.cancellationWindow}
@@ -173,23 +231,10 @@ export default function HospitalSettingsView({ onToast }) {
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.allowsSlotsToBeSafely')} </span>
             </div>
 
-            <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.maximumPatientTokensPerDoctor')} </label>
-              <input
-                type="number"
-                min="10"
-                max="60"
-                value={settings.maxDoctorTokens}
-                onChange={(e) => setSettings({ ...settings, maxDoctorTokens: Number(e.target.value) })}
-                style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
-              />
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.limitsPatientCountPerSession')} </span>
-            </div>
-
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)' }}>
               <div>
                 <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}> {t('admin.hospitalSettings.enableTelemedicineVideoConsultations')} </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.allowsPatientsToBookSecure')} </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.allowsPatientsToBookTelemedicine')} </span>
               </div>
               <input
                 type="checkbox"

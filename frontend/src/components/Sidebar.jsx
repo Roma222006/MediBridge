@@ -409,26 +409,6 @@ export default function Sidebar({ isOpen, onClose }) {
                       <span>{t('common.nav.departmentManagement')}</span>
                     </Link>
                   </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=services"
-                      className={`nav-link ${isCurrent('/admin-console', 'services') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <ClipboardList size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.serviceManagement')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=diagnostics"
-                      className={`nav-link ${isCurrent('/admin-console', 'diagnostics') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <Activity size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.diagnosticServices')}</span>
-                    </Link>
-                  </li>
                 </ul>
               </div>
 

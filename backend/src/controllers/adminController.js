@@ -508,6 +508,19 @@ class AdminController {
         }
       }
 
+      if (type === 'consultation_tele') {
+        const hospCfg = await Hospital.findById(hospitalId).select('workspaceData').lean();
+        if (hospCfg?.workspaceData?.settings?.enableTelemedicine === false) {
+          return res.status(422).json({
+            success: false,
+            error: {
+              code: 'TELEMEDICINE_DISABLED',
+              message: 'Teleconsultation is turned off in hospital settings.'
+            }
+          });
+        }
+      }
+
       const slot = await Slot.create({
         hospitalId,
         serviceId,
@@ -602,13 +615,37 @@ class AdminController {
 
   async getServices(req, res, next) {
     try {
-      const hospitalId = req.user.hospitalId;
-      const services = await Service.find({ hospitalId, isActive: true }).lean();
+      const hospitalId = resolveScopedHospitalId(req);
+      const services = await Service.find({ hospitalId }).lean();
       res.json({
         success: true,
         count: services.length,
         data: services
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateServiceStatus(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const { serviceId } = req.params;
+      const service = await Service.findOne({ _id: serviceId, hospitalId });
+      if (!service) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'SERVICE_NOT_FOUND', message: 'Service not found in this hospital.' }
+        });
+      }
+      if (typeof req.body?.isActive === 'boolean') {
+        service.isActive = req.body.isActive;
+      } else {
+        service.isActive = !service.isActive;
+      }
+      await service.save();
+      invalidatePublicSearchCache();
+      res.json({ success: true, data: service });
     } catch (err) {
       next(err);
     }
@@ -1753,6 +1790,12 @@ class AdminController {
           error: { code: 'SLOT_BOOKED', message: 'Cannot pause or alter a booked slot directly. Reschedule or cancel the appointment first.' }
         });
       }
+      if (slot.date < getTodayIST(0)) {
+        return res.status(422).json({
+          success: false,
+          error: { code: 'PAST_SLOT_READONLY', message: 'Past-date slots are read-only and cannot be paused or activated.' }
+        });
+      }
 
       slot.status = nextStatus;
       slot.version = (slot.version || 0) + 1;
@@ -1941,12 +1984,37 @@ class AdminController {
         });
       }
       const payload = req.body?.data !== undefined ? req.body.data : req.body;
+      if (section === 'settings' && payload && typeof payload === 'object') {
+        if (payload.opdSchedule && typeof payload.opdSchedule === 'object') {
+          const { timeToMinutes } = require('../utils/dateTime');
+          for (const dayKey of Object.keys(payload.opdSchedule)) {
+            const cfg = payload.opdSchedule[dayKey];
+            if (!cfg || cfg.enabled === false) continue;
+            if (
+              !/^\d{2}:\d{2}$/.test(String(cfg.start || '')) ||
+              !/^\d{2}:\d{2}$/.test(String(cfg.end || '')) ||
+              timeToMinutes(cfg.start) >= timeToMinutes(cfg.end)
+            ) {
+              return res.status(422).json({
+                success: false,
+                error: {
+                  code: 'INVALID_OPD_HOURS',
+                  message: `Invalid OPD schedule hours for weekday ${dayKey}: start time must be earlier than end time (HH:mm).`
+                }
+              });
+            }
+          }
+        }
+      }
       hospital.workspaceData = {
         ...(hospital.workspaceData || {}),
         [section]: payload
       };
       hospital.markModified('workspaceData');
       await hospital.save();
+      if (section === 'settings') {
+        invalidatePublicSearchCache();
+      }
       res.json({ success: true, data: hospital.workspaceData[section] });
     } catch (err) {
       next(err);

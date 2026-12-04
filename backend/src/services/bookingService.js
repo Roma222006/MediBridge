@@ -277,6 +277,16 @@ class BookingService {
       throw err;
     }
 
+    if (existingSlot.type === 'consultation_tele' || consultationMode === 'teleconsult') {
+      const hospDoc = await Hospital.findById(existingSlot.hospitalId).select('workspaceData').lean();
+      if (hospDoc?.workspaceData?.settings?.enableTelemedicine === false) {
+        const err = new Error('Teleconsultation is currently disabled for this hospital.');
+        err.code = 'TELEMEDICINE_DISABLED';
+        err.statusCode = 422;
+        throw err;
+      }
+    }
+
     // Check for patient & doctor schedule overlap (across adjacent dates for midnight-crossing support)
     const conflict = await this._findScheduleConflicts({
       patientProfileId,
@@ -407,6 +417,16 @@ class BookingService {
           : consultationMode === 'in_person'
             ? 'consultation_in_person'
             : slot.type;
+
+    if (resolvedType === 'consultation_tele') {
+      const hospDoc = await Hospital.findById(slot.hospitalId).select('workspaceData').lean();
+      if (hospDoc?.workspaceData?.settings?.enableTelemedicine === false) {
+        const err = new Error('Teleconsultation is currently disabled for this hospital.');
+        err.code = 'TELEMEDICINE_DISABLED';
+        err.statusCode = 422;
+        throw err;
+      }
+    }
 
     let appointment;
     try {
