@@ -33,6 +33,13 @@ const {
   sanitizeCsvCell
 } = require('../utils/piiMask');
 const { getRoleMatrix } = require('../config/permissionsMatrix');
+const {
+  EDITABLE_SYSTEM_SETTINGS,
+  SETTING_SPEC_MAP,
+  DEPRECATED_SETTING_KEYS,
+  getSecurityPoliciesSummary,
+  invalidateOperationalSettingsCache
+} = require('../utils/operationalSettings');
 
 async function createDoc(Model, doc, session) {
   if (session) {
@@ -1902,104 +1909,63 @@ class SuperAdminController {
   // =========================================================================
   async getSystemSettings(req, res, next) {
     try {
-      const defaultSettings = [
-        {
-          category: 'general',
-          key: 'support_email',
-          value: 'support@demo.medibridge.test',
-          description: 'Centralized support contact email for platform escalations'
-        },
-        {
-          category: 'general',
-          key: 'support_phone',
-          value: '+91 00000 00380',
-          description: 'Support operations helpline'
-        },
-        {
-          category: 'general',
-          key: 'default_timezone',
-          value: 'Asia/Kolkata',
-          description: 'Standard time zone for clinical slot indexing and emergency timestamps'
-        },
-        {
-          category: 'security',
-          key: 'password_min_length',
-          value: 8,
-          description: 'Minimum required length for user passwords'
-        },
-        {
-          category: 'security',
-          key: 'max_login_attempts',
-          value: 5,
-          description: 'Failed login attempts before temporary account lockout'
-        },
-        {
-          category: 'security',
-          key: 'lockout_duration_minutes',
-          value: 15,
-          description: 'Duration of account lockout upon exceeding login failure limits'
-        },
-        {
-          category: 'security',
-          key: 'session_timeout_minutes',
-          value: 15,
-          description: 'JWT Access token lifetime before silent refresh rotation'
-        },
-        {
-          category: 'notification',
-          key: 'enable_email_alerts',
-          value: true,
-          description: 'Dispatch high-priority email alerts for critical patient referrals'
-        },
-        {
-          category: 'notification',
-          key: 'enable_security_broadcasts',
-          value: true,
-          description: 'Broadcast real-time push alerts to administrators on suspicious activity'
-        },
-        {
-          category: 'maintenance',
-          key: 'maintenance_mode',
-          value: false,
-          description: 'Set platform in maintenance mode for scheduled database migrations'
-        },
-        {
-          category: 'maintenance',
-          key: 'maintenance_message',
-          value: 'MediBridge is undergoing scheduled routine maintenance. Emergency 108 dispatch remains operational.',
-          description: 'User-facing banner displayed during active maintenance windows'
-        },
-        {
-          category: 'backup',
-          key: 'backup_retention_days',
-          value: 365,
-          description: 'Configured backup retention window in days'
-        }
-      ];
-
-      await SystemSetting.deleteOne({ key: 'platform_name' }).catch(() => {});
-
-      for (const s of defaultSettings) {
-        const found = await SystemSetting.findOne({ key: s.key });
-        if (!found) {
-          await SystemSetting.create(s);
+      const legacyStale = await SystemSetting.findOne({ key: 'BED_STALE_THRESHOLD_MINUTES' }).lean();
+      if (legacyStale && Number.isFinite(Number(legacyStale.value))) {
+        const canonicalStale = await SystemSetting.findOne({ key: 'bed_stale_threshold_minutes' }).lean();
+        if (!canonicalStale) {
+          const coerced = Math.min(1440, Math.max(15, parseInt(legacyStale.value, 10) || 120));
+          await SystemSetting.create({
+            category: 'general',
+            key: 'bed_stale_threshold_minutes',
+            value: coerced,
+            description: SETTING_SPEC_MAP.get('bed_stale_threshold_minutes').description
+          });
         }
       }
 
-      const settings = await SystemSetting.find({ key: { $ne: 'platform_name' } }).lean();
+      await SystemSetting.deleteMany({ key: { $in: DEPRECATED_SETTING_KEYS } }).catch(() => {});
 
-      // Attach Database Backup info
+      for (const spec of EDITABLE_SYSTEM_SETTINGS) {
+        const found = await SystemSetting.findOne({ key: spec.key });
+        if (!found) {
+          await SystemSetting.create({
+            category: spec.category,
+            key: spec.key,
+            value: spec.value,
+            description: spec.description
+          });
+        }
+      }
+
+      const allowedKeys = EDITABLE_SYSTEM_SETTINGS.map((s) => s.key);
+      const settings = await SystemSetting.find({ key: { $in: allowedKeys } })
+        .sort({ key: 1 })
+        .lean();
+
+      const settingsWithMeta = settings.map((s) => {
+        const spec = SETTING_SPEC_MAP.get(s.key);
+        return {
+          ...s,
+          min: spec?.min,
+          max: spec?.max,
+          editable: true
+        };
+      });
+
+      const securityPolicies = getSecurityPoliciesSummary();
+
       const backupInfo = {
-        status: 'HEALTHY',
-        lastSuccessfulBackup: new Date(Date.now() - 4 * 3600 * 1000),
-        backupStorageLocation: 'Local demonstration storage',
-        backupFrequency: 'Automated daily snapshot schedule'
+        status: mongoose.connection.readyState === 1 ? 'CONNECTED' : 'DEGRADED',
+        databaseEngine: 'MongoDB',
+        backupStorageLocation: 'Local MongoDB instance (external managed snapshots configured per deployment environment)',
+        backupFrequency: 'Environment-managed mongodump / snapshot policy'
       };
 
       res.json({
         success: true,
         data: {
-          settings,
+          settings: settingsWithMeta,
+          securityPolicies,
           backupInfo
         }
       });
@@ -2011,54 +1977,120 @@ class SuperAdminController {
   async updateSystemSetting(req, res, next) {
     try {
       const { key } = req.params;
-      const { value, reason } = req.body;
+      const { value, reason } = req.body || {};
 
-      if (value === undefined) {
-        return res.status(400).json({ success: false, error: { message: 'Setting value is required.' } });
+      if (value === undefined || value === null || value === '') {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'MISSING_SETTING_VALUE', message: 'Setting value is required.' }
+        });
       }
 
-      const setting = await SystemSetting.findOne({ key });
-      if (!setting) {
-        return res.status(404).json({ success: false, error: { message: `Setting ${key} not found.` } });
+      if (!reason || !String(reason).trim()) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'REASON_REQUIRED',
+            message: 'A justification reason is required when modifying platform settings.'
+          }
+        });
       }
 
-      const prevValue = setting.value;
-      setting.value = value;
-      setting.lastModifiedBy = req.user._id;
-      setting.lastModifiedRole = req.user.role;
+      const spec = SETTING_SPEC_MAP.get(key);
+      if (!spec) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'READ_ONLY_OR_UNKNOWN_SETTING',
+            message: `Setting "${key}" is read-only or not supported.`
+          }
+        });
+      }
 
-      setting.history.push({
-        previousValue: prevValue,
-        newValue: value,
-        modifiedBy: req.user._id,
-        modifiedRole: req.user.role,
-        reason: reason || 'Configuration updated by Super Administrator',
-        timestamp: new Date()
-      });
-
-      await setting.save();
-
-      // Audit Log
-      await AuditLog.create({
-        eventType: 'SYSTEM_SETTINGS_UPDATED',
-        actorId: req.user._id,
-        actorRole: req.user.role,
-        resourceType: 'SystemSetting',
-        resourceId: key,
-        action: 'UPDATE_CONFIG',
-        status: 'EXECUTED',
-        reason: reason || null,
-        metadata: {
-          key,
-          previousValue: prevValue,
-          newValue: value
+      let normalizedValue = value;
+      if (spec.type === 'number') {
+        const num = Number(value);
+        if (!Number.isInteger(num) || num < spec.min || num > spec.max) {
+          return res.status(400).json({
+            success: false,
+            error: {
+              code: 'INVALID_SETTING_VALUE',
+              message: `${key} must be an integer between ${spec.min} and ${spec.max}.`
+            }
+          });
         }
+        normalizedValue = num;
+      } else {
+        normalizedValue = String(value).trim();
+        if (!normalizedValue || normalizedValue.length > 200) {
+          return res.status(400).json({
+            success: false,
+            error: {
+              code: 'INVALID_SETTING_VALUE',
+              message: `${key} must be a non-empty string under 200 characters.`
+            }
+          });
+        }
+      }
+
+      const trimmedReason = String(reason).trim();
+
+      const updatedSetting = await runWithOptionalTransaction(async (session) => {
+        let setting = await SystemSetting.findOne({ key }).session(session || null);
+        if (!setting) {
+          setting = new SystemSetting({
+            category: spec.category,
+            key: spec.key,
+            value: spec.value,
+            description: spec.description
+          });
+        }
+
+        const prevValue = setting.value;
+        setting.value = normalizedValue;
+        setting.lastModifiedBy = req.user._id;
+        setting.lastModifiedRole = req.user.role;
+        setting.history.push({
+          previousValue: prevValue,
+          newValue: normalizedValue,
+          modifiedBy: req.user._id,
+          modifiedRole: req.user.role,
+          reason: trimmedReason,
+          timestamp: new Date()
+        });
+
+        await setting.save({ session: session || undefined });
+
+        await createDoc(
+          AuditLog,
+          {
+            eventType: 'SYSTEM_SETTINGS_UPDATED',
+            actorId: req.user._id,
+            actorRole: req.user.role,
+            resourceType: 'SystemSetting',
+            resourceId: key,
+            action: 'UPDATE_CONFIG',
+            status: 'ALLOWED',
+            reason: trimmedReason,
+            metadata: {
+              key,
+              previousValue: prevValue,
+              newValue: normalizedValue
+            }
+          },
+          session
+        );
+
+        return setting;
       });
+
+      invalidateOperationalSettingsCache();
+      invalidatePublicSearchCache();
 
       res.json({
         success: true,
         message: `Setting ${key} updated successfully.`,
-        data: setting
+        data: updatedSetting
       });
     } catch (err) {
       next(err);

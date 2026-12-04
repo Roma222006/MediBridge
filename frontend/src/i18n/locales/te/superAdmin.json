@@ -496,7 +496,15 @@
     "enabled": "ప్రారంభించబడింది",
     "disabled": "నిలిపివేయబడింది",
     "justificationReasonForModification": "మార్పు కోసం సమర్థన / కారణం",
-    "eGConfigChangeReason": "మార్పుకు కారణం"
+    "eGConfigChangeReason": "మార్పుకు కారణం",
+    "reasonRequiredWarning": "ఏదైనా కాన్ఫిగరేషన్ మార్పును సేవ్ చేసే ముందు కారణం నమోదు చేయడం అవసరం.",
+    "settingUpdated": "కాన్ఫిగరేషన్ పారామీటర్ విజయవంతంగా నవీకరించబడింది.",
+    "settingUpdateFailed": "కాన్ఫిగరేషన్ పారామీటర్ నవీకరించడం విఫలమైంది.",
+    "readOnlySecurityNotice": "ప్రామాణీకరణ మరియు లాకౌట్ విధానాలు నేరుగా బ్యాకెండ్ కోడ్ మరియు ఎన్విరాన్‌మెంట్ వేరియబుల్స్‌లో అమలు చేయబడతాయి (చదవడానికి మాత్రమే).",
+    "readOnlyBadge": "చదవడానికి మాత్రమే",
+    "enforcedBy": "అమలు చేసేది",
+    "databaseEngine": "డేటాబేస్ ఇంజిన్",
+    "allowedRangeLabel": "అనుమతించబడిన పరిధి: {{min}} – {{max}}"
   },
   "userManagement": {
     "failedToLoadPlatformUser": "వేదిక వినియోగదారు ఖాతాలను లోడ్ చేయడంలో విఫలమైంది.",

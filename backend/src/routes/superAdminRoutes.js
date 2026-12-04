@@ -51,7 +51,7 @@ router.get('/reports/export', (req, res, next) => superAdminController.exportRep
 
 // 9. System Settings & Governance
 router.get('/settings', (req, res, next) => superAdminController.getSystemSettings(req, res, next));
-router.put('/settings/:key', (req, res, next) => superAdminController.updateSystemSetting(req, res, next));
+router.put('/settings/:key', idempotencyMiddleware, (req, res, next) => superAdminController.updateSystemSetting(req, res, next));
 
 // 10. Global Search
 router.get('/search', (req, res, next) => superAdminController.globalSearch(req, res, next));

@@ -1,7 +1,8 @@
 const Hospital = require('../models/Hospital');
+const { getBedStaleThresholdMinutes } = require('../utils/operationalSettings');
 
 class EmergencyController {
-  _formatEmergencyHospital(h, distanceMeters = undefined) {
+  _formatEmergencyHospital(h, distanceMeters = undefined, staleThresholdMinutes = 120) {
     const genLastUpdated = h.bedCapacity?.general?.lastUpdated || h.updatedAt || new Date();
     const icuLastUpdated = h.bedCapacity?.icu?.lastUpdated || h.updatedAt || new Date();
     const genUpdatedIso = new Date(genLastUpdated).toISOString();
@@ -10,7 +11,7 @@ class EmergencyController {
     const genMinutesAgo = Math.max(0, Math.floor((Date.now() - new Date(genUpdatedIso).getTime()) / 60000));
     const icuMinutesAgo = Math.max(0, Math.floor((Date.now() - new Date(icuUpdatedIso).getTime()) / 60000));
     const maxMinutesAgo = Math.max(genMinutesAgo, icuMinutesAgo);
-    const isStale = maxMinutesAgo > 120;
+    const isStale = maxMinutesAgo > staleThresholdMinutes;
 
     return {
       id: h._id,
@@ -100,7 +101,8 @@ class EmergencyController {
         hospitals = await Hospital.find(query).limit(10).lean();
       }
 
-      const results = hospitals.map((h) => this._formatEmergencyHospital(h, h.distanceMeters));
+      const staleThresholdMinutes = await getBedStaleThresholdMinutes();
+      const results = hospitals.map((h) => this._formatEmergencyHospital(h, h.distanceMeters, staleThresholdMinutes));
 
       res.json({
         success: true,
@@ -126,13 +128,15 @@ class EmergencyController {
         .limit(20)
         .lean();
 
+      const staleThresholdMinutes = await getBedStaleThresholdMinutes();
+
       res.json({
         success: true,
         generatedAt: new Date().toISOString(),
         emergencyDial: '108',
         unifiedEmergencyDial: '112',
         ambulanceDial: '108',
-        centers: emergencyCenters.map((c) => this._formatEmergencyHospital(c))
+        centers: emergencyCenters.map((c) => this._formatEmergencyHospital(c, undefined, staleThresholdMinutes))
       });
     } catch (err) {
       next(err);

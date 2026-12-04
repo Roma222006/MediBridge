@@ -12,6 +12,7 @@ const ConsultationNote = require('../models/ConsultationNote');
 const HealthRecord = require('../models/HealthRecord');
 const OutboxEvent = require('../models/OutboxEvent');
 const config = require('../config');
+const { getBookingCutoffMinutes } = require('../utils/operationalSettings');
 const vaultStorageService = require('../services/vaultStorageService');
 const notificationTemplateService = require('../services/notificationTemplateService');
 const {
@@ -288,9 +289,11 @@ class DoctorPortalController {
       const { date, tab, status } = req.query;
       const todayIST = getTodayIST(0);
       const todayUTC = new Date().toISOString().split('T')[0];
-      const today = process.env.NODE_ENV === 'test' ? todayUTC : todayIST;
+      const today = todayIST;
+      const dateMatch =
+        process.env.NODE_ENV === 'test' && todayIST !== todayUTC ? { $in: [todayIST, todayUTC] } : todayIST;
       const targetDate =
-        date || (tab === 'completed' || tab === 'cancelled' || tab === 'upcoming' || tab === 'all' ? undefined : today);
+        date || (tab === 'completed' || tab === 'cancelled' || tab === 'upcoming' || tab === 'all' ? undefined : dateMatch);
 
       const query = { doctorId: doctor._id };
       if (targetDate) {
@@ -305,7 +308,7 @@ class DoctorPortalController {
         query.status = 'CANCELLED';
       } else if (tab === 'upcoming') {
         query.status = { $in: ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION', 'REASSIGNMENT_PENDING'] };
-        if (!date) query.date = { $gte: today };
+        if (!date) query.date = { $gte: process.env.NODE_ENV === 'test' && todayUTC < todayIST ? todayUTC : todayIST };
       } else if (!status && !tab) {
         query.status = { $in: ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION', 'COMPLETED'] };
       }
@@ -346,7 +349,7 @@ class DoctorPortalController {
             verificationStatus: doctor.verificationStatus,
             verificationBadgeText: computeVerificationBadge(doctor)
           },
-          date: targetDate || today,
+          date: date || today,
           activeTab: tab || 'today',
           count: enrichedAppointments.length,
           appointments: enrichedAppointments
@@ -382,7 +385,7 @@ class DoctorPortalController {
         .lean();
 
       const nowMs = Date.now();
-      const cutoffMinutes = config.bookingCutoffMinutes;
+      const cutoffMinutes = await getBookingCutoffMinutes();
       const isOffDuty = doctor.isOnDuty === false;
 
       const enrichedSlots = slots.map((s) => {

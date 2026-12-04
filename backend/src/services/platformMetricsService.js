@@ -8,6 +8,7 @@ const AuditLog = require('../models/AuditLog');
 const OutboxEvent = require('../models/OutboxEvent');
 const PlatformIncident = require('../models/PlatformIncident');
 const SystemSetting = require('../models/SystemSetting');
+const { getBedStaleThresholdMinutes } = require('../utils/operationalSettings');
 const { getTodayIST, addDaysToDateStr } = require('../utils/dateTime');
 
 const VALID_PERIODS = {
@@ -53,9 +54,7 @@ function parsePeriodParam(raw) {
 }
 
 async function getConfiguredStaleThresholdMinutes() {
-  const setting = await SystemSetting.findOne({ key: 'bed_stale_threshold_minutes' }).lean();
-  const parsed = Number(setting?.value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 120;
+  return getBedStaleThresholdMinutes();
 }
 
 async function computeHospitalMetrics(window) {

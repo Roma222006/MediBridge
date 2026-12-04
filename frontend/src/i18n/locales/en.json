@@ -2326,7 +2326,15 @@
       "enabled": "Enabled",
       "disabled": "Disabled",
       "justificationReasonForModification": "JUSTIFICATION / REASON FOR MODIFICATION",
-      "eGConfigChangeReason": "Reason for change"
+      "eGConfigChangeReason": "Reason for change",
+      "reasonRequiredWarning": "Justification reason is required before saving any configuration change.",
+      "settingUpdated": "Configuration parameter updated successfully.",
+      "settingUpdateFailed": "Failed to update configuration parameter.",
+      "readOnlySecurityNotice": "Authentication and lockout policies are enforced directly in backend code and environment variables (read-only).",
+      "readOnlyBadge": "Read-only",
+      "enforcedBy": "Enforced by",
+      "databaseEngine": "Database Engine",
+      "allowedRangeLabel": "Allowed range: {{min}} – {{max}}"
     },
     "userManagement": {
       "failedToLoadPlatformUser": "Failed to load platform user accounts.",

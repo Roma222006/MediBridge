@@ -7,6 +7,7 @@ const DoctorLeave = require('../models/DoctorLeave');
 const AuditLog = require('../models/AuditLog');
 const { getCached, setCached, invalidatePublicSearchCache } = require('../utils/publicCache');
 const config = require('../config');
+const { getBedStaleThresholdMinutes, getBookingCutoffMinutes } = require('../utils/operationalSettings');
 const { isSlotBookable, getTodayIST } = require('../utils/dateTime');
 const { computeTwoStageSummary } = require('../utils/doctorVerification');
 
@@ -353,7 +354,10 @@ class SearchService {
       .sort({ date: 1, startTime: 1 })
       .lean();
 
-    const cutoffMinutes = config.bookingCutoffMinutes;
+    const [cutoffMinutes, staleThresholdMinutes] = await Promise.all([
+      getBookingCutoffMinutes(),
+      getBedStaleThresholdMinutes()
+    ]);
     const nowMs = Date.now();
     const servicesByHospital = new Map();
     const doctorsByHospital = new Map();
@@ -401,7 +405,7 @@ class SearchService {
 
       const lastUpdated = hospital.bedCapacity?.general?.lastUpdated || hospital.updatedAt;
       const minutesAgo = Math.max(0, Math.floor((nowMs - new Date(lastUpdated).getTime()) / (60 * 1000)));
-      const isStale = minutesAgo > 120;
+      const isStale = minutesAgo > staleThresholdMinutes;
 
       const distanceKm =
         hospital.distanceMeters !== undefined ? parseFloat((hospital.distanceMeters / 1000).toFixed(1)) : null;
@@ -556,7 +560,10 @@ class SearchService {
     const offDutySet = new Set(
       (doctors || []).filter((d) => d.isOnDuty === false).map((d) => d._id.toString())
     );
-    const cutoffMinutes = config.bookingCutoffMinutes;
+    const [cutoffMinutes, staleThresholdMinutes] = await Promise.all([
+      getBookingCutoffMinutes(),
+      getBedStaleThresholdMinutes()
+    ]);
     const nowMs = Date.now();
     const availMap = new Map();
     for (const s of rawOpenSlots) {
@@ -602,7 +609,7 @@ class SearchService {
           ...hospital.bedCapacity,
           lastUpdated,
           minutesAgo,
-          isStale: minutesAgo > 120
+          isStale: minutesAgo > staleThresholdMinutes
         }
       },
       services,
@@ -661,7 +668,7 @@ class SearchService {
       .sort({ startTime: 1 })
       .lean();
 
-    const cutoffMinutes = config.bookingCutoffMinutes;
+    const cutoffMinutes = await getBookingCutoffMinutes();
     const nowMs = Date.now();
     if (!includeAll) {
       return slots

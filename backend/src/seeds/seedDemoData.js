@@ -1692,10 +1692,35 @@ async function seedDemoData(options = {}) {
     });
   }
 
+  await SystemSetting.deleteMany({
+    key: { $in: ['DEMO_BANNER_ENABLED', 'SLOT_HOLD_TTL_SECONDS', 'BED_STALE_THRESHOLD_MINUTES', 'platform_name'] }
+  }).catch(() => {});
+
   const defaultSettings = [
-    { key: 'DEMO_BANNER_ENABLED', value: true, category: 'general', description: 'Show synthetic demonstration environment notice' },
-    { key: 'SLOT_HOLD_TTL_SECONDS', value: 600, category: 'security', description: 'Atomic booking slot reservation TTL' },
-    { key: 'BED_STALE_THRESHOLD_MINUTES', value: 120, category: 'general', description: 'Bed capacity freshness warning threshold' }
+    {
+      key: 'bed_stale_threshold_minutes',
+      value: 120,
+      category: 'general',
+      description: 'Bed capacity staleness warning threshold (minutes) applied dynamically across Emergency Search, Hospital Search, and Platform Health.'
+    },
+    {
+      key: 'booking_cutoff_minutes',
+      value: 30,
+      category: 'general',
+      description: 'Minimum lead time in minutes before OPD slot start time after which new bookings and reschedules close.'
+    },
+    {
+      key: 'support_email',
+      value: 'support@medibridge.example',
+      category: 'general',
+      description: 'Centralized support escalation email displayed for platform operations.'
+    },
+    {
+      key: 'support_phone',
+      value: '+91 00000 00380',
+      category: 'general',
+      description: 'Support operations helpline number.'
+    }
   ];
   for (const st of defaultSettings) {
     await SystemSetting.findOneAndUpdate(

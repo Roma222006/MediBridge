@@ -496,7 +496,15 @@
     "enabled": "सक्षम",
     "disabled": "अक्षम",
     "justificationReasonForModification": "संशोधन का औचित्य / कारण",
-    "eGConfigChangeReason": "बदलाव का कारण"
+    "eGConfigChangeReason": "बदलाव का कारण",
+    "reasonRequiredWarning": "किसी भी कॉन्फ़िगरेशन परिवर्तन को सहेजने से पहले औचित्य कारण आवश्यक है।",
+    "settingUpdated": "कॉन्फ़िगरेशन पैरामीटर सफलतापूर्वक अपडेट किया गया।",
+    "settingUpdateFailed": "कॉन्फ़िगरेशन पैरामीटर अपडेट करने में विफल।",
+    "readOnlySecurityNotice": "प्रमाणीकरण और लॉकआउट नीतियाँ सीधे बैकएंड कोड और एनवायरनमेंट वेरिएबल्स में लागू होती हैं (केवल पढ़ने योग्य)।",
+    "readOnlyBadge": "केवल पढ़ने योग्य",
+    "enforcedBy": "द्वारा लागू",
+    "databaseEngine": "डेटाबेस इंजन",
+    "allowedRangeLabel": "अनुमत सीमा: {{min}} – {{max}}"
   },
   "userManagement": {
     "failedToLoadPlatformUser": "प्लेटफ़ॉर्म उपयोगकर्ता खाते लोड करने में विफल।",

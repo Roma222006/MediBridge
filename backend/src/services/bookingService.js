@@ -14,6 +14,7 @@ const DoctorLeave = require('../models/DoctorLeave');
 const Notification = require('../models/Notification');
 const notificationTemplateService = require('./notificationTemplateService');
 const config = require('../config');
+const { getBookingCutoffMinutes } = require('../utils/operationalSettings');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
 const {
   addDaysToDateStr,
@@ -106,9 +107,10 @@ class BookingService {
       throw err;
     }
 
-    if (!isSlotBookable(candidateSlot.date, candidateSlot.startTime, config.bookingCutoffMinutes)) {
+    const cutoffMinutes = await getBookingCutoffMinutes();
+    if (!isSlotBookable(candidateSlot.date, candidateSlot.startTime, cutoffMinutes)) {
       const err = new Error(
-        `This slot cannot be booked because it is in the past or within the ${config.bookingCutoffMinutes}-minute booking cutoff.`
+        `This slot cannot be booked because it is in the past or within the ${cutoffMinutes}-minute booking cutoff.`
       );
       err.code = 'SLOT_IN_PAST';
       err.statusCode = 400;
@@ -260,14 +262,15 @@ class BookingService {
       throw err;
     }
 
-    if (!isSlotBookable(existingSlot.date, existingSlot.startTime, config.bookingCutoffMinutes)) {
+    const cutoffMinutes = await getBookingCutoffMinutes();
+    if (!isSlotBookable(existingSlot.date, existingSlot.startTime, cutoffMinutes)) {
       if (isValidHoldForPatient) {
         await Slot.findByIdAndUpdate(slotId, {
           $set: { status: 'AVAILABLE', heldByPatientId: null, holdExpiresAt: null }
         });
       }
       const err = new Error(
-        `This slot cannot be booked because it is in the past or within the ${config.bookingCutoffMinutes}-minute booking cutoff.`
+        `This slot cannot be booked because it is in the past or within the ${cutoffMinutes}-minute booking cutoff.`
       );
       err.code = 'SLOT_IN_PAST';
       err.statusCode = 400;
@@ -808,9 +811,10 @@ class BookingService {
       throw err;
     }
 
-    if (!isSlotBookable(previewNewSlot.date, previewNewSlot.startTime, config.bookingCutoffMinutes)) {
+    const cutoffMinutes = await getBookingCutoffMinutes();
+    if (!isSlotBookable(previewNewSlot.date, previewNewSlot.startTime, cutoffMinutes)) {
       const err = new Error(
-        `Replacement slot cannot be booked because it is in the past or within the ${config.bookingCutoffMinutes}-minute booking cutoff.`
+        `Replacement slot cannot be booked because it is in the past or within the ${cutoffMinutes}-minute booking cutoff.`
       );
       err.code = 'SLOT_IN_PAST';
       err.statusCode = 400;

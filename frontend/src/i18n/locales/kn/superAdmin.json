@@ -496,7 +496,15 @@
     "enabled": "ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
     "disabled": "ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
     "justificationReasonForModification": "ಬದಲಾವಣೆಗೆ ಸಮರ್ಥನೆ / ಕಾರಣ",
-    "eGConfigChangeReason": "ಬದಲಾವಣೆಗೆ ಕಾರಣ"
+    "eGConfigChangeReason": "ಬದಲಾವಣೆಗೆ ಕಾರಣ",
+    "reasonRequiredWarning": "ಯಾವುದೇ ಕಾನ್ಫಿಗರೇಶನ್ ಬದಲಾವಣೆಯನ್ನು ಉಳಿಸುವ ಮೊದಲು ಕಾರಣವನ್ನು ನಮೂದಿಸುವುದು ಕಡ್ಡಾಯವಾಗಿದೆ.",
+    "settingUpdated": "ಕಾನ್ಫಿಗರೇಶನ್ ನಿಯತಾಂಕವನ್ನು ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ.",
+    "settingUpdateFailed": "ಕಾನ್ಫಿಗರೇಶನ್ ನಿಯತಾಂಕವನ್ನು ನವೀಕರಿಸಲು ವಿಫಲವಾಗಿದೆ.",
+    "readOnlySecurityNotice": "ದೃಢೀಕರಣ ಮತ್ತು ಲಾಕ್‌ಔಟ್ ನೀತಿಗಳನ್ನು ಬ್ಯಾಕೆಂಡ್ ಕೋಡ್ ಮತ್ತು ಪರಿಸರ ವೇರಿಯೇಬಲ್‌ಗಳಲ್ಲಿ ನೇರವಾಗಿ ಜಾರಿಗೊಳಿಸಲಾಗಿದೆ (ಓದಲು ಮಾತ್ರ).",
+    "readOnlyBadge": "ಓದಲು ಮಾತ್ರ",
+    "enforcedBy": "ಜಾರಿಗೊಳಿಸಿದವರು",
+    "databaseEngine": "ಡೇಟಾಬೇಸ್ ಎಂಜಿನ್",
+    "allowedRangeLabel": "ಅನುಮತಿಸಿದ ವ್ಯಾಪ್ತಿ: {{min}} – {{max}}"
   },
   "userManagement": {
     "failedToLoadPlatformUser": "ವೇದಿಕೆ ಬಳಕೆದಾರರ ಖಾತೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",

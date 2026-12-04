@@ -1500,4 +1500,22 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('34. Super-Admin Phase 9 Gate: System Settings removes Notification/Maintenance tabs, marks Security read-only, and requires Reason on Save', async ({ page }) => {
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+    await page.goto('/admin-console?tab=settings');
+
+    await expect(page.getByTestId('setting-card-bed_stale_threshold_minutes')).toBeVisible({ timeout: 10_000 });
+    const navText = await page.locator('#root').innerText();
+    expect(navText).not.toMatch(/Notification Policies|Platform Maintenance|DEMO_BANNER_ENABLED/i);
+
+    const saveBtn = page.getByTestId('setting-card-bed_stale_threshold_minutes').getByRole('button', { name: /Save/i });
+    await expect(saveBtn).toBeDisabled();
+
+    // Switch to Security tab -> Read-only notice + badges
+    await page.getByRole('button', { name: /Authentication & Security/i }).click();
+    await expect(page.getByText(/Read-only/i).first()).toBeVisible();
+
+    await signOut(page);
+  });
 });

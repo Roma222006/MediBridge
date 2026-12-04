@@ -2326,7 +2326,15 @@
       "enabled": "இயக்கப்பட்டது",
       "disabled": "முடக்கப்பட்டது",
       "justificationReasonForModification": "மாற்றத்திற்கான விளக்கம் / காரணம்",
-      "eGConfigChangeReason": "மாற்றத்திற்கான காரணம்"
+      "eGConfigChangeReason": "மாற்றத்திற்கான காரணம்",
+      "reasonRequiredWarning": "கட்டமைப்பு மாற்றத்தை சேமிப்பதற்கு முன் நியாயமான காரணம் அவசியம்.",
+      "settingUpdated": "கட்டமைப்பு அளவுரு வெற்றிகரமாக புதுப்பிக்கப்பட்டது.",
+      "settingUpdateFailed": "கட்டமைப்பு அளவுருவை புதுப்பிக்க முடியவில்லை.",
+      "readOnlySecurityNotice": "அங்கீகார மற்றும் பூட்டுதல் கொள்கைகள் பின்தளக் குறியீடு மற்றும் சூழல் மாறிகளில் நேரடியாக செயல்படுத்தப்படுகின்றன (படிக்க மட்டும்).",
+      "readOnlyBadge": "படிக்க மட்டும்",
+      "enforcedBy": "செயல்படுத்துவது",
+      "databaseEngine": "தரவுத்தள இயந்திரம்",
+      "allowedRangeLabel": "அனுமதிக்கப்பட்ட வரம்பு: {{min}} – {{max}}"
     },
     "userManagement": {
       "failedToLoadPlatformUser": "தளப் பயனர் கணக்குகளை ஏற்ற முடியவில்லை.",
