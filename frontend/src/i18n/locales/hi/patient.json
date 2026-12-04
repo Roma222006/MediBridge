@@ -322,7 +322,6 @@
     "changeYourPasswordToMaintain": "खाते की सुरक्षा बनाए रखने के लिए अपना पासवर्ड बदलें",
     "changePassword": "पासवर्ड बदलें",
     "emergencyCasualtyTraumaConsent": "आपातकालीन कैज़ुअल्टी ट्रॉमा सहमति",
-    "permitCertifiedCasualtyEmergencyPhysicians": "108 ट्रॉमा घटनाओं के दौरान प्रमाणित कैज़ुअल्टी आपातकालीन चिकित्सकों को रक्त समूह और एलर्जी तक तत्काल पहुँच की अनुमति दें",
     "healthDataPortabilityFhirExport": "स्वास्थ्य डेटा पोर्टेबिलिटी एवं FHIR निर्यात",
     "downloadCompleteLongitudinalHealthRecords": "संपूर्ण स्वास्थ्य रिकॉर्ड बंडल JSON के रूप में डाउनलोड करें",
     "healthRecordsBundleExportedIn": "स्वास्थ्य रिकॉर्ड बंडल मानक JSON प्रारूप में निर्यात किया गया।",
@@ -499,7 +498,8 @@
     "confirmGrantConsent": "समयबद्ध सहमति दें",
     "consentGrantedSuccess": "सहमति प्रदान की गई और लॉग में दर्ज की गई।",
     "consentRevokedSuccess": "सहमति तुरंत निरस्त की गई और लॉग में दर्ज हुई।",
-    "notProvided": "प्रदान नहीं किया गया"
+    "notProvided": "प्रदान नहीं किया गया",
+    "permitCasualtyEmergencyPhysicians": "आपातकालीन विज़िट के दौरान आकस्मिक चिकित्सा डॉक्टरों को रक्त समूह और एलर्जी की तुरंत पहुंच की अनुमति दें"
   },
   "booking": {
     "signInRequired": "इस बुकिंग को पूर्ण करने के लिए कृपया अपने MediBridge रोगी खाते में साइन इन करें।",
@@ -520,8 +520,6 @@
     "noConvenienceCharges": "कोई अतिरिक्त सुविधा शुल्क नहीं",
     "schemeLabel": "स्वास्थ्य सेवा योजना / बीमा",
     "schemeNone": "सीधा अस्पताल काउंटर (कोई योजना नहीं)",
-    "schemeCmchis": "मुख्यमंत्री व्यापक स्वास्थ्य बीमा योजना (CMCHIS)",
-    "schemePmjay": "आयुष्मान भारत (PM-JAY)",
     "schemePrivate": "निजी स्वास्थ्य बीमा पूर्व-अनुमति",
     "confirming": "पुष्टि की जा रही है...",
     "confirmedTitle": "अपॉइंटमेंट पुष्ट हो गया",
@@ -530,6 +528,8 @@
     "dateTimeSummary": "दिनांक: {{date}} • समय: {{start}} - {{end}}",
     "viewAppointments": "मेरे अपॉइंटमेंट में देखें",
     "done": "पूर्ण",
-    "yrs": "वर्ष"
+    "yrs": "वर्ष",
+    "schemePlanA": "कवरेज योजना A (डेमो)",
+    "schemePlanB": "कवरेज योजना B (डेमो)"
   }
 }

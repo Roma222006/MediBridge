@@ -203,8 +203,8 @@ export function formatPlatformPatientId(profileId, userId) {
 export function formatSchemeLabel(code, t) {
   const key = String(code || '').trim().toLowerCase();
   const labels = {
-    pmjay: () => (t ? t('patient.booking.schemePmjay', { defaultValue: 'Ayushman Bharat (PM-JAY)' }) : 'Ayushman Bharat (PM-JAY)'),
-    cmchis: () => (t ? t('patient.booking.schemeCmchis', { defaultValue: 'Chief Minister Comprehensive Scheme (CMCHIS)' }) : 'Chief Minister Comprehensive Scheme (CMCHIS)'),
+    plan_a: () => (t ? t('patient.booking.schemePlanA', { defaultValue: 'Coverage Plan A (Demo)' }) : 'Coverage Plan A (Demo)'),
+    plan_b: () => (t ? t('patient.booking.schemePlanB', { defaultValue: 'Coverage Plan B (Demo)' }) : 'Coverage Plan B (Demo)'),
     private_star: () => (t ? t('patient.hospitalDetails.schemePrivateStar', { defaultValue: 'Star Health Partner Network' }) : 'Star Health Partner Network'),
     private_hdfc: () => (t ? t('patient.hospitalDetails.schemePrivateHdfc', { defaultValue: 'HDFC ERGO Partner Network' }) : 'HDFC ERGO Partner Network'),
     private_icici: () => (t ? t('patient.hospitalDetails.schemePrivateIcici', { defaultValue: 'ICICI Lombard Partner Network' }) : 'ICICI Lombard Partner Network'),

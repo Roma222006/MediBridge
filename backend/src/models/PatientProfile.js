@@ -47,13 +47,9 @@ const patientProfileSchema = new mongoose.Schema(
       policyNumber: { type: String, trim: true },
       schemeType: {
         type: String,
-        enum: ['none', 'pmjay', 'cmchis', 'private', 'other'],
+        enum: ['none', 'plan_a', 'plan_b', 'private', 'other'],
         default: 'none'
       }
-    },
-    abhaNumber: {
-      type: String,
-      trim: true
     },
     conditions: {
       type: String,

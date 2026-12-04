@@ -123,7 +123,7 @@
     "loggedAuditEvents": "లాగ్ చేసిన ఆడిట్ సంఘటనలు",
     "doctorCredentialEvents": "వైద్యుల అర్హత సంఘటనలు",
     "bedCapacityBroadcasts": "పడక సామర్థ్య ప్రసారాలు",
-    "k100Verified": "100% ధృవీకరించబడింది",
+    "k100Verified": "తనిఖీ కాలేదు",
     "cryptographicHashChain": "క్రిప్టోగ్రాఫిక్ హ్యాష్ చైన్",
     "doctorCredentialing": "వైద్యుల అర్హత ధృవీకరణ",
     "bedEmergency": "పడక & అత్యవసరం",
@@ -137,7 +137,7 @@
     "changeDetailsStateDiff": "మార్పు వివరాలు & స్థితి వ్యత్యాసం",
     "integritySeal": "సమగ్రత ముద్ర",
     "action": "చర్య",
-    "certInVerified": "CERT-In ధృవీకరించబడింది",
+    "certInVerified": "నమోదైంది",
     "inspect": "తనిఖీ చేయండి",
     "targetRecord": "లక్ష్య రికార్డు:",
     "authenticatedActor": "ప్రామాణీకరించబడిన కర్త",
@@ -153,7 +153,7 @@
     "liveWardOccupancyRegisterIcu": "లైవ్ వార్డు ఆక్యుపెన్సీ రిజిస్టర్, ICU క్రిటికల్ కేర్ రిజర్వ్‌లు మరియు అత్యవసర 108 అంబులెన్స్ డిస్పాచ్ సమన్వయం.",
     "lastVerified": "చివరిగా ధృవీకరించబడింది:",
     "broadcasting": "ప్రసారం అవుతోంది...",
-    "broadcastTo108Network": "108 నెట్‌వర్క్‌కు ప్రసారం చేయండి",
+    "broadcastTo108Network": "బెడ్ నివేదికను సేవ్ చేయండి",
     "totalLicensedBeds": "మొత్తం లైసెన్స్ పొందిన పడకలు",
     "availableBeds": "అందుబాటులో ఉన్న పడకలు",
     "availableIcuBeds": "అందుబాటులో ఉన్న ICU పడకలు",
@@ -205,8 +205,7 @@
     "smsNotificationSent": "SMS నోటిఫికేషన్ పంపబడింది",
     "markDone": "పూర్తయినట్లు గుర్తించండి",
     "archived": "ఆర్కైవ్ చేయబడింది",
-    "certifiedOnDutyReplacementPool": "ధృవీకరించబడిన ఆన్-డ్యూటీ ప్రత్యామ్నాయ సమూహం",
-    "verifiedSpecialistsCurrentlyInClinic": "తక్షణ ఫెయిల్‌ఓవర్ కోసం ఖాళీ అవుట్‌పేషెంట్ స్లాట్ బఫర్లతో ప్రస్తుతం క్లినిక్‌లో ఉన్న ధృవీకరించబడిన నిపుణులు.",
+    "verifiedSpecialistsCurrentlyInClinic": "ఖాళీ స్లాట్లు ఉన్న అదే విభాగపు అందుబాటులో ఉన్న కవరింగ్ వైద్యులు.",
     "verified": "ధృవీకరించబడింది",
     "dutyStation": "విధి కేంద్రం:",
     "availableBuffer": "అందుబాటులో ఉన్న బఫర్:",
@@ -230,7 +229,8 @@
     "eG1100Am": "ఉదా. 11:00 AM (ఈ రోజు)",
     "reason2": "కారణం",
     "eGSpecialistOutOf": "ఉదా. నిపుణుడు ఆఫీసులో లేరు",
-    "confirmReplacementPairing": "ప్రత్యామ్నాయ జతను నిర్ధారించండి"
+    "confirmReplacementPairing": "ప్రత్యామ్నాయ జతను నిర్ధారించండి",
+    "availableCoveringDoctorsPool": "అందుబాటులో ఉన్న కవరింగ్ వైద్యులు"
   },
   "departmentManagement": {
     "departmentStatusUpdated": "విభాగం స్థితి నవీకరించబడింది.",
@@ -343,7 +343,7 @@
   },
   "doctorVerification": {
     "doctorCredentialsVerificationHub": "వైద్యుల అర్హతలు & ధృవీకరణ కేంద్రం",
-    "reviewStateMedicalCouncilRegistrations": "రాష్ట్ర మెడికల్ కౌన్సిల్ నమోదులు, పోస్ట్-గ్రాడ్యుయేట్ డిగ్రీలను సమీక్షించండి మరియు ఆసుపత్రి ప్రాక్టీస్ అధికారాలను మంజూరు చేయండి.",
+    "reviewStateMedicalCouncilRegistrations": "ఈ ఆసుపత్రిలో వైద్యుని ఉద్యోగాన్ని నిర్ధారించండి. రిజిస్ట్రేషన్ నంబర్లను ప్లాట్‌ఫారమ్ సూపర్-అడ్మిన్ తనిఖీ చేస్తారు.",
     "pendingReview": "సమీక్ష పెండింగ్‌లో ఉంది",
     "searchByDoctorNameSpecialty": "వైద్యుని పేరు, స్పెషాలిటీ లేదా TNMC నమోదు సంఖ్య ద్వారా శోధించండి...",
     "allVerificationStatuses": "అన్ని ధృవీకరణ స్థితులు ▾",
@@ -432,7 +432,8 @@
     "telemedicineDesk": "టెలిమెడిసిన్ డెస్క్",
     "roboticSurgerySuite": "రోబోటిక్ సర్జరీ సూట్",
     "empanelledGovernmentPrivateInsuranceSchemes": "ఎంపానెల్ చేయబడిన ప్రభుత్వ & ప్రైవేట్ బీమా పథకాలు",
-    "cashlessActive": "నగదు రహిత సక్రియం"
+    "cashlessActive": "నగదు రహిత సక్రియం",
+    "noActiveServicesConfigured": "క్రియాశీల విభాగాలు మరియు సేవా వివరాలు కాన్ఫిగర్ చేసిన తర్వాత ఇక్కడ స్వయంచాలకంగా కనిపిస్తాయి."
   },
   "hospitalSettings": {
     "hospitalAdministrativePoliciesAndOperational": "ఆసుపత్రి పరిపాలనా విధానాలు మరియు కార్యాచరణ సెట్టింగ్‌లు విజయవంతంగా సేవ్ చేయబడ్డాయి.",
@@ -478,14 +479,14 @@
     "immediatelyNotifiesPatientIfTheir": "తమ వైద్యుడు అత్యవసర శస్త్రచికిత్సలో ఉంటే రోగికి వెంటనే తెలియజేస్తుంది.",
     "hospitalAccreditationGovernmentQualityCertifications": "ఆసుపత్రి అక్రిడిటేషన్ & ప్రభుత్వ నాణ్యత ధృవపత్రాలు",
     "nationalAccreditationBoardForHospitals": "నేషనల్ అక్రిడిటేషన్ బోర్డ్ ఫర్ హాస్పిటల్స్ & హెల్త్‌కేర్ ప్రొవైడర్స్. డిసెంబర్ 2028 వరకు చెల్లుబాటు అవుతుంది.",
-    "certifiedActive": "✓ ధృవీకరించబడిన సక్రియం",
-    "tamilNaduCmchisEmpanelled": "తమిళనాడు CMCHIS ఎంపానెల్ చేయబడింది",
     "chiefMinisterSComprehensiveHealth": "నగదు రహిత చికిత్సను అందించే ముఖ్యమంత్రి సమగ్ర ఆరోగ్య బీమా పథకం.",
     "empanelledProvider": "✓ ఎంపానెల్ చేయబడిన ప్రొవైడర్",
     "nationalHealthAuthorityAyushmanBharat": "నేషనల్ హెల్త్ అథారిటీ ఆయుష్మాన్ భారత్ డిజిటల్ మిషన్‌కు అనుగుణంగా ఉంది.",
     "onlineSynced": "✓ ఆన్‌లైన్ & సమకాలీకరించబడింది",
     "hospitalQualityAccreditation": "ఆసుపత్రి నాణ్యత గుర్తింపు",
-    "ayushmanBharatPmJayScheme": "ఆయుష్మాన్ భారత్ (PM-JAY) పథకం"
+    "statusActiveDemo": "యాక్టివ్ (డెమో)",
+    "coveragePlanB": "కవరేజ్ ప్లాన్ B (డెమో)",
+    "coveragePlanA": "కవరేజ్ ప్లాన్ A (డెమో)"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "వైద్యుల సెలవు అభ్యర్థన ఆమోదించబడింది. అవుట్‌పేషెంట్ స్లాట్‌లు ఆపబడ్డాయి మరియు కవరింగ్ వైద్యుడు నియమించబడ్డారు.",
@@ -507,7 +508,6 @@
     "approve": "ఆమోదించండి",
     "reject": "తిరస్కరించండి",
     "reassignCover": "కవర్‌ను పునఃనియమించండి",
-    "selectACertifiedSpecialistAvailable": "ఈ సమయంలో అందుబాటులో ఉన్న ధృవీకరించబడిన నిపుణుడిని ఎంచుకోండి:",
     "toTakeOverPendingConsultations": "పెండింగ్ సంప్రదింపులు మరియు క్లినికల్ ట్రయాజ్‌ను స్వీకరించడానికి.",
     "designatedReplacementDoctor": "నియమించబడిన ప్రత్యామ్నాయ వైద్యుడు",
     "drSundarMCardiologySenior": "డా. కె. సుందరం (కార్డియాలజీ - సీనియర్ కన్సల్టెంట్)",
@@ -519,7 +519,8 @@
     "confirmReplacementCoverage": "ప్రత్యామ్నాయ కవరేజ్‌ను నిర్ధారించండి",
     "pleaseProvideTheAdministrativeOr": "దయచేసి ఈ సెలవు దరఖాస్తును తిరస్కరించడానికి పరిపాలనా లేదా క్లినికల్ కారణాన్ని అందించండి.",
     "eGCriticalPatientCaseload": "ఉదా. ఈ కాలంలో ICUలో క్లిష్టమైన రోగుల భారం, లేదా కవరింగ్ నిపుణుడు లేకపోవడం...",
-    "confirmRejection": "తిరస్కరణను నిర్ధారించండి"
+    "confirmRejection": "తిరస్కరణను నిర్ధారించండి",
+    "selectACoveringSpecialistAvailable": "అదే విభాగంలో అందుబాటులో ఉన్న కవరింగ్ నిపుణుడిని ఎంచుకోండి:"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "అత్యవసర 108 తీవ్రమైన ట్రామా ఇన్‌బౌండ్ డిస్పాచ్",
@@ -674,7 +675,7 @@
     "orthopedics": "ఆర్థోపెడిక్స్",
     "generalMedicine": "జనరల్ మెడిసిన్",
     "institutionalRecordSeal": "సంస్థాగత రికార్డు ముద్ర:",
-    "reportsComputedFromVerifiedDatabase": "తమిళనాడు క్లినికల్ ఎస్టాబ్లిష్‌మెంట్స్ చట్టం మరియు CERT-In ఆరోగ్య సైబర్ భద్రతా ప్రమాణాలకు అనుగుణంగా ధృవీకరించబడిన డేటాబేస్ లావాదేవీల నుండి నివేదికలు గణించబడ్డాయి.",
+    "reportsComputedFromVerifiedDatabase": "ఈ డేటాబేస్‌లో నమోదైన ఆసుపత్రి లావాదేవీల నుండి లెక్కించబడిన కార్యాచరణ సారాంశాలు.",
     "generated24Nov202608": "రూపొందించబడింది: 24-నవంబర్-2026, 08:30 AM IST"
   },
   "serviceManagement": {

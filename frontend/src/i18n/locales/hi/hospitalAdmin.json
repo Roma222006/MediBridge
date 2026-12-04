@@ -123,7 +123,7 @@
     "loggedAuditEvents": "लॉग की गई ऑडिट घटनाएँ",
     "doctorCredentialEvents": "डॉक्टर क्रेडेंशियल घटनाएँ",
     "bedCapacityBroadcasts": "बेड क्षमता प्रसारण",
-    "k100Verified": "100% सत्यापित",
+    "k100Verified": "जांच नहीं हुई",
     "cryptographicHashChain": "क्रिप्टोग्राफ़िक हैश श्रृंखला",
     "doctorCredentialing": "डॉक्टर क्रेडेंशियलिंग",
     "bedEmergency": "बेड एवं आपातकाल",
@@ -137,7 +137,7 @@
     "changeDetailsStateDiff": "परिवर्तन विवरण एवं स्थिति अंतर",
     "integritySeal": "अखंडता मुहर",
     "action": "कार्रवाई",
-    "certInVerified": "CERT-In सत्यापित",
+    "certInVerified": "दर्ज किया गया",
     "inspect": "निरीक्षण करें",
     "targetRecord": "लक्ष्य रिकॉर्ड:",
     "authenticatedActor": "प्रमाणित कर्ता",
@@ -153,7 +153,7 @@
     "liveWardOccupancyRegisterIcu": "लाइव वार्ड अधिभोग रजिस्टर, ICU क्रिटिकल केयर आरक्षित बेड और आपातकालीन 108 एम्बुलेंस डिस्पैच समन्वय।",
     "lastVerified": "अंतिम सत्यापित:",
     "broadcasting": "प्रसारण हो रहा है...",
-    "broadcastTo108Network": "108 नेटवर्क पर प्रसारित करें",
+    "broadcastTo108Network": "बेड रिपोर्ट सहेजें",
     "totalLicensedBeds": "कुल लाइसेंस प्राप्त बेड",
     "availableBeds": "उपलब्ध बेड",
     "availableIcuBeds": "उपलब्ध ICU बेड",
@@ -205,8 +205,7 @@
     "smsNotificationSent": "SMS सूचना भेजी गई",
     "markDone": "पूर्ण चिह्नित करें",
     "archived": "संग्रहीत",
-    "certifiedOnDutyReplacementPool": "प्रमाणित ऑन-ड्यूटी प्रतिस्थापन पूल",
-    "verifiedSpecialistsCurrentlyInClinic": "वर्तमान में क्लिनिक में मौजूद सत्यापित विशेषज्ञ जिनके पास तत्काल बैकअप के लिए खुले बाह्य रोगी स्लॉट बफ़र उपलब्ध हैं।",
+    "verifiedSpecialistsCurrentlyInClinic": "मुफ़्त खुले स्लॉट वाले एक ही विशेषज्ञता के उपलब्ध कवरिंग डॉक्टर।",
     "verified": "सत्यापित",
     "dutyStation": "ड्यूटी स्टेशन:",
     "availableBuffer": "उपलब्ध बफ़र:",
@@ -230,7 +229,8 @@
     "eG1100Am": "जैसे: 11:00 AM (आज)",
     "reason2": "कारण",
     "eGSpecialistOutOf": "जैसे: विशेषज्ञ अनुपस्थित",
-    "confirmReplacementPairing": "प्रतिस्थापन जोड़ी की पुष्टि करें"
+    "confirmReplacementPairing": "प्रतिस्थापन जोड़ी की पुष्टि करें",
+    "availableCoveringDoctorsPool": "उपलब्ध कवरिंग डॉक्टर"
   },
   "departmentManagement": {
     "departmentStatusUpdated": "विभाग की स्थिति अपडेट की गई।",
@@ -343,7 +343,7 @@
   },
   "doctorVerification": {
     "doctorCredentialsVerificationHub": "डॉक्टर क्रेडेंशियल एवं सत्यापन केंद्र",
-    "reviewStateMedicalCouncilRegistrations": "राज्य मेडिकल काउंसिल पंजीकरण, स्नातकोत्तर डिग्रियों की समीक्षा करें और अस्पताल प्रैक्टिस विशेषाधिकार प्रदान करें।",
+    "reviewStateMedicalCouncilRegistrations": "इस अस्पताल में डॉक्टर की नियुक्ति की पुष्टि करें। पंजीकरण संख्या प्लेटफ़ॉर्म सुपर-एडमिन द्वारा जांची जाती है।",
     "pendingReview": "समीक्षा लंबित",
     "searchByDoctorNameSpecialty": "डॉक्टर का नाम, विशेषज्ञता या TNMC पंजीकरण संख्या से खोजें...",
     "allVerificationStatuses": "सभी सत्यापन स्थितियाँ ▾",
@@ -432,7 +432,8 @@
     "telemedicineDesk": "टेलीमेडिसिन डेस्क",
     "roboticSurgerySuite": "रोबोटिक सर्जरी सुइट",
     "empanelledGovernmentPrivateInsuranceSchemes": "पैनलबद्ध सरकारी एवं निजी बीमा योजनाएँ",
-    "cashlessActive": "कैशलेस सक्रिय"
+    "cashlessActive": "कैशलेस सक्रिय",
+    "noActiveServicesConfigured": "सक्रिय विभाग और सेवा पेशकश कॉन्फ़िगर किए जाने के बाद स्वचालित रूप से यहाँ दिखाई देंगी।"
   },
   "hospitalSettings": {
     "hospitalAdministrativePoliciesAndOperational": "अस्पताल प्रशासनिक नीतियाँ और संचालन सेटिंग्स सफलतापूर्वक सहेजी गईं।",
@@ -478,14 +479,14 @@
     "immediatelyNotifiesPatientIfTheir": "यदि उनके डॉक्टर आपातकालीन सर्जरी में हैं तो रोगी को तुरंत सूचित करता है।",
     "hospitalAccreditationGovernmentQualityCertifications": "अस्पताल मान्यता एवं सरकारी गुणवत्ता प्रमाणपत्र",
     "nationalAccreditationBoardForHospitals": "राष्ट्रीय अस्पताल एवं स्वास्थ्य सेवा प्रदाता प्रत्यायन बोर्ड। दिसंबर 2028 तक वैध।",
-    "certifiedActive": "✓ प्रमाणित सक्रिय",
-    "tamilNaduCmchisEmpanelled": "तमिलनाडु CMCHIS पैनलबद्ध",
     "chiefMinisterSComprehensiveHealth": "कैशलेस उपचार प्रदान करने वाली मुख्यमंत्री व्यापक स्वास्थ्य बीमा योजना।",
     "empanelledProvider": "✓ पैनलबद्ध प्रदाता",
     "nationalHealthAuthorityAyushmanBharat": "राष्ट्रीय स्वास्थ्य प्राधिकरण आयुष्मान भारत डिजिटल मिशन के अनुरूप।",
     "onlineSynced": "✓ ऑनलाइन एवं सिंक",
     "hospitalQualityAccreditation": "अस्पताल गुणवत्ता मान्यता",
-    "ayushmanBharatPmJayScheme": "आयुष्मान भारत (PM-JAY) योजना"
+    "statusActiveDemo": "सक्रिय (डेमो)",
+    "coveragePlanB": "कवरेज योजना B (डेमो)",
+    "coveragePlanA": "कवरेज योजना A (डेमो)"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "डॉक्टर अवकाश अनुरोध स्वीकृत। बाह्य रोगी स्लॉट रोके गए और कवरिंग डॉक्टर नियुक्त किए गए।",
@@ -507,7 +508,6 @@
     "approve": "स्वीकृत करें",
     "reject": "अस्वीकार करें",
     "reassignCover": "कवर पुनर्नियुक्त करें",
-    "selectACertifiedSpecialistAvailable": "इस अवधि के दौरान उपलब्ध एक प्रमाणित विशेषज्ञ चुनें:",
     "toTakeOverPendingConsultations": "लंबित परामर्शों और क्लिनिकल ट्रायज को संभालने के लिए।",
     "designatedReplacementDoctor": "नामित प्रतिस्थापन डॉक्टर",
     "drSundarMCardiologySenior": "डॉ. के. सुंदराम (कार्डियोलॉजी - वरिष्ठ परामर्शदाता)",
@@ -519,7 +519,8 @@
     "confirmReplacementCoverage": "प्रतिस्थापन कवरेज की पुष्टि करें",
     "pleaseProvideTheAdministrativeOr": "कृपया इस अवकाश आवेदन को अस्वीकार करने का प्रशासनिक या क्लिनिकल कारण प्रदान करें।",
     "eGCriticalPatientCaseload": "जैसे: इस अवधि के दौरान ICU में गंभीर रोगियों की अधिक संख्या, या कवरिंग विशेषज्ञ की अनुपलब्धता...",
-    "confirmRejection": "अस्वीकृति की पुष्टि करें"
+    "confirmRejection": "अस्वीकृति की पुष्टि करें",
+    "selectACoveringSpecialistAvailable": "एक ही विशेषज्ञता में उपलब्ध कवरिंग विशेषज्ञ चुनें:"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "आपातकालीन 108 तीव्र ट्रॉमा आगमन डिस्पैच",
@@ -674,7 +675,7 @@
     "orthopedics": "हड्डी एवं जोड़ रोग (ऑर्थोपेडिक्स)",
     "generalMedicine": "सामान्य चिकित्सा",
     "institutionalRecordSeal": "संस्थागत रिकॉर्ड मुहर:",
-    "reportsComputedFromVerifiedDatabase": "तमिलनाडु क्लिनिकल एस्टैब्लिशमेंट्स अधिनियम और CERT-In स्वास्थ्य साइबर-सुरक्षा मानकों के अनुपालन में सत्यापित डेटाबेस लेनदेन से गणना की गई रिपोर्ट।",
+    "reportsComputedFromVerifiedDatabase": "इस डेटाबेस में दर्ज अस्पताल लेनदेन से गणना किए गए परिचालन सारांश।",
     "generated24Nov202608": "सृजित: 24-नवंबर-2026, 08:30 AM IST"
   },
   "serviceManagement": {

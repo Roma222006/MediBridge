@@ -59,7 +59,7 @@ const appointmentSchema = new mongoose.Schema(
     },
     schemeApplied: {
       type: String,
-      enum: ['none', 'pmjay', 'cmchis', 'private', 'other'],
+      enum: ['none', 'plan_a', 'plan_b', 'private', 'other'],
       default: 'none'
     },
     status: {

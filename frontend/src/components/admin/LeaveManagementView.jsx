@@ -362,7 +362,7 @@ export default function LeaveManagementView({ onToast }) {
           title={`Assign Covering Specialist for ${selectedLeave.doctorName || 'Doctor'}`}
         >
           <form onSubmit={handleConfirmReassign} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.leaveManagement.selectACertifiedSpecialistAvailable')} <strong>{selectedLeave.dates}</strong> {t('admin.leaveManagement.toTakeOverPendingConsultations')} </p>
+            <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.leaveManagement.selectACoveringSpecialistAvailable')} <strong>{selectedLeave.dates}</strong> {t('admin.leaveManagement.toTakeOverPendingConsultations')} </p>
 
             <div>
               <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '6px' }}> {t('admin.leaveManagement.designatedReplacementDoctor')} </label>

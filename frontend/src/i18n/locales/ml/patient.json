@@ -322,7 +322,6 @@
     "changeYourPasswordToMaintain": "അക്കൗണ്ട് സുരക്ഷ നിലനിർത്താൻ നിങ്ങളുടെ പാസ്‌വേഡ് മാറ്റുക",
     "changePassword": "പാസ്‌വേഡ് മാറ്റുക",
     "emergencyCasualtyTraumaConsent": "അടിയന്തര കാഷ്വാലിറ്റി ട്രോമ സമ്മതം",
-    "permitCertifiedCasualtyEmergencyPhysicians": "108 ട്രോമ സംഭവങ്ങളിൽ അംഗീകൃത കാഷ്വാലിറ്റി എമർജൻസി ഡോക്ടർമാർക്ക് രക്തഗ്രൂപ്പും അലർജികളും ഉടനടി കാണാൻ അനുമതി നൽകുക",
     "healthDataPortabilityFhirExport": "ഹെൽത്ത് ഡാറ്റ പോർട്ടബിലിറ്റിയും FHIR എക്‌സ്‌പോർട്ടും",
     "downloadCompleteLongitudinalHealthRecords": "സമ്പൂർണ്ണ ആരോഗ്യ രേഖകളുടെ ബണ്ടിൽ JSON ആയി ഡൗൺലോഡ് ചെയ്യുക",
     "healthRecordsBundleExportedIn": "സ്റ്റാൻഡേർഡ് JSON ഫോർമാറ്റിൽ ആരോഗ്യ രേഖകളുടെ ബണ്ടിൽ എക്‌സ്‌പോർട്ട് ചെയ്തു.",
@@ -499,7 +498,8 @@
     "confirmGrantConsent": "സമയബന്ധിത സമ്മതം നൽകുക",
     "consentGrantedSuccess": "സമ്മതം നൽകുകയും ലോഗിൽ രേഖപ്പെടുത്തുകയും ചെയ്തു.",
     "consentRevokedSuccess": "സമ്മതം ഉടനടി പിൻവലിക്കുകയും ലോഗിൽ രേഖപ്പെടുത്തുകയും ചെയ്തു.",
-    "notProvided": "നൽകിയിട്ടില്ല"
+    "notProvided": "നൽകിയിട്ടില്ല",
+    "permitCasualtyEmergencyPhysicians": "അടിയന്തര സന്ദർശന വേളയിൽ കാഷ്വാലിറ്റി ഡോക്ടർമാർക്ക് രക്തഗ്രൂപ്പും അലർജിയും ഉടനടി പരിശോധിക്കാൻ അനുമതി നൽകുക"
   },
   "booking": {
     "signInRequired": "ഈ ബുക്കിംഗ് പൂർത്തിയാക്കാൻ ദയവായി നിങ്ങളുടെ MediBridge രോഗി അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്യുക.",
@@ -520,8 +520,6 @@
     "noConvenienceCharges": "സൗകര്യ നിരക്കുകളില്ല",
     "schemeLabel": "ആരോഗ്യപരിപാലന പദ്ധതി / ഇൻഷുറൻസ്",
     "schemeNone": "നേരിട്ടുള്ള ആശുപത്രി കൗണ്ടർ (പദ്ധതിയില്ല)",
-    "schemeCmchis": "മുഖ്യമന്ത്രിയുടെ സമഗ്ര ആരോഗ്യ പദ്ധതി (CMCHIS)",
-    "schemePmjay": "ആയുഷ്മാൻ ഭാരത് (PM-JAY)",
     "schemePrivate": "സ്വകാര്യ ആരോഗ്യ ഇൻഷുറൻസ് പ്രീ-ഓത്ത്",
     "confirming": "സ്ഥിരീകരിക്കുന്നു...",
     "confirmedTitle": "അപ്പോയിന്റ്മെന്റ് സ്ഥിരീകരിച്ചു",
@@ -530,6 +528,8 @@
     "dateTimeSummary": "തീയതി: {{date}} • സമയം: {{start}} - {{end}}",
     "viewAppointments": "എന്റെ അപ്പോയിന്റ്മെന്റുകളിൽ കാണുക",
     "done": "പൂർത്തിയായി",
-    "yrs": "വർഷം"
+    "yrs": "വർഷം",
+    "schemePlanA": "കവറേജ് പ്ലാൻ A (ഡെമോ)",
+    "schemePlanB": "കവറേജ് പ്ലാൻ B (ഡെമോ)"
   }
 }

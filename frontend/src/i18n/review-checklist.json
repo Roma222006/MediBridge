@@ -605,12 +605,12 @@
       }
     },
     {
-      "key": "patient.dashboard.permitCertifiedCasualtyEmergencyPhysicians",
+      "key": "patient.dashboard.permitCasualtyEmergencyPhysicians",
       "category": "emergency",
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Permit certified casualty emergency physicians immediate access to blood group and allergies during 108 trauma events",
+      "en": "Permit emergency casualty physicians immediate access to blood group and allergies during 108 trauma events",
       "translations": {
         "ta": "108 அதிர்ச்சி நிகழ்வுகளின்போது சான்றளிக்கப்பட்ட அவசர மருத்துவர்களுக்கு இரத்த வகை மற்றும் ஒவ்வாமை விவரங்களை உடனடியாக அணுக அனுமதிக்கவும்",
         "hi": "108 ट्रॉमा घटनाओं के दौरान प्रमाणित कैज़ुअल्टी आपातकालीन चिकित्सकों को रक्त समूह और एलर्जी तक तत्काल पहुँच की अनुमति दें",

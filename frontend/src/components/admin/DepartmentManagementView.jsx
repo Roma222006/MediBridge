@@ -23,14 +23,10 @@ export default function DepartmentManagementView({ onToast }) {
   const [statusFilter, setStatusFilter] = useState('All');
 
   const [departments, persistDepartments] = useAdminWorkspaceState('departments', [
-    { id: 'dept-1', name: 'Cardiology & Cardiac Surgery', code: 'CARD', hod: 'Dr. K. Sundaram', totalDoctors: 8, totalBeds: 45, icuBeds: 12, opdRooms: '201 - 208', status: 'Active' },
-    { id: 'dept-2', name: 'Neurology & Neuro Surgery', code: 'NEUR', hod: 'Dr. Lavanya S', totalDoctors: 5, totalBeds: 30, icuBeds: 6, opdRooms: '301 - 305', status: 'Active' },
-    { id: 'dept-3', name: 'Orthopedics & Joint Replacement', code: 'ORTH', hod: 'Dr. Prakash R', totalDoctors: 7, totalBeds: 40, icuBeds: 4, opdRooms: '107 - 112', status: 'Active' },
-    { id: 'dept-4', name: 'General Medicine & Diabetology', code: 'GMED', hod: 'Dr. Anand K', totalDoctors: 12, totalBeds: 60, icuBeds: 8, opdRooms: '101 - 106', status: 'Active' },
-    { id: 'dept-5', name: 'Pediatrics & Neonatal Intensive Care', code: 'PEDI', hod: 'Dr. Priya Dharshini', totalDoctors: 6, totalBeds: 35, icuBeds: 10, opdRooms: '115 - 118', status: 'Active' },
-    { id: 'dept-6', name: 'Emergency & Critical Care Trauma', code: 'EMER', hod: 'Dr. V. Rajesh', totalDoctors: 10, totalBeds: 25, icuBeds: 15, opdRooms: 'Ground Floor Triage', status: 'Active' },
-    { id: 'dept-7', name: 'Radiology & Imaging Sciences', code: 'RADI', hod: 'Dr. S. Ramanathan', totalDoctors: 4, totalBeds: 0, icuBeds: 0, opdRooms: 'Diagnostic Wing A', status: 'Active' },
-    { id: 'dept-8', name: 'Medical & Surgical Oncology', code: 'ONCO', hod: 'Dr. K. Venkataraman', totalDoctors: 5, totalBeds: 32, icuBeds: 4, opdRooms: '401 - 404', status: 'Active' }
+    { id: 'dept-1', name: 'Cardiology', code: 'CARD', hod: 'Dr. Meera Raman', totalDoctors: 0, totalBeds: 0, icuBeds: 0, opdRooms: '201 - 208', status: 'Active' },
+    { id: 'dept-2', name: 'Neurology', code: 'NEUR', hod: 'Dr. Lavanya Iyer', totalDoctors: 0, totalBeds: 0, icuBeds: 0, opdRooms: '301 - 305', status: 'Active' },
+    { id: 'dept-3', name: 'Orthopaedics', code: 'ORTH', hod: 'Dr. Rohan Das', totalDoctors: 0, totalBeds: 0, icuBeds: 0, opdRooms: '107 - 112', status: 'Active' },
+    { id: 'dept-4', name: 'Paediatrics', code: 'PEDI', hod: 'Dr. Ishita Nair', totalDoctors: 0, totalBeds: 0, icuBeds: 0, opdRooms: '115 - 118', status: 'Active' }
   ]);
 
   const [showAddModal, setShowAddModal] = useState(false);

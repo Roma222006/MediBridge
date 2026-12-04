@@ -1530,7 +1530,7 @@ class DoctorPortalController {
         role: 'doctor'
       });
 
-      // CERT-In audit logging
+      // Credential document download audit log
       await AuditLog.create({
         eventType: 'CREDENTIAL_DOCUMENT_READ',
         actorId: req.user._id,

@@ -148,7 +148,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
       absentDoctor: selectedCan.originalDoctor,
       absentSpecialty: selectedCan.department,
       coveringDoctor: chosenReplacementDoctor,
-      coveringSpecialty: 'Certified Clinical Specialist',
+      coveringSpecialty: 'Covering Specialist',
       patientName: selectedCan.patientName,
       token: selectedCan.token,
       slot: selectedCan.scheduledTime,
@@ -536,10 +536,10 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
             </div>
           </div>
 
-          {/* Section 2: Certified On-Duty Replacement Pool */}
+          {/* Section 2: Available Covering Doctors */}
           <div>
             <div style={{ marginBottom: '14px' }}>
-              <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.cancellationReplacement.certifiedOnDutyReplacementPool')} </h3>
+              <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.cancellationReplacement.availableCoveringDoctorsPool')} </h3>
               <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('admin.cancellationReplacement.verifiedSpecialistsCurrentlyInClinic')} </p>
             </div>
 

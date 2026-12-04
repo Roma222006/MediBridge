@@ -36,7 +36,7 @@ const BANNED_CLINICAL_KEYS = new Set([
   'medicalHistory',
   'chiefComplaint',
   'assessment',
-  'abhaId',
+  'healthCardId',
   'aadhaar',
   'dob'
 ]);

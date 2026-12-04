@@ -12,8 +12,8 @@ export default function Navbar() {
       {/* Top Navigation Bar */}
       <div className="demo-banner" style={{ backgroundColor: 'var(--color-heading)', color: '#FFFFFF', padding: '6px 20px', fontSize: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className="badge badge-pill badge-primary" style={{ fontSize: '0.6875rem' }}>Verified Portal</span>
-          <span>Unified State Healthcare Coordination & Emergency Transit Network</span>
+          <span className="badge badge-pill badge-primary" style={{ fontSize: '0.6875rem' }}>Demo Portal</span>
+          <span>MediBridge Hospital Coordination Directory</span>
         </div>
         <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.85)' }}>
           <span>&copy; 2026 MediBridge Healthcare Coordination Systems</span>

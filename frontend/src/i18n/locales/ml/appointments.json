@@ -18,8 +18,6 @@
     "noConvenienceCharges": "അധിക കൺവീനിയൻസ് നിരക്കുകളില്ല",
     "schemeLabel": "ആരോഗ്യ പദ്ധതി / ഇൻഷുറൻസ്",
     "schemeNone": "നേരിട്ടുള്ള ആശുപത്രി കൗണ്ടർ (പദ്ധതിയില്ല)",
-    "schemeCmchis": "മുഖ്യമന്ത്രി സമഗ്ര ആരോഗ്യ പദ്ധതി (CMCHIS)",
-    "schemePmjay": "ആയുഷ്മാൻ ഭാരത് (PM-JAY)",
     "schemePrivate": "സ്വകാര്യ ആരോഗ്യ ഇൻഷുറൻസ് മുൻകൂർ അനുമതി",
     "confirming": "സ്ഥിരീകരിക്കുന്നു...",
     "confirmedTitle": "അപ്പോയിന്റ്മെന്റ് സ്ഥിരീകരിച്ചു",
@@ -28,7 +26,9 @@
     "dateTimeSummary": "തീയതി: {{date}} • സമയം: {{start}} - {{end}}",
     "viewAppointments": "എന്റെ അപ്പോയിന്റ്മെന്റുകളിൽ കാണുക",
     "done": "പൂർത്തിയായി",
-    "yrs": "വയസ്സ്"
+    "yrs": "വയസ്സ്",
+    "schemePlanA": "കവറേജ് പ്ലാൻ A (ഡെമോ)",
+    "schemePlanB": "കവറേജ് പ്ലാൻ B (ഡെമോ)"
   },
   "statusLabels": {
     "CONFIRMED": "സ്ഥിരീകരിച്ചു",

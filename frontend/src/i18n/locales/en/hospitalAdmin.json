@@ -123,7 +123,7 @@
     "loggedAuditEvents": "Logged Audit Events",
     "doctorCredentialEvents": "Doctor Credential Events",
     "bedCapacityBroadcasts": "Bed Capacity Broadcasts",
-    "k100Verified": "100% Verified",
+    "k100Verified": "Not checked",
     "cryptographicHashChain": "Cryptographic Hash Chain",
     "doctorCredentialing": "Doctor Credentialing",
     "bedEmergency": "Bed & Emergency",
@@ -137,7 +137,7 @@
     "changeDetailsStateDiff": "Change Details & State Diff",
     "integritySeal": "Integrity Seal",
     "action": "Action",
-    "certInVerified": "CERT-In Verified",
+    "certInVerified": "Recorded",
     "inspect": "Inspect",
     "targetRecord": "Target Record:",
     "authenticatedActor": "Authenticated Actor",
@@ -153,7 +153,7 @@
     "liveWardOccupancyRegisterIcu": "Live ward occupancy register, ICU critical care reserves, and emergency 108 ambulance dispatch synchronization.",
     "lastVerified": "Last verified:",
     "broadcasting": "Broadcasting...",
-    "broadcastTo108Network": "Broadcast to 108 Network",
+    "broadcastTo108Network": "Save Bed Report",
     "totalLicensedBeds": "Total Licensed Beds",
     "availableBeds": "Available Beds",
     "availableIcuBeds": "Available ICU Beds",
@@ -205,8 +205,7 @@
     "smsNotificationSent": "SMS Notification Sent",
     "markDone": "Mark Done",
     "archived": "Archived",
-    "certifiedOnDutyReplacementPool": "Certified On-Duty Replacement Pool",
-    "verifiedSpecialistsCurrentlyInClinic": "Verified specialists currently in clinic with open outpatient slot buffers available for immediate failover.",
+    "verifiedSpecialistsCurrentlyInClinic": "Available covering doctors in the same specialty with free open slots.",
     "verified": "Verified",
     "dutyStation": "Duty Station:",
     "availableBuffer": "Available Buffer:",
@@ -230,7 +229,8 @@
     "eG1100Am": "e.g. 11:00 AM (Today)",
     "reason2": "Reason",
     "eGSpecialistOutOf": "e.g. Specialist Out-of-Office",
-    "confirmReplacementPairing": "Confirm Replacement Pairing"
+    "confirmReplacementPairing": "Confirm Replacement Pairing",
+    "availableCoveringDoctorsPool": "Available covering doctors"
   },
   "departmentManagement": {
     "departmentStatusUpdated": "Department status updated.",
@@ -343,7 +343,7 @@
   },
   "doctorVerification": {
     "doctorCredentialsVerificationHub": "Doctor Credentials & Verification Hub",
-    "reviewStateMedicalCouncilRegistrations": "Review state medical council registrations, post-graduate degrees, and grant hospital practicing privileges.",
+    "reviewStateMedicalCouncilRegistrations": "Confirm doctor employment at this hospital. Registration numbers are checked by the platform super-admin.",
     "pendingReview": "Pending Review",
     "searchByDoctorNameSpecialty": "Search by doctor name, specialty, or TNMC registration number...",
     "allVerificationStatuses": "All Verification Statuses ▾",
@@ -432,7 +432,8 @@
     "telemedicineDesk": "Telemedicine Desk",
     "roboticSurgerySuite": "Robotic Surgery Suite",
     "empanelledGovernmentPrivateInsuranceSchemes": "Empanelled Government & Private Insurance Schemes",
-    "cashlessActive": "Cashless Active"
+    "cashlessActive": "Cashless Active",
+    "noActiveServicesConfigured": "Active departments and service offerings appear here automatically once configured."
   },
   "hospitalSettings": {
     "hospitalAdministrativePoliciesAndOperational": "Hospital administrative policies and operational settings saved successfully.",
@@ -478,14 +479,14 @@
     "immediatelyNotifiesPatientIfTheir": "Immediately notifies patient if their doctor is in emergency surgery.",
     "hospitalAccreditationGovernmentQualityCertifications": "Hospital Accreditation & Government Quality Certifications",
     "nationalAccreditationBoardForHospitals": "National Accreditation Board for Hospitals & Healthcare Providers. Valid through December 2028.",
-    "certifiedActive": "✓ Certified Active",
-    "tamilNaduCmchisEmpanelled": "Tamil Nadu CMCHIS Empanelled",
     "chiefMinisterSComprehensiveHealth": "Chief Minister's Comprehensive Health Insurance Scheme providing cashless treatment.",
     "empanelledProvider": "✓ Empanelled Provider",
     "nationalHealthAuthorityAyushmanBharat": "National Health Authority Ayushman Bharat Digital Mission compliant.",
     "onlineSynced": "✓ Online & Synced",
     "hospitalQualityAccreditation": "Hospital Facility Accreditation",
-    "ayushmanBharatPmJayScheme": "Ayushman Bharat (PM-JAY) Scheme"
+    "statusActiveDemo": "Active (Demo)",
+    "coveragePlanB": "Coverage Plan B (Demo)",
+    "coveragePlanA": "Coverage Plan A (Demo)"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "Doctor leave request approved. Outpatient slots paused and covering doctor assigned.",
@@ -507,7 +508,6 @@
     "approve": "Approve",
     "reject": "Reject",
     "reassignCover": "Reassign Cover",
-    "selectACertifiedSpecialistAvailable": "Select a certified specialist available during",
     "toTakeOverPendingConsultations": "to take over pending consultations and clinical triage.",
     "designatedReplacementDoctor": "Designated Replacement Doctor",
     "drSundarMCardiologySenior": "Dr. K. Sundaram (Cardiology - Senior Consultant)",
@@ -519,7 +519,8 @@
     "confirmReplacementCoverage": "Confirm Replacement Coverage",
     "pleaseProvideTheAdministrativeOr": "Please provide the administrative or clinical reason for rejecting this leave application.",
     "eGCriticalPatientCaseload": "e.g. Critical patient caseload in ICU during this period, or lack of covering specialist...",
-    "confirmRejection": "Confirm Rejection"
+    "confirmRejection": "Confirm Rejection",
+    "selectACoveringSpecialistAvailable": "Select an available covering specialist in the same specialty for"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "Emergency 108 Acute Trauma Inbound Dispatch",
@@ -674,7 +675,7 @@
     "orthopedics": "Orthopedics",
     "generalMedicine": "General Medicine",
     "institutionalRecordSeal": "Institutional Record Seal:",
-    "reportsComputedFromVerifiedDatabase": "Reports computed from verified database transactions in compliance with Tamil Nadu Clinical Establishments Act and CERT-In health cybersecurity standards.",
+    "reportsComputedFromVerifiedDatabase": "Operational summaries computed from recorded hospital transactions in this database.",
     "generated24Nov202608": "Generated: 24-Nov-2026, 08:30 AM IST"
   },
   "serviceManagement": {

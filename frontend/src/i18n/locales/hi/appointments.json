@@ -18,8 +18,6 @@
     "noConvenienceCharges": "कोई अतिरिक्त सुविधा शुल्क नहीं",
     "schemeLabel": "स्वास्थ्य सेवा योजना / बीमा",
     "schemeNone": "सीधा अस्पताल काउंटर (कोई योजना नहीं)",
-    "schemeCmchis": "मुख्यमंत्री व्यापक स्वास्थ्य बीमा योजना (CMCHIS)",
-    "schemePmjay": "आयुष्मान भारत (PM-JAY)",
     "schemePrivate": "निजी स्वास्थ्य बीमा पूर्व-अनुमति",
     "confirming": "पुष्टि की जा रही है...",
     "confirmedTitle": "अपॉइंटमेंट पुष्ट हो गया",
@@ -28,7 +26,9 @@
     "dateTimeSummary": "दिनांक: {{date}} • समय: {{start}} - {{end}}",
     "viewAppointments": "मेरे अपॉइंटमेंट में देखें",
     "done": "पूर्ण",
-    "yrs": "वर्ष"
+    "yrs": "वर्ष",
+    "schemePlanA": "कवरेज योजना A (डेमो)",
+    "schemePlanB": "कवरेज योजना B (डेमो)"
   },
   "statusLabels": {
     "CONFIRMED": "पुष्ट",

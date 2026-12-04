@@ -123,7 +123,7 @@
     "loggedAuditEvents": "பதிவான தணிக்கை நிகழ்வுகள்",
     "doctorCredentialEvents": "மருத்துவர் சான்றிதழ் நிகழ்வுகள்",
     "bedCapacityBroadcasts": "படுக்கை கொள்ளளவு ஒளிபரப்புகள்",
-    "k100Verified": "100% சரிபார்க்கப்பட்டது",
+    "k100Verified": "சரிபார்க்கப்படவில்லை",
     "cryptographicHashChain": "குறியாக்க ஹாஷ் சங்கிலி",
     "doctorCredentialing": "மருத்துவர் சான்றிதழ் வழங்கல்",
     "bedEmergency": "படுக்கை & அவசர நிலை",
@@ -137,7 +137,7 @@
     "changeDetailsStateDiff": "மாற்ற விவரங்கள் & நிலை வேறுபாடு",
     "integritySeal": "ஒருமைப்பாடு முத்திரை",
     "action": "செயல்",
-    "certInVerified": "CERT-In சரிபார்க்கப்பட்டது",
+    "certInVerified": "பதிவு செய்யப்பட்டது",
     "inspect": "ஆய்வு செய்க",
     "targetRecord": "இலக்குப் பதிவு:",
     "authenticatedActor": "அங்கீகரிக்கப்பட்ட செயல்நபர்",
@@ -153,7 +153,7 @@
     "liveWardOccupancyRegisterIcu": "நேரடி வார்டு பயன்பாட்டுப் பதிவேடு, ICU தீவிர சிகிச்சை ஒதுக்கீடுகள் மற்றும் அவசர 108 ஆம்புலன்ஸ் அனுப்புதல் ஒத்திசைவு.",
     "lastVerified": "கடைசியாகச் சரிபார்க்கப்பட்டது:",
     "broadcasting": "ஒளிபரப்புகிறது...",
-    "broadcastTo108Network": "108 வலையமைப்பிற்கு ஒளிபரப்பு",
+    "broadcastTo108Network": "படுக்கை அறிக்கையைச் சேமி",
     "totalLicensedBeds": "மொத்த உரிமம் பெற்ற படுக்கைகள்",
     "availableBeds": "காலியாக உள்ள படுக்கைகள்",
     "availableIcuBeds": "காலியாக உள்ள ICU படுக்கைகள்",
@@ -205,8 +205,7 @@
     "smsNotificationSent": "SMS அறிவிப்பு அனுப்பப்பட்டது",
     "markDone": "முடிந்ததாகக் குறி",
     "archived": "காப்பகப்படுத்தப்பட்டது",
-    "certifiedOnDutyReplacementPool": "சான்றளிக்கப்பட்ட பணியிலுள்ள மாற்று மருத்துவர் தொகுப்பு",
-    "verifiedSpecialistsCurrentlyInClinic": "உடனடி மாற்றுப் பொறுப்புக்குக் காலி புறநோயாளர் நேரங்களுடன் தற்போது மருத்துவமனையில் உள்ள சரிபார்க்கப்பட்ட நிபுணர்கள்.",
+    "verifiedSpecialistsCurrentlyInClinic": "காலி நேரங்கள் உள்ள அதே பிரிவு மாற்று மருத்துவர்கள்.",
     "verified": "சரிபார்க்கப்பட்டது",
     "dutyStation": "பணி நிலையம்:",
     "availableBuffer": "கிடைக்கும் கூடுதல் நேரம்:",
@@ -230,7 +229,8 @@
     "eG1100Am": "எ.கா. காலை 11:00 (இன்று)",
     "reason2": "காரணம்",
     "eGSpecialistOutOf": "எ.கா. நிபுணர் பணியில் இல்லை",
-    "confirmReplacementPairing": "மாற்று இணைப்பை உறுதி செய்"
+    "confirmReplacementPairing": "மாற்று இணைப்பை உறுதி செய்",
+    "availableCoveringDoctorsPool": "கிடைக்கும் மாற்று மருத்துவர்கள்"
   },
   "departmentManagement": {
     "departmentStatusUpdated": "துறை நிலை புதுப்பிக்கப்பட்டது.",
@@ -343,7 +343,7 @@
   },
   "doctorVerification": {
     "doctorCredentialsVerificationHub": "மருத்துவர் சான்றிதழ்கள் & சரிபார்ப்பு மையம்",
-    "reviewStateMedicalCouncilRegistrations": "மாநில மருத்துவக் கவுன்சில் பதிவுகள், முதுநிலை பட்டங்களை மதிப்பாய்வு செய்து மருத்துவமனை மருத்துவச் சலுகைகளை வழங்கவும்.",
+    "reviewStateMedicalCouncilRegistrations": "இந்த மருத்துவமனையில் மருத்துவர் பணியை உறுதிப்படுத்தவும். பதிவு எண்கள் தள சூப்பர்-நிர்வாகியால் சரிபார்க்கப்படும்.",
     "pendingReview": "மதிப்பாய்வு நிலுவையில்",
     "searchByDoctorNameSpecialty": "மருத்துவர் பெயர், சிறப்புப் பிரிவு அல்லது TNMC பதிவு எண் மூலம் தேடுக...",
     "allVerificationStatuses": "அனைத்துச் சரிபார்ப்பு நிலைகளும் ▾",
@@ -432,7 +432,8 @@
     "telemedicineDesk": "தொலைமருத்துவப் பிரிவு",
     "roboticSurgerySuite": "ரோபோடிக் அறுவை சிகிச்சைத் தொகுப்பு",
     "empanelledGovernmentPrivateInsuranceSchemes": "இணைக்கப்பட்ட அரசு & தனியார் காப்பீட்டுத் திட்டங்கள்",
-    "cashlessActive": "பணமில்லாச் சிகிச்சை செயலில்"
+    "cashlessActive": "பணமில்லாச் சிகிச்சை செயலில்",
+    "noActiveServicesConfigured": "செயலில் உள்ள பிரிவுகள் மற்றும் சேவைகள் உள்ளமைக்கப்பட்டவுடன் தானாக இங்கே காட்டப்படும்."
   },
   "hospitalSettings": {
     "hospitalAdministrativePoliciesAndOperational": "மருத்துவமனை நிர்வாகக் கொள்கைகள் மற்றும் செயல்பாட்டு அமைப்புகள் வெற்றிகரமாகச் சேமிக்கப்பட்டன.",
@@ -478,14 +479,14 @@
     "immediatelyNotifiesPatientIfTheir": "நோயாளரின் மருத்துவர் அவசர அறுவை சிகிச்சையில் இருந்தால் உடனே தெரிவிக்கும்.",
     "hospitalAccreditationGovernmentQualityCertifications": "மருத்துவமனை அங்கீகாரம் & அரசுத் தரச் சான்றிதழ்கள்",
     "nationalAccreditationBoardForHospitals": "மருத்துவமனைகள் மற்றும் சுகாதார வழங்குநர்களுக்கான தேசிய அங்கீகார வாரியம். டிசம்பர் 2028 வரை செல்லுபடியாகும்.",
-    "certifiedActive": "✓ சான்றளிக்கப்பட்டு செயலில்",
-    "tamilNaduCmchisEmpanelled": "தமிழ்நாடு CMCHIS இணைக்கப்பட்டது",
     "chiefMinisterSComprehensiveHealth": "பணமில்லாச் சிகிச்சை வழங்கும் முதலமைச்சரின் விரிவான மருத்துவக் காப்பீட்டுத் திட்டம்.",
     "empanelledProvider": "✓ இணைக்கப்பட்ட வழங்குநர்",
     "nationalHealthAuthorityAyushmanBharat": "தேசிய சுகாதார ஆணையத்தின் ஆயுஷ்மான் பாரத் டிஜிட்டல் இயக்கத்துடன் இணக்கமானது.",
     "onlineSynced": "✓ ஆன்லைனில் & ஒத்திசைக்கப்பட்டது",
     "hospitalQualityAccreditation": "மருத்துவமனை தரச் சான்றிதழ்",
-    "ayushmanBharatPmJayScheme": "ஆயுஷ்மான் பாரத் (PM-JAY) திட்டம்"
+    "statusActiveDemo": "செயலில் (மாதிரி)",
+    "coveragePlanB": "காப்பீட்டுத் திட்டம் B (மாதிரி)",
+    "coveragePlanA": "காப்பீட்டுத் திட்டம் A (மாதிரி)"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "மருத்துவர் விடுப்புக் கோரிக்கைக்கு ஒப்புதல் அளிக்கப்பட்டது. புறநோயாளர் நேரங்கள் இடைநிறுத்தப்பட்டுப் பொறுப்பேற்கும் மருத்துவர் ஒதுக்கப்பட்டார்.",
@@ -507,7 +508,6 @@
     "approve": "ஒப்புதல் அளி",
     "reject": "நிராகரிக்கவும்",
     "reassignCover": "பொறுப்பை மறுஒதுக்கீடு செய்",
-    "selectACertifiedSpecialistAvailable": "நிலுவையிலுள்ள ஆலோசனைகள் மற்றும் மருத்துவ வகைப்படுத்தலைப் பொறுப்பேற்க",
     "toTakeOverPendingConsultations": "காலகட்டத்தில் கிடைக்கும் சான்றளிக்கப்பட்ட நிபுணரைத் தேர்ந்தெடுக்கவும்.",
     "designatedReplacementDoctor": "நியமிக்கப்பட்ட மாற்று மருத்துவர்",
     "drSundarMCardiologySenior": "டாக்டர் கே. சுந்தரம் (இதயவியல் - மூத்த ஆலோசகர்)",
@@ -519,7 +519,8 @@
     "confirmReplacementCoverage": "மாற்றுப் பொறுப்பை உறுதி செய்",
     "pleaseProvideTheAdministrativeOr": "இந்த விடுப்பு விண்ணப்பத்தை நிராகரிப்பதற்கான நிர்வாக அல்லது மருத்துவக் காரணத்தை வழங்கவும்.",
     "eGCriticalPatientCaseload": "எ.கா. இந்தக் காலகட்டத்தில் ICU-வில் தீவிர நோயாளர் எண்ணிக்கை அதிகம், அல்லது பொறுப்பேற்கும் நிபுணர் இல்லாமை...",
-    "confirmRejection": "நிராகரிப்பை உறுதி செய்"
+    "confirmRejection": "நிராகரிப்பை உறுதி செய்",
+    "selectACoveringSpecialistAvailable": "அதே பிரிவில் கிடைக்கும் மாற்று நிபுணரைத் தேர்ந்தெடுக்கவும்:"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "அவசர 108 தீவிர அதிர்ச்சி உள்வரும் அனுப்புதல்",
@@ -674,7 +675,7 @@
     "orthopedics": "எலும்பியல்",
     "generalMedicine": "பொது மருத்துவம்",
     "institutionalRecordSeal": "நிறுவனப் பதிவு முத்திரை:",
-    "reportsComputedFromVerifiedDatabase": "தமிழ்நாடு மருத்துவ நிறுவனங்கள் சட்டம் மற்றும் CERT-In சுகாதார சைபர் பாதுகாப்புத் தரநிலைகளுக்கு இணங்க சரிபார்க்கப்பட்ட தரவுத்தளப் பரிவர்த்தனைகளிலிருந்து அறிக்கைகள் கணக்கிடப்பட்டன.",
+    "reportsComputedFromVerifiedDatabase": "இந்தத் தரவுத்தளத்தில் பதிவுசெய்யப்பட்ட மருத்துவமனைப் பரிவர்த்தனைகளிலிருந்து கணக்கிடப்பட்ட செயல்பாட்டுச் சுருக்கங்கள்.",
     "generated24Nov202608": "உருவாக்கப்பட்டது: 24-நவம்பர்-2026, காலை 08:30 IST"
   },
   "serviceManagement": {

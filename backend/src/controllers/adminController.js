@@ -617,7 +617,7 @@ class AdminController {
         });
       }
 
-      // CERT-In access logging
+      // Credential document download access log
       await AuditLog.create({
         eventType: 'CREDENTIAL_DOCUMENT_READ',
         actorId: req.user._id,

@@ -123,7 +123,7 @@
     "loggedAuditEvents": "രേഖപ്പെടുത്തിയ ഓഡിറ്റ് ഇവന്റുകൾ",
     "doctorCredentialEvents": "ഡോക്ടർ യോഗ്യതാപത്ര ഇവന്റുകൾ",
     "bedCapacityBroadcasts": "കിടക്ക ശേഷി പ്രക്ഷേപണങ്ങൾ",
-    "k100Verified": "100% പരിശോധിച്ചുറപ്പിച്ചത്",
+    "k100Verified": "പരിശോധിച്ചിട്ടില്ല",
     "cryptographicHashChain": "ക്രിപ്റ്റോഗ്രാഫിക് ഹാഷ് ചെയിൻ",
     "doctorCredentialing": "ഡോക്ടർ യോഗ്യതാപത്ര പരിശോധന",
     "bedEmergency": "കിടക്കയും അടിയന്തര സേവനവും",
@@ -137,7 +137,7 @@
     "changeDetailsStateDiff": "മാറ്റങ്ങളുടെ വിശദാംശങ്ങളും സ്റ്റേറ്റ് ഡിഫും",
     "integritySeal": "സമഗ്രതാ സീൽ",
     "action": "നടപടി",
-    "certInVerified": "CERT-In പരിശോധിച്ചുറപ്പിച്ചത്",
+    "certInVerified": "രേഖപ്പെടുത്തി",
     "inspect": "പരിശോധിക്കുക",
     "targetRecord": "ടാർഗെറ്റ് രേഖ:",
     "authenticatedActor": "പ്രാമാണീകരിച്ച ആക്ടർ",
@@ -153,7 +153,7 @@
     "liveWardOccupancyRegisterIcu": "തത്സമയ വാർഡ് ഒക്യുപൻസി രജിസ്റ്റർ, ICU തീവ്രപരിചരണ കരുതൽ, അടിയന്തര 108 ആംബുലൻസ് ഡിസ്‌പാച്ച് സമന്വയം.",
     "lastVerified": "അവസാനം പരിശോധിച്ചത്:",
     "broadcasting": "പ്രക്ഷേപണം ചെയ്യുന്നു...",
-    "broadcastTo108Network": "108 ശൃംഖലയിലേക്ക് പ്രക്ഷേപണം ചെയ്യുക",
+    "broadcastTo108Network": "ബെഡ് റിപ്പോർട്ട് സേവ് ചെയ്യുക",
     "totalLicensedBeds": "ആകെ ലൈസൻസുള്ള കിടക്കകൾ",
     "availableBeds": "ലഭ്യമായ കിടക്കകൾ",
     "availableIcuBeds": "ലഭ്യമായ ICU കിടക്കകൾ",
@@ -205,8 +205,7 @@
     "smsNotificationSent": "SMS അറിയിപ്പ് അയച്ചു",
     "markDone": "പൂർത്തിയായതായി അടയാളപ്പെടുത്തുക",
     "archived": "ആർക്കൈവ് ചെയ്തു",
-    "certifiedOnDutyReplacementPool": "അംഗീകൃത ഓൺ-ഡ്യൂട്ടി പകരക്കാരൻ പൂൾ",
-    "verifiedSpecialistsCurrentlyInClinic": "ഉടനടി മാറ്റത്തിനായി തുറന്ന ഔട്ട്പേഷ്യന്റ് സ്ലോട്ട് ബഫറുകളുള്ള നിലവിൽ ക്ലിനിക്കിലുള്ള പരിശോധിച്ചുറപ്പിച്ച സ്പെഷ്യലിസ്റ്റുകൾ.",
+    "verifiedSpecialistsCurrentlyInClinic": "ഒഴിവുള്ള സ്ലോട്ടുകളുള്ള അതേ വിഭാഗത്തിലെ ലഭ്യമായ കവറിംഗ് ഡോക്ടർമാർ.",
     "verified": "പരിശോധിച്ചുറപ്പിച്ചു",
     "dutyStation": "ഡ്യൂട്ടി സ്റ്റേഷൻ:",
     "availableBuffer": "ലഭ്യമായ ബഫർ:",
@@ -230,7 +229,8 @@
     "eG1100Am": "ഉദാ. 11:00 AM (ഇന്ന്)",
     "reason2": "കാരണം",
     "eGSpecialistOutOf": "ഉദാ. സ്പെഷ്യലിസ്റ്റ് അവധിയിലാണ്",
-    "confirmReplacementPairing": "പകരക്കാരൻ ജോഡി സ്ഥിരീകരിക്കുക"
+    "confirmReplacementPairing": "പകരക്കാരൻ ജോഡി സ്ഥിരീകരിക്കുക",
+    "availableCoveringDoctorsPool": "ലഭ്യമായ കവറിംഗ് ഡോക്ടർമാർ"
   },
   "departmentManagement": {
     "departmentStatusUpdated": "വിഭാഗത്തിന്റെ നില അപ്ഡേറ്റ് ചെയ്തു.",
@@ -343,7 +343,7 @@
   },
   "doctorVerification": {
     "doctorCredentialsVerificationHub": "ഡോക്ടർ യോഗ്യതാപത്രങ്ങളും പരിശോധനാ കേന്ദ്രവും",
-    "reviewStateMedicalCouncilRegistrations": "സംസ്ഥാന മെഡിക്കൽ കൗൺസിൽ രജിസ്ട്രേഷനുകളും ബിരുദാനന്തര ബിരുദങ്ങളും അവലോകനം ചെയ്ത് ആശുപത്രി പ്രാക്ടീസ് അധികാരങ്ങൾ നൽകുക.",
+    "reviewStateMedicalCouncilRegistrations": "ഈ ആശുപത്രിയിലെ ഡോക്ടറുടെ ജോലി സ്ഥിരീകരിക്കുക. രജിസ്ട്രേഷൻ നമ്പറുകൾ പ്ലാറ്റ്‌ഫോം സൂപ്പർ-അഡ്മിൻ പരിശോധിക്കും.",
     "pendingReview": "അവലോകനം കാത്തിരിക്കുന്നത്",
     "searchByDoctorNameSpecialty": "ഡോക്ടറുടെ പേര്, സ്പെഷ്യാലിറ്റി, അല്ലെങ്കിൽ TNMC രജിസ്ട്രേഷൻ നമ്പർ അനുസരിച്ച് തിരയുക...",
     "allVerificationStatuses": "എല്ലാ പരിശോധനാ നിലകളും ▾",
@@ -432,7 +432,8 @@
     "telemedicineDesk": "ടെലിമെഡിസിൻ ഡെസ്ക്",
     "roboticSurgerySuite": "റോബോട്ടിക് സർജറി സ്യൂട്ട്",
     "empanelledGovernmentPrivateInsuranceSchemes": "എംപാനൽ ചെയ്ത സർക്കാർ, സ്വകാര്യ ഇൻഷുറൻസ് പദ്ധതികൾ",
-    "cashlessActive": "ക്യാഷ്‌ലെസ് സജീവം"
+    "cashlessActive": "ക്യാഷ്‌ലെസ് സജീവം",
+    "noActiveServicesConfigured": "സജീവമായ വിഭാഗങ്ങളും സേവനങ്ങളും കോൺഫിഗർ ചെയ്‌തുകഴിഞ്ഞാൽ ഇവിടെ സ്വയമേവ ദൃശ്യമാകും."
   },
   "hospitalSettings": {
     "hospitalAdministrativePoliciesAndOperational": "ആശുപത്രി ഭരണ നയങ്ങളും പ്രവർത്തന ക്രമീകരണങ്ങളും വിജയകരമായി സേവ് ചെയ്തു.",
@@ -478,14 +479,14 @@
     "immediatelyNotifiesPatientIfTheir": "തങ്ങളുടെ ഡോക്ടർ അടിയന്തര ശസ്ത്രക്രിയയിലാണെങ്കിൽ രോഗിയെ ഉടനടി അറിയിക്കുന്നു.",
     "hospitalAccreditationGovernmentQualityCertifications": "ആശുപത്രി അക്രഡിറ്റേഷനും സർക്കാർ ഗുണനിലവാര സർട്ടിഫിക്കേഷനുകളും",
     "nationalAccreditationBoardForHospitals": "നാഷണൽ അക്രഡിറ്റേഷൻ ബോർഡ് ഫോർ ഹോസ്പിറ്റൽസ് & ഹെൽത്ത്കെയർ പ്രൊവൈഡേഴ്സ്. 2028 ഡിസംബർ വരെ സാധുതയുണ്ട്.",
-    "certifiedActive": "✓ സർട്ടിഫൈഡ് സജീവം",
-    "tamilNaduCmchisEmpanelled": "തമിഴ്‌നാട് CMCHIS എംപാനൽ ചെയ്തത്",
     "chiefMinisterSComprehensiveHealth": "പണരഹിത ചികിത്സ നൽകുന്ന മുഖ്യമന്ത്രിയുടെ സമഗ്ര ആരോഗ്യ ഇൻഷുറൻസ് പദ്ധതി.",
     "empanelledProvider": "✓ എംപാനൽ ചെയ്ത ദാതാവ്",
     "nationalHealthAuthorityAyushmanBharat": "നാഷണൽ ഹെൽത്ത് അതോറിറ്റി ആയുഷ്മാൻ ഭാരത് ഡിജിറ്റൽ മിഷൻ അനുസൃതം.",
     "onlineSynced": "✓ ഓൺലൈനും സമന്വയിപ്പിച്ചതും",
     "hospitalQualityAccreditation": "ആശുപത്രി ഗുണനിലവാര അംഗീകാരം",
-    "ayushmanBharatPmJayScheme": "ആയുഷ്മാൻ ഭാരത് (PM-JAY) പദ്ധതി"
+    "statusActiveDemo": "സജീവം (ഡെമോ)",
+    "coveragePlanB": "കവറേജ് പ്ലാൻ B (ഡെമോ)",
+    "coveragePlanA": "കവറേജ് പ്ലാൻ A (ഡെമോ)"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "ഡോക്ടർ അവധി അഭ്യർത്ഥന അംഗീകരിച്ചു. ഔട്ട്പേഷ്യന്റ് സ്ലോട്ടുകൾ താൽക്കാലികമായി നിർത്തി, പകരക്കാരൻ ഡോക്ടറെ നിയമിച്ചു.",
@@ -507,7 +508,6 @@
     "approve": "അംഗീകരിക്കുക",
     "reject": "നിരസിക്കുക",
     "reassignCover": "കവർ പുനർനിയമിക്കുക",
-    "selectACertifiedSpecialistAvailable": "ഈ കാലയളവിൽ ലഭ്യമായ ഒരു അംഗീകൃത സ്പെഷ്യലിസ്റ്റിനെ തിരഞ്ഞെടുക്കുക:",
     "toTakeOverPendingConsultations": "തീർപ്പുകൽപ്പിക്കാത്ത കൺസൾട്ടേഷനുകളും ക്ലിനിക്കൽ ട്രയാജും ഏറ്റെടുക്കുന്നതിന്.",
     "designatedReplacementDoctor": "നിയോഗിച്ച പകരക്കാരൻ ഡോക്ടർ",
     "drSundarMCardiologySenior": "ഡോ. കെ. സുന്ദരം (കാർഡിയോളജി - സീനിയർ കൺസൾട്ടന്റ്)",
@@ -519,7 +519,8 @@
     "confirmReplacementCoverage": "പകരക്കാരൻ കവറേജ് സ്ഥിരീകരിക്കുക",
     "pleaseProvideTheAdministrativeOr": "ഈ അവധി അപേക്ഷ നിരസിക്കുന്നതിനുള്ള ഭരണപരമോ ക്ലിനിക്കലോ ആയ കാരണം ദയവായി നൽകുക.",
     "eGCriticalPatientCaseload": "ഉദാ. ഈ കാലയളവിൽ ICU-വിലെ ഗുരുതര രോഗികളുടെ എണ്ണം, അല്ലെങ്കിൽ പകരക്കാരൻ സ്പെഷ്യലിസ്റ്റിന്റെ അഭാവം...",
-    "confirmRejection": "നിരസിക്കൽ സ്ഥിരീകരിക്കുക"
+    "confirmRejection": "നിരസിക്കൽ സ്ഥിരീകരിക്കുക",
+    "selectACoveringSpecialistAvailable": "അതേ വിഭാഗത്തിൽ ലഭ്യമായ കവറിംഗ് വിദഗ്ധനെ തിരഞ്ഞെടുക്കുക:"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "അടിയന്തര 108 അക്യൂട്ട് ട്രോമ ഇൻബൗണ്ട് ഡിസ്‌പാച്ച്",
@@ -674,7 +675,7 @@
     "orthopedics": "ഓർത്തോപീഡിക്സ്",
     "generalMedicine": "ജനറൽ മെഡിസിൻ",
     "institutionalRecordSeal": "സ്ഥാപന രേഖാ സീൽ:",
-    "reportsComputedFromVerifiedDatabase": "തമിഴ്‌നാട് ക്ലിനിക്കൽ എസ്റ്റാബ്ലിഷ്‌മെന്റ്സ് നിയമത്തിനും CERT-In ആരോഗ്യ സൈബർ സുരക്ഷാ മാനദണ്ഡങ്ങൾക്കും അനുസൃതമായി പരിശോധിച്ചുറപ്പിച്ച ഡാറ്റാബേസ് ഇടപാടുകളിൽ നിന്നാണ് റിപ്പോർട്ടുകൾ കണക്കാക്കുന്നത്.",
+    "reportsComputedFromVerifiedDatabase": "ഈ ഡാറ്റാബേസിൽ രേഖപ്പെടുത്തിയിട്ടുള്ള ആശുപത്രി ഇടപാടുകളിൽ നിന്ന് കണക്കാക്കിയ പ്രവർത്തന സംഗ്രഹങ്ങൾ.",
     "generated24Nov202608": "സൃഷ്ടിച്ചത്: 24-നവംബർ-2026, 08:30 AM IST"
   },
   "serviceManagement": {

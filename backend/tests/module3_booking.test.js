@@ -116,7 +116,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
       .send({
         slotId: slot._id,
         patientProfileId: user1Profile._id,
-        schemeApplied: 'cmchis'
+        schemeApplied: 'plan_b'
       });
 
     expect(res.status).toBe(201);

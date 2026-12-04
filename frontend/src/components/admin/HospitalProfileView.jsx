@@ -27,78 +27,61 @@ export default function HospitalProfileView({ onToast }) {
       } catch (e) {}
     }
     return {
-      name: 'Kovai Medical Center & Hospital (KMCH)',
-      code: 'KMCH-CBE-01',
-      licenseNumber: 'LIC-TN-CBE-001',
-      accreditationActive: true,
-      accreditationLevel: 'Demo Hospital Facility Profile',
-      traumaLevel: 'Level 1 Comprehensive Trauma Center',
-      address: '99, Avinashi Road, Civil Aerodrome Post, Peelamedu',
+      name: 'Riverside Care Hospital',
+      code: 'DEMO-HOSP-01',
+      licenseNumber: 'DEMO-LIC-0001',
+      address: '12 Demo Street',
       city: 'Coimbatore',
       state: 'Tamil Nadu',
       pincode: '641014',
-      phone: '+91 422 432 3800',
-      emergencyPhone: '108 / +91 422 262 7788',
-      email: 'contact@kmch.ac.in',
-      website: 'https://www.kmch.ac.in',
-      opdHours: '08:00 AM - 08:00 PM (Monday to Saturday)',
-      emergencyHours: '24 Hours / 365 Days Uninterrupted',
-      facilities: {
-        cathLab: true,
-        bloodBank: true,
-        pharmacy24x7: true,
-        dialysisUnit: true,
-        neonatalIcu: true,
-        organTransplant: true,
-        telemedicineDesk: true,
-        roboticSurgery: true
-      },
-      insuranceSchemes: [
-        'Ayushman Bharat (PM-JAY)',
-        'Chief Minister Comprehensive Health Insurance (CMCHIS)',
-        'Central Government Health Scheme (CGHS)',
-        'Star Health & Allied Insurance',
-        'ICICI Lombard Health Care',
-        'MediAssist TPA Network'
-      ]
+      phone: '+91 00000 00001',
+      emergencyPhone: '',
+      email: 'contact@demo.medibridge.test',
+      website: '',
+      opdHours: '09:00 - 17:00 (Mon to Sat)'
     };
   });
 
+  const [serviceTags, setServiceTags] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     let active = true;
-    api.get('/admin/overview').then((res) => {
-      const h = res.data?.data?.hospital;
-      if (!active || !h) return;
-      setProfile((prev) => ({
-        ...prev,
-        name: h.name || prev.name,
-        code: h.code || prev.code,
-        licenseNumber: h.licenseNumber || prev.licenseNumber,
-        address: h.address?.street || prev.address,
-        city: h.address?.city || prev.city,
-        state: h.address?.state || prev.state,
-        pincode: h.address?.pincode || prev.pincode,
-        phone: h.phone || prev.phone,
-        emergencyPhone: h.emergencyPhone || prev.emergencyPhone,
-        email: h.email || prev.email,
-        website: h.website || prev.website,
-        opdHours: h.operatingHours || prev.opdHours
-      }));
-    }).catch(() => {});
+    Promise.all([api.get('/admin/overview'), api.get('/admin/services').catch(() => null)])
+      .then(([overviewRes, servicesRes]) => {
+        const h = overviewRes.data?.data?.hospital;
+        if (active && h) {
+          setProfile((prev) => ({
+            ...prev,
+            name: h.name || prev.name,
+            code: h.code || prev.code,
+            licenseNumber: h.licenseNumber || prev.licenseNumber,
+            address: h.address?.street || prev.address,
+            city: h.address?.city || prev.city,
+            state: h.address?.state || prev.state,
+            pincode: h.address?.pincode || prev.pincode,
+            phone: h.phone || prev.phone,
+            emergencyPhone: h.emergencyPhone || prev.emergencyPhone,
+            email: h.email || prev.email,
+            website: h.website || prev.website,
+            opdHours: h.operatingHours || prev.opdHours
+          }));
+        }
+        const srvList = servicesRes?.data?.data || overviewRes.data?.data?.services || [];
+        if (active && Array.isArray(srvList)) {
+          const tags = Array.from(
+            new Set(
+              srvList
+                .filter((s) => s && (s.isActive === undefined || s.isActive))
+                .flatMap((s) => [s.department, s.name].filter(Boolean))
+            )
+          );
+          setServiceTags(tags);
+        }
+      })
+      .catch(() => {});
     return () => { active = false; };
   }, []);
-
-  const handleFacilityToggle = (key) => {
-    setProfile((prev) => ({
-      ...prev,
-      facilities: {
-        ...prev.facilities,
-        [key]: !prev.facilities[key]
-      }
-    }));
-  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -271,42 +254,6 @@ export default function HospitalProfileView({ onToast }) {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.accreditationStatus')} </label>
-                  <input
-                    type="text"
-                    value={profile.accreditationLevel || ''}
-                    onChange={(e) => setProfile({ ...profile, accreditationLevel: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '9px 12px',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--border)',
-                      fontSize: '0.875rem'
-                    }}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.traumaTierLevel')} </label>
-                  <select
-                    value={profile.traumaLevel}
-                    onChange={(e) => setProfile({ ...profile, traumaLevel: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '9px 12px',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--border)',
-                      fontSize: '0.875rem',
-                      backgroundColor: '#FFFFFF'
-                    }}
-                  >
-                    <option value="Level 1 Comprehensive Trauma Center">{t('admin.hospitalProfile.level1ComprehensiveTraumaCenter')}</option>
-                    <option value="Level 2 Major Trauma Center">{t('admin.hospitalProfile.level2MajorTraumaCenter')}</option>
-                    <option value="Level 3 General Trauma Facility">{t('admin.hospitalProfile.level3GeneralTraumaFacility')}</option>
-                  </select>
-                </div>
-              </div>
             </form>
           </div>
 
@@ -447,9 +394,8 @@ export default function HospitalProfileView({ onToast }) {
           </div>
         </div>
 
-        {/* Right Column: Facilities & Empanelled Insurance */}
+        {/* Right Column: Service & Department Tags derived from hospital services (B-05, B-06) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Clinical Facilities Toggles */}
           <div
             className="card"
             style={{
@@ -460,102 +406,30 @@ export default function HospitalProfileView({ onToast }) {
             }}
           >
             <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('admin.hospitalProfile.institutionalClinicalCapabilities')} </h3>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              {[
-                { key: 'cathLab', label: t('admin.hospitalProfile.advancedCathLab'), desc: 'Interventional Cardiology' },
-                { key: 'bloodBank', label: t('admin.hospitalProfile.licensedBloodBank'), desc: 'Component separation' },
-                { key: 'pharmacy24x7', label: t('admin.hospitalProfile.k24x7Pharmacy'), desc: 'Hospital inpatient depot' },
-                { key: 'dialysisUnit', label: t('admin.hospitalProfile.hemodialysisUnit'), desc: '20 Station capacity' },
-                { key: 'neonatalIcu', label: t('admin.hospitalProfile.levelIiiNicu'), desc: 'Neonatal critical care' },
-                { key: 'organTransplant', label: t('admin.hospitalProfile.organTransplantUnit'), desc: 'Kidney, Liver & Heart' },
-                { key: 'telemedicineDesk', label: t('admin.hospitalProfile.telemedicineDesk'), desc: 'WebRTC Remote OPD' },
-                { key: 'roboticSurgery', label: t('admin.hospitalProfile.roboticSurgerySuite'), desc: 'Da Vinci Surgical Xi' }
-              ].map((item) => (
-                <div
-                  key={item.key}
-                  onClick={() => handleFacilityToggle(item.key)}
-                  style={{
-                    padding: '12px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: profile.facilities[item.key] ? '1px solid var(--color-primary)' : '1px solid var(--border)',
-                    backgroundColor: profile.facilities[item.key] ? 'var(--surface-subtle)' : '#FAF6F7',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                      {item.label}
-                    </span>
-                    <span
-                      style={{
-                        width: '18px',
-                        height: '18px',
-                        borderRadius: '4px',
-                        backgroundColor: profile.facilities[item.key] ? 'var(--color-primary)' : '#FFFFFF',
-                        border: '1px solid var(--border)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      {profile.facilities[item.key] && <Check size={13} color="#FFFFFF" strokeWidth={3} />}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                    {item.desc}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Empanelled Insurance Schemes */}
-          <div
-            className="card"
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-card)',
-              padding: '24px',
-            }}
-          >
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('admin.hospitalProfile.empanelledGovernmentPrivateInsuranceSchemes')} </h3>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {profile.insuranceSchemes.map((scheme, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 14px',
-                    backgroundColor: '#FAF6F7',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--border)'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <ShieldCheck size={16} style={{ color: 'var(--color-primary)' }} />
-                    <span style={{ fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)' }}>
-                      {scheme}
-                    </span>
-                  </div>
+            {serviceTags.length === 0 ? (
+              <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                {t('admin.hospitalProfile.noActiveServicesConfigured')}
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {serviceTags.map((tag) => (
                   <span
+                    key={tag}
                     style={{
-                      fontSize: '0.75rem',
-                      fontWeight: '700',
-                      padding: '2px 8px',
+                      padding: '6px 12px',
                       borderRadius: '6px',
-                      backgroundColor: '#DCFCE7',
-                      color: '#15803D'
+                      border: '1px solid var(--border)',
+                      backgroundColor: '#FAF6F7',
+                      fontSize: '0.8125rem',
+                      fontWeight: '600',
+                      color: 'var(--color-heading)'
                     }}
-                  > {t('admin.hospitalProfile.cashlessActive')} </span>
-                </div>
-              ))}
-            </div>
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

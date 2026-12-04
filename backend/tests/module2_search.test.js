@@ -31,7 +31,7 @@ beforeEach(async () => {
     location: { type: 'Point', coordinates: [77.0384, 11.0267] },
     address: { city: 'Coimbatore', district: 'Coimbatore', pincode: '641014' },
     phone: '+914224323800',
-    schemesSupported: ['pmjay', 'cmchis', 'private_star'],
+    schemesSupported: ['plan_a', 'plan_b', 'private_star'],
     bedCapacity: {
       general: { total: 200, available: 45, lastUpdated: new Date() },
       icu: { total: 30, available: 6, lastUpdated: new Date() }
@@ -46,7 +46,7 @@ beforeEach(async () => {
     location: { type: 'Point', coordinates: [77.0048, 10.6609] },
     address: { city: 'Pollachi', district: 'Coimbatore', pincode: '642001' },
     phone: '+914259223344',
-    schemesSupported: ['cmchis'],
+    schemesSupported: ['plan_b'],
     bedCapacity: {
       general: { total: 100, available: 12, lastUpdated: new Date(Date.now() - 180 * 60 * 1000) }, // Stale! 3 hours ago
       icu: { total: 10, available: 1, lastUpdated: new Date(Date.now() - 180 * 60 * 1000) }
@@ -61,7 +61,7 @@ beforeEach(async () => {
     location: { type: 'Point', coordinates: [80.2496, 13.0604] },
     address: { city: 'Chennai', district: 'Chennai', pincode: '600006' },
     phone: '+914428290200',
-    schemesSupported: ['pmjay', 'private_star'],
+    schemesSupported: ['plan_a', 'private_star'],
     bedCapacity: {
       general: { total: 300, available: 80, lastUpdated: new Date() },
       icu: { total: 50, available: 15, lastUpdated: new Date() }
@@ -158,15 +158,15 @@ describe('Module 2: Availability Engine and Geospatial Search', () => {
     expect(res.body.data[0].name).toBe('Kovai Medical Center (KMCH)');
   });
 
-  it('should filter hospitals by government scheme (PM-JAY)', async () => {
+  it('should filter hospitals by government scheme (Coverage Plan A)', async () => {
     const res = await request(app)
-      .get('/api/v1/search?scheme=pmjay');
+      .get('/api/v1/search?scheme=plan_a');
 
     expect(res.status).toBe(200);
     const names = res.body.data.map((h) => h.name);
     expect(names).toContain('Kovai Medical Center (KMCH)');
     expect(names).toContain('Chennai Specialty Hospital');
-    expect(names).not.toContain('Pollachi District Headquarters Hospital'); // only CMCHIS
+    expect(names).not.toContain('Pollachi District Headquarters Hospital'); // only Coverage Plan B
   });
 
   it('should flag stale bed capacity updates (> 120 mins old)', async () => {

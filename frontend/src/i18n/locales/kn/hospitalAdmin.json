@@ -123,7 +123,7 @@
     "loggedAuditEvents": "ದಾಖಲಾದ ಆಡಿಟ್ ಘಟನೆಗಳು",
     "doctorCredentialEvents": "ವೈದ್ಯರ ಪ್ರಮಾಣಪತ್ರ ಘಟನೆಗಳು",
     "bedCapacityBroadcasts": "ಹಾಸಿಗೆ ಸಾಮರ್ಥ್ಯ ಪ್ರಸಾರಗಳು",
-    "k100Verified": "100% ಪರಿಶೀಲಿತ",
+    "k100Verified": "ಪರಿಶೀಲಿಸಿಲ್ಲ",
     "cryptographicHashChain": "ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಹ್ಯಾಶ್ ಸರಪಳಿ",
     "doctorCredentialing": "ವೈದ್ಯರ ಪ್ರಮಾಣೀಕರಣ",
     "bedEmergency": "ಹಾಸಿಗೆ ಮತ್ತು ತುರ್ತು ಸೇವೆ",
@@ -137,7 +137,7 @@
     "changeDetailsStateDiff": "ಬದಲಾವಣೆ ವಿವರಗಳು ಮತ್ತು ಸ್ಥಿತಿ ವ್ಯತ್ಯಾಸ",
     "integritySeal": "ಸಮಗ್ರತೆ ಮುದ್ರೆ",
     "action": "ಕ್ರಿಯೆ",
-    "certInVerified": "CERT-In ಪರಿಶೀಲಿತ",
+    "certInVerified": "ದಾಖಲಿಸಲಾಗಿದೆ",
     "inspect": "ಪರಿಶೀಲಿಸಿ",
     "targetRecord": "ಗುರಿ ದಾಖಲೆ:",
     "authenticatedActor": "ದೃಢೀಕೃತ ವ್ಯಕ್ತಿ",
@@ -153,7 +153,7 @@
     "liveWardOccupancyRegisterIcu": "ನೈಜ-ಸಮಯದ ವಾರ್ಡ್ ಭರ್ತಿ ನೋಂದಣಿ, ICU ತೀವ್ರ ನಿಗಾ ಮೀಸಲು ಮತ್ತು ತುರ್ತು 108 ಆಂಬ್ಯುಲೆನ್ಸ್ ರವಾನೆ ಸಮನ್ವಯ.",
     "lastVerified": "ಕೊನೆಯದಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ:",
     "broadcasting": "ಪ್ರಸಾರವಾಗುತ್ತಿದೆ...",
-    "broadcastTo108Network": "108 ಜಾಲಕ್ಕೆ ಪ್ರಸಾರ ಮಾಡಿ",
+    "broadcastTo108Network": "ಹಾಸಿಗೆ ವರದಿಯನ್ನು ಉಳಿಸಿ",
     "totalLicensedBeds": "ಒಟ್ಟು ಪರವಾನಗಿ ಪಡೆದ ಹಾಸಿಗೆಗಳು",
     "availableBeds": "ಲಭ್ಯವಿರುವ ಹಾಸಿಗೆಗಳು",
     "availableIcuBeds": "ಲಭ್ಯವಿರುವ ICU ಹಾಸಿಗೆಗಳು",
@@ -205,8 +205,7 @@
     "smsNotificationSent": "SMS ಅಧಿಸೂಚನೆ ಕಳುಹಿಸಲಾಗಿದೆ",
     "markDone": "ಮುಗಿದಿದೆ ಎಂದು ಗುರುತಿಸಿ",
     "archived": "ಆರ್ಕೈವ್ ಮಾಡಲಾಗಿದೆ",
-    "certifiedOnDutyReplacementPool": "ಪ್ರಮಾಣೀಕೃತ ಕರ್ತವ್ಯನಿರತ ಬದಲಿ ಸಮೂಹ",
-    "verifiedSpecialistsCurrentlyInClinic": "ತಕ್ಷಣದ ಫೇಲ್‌ಓವರ್‌ಗಾಗಿ ಖಾಲಿ ಹೊರರೋಗಿ ಸ್ಲಾಟ್ ಬಫರ್‌ಗಳೊಂದಿಗೆ ಪ್ರಸ್ತುತ ಕ್ಲಿನಿಕ್‌ನಲ್ಲಿರುವ ಪರಿಶೀಲಿಸಿದ ತಜ್ಞರು.",
+    "verifiedSpecialistsCurrentlyInClinic": "ಖಾಲಿ ಸ್ಲಾಟ್‌ಗಳಿರುವ ಅದೇ ವಿಭಾಗದ ಲಭ್ಯವಿರುವ ಬದಲಿ ವೈದ್ಯರು.",
     "verified": "ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
     "dutyStation": "ಕರ್ತವ್ಯ ಕೇಂದ್ರ:",
     "availableBuffer": "ಲಭ್ಯವಿರುವ ಬಫರ್:",
@@ -230,7 +229,8 @@
     "eG1100Am": "ಉದಾ. ಬೆಳಗ್ಗೆ 11:00 (ಇಂದು)",
     "reason2": "ಕಾರಣ",
     "eGSpecialistOutOf": "ಉದಾ. ತಜ್ಞರು ಕಚೇರಿಯಲ್ಲಿಲ್ಲ",
-    "confirmReplacementPairing": "ಬದಲಿ ಜೋಡಣೆ ದೃಢೀಕರಿಸಿ"
+    "confirmReplacementPairing": "ಬದಲಿ ಜೋಡಣೆ ದೃಢೀಕರಿಸಿ",
+    "availableCoveringDoctorsPool": "ಲಭ್ಯವಿರುವ ಬದಲಿ ವೈದ್ಯರು"
   },
   "departmentManagement": {
     "departmentStatusUpdated": "ವಿಭಾಗದ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ.",
@@ -343,7 +343,7 @@
   },
   "doctorVerification": {
     "doctorCredentialsVerificationHub": "ವೈದ್ಯರ ಪ್ರಮಾಣಪತ್ರಗಳು ಮತ್ತು ಪರಿಶೀಲನೆ ಕೇಂದ್ರ",
-    "reviewStateMedicalCouncilRegistrations": "ರಾಜ್ಯ ವೈದ್ಯಕೀಯ ಮಂಡಳಿ ನೋಂದಣಿಗಳು, ಸ್ನಾತಕೋತ್ತರ ಪದವಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಆಸ್ಪತ್ರೆ ಅಭ್ಯಾಸದ ಸವಲತ್ತುಗಳನ್ನು ನೀಡಿ.",
+    "reviewStateMedicalCouncilRegistrations": "ಈ ಆಸ್ಪತ್ರೆಯಲ್ಲಿ ವೈದ್ಯರ ಉದ್ಯೋಗವನ್ನು ದೃಢೀಕರಿಸಿ. ನೋಂದಣಿ ಸಂಖ್ಯೆಗಳನ್ನು ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಸೂಪರ್-ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸುತ್ತಾರೆ.",
     "pendingReview": "ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ",
     "searchByDoctorNameSpecialty": "ವೈದ್ಯರ ಹೆಸರು, ವಿಶೇಷತೆ ಅಥವಾ TNMC ನೋಂದಣಿ ಸಂಖ್ಯೆಯ ಮೂಲಕ ಹುಡುಕಿ...",
     "allVerificationStatuses": "ಎಲ್ಲಾ ಪರಿಶೀಲನೆ ಸ್ಥಿತಿಗಳು ▾",
@@ -432,7 +432,8 @@
     "telemedicineDesk": "ಟೆಲಿಮೆಡಿಸಿನ್ ಡೆಸ್ಕ್",
     "roboticSurgerySuite": "ರೋಬೋಟಿಕ್ ಶಸ್ತ್ರಚಿಕಿತ್ಸೆ ಸೂಟ್",
     "empanelledGovernmentPrivateInsuranceSchemes": "ಎಂಪ್ಯಾನೆಲ್ ಮಾಡಿದ ಸರ್ಕಾರಿ ಮತ್ತು ಖಾಸಗಿ ವಿಮಾ ಯೋಜನೆಗಳು",
-    "cashlessActive": "ನಗದು ರಹಿತ ಸಕ್ರಿಯ"
+    "cashlessActive": "ನಗದು ರಹಿತ ಸಕ್ರಿಯ",
+    "noActiveServicesConfigured": "ಸಕ್ರಿಯ ವಿಭಾಗಗಳು ಮತ್ತು ಸೇವೆಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ ನಂತರ ಇಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಾಣಿಸುತ್ತವೆ."
   },
   "hospitalSettings": {
     "hospitalAdministrativePoliciesAndOperational": "ಆಸ್ಪತ್ರೆಯ ಆಡಳಿತಾತ್ಮಕ ನೀತಿಗಳು ಮತ್ತು ಕಾರ್ಯಾಚರಣೆಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ.",
@@ -478,14 +479,14 @@
     "immediatelyNotifiesPatientIfTheir": "ತಮ್ಮ ವೈದ್ಯರು ತುರ್ತು ಶಸ್ತ್ರಚಿಕಿತ್ಸೆಯಲ್ಲಿದ್ದರೆ ರೋಗಿಗೆ ತಕ್ಷಣ ತಿಳಿಸುತ್ತದೆ.",
     "hospitalAccreditationGovernmentQualityCertifications": "ಆಸ್ಪತ್ರೆ ಮಾನ್ಯತೆ ಮತ್ತು ಸರ್ಕಾರಿ ಗುಣಮಟ್ಟ ಪ್ರಮಾಣಪತ್ರಗಳು",
     "nationalAccreditationBoardForHospitals": "ರಾಷ್ಟ್ರೀಯ ಆಸ್ಪತ್ರೆಗಳು ಮತ್ತು ಆರೋಗ್ಯ ಪೂರೈಕೆದಾರರ ಮಾನ್ಯತೆ ಮಂಡಳಿ. ಡಿಸೆಂಬರ್ 2028 ರವರೆಗೆ ಮಾನ್ಯವಾಗಿದೆ.",
-    "certifiedActive": "✓ ಪ್ರಮಾಣೀಕೃತ ಸಕ್ರಿಯ",
-    "tamilNaduCmchisEmpanelled": "ತಮಿಳುನಾಡು CMCHIS ಎಂಪ್ಯಾನೆಲ್ ಮಾಡಲಾಗಿದೆ",
     "chiefMinisterSComprehensiveHealth": "ನಗದು ರಹಿತ ಚಿಕಿತ್ಸೆಯನ್ನು ಒದಗಿಸುವ ಮುಖ್ಯಮಂತ್ರಿಗಳ ಸಮಗ್ರ ಆರೋಗ್ಯ ವಿಮಾ ಯೋಜನೆ.",
     "empanelledProvider": "✓ ಎಂಪ್ಯಾನೆಲ್ ಮಾಡಿದ ಪೂರೈಕೆದಾರರು",
     "nationalHealthAuthorityAyushmanBharat": "ರಾಷ್ಟ್ರೀಯ ಆರೋಗ್ಯ ಪ್ರಾಧಿಕಾರ ಆಯುಷ್ಮಾನ್ ಭಾರತ್ ಡಿಜಿಟಲ್ ಮಿಷನ್ ಅನುಸರಣೆ.",
     "onlineSynced": "✓ ಆನ್‌ಲೈನ್ ಮತ್ತು ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ",
     "hospitalQualityAccreditation": "ಆಸ್ಪತ್ರೆ ಗುಣಮಟ್ಟ ಮಾನ್ಯತೆ",
-    "ayushmanBharatPmJayScheme": "ಆಯುಷ್ಮಾನ್ ಭಾರತ್ (PM-JAY) ಯೋಜನೆ"
+    "statusActiveDemo": "ಸಕ್ರಿಯ (ಡೆಮೊ)",
+    "coveragePlanB": "ಕವರೇಜ್ ಯೋಜನೆ B (ಡೆಮೊ)",
+    "coveragePlanA": "ಕವರೇಜ್ ಯೋಜನೆ A (ಡೆಮೊ)"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "ವೈದ್ಯರ ರಜೆ ವಿನಂತಿಯನ್ನು ಅನುಮೋದಿಸಲಾಗಿದೆ. ಹೊರರೋಗಿ ಸ್ಲಾಟ್‌ಗಳನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಕವರ್ ಮಾಡುವ ವೈದ್ಯರನ್ನು ನಿಯೋಜಿಸಲಾಗಿದೆ.",
@@ -507,7 +508,6 @@
     "approve": "ಅನುಮೋದಿಸಿ",
     "reject": "ತಿರಸ್ಕರಿಸಿ",
     "reassignCover": "ಕವರ್ ಮರುನಿಯೋಜಿಸಿ",
-    "selectACertifiedSpecialistAvailable": "ಈ ಅವಧಿಯಲ್ಲಿ ಲಭ್ಯವಿರುವ ಪ್ರಮಾಣೀಕೃತ ತಜ್ಞರನ್ನು ಆಯ್ಕೆಮಾಡಿ",
     "toTakeOverPendingConsultations": "ಬಾಕಿ ಇರುವ ಸಮಾಲೋಚನೆಗಳು ಮತ್ತು ಕ್ಲಿನಿಕಲ್ ಟ್ರಯಾಜ್ ಅನ್ನು ವಹಿಸಿಕೊಳ್ಳಲು.",
     "designatedReplacementDoctor": "ನಿಯೋಜಿತ ಬದಲಿ ವೈದ್ಯರು",
     "drSundarMCardiologySenior": "ಡಾ. ಕೆ. ಸುಂದರಂ (ಹೃದ್ರೋಗ ಶಾಸ್ತ್ರ - ಹಿರಿಯ ಸಮಾಲೋಚಕರು)",
@@ -519,7 +519,8 @@
     "confirmReplacementCoverage": "ಬದಲಿ ಕವರೇಜ್ ದೃಢೀಕರಿಸಿ",
     "pleaseProvideTheAdministrativeOr": "ಈ ರಜೆ ಅರ್ಜಿಯನ್ನು ತಿರಸ್ಕರಿಸಲು ಆಡಳಿತಾತ್ಮಕ ಅಥವಾ ಕ್ಲಿನಿಕಲ್ ಕಾರಣವನ್ನು ದಯವಿಟ್ಟು ಒದಗಿಸಿ.",
     "eGCriticalPatientCaseload": "ಉದಾ. ಈ ಅವಧಿಯಲ್ಲಿ ICU ನಲ್ಲಿ ಗಂಭೀರ ರೋಗಿಗಳ ಸಂಖ್ಯೆ ಹೆಚ್ಚು ಇರುವುದು, ಅಥವಾ ಕವರ್ ಮಾಡುವ ತಜ್ಞರ ಕೊರತೆ...",
-    "confirmRejection": "ತಿರಸ್ಕರಣೆಯನ್ನು ದೃಢೀಕರಿಸಿ"
+    "confirmRejection": "ತಿರಸ್ಕರಣೆಯನ್ನು ದೃಢೀಕರಿಸಿ",
+    "selectACoveringSpecialistAvailable": "ಅದೇ ವಿಭಾಗದಲ್ಲಿ ಲಭ್ಯವಿರುವ ಬದಲಿ ತಜ್ಞರನ್ನು ಆಯ್ಕೆಮಾಡಿ:"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "ತುರ್ತು 108 ತೀವ್ರ ಟ್ರಾಮಾ ಒಳಬರುವ ರವಾನೆ",
@@ -674,7 +675,7 @@
     "orthopedics": "ಮೂಳೆ ಮತ್ತು ಕೀಲು ಶಾಸ್ತ್ರ",
     "generalMedicine": "ಸಾಮಾನ್ಯ ವೈದ್ಯಕೀಯ ಶಾಸ್ತ್ರ",
     "institutionalRecordSeal": "ಸಾಂಸ್ಥಿಕ ದಾಖಲೆ ಮುದ್ರೆ:",
-    "reportsComputedFromVerifiedDatabase": "ತಮಿಳುನಾಡು ಕ್ಲಿನಿಕಲ್ ಸಂಸ್ಥೆಗಳ ಕಾಯ್ದೆ ಮತ್ತು CERT-In ಆರೋಗ್ಯ ಸೈಬರ್-ಭದ್ರತಾ ಮಾನದಂಡಗಳಿಗೆ ಅನುಗುಣವಾಗಿ ಪರಿಶೀಲಿಸಿದ ಡೇಟಾಬೇಸ್ ವಹಿವಾಟುಗಳಿಂದ ವರದಿಗಳನ್ನು ಲೆಕ್ಕಹಾಕಲಾಗಿದೆ.",
+    "reportsComputedFromVerifiedDatabase": "ಈ ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ ದಾಖಲಾದ ಆಸ್ಪತ್ರೆ ವಹಿವಾಟುಗಳಿಂದ ಲೆಕ್ಕಹಾಕಿದ ಕಾರ್ಯಾಚರಣೆಯ ಸಾರಾಂശಗಳು.",
     "generated24Nov202608": "ರಚಿಸಲಾಗಿದೆ: 24-ನವೆಂಬರ್-2026, ಬೆಳಗ್ಗೆ 08:30 IST"
   },
   "serviceManagement": {

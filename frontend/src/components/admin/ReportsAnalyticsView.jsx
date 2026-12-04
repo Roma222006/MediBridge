@@ -24,28 +24,22 @@ export default function ReportsAnalyticsView({ onToast }) {
 
   const reportData = {
     appointments: [
-      { metric: 'Total Booked Outpatient Consultations', value: '1,984', change: '+12% vs last month', status: 'Optimal' },
-      { metric: 'Completed In-Person OPD Visits', value: '1,420', change: '71.5% completion rate', status: 'Optimal' },
-      { metric: 'Telemedicine WebRTC Teleconsultations', value: '412', change: '20.7% digital adoption', status: 'Optimal' },
-      { metric: 'Patient Rescheduled Appointments', value: '96', change: '4.8% reschedule rate', status: 'Normal' },
-      { metric: 'Doctor Cancellation & Reassignments', value: '56', change: '100% matched by replacement engine', status: 'Protected' }
+      { metric: 'Total Booked Outpatient Consultations', value: '—', change: 'Pending Phase 9 metrics query', status: 'Recorded' },
+      { metric: 'Completed In-Person OPD Visits', value: '—', change: 'Pending Phase 9 metrics query', status: 'Recorded' },
+      { metric: 'Teleconsultations Completed', value: '—', change: 'Pending Phase 9 metrics query', status: 'Recorded' },
+      { metric: 'Patient Rescheduled Appointments', value: '—', change: 'Pending Phase 9 metrics query', status: 'Recorded' },
+      { metric: 'Appointments Moved to Covering Doctor', value: '—', change: 'Cover assignments', status: 'Recorded' }
     ],
     beds: [
-      { metric: 'Average Overall Bed Occupancy', value: '87.4%', change: 'Peak: 92.1% on Mondays', status: 'High Occupancy' },
-      { metric: 'ICU Critical Care Average Occupancy', value: '78.5%', change: 'Always reserved: 3+ emergency beds', status: 'Compliant' },
-      { metric: 'Average Inpatient Length of Stay (ALOS)', value: '4.2 Days', change: '-0.3 days reduction', status: 'Optimal' },
-      { metric: 'Emergency 108 Bed Holds Broadcasted', value: '142', change: '100% zero-divert record', status: 'Certified' }
+      { metric: 'General Ward Occupancy', value: '—', change: 'Derived from latest bed report', status: 'Recorded' },
+      { metric: 'ICU Occupancy', value: '—', change: 'Derived from latest bed report', status: 'Recorded' }
     ],
     doctors: [
-      { metric: 'Empanelled Specialist Physicians', value: '64 Doctors', change: '58 Verified, 6 in onboarding', status: 'Active' },
-      { metric: 'Credential Verification SLA Compliance', value: '96.2%', change: 'Average audit: 3.2 days', status: 'Compliant' },
-      { metric: 'OPD Duty Schedule Adherence', value: '94.8%', change: 'Replacement failover active', status: 'High' },
-      { metric: 'Approved Specialist Leaves Handled', value: '14 Requests', change: 'All covered by internal specialists', status: 'Seamless' }
+      { metric: 'Hospital Doctors', value: '—', change: 'Breakdown by stage', status: 'Active' },
+      { metric: 'Leave Requests Handled', value: '—', change: 'From leave records', status: 'Active' }
     ],
     referrals: [
-      { metric: 'Inbound Primary Health Center (PHC) Referrals', value: '128 Patients', change: 'From 12 regional taluk centers', status: 'Active' },
-      { metric: 'Average Triage & Bed Reservation SLA', value: '22 Minutes', change: 'Well within 30 min target', status: 'Optimal' },
-      { metric: 'Acute STEMI & Stroke Transit Turnaround', value: '16 Minutes', change: 'Direct Cath Lab & Neuro admission', status: 'Life Saving' }
+      { metric: 'Inbound Referrals', value: '—', change: 'By status', status: 'Active' }
     ]
   };
 
@@ -239,7 +233,7 @@ export default function ReportsAnalyticsView({ onToast }) {
         ))}
       </div>
 
-      {/* Audit Export Summary Notice */}
+      {/* Report Timestamp Notice */}
       <div
         className="card"
         style={{
@@ -257,8 +251,11 @@ export default function ReportsAnalyticsView({ onToast }) {
         }}
       >
         <div>
-          <strong>{t('admin.reportsAnalytics.institutionalRecordSeal')}</strong> {t('admin.reportsAnalytics.reportsComputedFromVerifiedDatabase')} </div>
-        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.reportsAnalytics.generated24Nov202608')} </div>
+          {t('admin.reportsAnalytics.reportsComputedFromVerifiedDatabase')}
+        </div>
+        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>
+          {`Data as of ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+        </div>
       </div>
     </div>
   );

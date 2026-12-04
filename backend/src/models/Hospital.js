@@ -55,7 +55,7 @@ const hospitalSchema = new mongoose.Schema(
     schemesSupported: [
       {
         type: String,
-        enum: ['pmjay', 'cmchis', 'private_star', 'private_hdfc', 'private_icici', 'none'],
+        enum: ['plan_a', 'plan_b', 'private_star', 'private_hdfc', 'private_icici', 'none'],
         index: true
       }
     ],

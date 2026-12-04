@@ -127,7 +127,11 @@ class ReferralService {
         const isVerified =
           doctor.verificationStatus === 'VERIFIED' || doctor.verificationStatus === 'DEMO_NOT_VERIFIED';
         if (!isVerified) {
-          throw buildError('Unverified doctors cannot create referrals.', 'DOCTOR_NOT_VERIFIED', 403);
+          throw buildError(
+            'Doctors without a completed registration check cannot create referrals.',
+            'DOCTOR_NOT_VERIFIED',
+            403
+          );
         }
         resolvedDoctorId = doctor._id;
       }

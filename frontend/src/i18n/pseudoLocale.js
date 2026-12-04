@@ -8,7 +8,7 @@ const CHAR_MAP = {
   y: 'ẏ', Y: 'Ẏ', z: 'ž', Z: 'Ž'
 };
 
-const PRESERVE_TOKENS = /\b(MediBridge|ICU|MRI|CT|OPD|ECG|SpO2|108|112|WebRTC|PDF|CSV|API|OTP|PM-JAY|CMCHIS)\b/g;
+const PRESERVE_TOKENS = /\b(MediBridge|ICU|MRI|CT|OPD|ECG|SpO2|108|112|WebRTC|PDF|CSV|API|OTP)\b/g;
 
 export function toPseudoString(input) {
   if (typeof input !== 'string' || !input.trim()) return input;

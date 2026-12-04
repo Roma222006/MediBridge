@@ -99,7 +99,7 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
           quickOptions: [
             {
               name: 'Roma R',
-              title: 'Patient & Family Care Account (CMCHIS & Star Health)',
+              title: 'Patient & Family Care Account (Demo Plan B & Star Health)',
               email: 'roma.patient@medibridge.org',
               pass: 'PatientPass123!'
             },

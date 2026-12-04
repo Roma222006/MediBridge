@@ -108,7 +108,7 @@ export default function BedManagementView({ onToast }) {
       if (onToast) {
         onToast({
           type: 'success',
-          text: `Live bed availability (${totalAvailable} General, ${availableIcuBeds} ICU) broadcasted to Tamil Nadu 108 Emergency Network.`
+          text: `Bed report updated: ${totalAvailable} General, ${availableIcuBeds} ICU available.`
         });
       }
     } catch (err) {

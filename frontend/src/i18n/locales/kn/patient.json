@@ -322,7 +322,6 @@
     "changeYourPasswordToMaintain": "ಖಾತೆಯ ಸುರಕ್ಷತೆಯನ್ನು ಕಾಪಾಡಿಕೊಳ್ಳಲು ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ",
     "changePassword": "ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ",
     "emergencyCasualtyTraumaConsent": "ತುರ್ತು ಕ್ಯಾಶುವಾಲಿಟಿ ಟ್ರಾಮಾ ಸಮ್ಮತಿ",
-    "permitCertifiedCasualtyEmergencyPhysicians": "108 ಟ್ರಾಮಾ ಘಟನೆಗಳ ಸಮಯದಲ್ಲಿ ಪ್ರಮಾಣೀಕೃತ ಕ್ಯಾಶುವಾಲಿಟಿ ತುರ್ತು ವೈದ್ಯರಿಗೆ ರಕ್ತದ ಗುಂಪು ಮತ್ತು ಅಲರ್ಜಿಗಳಿಗೆ ತಕ್ಷಣದ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ",
     "healthDataPortabilityFhirExport": "ಆರೋಗ್ಯ ಡೇಟಾ ಪೋರ್ಟಬಿಲಿಟಿ ಮತ್ತು FHIR ರಫ್ತು",
     "downloadCompleteLongitudinalHealthRecords": "ಸಂಪೂರ್ಣ ಆರೋಗ್ಯ ದಾಖಲೆಗಳ ಬಂಡಲ್ ಅನ್ನು JSON ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
     "healthRecordsBundleExportedIn": "ಆರೋಗ್ಯ ದಾಖಲೆಗಳ ಬಂಡಲ್ ಅನ್ನು ಪ್ರಮಾಣಿತ JSON ಸ್ವರೂಪದಲ್ಲಿ ರಫ್ತು ಮಾಡಲಾಗಿದೆ.",
@@ -499,7 +498,8 @@
     "confirmGrantConsent": "ಸಮಯ-ಮಿತಿ ಸಮ್ಮತಿ ನೀಡಿ",
     "consentGrantedSuccess": "ಸಮ್ಮತಿ ನೀಡಲಾಗಿದೆ ಮತ್ತು ಲಾಗ್‌ನಲ್ಲಿ ದಾಖಲಾಗಿದೆ.",
     "consentRevokedSuccess": "ಸಮ್ಮತಿ ತಕ್ಷಣ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ದಾಖಲಾಗಿದೆ.",
-    "notProvided": "ಒದಗಿಸಲಾಗಿಲ್ಲ"
+    "notProvided": "ಒದಗಿಸಲಾಗಿಲ್ಲ",
+    "permitCasualtyEmergencyPhysicians": "ತುರ್ತು ಭೇಟಿಗಳ ಸಮಯದಲ್ಲಿ ತುರ್ತು ಚಿಕಿತ್ಸಾ ವೈದ್ಯರಿಗೆ ರಕ್ತದ ಗುಂಪು ಮತ್ತು ಅಲರ್ಜಿಗಳ ತಕ್ಷಣದ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ"
   },
   "booking": {
     "signInRequired": "ಈ ಬುಕಿಂಗ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ MediBridge ರೋಗಿ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
@@ -520,8 +520,6 @@
     "noConvenienceCharges": "ಯಾವುದೇ ಅನುಕೂಲಕರ ಶುಲ್ಕವಿಲ್ಲ",
     "schemeLabel": "ಆರೋಗ್ಯ ಯೋಜನೆ / ವಿಮೆ",
     "schemeNone": "ನೇರ ಆಸ್ಪತ್ರೆ ಕೌಂಟರ್ (ಯಾವುದೇ ಯೋಜನೆ ಇಲ್ಲ)",
-    "schemeCmchis": "ಮುಖ್ಯಮಂತ್ರಿಗಳ ಸಮಗ್ರ ಆರೋಗ್ಯ ವಿಮಾ ಯೋಜನೆ (CMCHIS)",
-    "schemePmjay": "ಆಯುಷ್ಮಾನ್ ಭಾರತ್ (PM-JAY)",
     "schemePrivate": "ಖಾಸಗಿ ಆರೋಗ್ಯ ವಿಮೆ ಪೂರ್ವ-ಅನುಮತಿ",
     "confirming": "ದೃಢೀಕರಿಸಲಾಗುತ್ತಿದೆ...",
     "confirmedTitle": "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ",
@@ -530,6 +528,8 @@
     "dateTimeSummary": "ದಿನಾಂಕ: {{date}} • ಸಮಯ: {{start}} - {{end}}",
     "viewAppointments": "ನನ್ನ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳಲ್ಲಿ ವೀಕ್ಷಿಸಿ",
     "done": "ಮುಗಿದಿದೆ",
-    "yrs": "ವರ್ಷಗಳು"
+    "yrs": "ವರ್ಷಗಳು",
+    "schemePlanA": "ಕವರೇಜ್ ಯೋಜನೆ A (ಡೆಮೊ)",
+    "schemePlanB": "ಕವರೇಜ್ ಯೋಜನೆ B (ಡೆಮೊ)"
   }
 }

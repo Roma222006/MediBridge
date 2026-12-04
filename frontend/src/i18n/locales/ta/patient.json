@@ -322,7 +322,6 @@
     "changeYourPasswordToMaintain": "கணக்குப் பாதுகாப்பைப் பராமரிக்க உங்கள் கடவுச்சொல்லை மாற்றவும்",
     "changePassword": "கடவுச்சொல்லை மாற்றுக",
     "emergencyCasualtyTraumaConsent": "அவசர அதிர்ச்சி சிகிச்சை ஒப்புதல்",
-    "permitCertifiedCasualtyEmergencyPhysicians": "108 அதிர்ச்சி நிகழ்வுகளின்போது சான்றளிக்கப்பட்ட அவசர மருத்துவர்களுக்கு இரத்த வகை மற்றும் ஒவ்வாமை விவரங்களை உடனடியாக அணுக அனுமதிக்கவும்",
     "healthDataPortabilityFhirExport": "சுகாதாரத் தரவுப் பெயர்வுத்திறன் & FHIR ஏற்றுமதி",
     "downloadCompleteLongitudinalHealthRecords": "முழுமையான சுகாதாரப் பதிவுத் தொகுப்பை JSON-ஆகப் பதிவிறக்கவும்",
     "healthRecordsBundleExportedIn": "சுகாதாரப் பதிவுத் தொகுப்பு நிலையான JSON வடிவத்தில் ஏற்றுமதி செய்யப்பட்டது.",
@@ -499,7 +498,8 @@
     "confirmGrantConsent": "கால வரம்பு ஒப்புதல் வழங்கு",
     "consentGrantedSuccess": "ஒப்புதல் வழங்கப்பட்டு பதிவில் சேர்க்கப்பட்டது.",
     "consentRevokedSuccess": "ஒப்புதல் உடனடியாக ரத்து செய்யப்பட்டு பதிவானது.",
-    "notProvided": "வழங்கப்படவில்லை"
+    "notProvided": "வழங்கப்படவில்லை",
+    "permitCasualtyEmergencyPhysicians": "அவசர சிகிச்சை நேரத்தில் இரத்த வகை மற்றும் ஒவ்வாமை விவரங்களை அவசர மருத்துவர்கள் உடனடியாகப் பார்க்க அனுமதிக்கவும்"
   },
   "booking": {
     "signInRequired": "இந்த முன்பதிவை முடிக்க உங்கள் MediBridge நோயாளர் கணக்கில் உள்நுழையவும்.",
@@ -520,8 +520,6 @@
     "noConvenienceCharges": "கூடுதல் வசதிக் கட்டணம் இல்லை",
     "schemeLabel": "சுகாதாரத் திட்டம் / காப்பீடு",
     "schemeNone": "நேரடி மருத்துவமனை முகப்பு (திட்டம் இல்லை)",
-    "schemeCmchis": "முதலமைச்சரின் விரிவான மருத்துவக் காப்பீட்டுத் திட்டம் (CMCHIS)",
-    "schemePmjay": "ஆயுஷ்மான் பாரத் (PM-JAY)",
     "schemePrivate": "தனியார் மருத்துவக் காப்பீட்டு முன்-அனுமதி",
     "confirming": "உறுதி செய்கிறது...",
     "confirmedTitle": "நேர ஒதுக்கீடு உறுதி செய்யப்பட்டது",
@@ -530,6 +528,8 @@
     "dateTimeSummary": "தேதி: {{date}} • நேரம்: {{start}} - {{end}}",
     "viewAppointments": "எனது நேர ஒதுக்கீடுகளில் பார்க்க",
     "done": "முடிந்தது",
-    "yrs": "ஆண்டுகள்"
+    "yrs": "ஆண்டுகள்",
+    "schemePlanA": "காப்பீட்டுத் திட்டம் A (மாதிரி)",
+    "schemePlanB": "காப்பீட்டுத் திட்டம் B (மாதிரி)"
   }
 }

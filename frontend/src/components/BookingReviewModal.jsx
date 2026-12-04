@@ -306,8 +306,8 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                     }}
                   >
                     <option value="none">{t('patient.booking.schemeNone')}</option>
-                    <option value="cmchis">{t('patient.booking.schemeCmchis')}</option>
-                    <option value="pmjay">{t('patient.booking.schemePmjay')}</option>
+                    <option value="plan_b">{t('patient.booking.schemePlanB')}</option>
+                    <option value="plan_a">{t('patient.booking.schemePlanA')}</option>
                     <option value="private">{t('patient.booking.schemePrivate')}</option>
                   </select>
                 </div>

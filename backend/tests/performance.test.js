@@ -47,7 +47,7 @@ describe('MediBridge Performance & Concurrency Benchmark (Real Measured Metrics)
         location: { type: 'Point', coordinates: [lng, lat] },
         address: { city: d.name, district: d.name, pincode: '641001' },
         phone: '+91422000000',
-        schemesSupported: ['pmjay', 'cmchis'],
+        schemesSupported: ['plan_a', 'plan_b'],
         bedCapacity: {
           general: { total: 100, available: 20 },
           icu: { total: 10, available: 2 }

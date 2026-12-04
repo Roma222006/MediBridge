@@ -309,42 +309,7 @@ export default function HospitalSettingsView({ onToast }) {
           </div>
         </div>
 
-        {/* CARD 5: Healthcare Compliance & Standards */}
-        <div
-          className="card"
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: '1px solid var(--border)',
-            borderRadius: 'var(--radius-card)',
-            padding: '24px',
-            gridColumn: '1 / -1'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-            <ShieldCheck size={20} style={{ color: '#15803D' }} />
-            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.hospitalSettings.hospitalAccreditationGovernmentQualityCertifications')} </h3>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-            <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.hospitalQualityAccreditation')} </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.nationalAccreditationBoardForHospitals')} </div>
-              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.certifiedActive')} </span>
-            </div>
-
-            <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.tamilNaduCmchisEmpanelled')} </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.chiefMinisterSComprehensiveHealth')} </div>
-              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.empanelledProvider')} </span>
-            </div>
-
-            <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.ayushmanBharatPmJayScheme')} </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.nationalHealthAuthorityAyushmanBharat')} </div>
-              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.onlineSynced')} </span>
-            </div>
-          </div>
-        </div>
+        {/* Accreditation & compliance card removed in Phase 2 (B-05) */}
       </div>
     </div>
   );

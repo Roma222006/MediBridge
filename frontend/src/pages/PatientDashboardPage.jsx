@@ -3717,7 +3717,7 @@ export default function PatientDashboardPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.emergencyCasualtyTraumaConsent')} </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.permitCertifiedCasualtyEmergencyPhysicians')} </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.permitCasualtyEmergencyPhysicians')} </div>
                   </div>
                   <input
                     type="checkbox"

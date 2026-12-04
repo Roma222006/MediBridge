@@ -52,8 +52,7 @@ export default function AuditLogsView({ onToast }) {
             oldValue: 'Recorded',
             newValue: entry.status || 'EXECUTED',
             status: entry.status === 'DENIED' || entry.status === 'FAILED' ? 'FAILED' : 'SUCCESS',
-            hash: entry._id,
-            certInCompliant: true
+            hash: entry._id
           }));
           setLogs(mapped);
         }
@@ -183,7 +182,7 @@ export default function AuditLogsView({ onToast }) {
             <ShieldCheck size={22} strokeWidth={2} />
           </div>
           <div className="ref-metric-info">
-            <span className="ref-metric-value" style={{ color: '#15803D' }}>{t('admin.auditLogs.k100Verified')}</span>
+            <span className="ref-metric-value" style={{ color: 'var(--text-muted)' }}>{t('admin.auditLogs.k100Verified')}</span>
             <span className="ref-metric-label">{t('admin.auditLogs.cryptographicHashChain')}</span>
           </div>
         </div>
@@ -334,7 +333,7 @@ export default function AuditLogsView({ onToast }) {
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                       <CheckCircle size={13} style={{ color: '#15803D' }} />
-                      <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#15803D' }}> {t('admin.auditLogs.certInVerified')} </span>
+                      <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#15803D' }}>{t('admin.auditLogs.certInVerified')}</span>
                     </div>
                     <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontFamily: 'monospace', maxWidth: '130px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {log.hash}

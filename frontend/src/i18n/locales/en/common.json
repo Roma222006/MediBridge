@@ -106,7 +106,7 @@
     "networkSubtitle": "Hospital Directory (demo)",
     "copyright": "© 2026 MediBridge Healthcare Systems. All rights reserved.",
     "safetyLabel": "Notice:",
-    "safetyBody": "MediBridge shows hospital-reported facility, specialist and bed availability. MediBridge does not provide clinical diagnosis, medical counseling, or autonomous prescriptions. In life-threatening emergencies, proceed directly to the nearest trauma center or dial 108 / 112 immediately.",
+    "safetyBody": "MediBridge shows hospital-reported facility, specialist and bed availability. MediBridge does not provide clinical diagnosis, medical counseling, or autonomous prescriptions. In life-threatening emergencies, proceed directly to the nearest hospital or dial 108 / 112 immediately.",
     "demoBadge": "Demonstration environment - Synthetic data"
   },
   "actions": {

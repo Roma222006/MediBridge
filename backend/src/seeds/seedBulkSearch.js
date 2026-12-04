@@ -31,7 +31,7 @@ async function seedBulkSearch(count = 1000) {
 
   const hospitalTypes = ['private', 'tertiary', 'district_hq', 'phc'];
   const specialties = ['Cardiology', 'Neurology', 'Radiology', 'General Medicine', 'Orthopedics', 'Pediatrics'];
-  const schemes = ['pmjay', 'cmchis', 'private_star', 'none'];
+  const schemes = ['plan_a', 'plan_b', 'private_star', 'none'];
 
   const hospitalsToInsert = [];
   const baseDate = new Date().toISOString().split('T')[0];

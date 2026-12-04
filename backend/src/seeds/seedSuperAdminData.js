@@ -45,7 +45,7 @@ async function seedSuperAdminData() {
       email: 'administration@gangahospital-demo.org',
       website: 'https://gangahospital.org',
       operatingHours: '24/7 Trauma, Emergency & Orthopedic OPD',
-      schemesSupported: ['pmjay', 'cmchis', 'private_star'],
+      schemesSupported: ['plan_a', 'plan_b', 'private_star'],
       bedCapacity: {
         general: { total: 220, available: 42, lastUpdated: new Date() },
         icu: { total: 30, available: 6, lastUpdated: new Date() }
@@ -116,7 +116,7 @@ async function seedSuperAdminData() {
       email: 'contact@childtrust-demo.org',
       website: 'https://childtrusthospital.org',
       operatingHours: '24/7 Pediatric Emergency & OPD (09:00 - 21:00)',
-      schemesSupported: ['cmchis', 'private_hdfc'],
+      schemesSupported: ['plan_b', 'private_hdfc'],
       bedCapacity: {
         general: { total: 85, available: 16, lastUpdated: new Date() },
         icu: { total: 14, available: 3, lastUpdated: new Date() }
@@ -169,7 +169,7 @@ async function seedSuperAdminData() {
       email: 'phc.annur@tnhealth-demo.gov.in',
       website: null,
       operatingHours: '24/7 Primary Emergency & Maternity Care',
-      schemesSupported: ['cmchis', 'pmjay'],
+      schemesSupported: ['plan_b', 'plan_a'],
       bedCapacity: {
         general: { total: 30, available: 8, lastUpdated: new Date() },
         icu: { total: 2, available: 1, lastUpdated: new Date() }
@@ -229,7 +229,7 @@ async function seedSuperAdminData() {
       emergencyPhone: '108',
       email: 'phc.annur@tnhealth-demo.gov.in',
       operatingHours: '24/7 Primary Emergency & Maternity Care',
-      schemesSupported: ['cmchis', 'pmjay'],
+      schemesSupported: ['plan_b', 'plan_a'],
       bedCapacity: {
         general: { total: 30, occupied: 22, reserved: 0, available: 8, version: 1, lastUpdated: new Date() },
         icu: { total: 2, occupied: 1, reserved: 0, available: 1, version: 1, lastUpdated: new Date() }

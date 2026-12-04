@@ -322,7 +322,6 @@
     "changeYourPasswordToMaintain": "Change your password to maintain account security",
     "changePassword": "Change Password",
     "emergencyCasualtyTraumaConsent": "Emergency Casualty Trauma Consent",
-    "permitCertifiedCasualtyEmergencyPhysicians": "Permit certified casualty emergency physicians immediate access to blood group and allergies during 108 trauma events",
     "healthDataPortabilityFhirExport": "Health Data Portability & FHIR Export",
     "downloadCompleteLongitudinalHealthRecords": "Download complete health records bundle as JSON",
     "healthRecordsBundleExportedIn": "Health records bundle exported in standard JSON format.",
@@ -499,7 +498,8 @@
     "confirmGrantConsent": "Grant Time-Bound Consent",
     "consentGrantedSuccess": "Consent granted and logged. The doctor can now access selected records until expiry or revocation.",
     "consentRevokedSuccess": "Consent revoked immediately and logged.",
-    "notProvided": "Not provided"
+    "notProvided": "Not provided",
+    "permitCasualtyEmergencyPhysicians": "Permit emergency casualty physicians immediate access to blood group and allergies during urgent visits"
   },
   "booking": {
     "signInRequired": "Please sign in to your MediBridge patient account to complete this booking.",
@@ -520,8 +520,6 @@
     "noConvenienceCharges": "No convenience charges",
     "schemeLabel": "Healthcare Scheme / Insurance",
     "schemeNone": "Direct Hospital Counter (No Scheme)",
-    "schemeCmchis": "Chief Minister Comprehensive Scheme (CMCHIS)",
-    "schemePmjay": "Ayushman Bharat (PM-JAY)",
     "schemePrivate": "Private Health Insurance Pre-Auth",
     "confirming": "Confirming...",
     "confirmedTitle": "Appointment Confirmed",
@@ -530,6 +528,8 @@
     "dateTimeSummary": "Date: {{date}} • Time: {{start}} - {{end}}",
     "viewAppointments": "View in My Appointments",
     "done": "Done",
-    "yrs": "yrs"
+    "yrs": "yrs",
+    "schemePlanA": "Coverage Plan A (Demo)",
+    "schemePlanB": "Coverage Plan B (Demo)"
   }
 }

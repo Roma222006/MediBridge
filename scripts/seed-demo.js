@@ -174,7 +174,7 @@ async function seedDemo(options = {}) {
     phone: '+91-422-0001001',
     emergencyPhone: '+91-422-0001099',
     email: 'contact.h1@medibridge.example',
-    schemesSupported: ['none', 'cmchis', 'pmjay'],
+    schemesSupported: ['none', 'plan_b', 'plan_a'],
     departments: ['Cardiology', 'Neurology', 'General Medicine'],
     facilities: ['Emergency Desk', 'Cardiology OPD', 'Neurology OPD'],
     bedCapacity: {
@@ -244,7 +244,7 @@ async function seedDemo(options = {}) {
     phone: '+91-425-0003003',
     emergencyPhone: '+91-425-0003099',
     email: 'contact.h3@medibridge.example',
-    schemesSupported: ['none', 'cmchis', 'pmjay'],
+    schemesSupported: ['none', 'plan_b', 'plan_a'],
     departments: ['General Medicine', 'Cardiology', 'Emergency'],
     facilities: ['Rural Triage Desk', 'Teleconsult Hub'],
     bedCapacity: {
@@ -279,7 +279,7 @@ async function seedDemo(options = {}) {
     phone: '+91-422-0004004',
     emergencyPhone: '+91-422-0004099',
     email: 'contact.h4@medibridge.example',
-    schemesSupported: ['none', 'cmchis', 'private_star'],
+    schemesSupported: ['none', 'plan_b', 'private_star'],
     departments: ['Cardiology', 'Orthopedics', 'General Medicine'],
     facilities: ['Diagnostic Lab', 'Surgical Ward'],
     bedCapacity: {
@@ -350,7 +350,7 @@ async function seedDemo(options = {}) {
     phone: '+91-484-0006006',
     emergencyPhone: '+91-484-0006099',
     email: 'contact.h6@medibridge.example',
-    schemesSupported: ['none', 'pmjay'],
+    schemesSupported: ['none', 'plan_a'],
     departments: ['General Medicine', 'Pediatrics'],
     facilities: ['Charity OPD'],
     bedCapacity: {

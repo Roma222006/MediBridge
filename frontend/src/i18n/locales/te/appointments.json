@@ -18,8 +18,6 @@
     "noConvenienceCharges": "అదనపు సౌకర్య రుసుములు లేవు",
     "schemeLabel": "ఆరోగ్య పథకం / బీమా",
     "schemeNone": "నేరుగా ఆసుపత్రి కౌంటర్ (పథకం లేదు)",
-    "schemeCmchis": "ముఖ్యమంత్రి సమగ్ర ఆరోగ్య బీమా పథకం (CMCHIS)",
-    "schemePmjay": "ఆయుష్మాన్ భారత్ (PM-JAY)",
     "schemePrivate": "ప్రైవేట్ ఆరోగ్య బీమా ముందస్తు అనుమతి",
     "confirming": "నిర్ధారిస్తోంది...",
     "confirmedTitle": "అపాయింట్‌మెంట్ నిర్ధారించబడింది",
@@ -28,7 +26,9 @@
     "dateTimeSummary": "తేదీ: {{date}} • సమయం: {{start}} - {{end}}",
     "viewAppointments": "నా అపాయింట్‌మెంట్లలో చూడండి",
     "done": "పూర్తయింది",
-    "yrs": "సం.లు"
+    "yrs": "సం.లు",
+    "schemePlanA": "కవరేజ్ ప్లాన్ A (డెమో)",
+    "schemePlanB": "కవరేజ్ ప్లాన్ B (డెమో)"
   },
   "statusLabels": {
     "CONFIRMED": "నిర్ధారించబడింది",
