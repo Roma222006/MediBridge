@@ -66,6 +66,14 @@ const doctorLeaveRequestSchema = new mongoose.Schema(
       type: String,
       sparse: true
     },
+    coverAssignIdempotencyKey: {
+      type: String,
+      sparse: true
+    },
+    processingCoverLock: {
+      type: Boolean,
+      default: false
+    },
     adminNotes: {
       type: String,
       trim: true

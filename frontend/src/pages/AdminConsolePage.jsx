@@ -53,7 +53,6 @@ import DepartmentManagementView from '../components/admin/DepartmentManagementVi
 import ServiceManagementView from '../components/admin/ServiceManagementView';
 import DiagnosticServicesView from '../components/admin/DiagnosticServicesView';
 import AppointmentManagementView from '../components/admin/AppointmentManagementView';
-import CancellationReplacementView from '../components/admin/CancellationReplacementView';
 import BedManagementView from '../components/admin/BedManagementView';
 import FacilityManagementView from '../components/admin/FacilityManagementView';
 import ReferralManagementView from '../components/admin/ReferralManagementView';
@@ -144,8 +143,9 @@ export default function AdminConsolePage() {
     icuAvailable: 0,
     icuTotal: 0,
     doctorVerificationsPending: 0,
-    cancellationsPending: 0,
-    replacementRequests: 0
+    pendingLeaveRequests: 0,
+    reassignmentPendingCount: 0,
+    activeLeaves: 0
   });
 
   // Clear transient notification banners on any route or tab navigation (T-09)
@@ -176,9 +176,10 @@ export default function AdminConsolePage() {
           genTotal: gen.total || 0,
           icuAvailable: icu.available || 0,
           icuTotal: icu.total || 0,
-          doctorVerificationsPending: d.metrics?.pendingDoctorVerifications || 0,
-          cancellationsPending: d.metrics?.reassignmentPendingCount || 0,
-          replacementRequests: d.metrics?.activeLeaves || 0
+          doctorVerificationsPending: d.metrics?.doctorStages?.awaitingEmployment ?? d.metrics?.pendingDoctorVerifications ?? 0,
+          pendingLeaveRequests: d.metrics?.pendingLeaveRequests || 0,
+          reassignmentPendingCount: d.metrics?.reassignmentPendingCount || 0,
+          activeLeaves: d.metrics?.activeLeaves || 0
         });
         if (Array.isArray(d.recentAudit)) {
           setAuditLogs(
@@ -683,11 +684,11 @@ export default function AdminConsolePage() {
 
             <div className="ref-metric-card">
               <div className="ref-metric-icon pink">
-                <AlertTriangle size={22} strokeWidth={2} />
+                <CalendarX size={22} strokeWidth={2} />
               </div>
               <div className="ref-metric-info">
-                <span className="ref-metric-value">{dynamicMetrics.cancellationsPending}</span>
-                <span className="ref-metric-label">{t('admin.console.cancellationsPending')}</span>
+                <span className="ref-metric-value">{dynamicMetrics.pendingLeaveRequests}</span>
+                <span className="ref-metric-label">{t('admin.console.openLeaveRequests')}</span>
               </div>
             </div>
           </div>
@@ -697,20 +698,20 @@ export default function AdminConsolePage() {
             {/* Left Card: Pending Approvals */}
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.console.pendingApprovals')}{dynamicMetrics.doctorVerificationsPending + dynamicMetrics.cancellationsPending + dynamicMetrics.replacementRequests})
+                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.console.pendingApprovals')}{dynamicMetrics.doctorVerificationsPending + dynamicMetrics.pendingLeaveRequests + dynamicMetrics.reassignmentPendingCount})
                 </h3>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <Link
-                  to="/admin-console?tab=doctor-verification"
+                  to="/admin-console?tab=doctors"
                   style={{ textDecoration: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#F8DDE3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <UserCheck size={18} style={{ color: 'var(--color-primary)' }} />
                     </div>
-                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.doctorVerification')} </span>
+                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.employmentChecks')} </span>
                   </div>
                   <span style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                     {dynamicMetrics.doctorVerificationsPending}
@@ -718,32 +719,32 @@ export default function AdminConsolePage() {
                 </Link>
 
                 <Link
-                  to="/admin-console?tab=cancellations"
+                  to="/admin-console?tab=leave-management"
                   style={{ textDecoration: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#F8DDE3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <CalendarX size={18} style={{ color: 'var(--color-primary)' }} />
                     </div>
-                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.cancellationRequests')} </span>
+                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.openLeaveRequests')} </span>
                   </div>
                   <span style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                    {dynamicMetrics.cancellationsPending}
+                    {dynamicMetrics.pendingLeaveRequests}
                   </span>
                 </Link>
 
                 <Link
-                  to="/admin-console?tab=replacements"
+                  to="/admin-console?tab=leave-management"
                   style={{ textDecoration: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#F8DDE3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <RefreshCw size={18} style={{ color: 'var(--color-primary)' }} />
                     </div>
-                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.replacementRequests')} </span>
+                    <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.coverageAttention')} </span>
                   </div>
                   <span style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                    {dynamicMetrics.replacementRequests}
+                    {dynamicMetrics.reassignmentPendingCount}
                   </span>
                 </Link>
               </div>
@@ -981,10 +982,8 @@ export default function AdminConsolePage() {
             <DoctorAvailabilityView onToast={setMsg} />
           )}
 
-          {/* ================================================================
-          MODULE 5: LEAVE MANAGEMENT
-          ================================================================ */}
-          {currentTab === 'leave-management' && (
+          {/* MODULE 5: LEAVE & COVER (Cancellations and Replacements consolidated per L-01/L-02) */}
+          {(currentTab === 'leave-management' || currentTab === 'cancellations' || currentTab === 'replacements') && (
             <LeaveManagementView onToast={setMsg} />
           )}
 
@@ -1012,20 +1011,6 @@ export default function AdminConsolePage() {
           {/* Appointments (with Today tab merged from Check-in; pending-appointments retired per A-01/A-04) */}
           {(currentTab === 'appointments' || currentTab === 'pending-appointments' || currentTab === 'checkin') && (
             <AppointmentManagementView onToast={setMsg} />
-          )}
-
-          {/* ================================================================
-          MODULE 11: CANCELLATION REQUESTS
-          ================================================================ */}
-          {currentTab === 'cancellations' && (
-            <CancellationReplacementView onToast={setMsg} defaultTab="cancellations" />
-          )}
-
-          {/* ================================================================
-          MODULE 12: REPLACEMENT DOCTOR MANAGEMENT
-          ================================================================ */}
-          {currentTab === 'replacements' && (
-            <CancellationReplacementView onToast={setMsg} defaultTab="replacements" />
           )}
 
           {/* ================================================================

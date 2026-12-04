@@ -662,13 +662,68 @@ class AdminController {
         .sort({ createdAt: -1 })
         .lean();
 
-      const safeRequests = requests.map(toAdminLeaveRequestDto);
+      const safeRequests = await Promise.all(
+        requests.map(async (r) => {
+          const docId = r.doctorId?._id || r.doctorId;
+          const [pendingOrConfirmedCount, pendingReassignCount, coveredCount] = await Promise.all([
+            Appointment.countDocuments({
+              hospitalId,
+              doctorId: docId,
+              date: { $gte: r.startDate, $lte: r.endDate },
+              status: { $in: ['CONFIRMED', 'CHECKED_IN'] }
+            }),
+            Appointment.countDocuments({
+              hospitalId,
+              doctorId: docId,
+              date: { $gte: r.startDate, $lte: r.endDate },
+              status: 'REASSIGNMENT_PENDING'
+            }),
+            r.recordedEventId
+              ? Appointment.countDocuments({
+                  hospitalId,
+                  'reassignmentDetails.eventId': r.recordedEventId,
+                  'reassignmentDetails.resolutionChoice': 'AUTO_COVER_MOVED'
+                })
+              : 0
+          ]);
+
+          const affectedBookingsCount =
+            r.status === 'SUBMITTED'
+              ? pendingOrConfirmedCount
+              : pendingReassignCount + coveredCount || r.affectedAppointmentsCount || 0;
+
+          return toAdminLeaveRequestDto(r, {
+            affectedBookingsCount,
+            coveredCount,
+            pendingReassignmentCount: pendingReassignCount
+          });
+        })
+      );
 
       res.json({
         success: true,
         count: safeRequests.length,
-        data: safeRequests
+        data: safeRequests,
+        meta: {
+          submittedCount: safeRequests.filter((r) => r.status === 'SUBMITTED').length,
+          recordedCount: safeRequests.filter((r) => r.status === 'RECORDED_BY_ADMIN').length,
+          declinedCount: safeRequests.filter((r) => r.status === 'DECLINED').length
+        }
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getLeaveCoverCandidates(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const reassignmentService = require('../services/reassignmentService');
+      const data = await reassignmentService.getCoveringCandidates({
+        hospitalId,
+        leaveRequestId: req.params.id
+      });
+      res.json({ success: true, data });
     } catch (err) {
       next(err);
     }
@@ -699,14 +754,15 @@ class AdminController {
   }
 
   async recordDoctorLeaveFromRequest(req, res, next) {
-    try {
-      const { id } = req.params;
-      const hospitalId = req.user.hospitalId;
-      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'] || null;
-      const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
-      const request = await DoctorLeaveRequest.findOne({ _id: id, hospitalId });
+    const { id } = req.params;
+    const hospitalId = resolveScopedHospitalId(req);
+    const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'] || null;
+    const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
+    let lockedId = null;
 
-      if (!request) {
+    try {
+      const existing = await DoctorLeaveRequest.findOne({ _id: id, hospitalId });
+      if (!existing) {
         return res.status(404).json({
           success: false,
           error: { code: 'NOT_FOUND', message: 'Doctor leave request not found.' }
@@ -714,55 +770,102 @@ class AdminController {
       }
 
       if (
-        request.status === 'RECORDED_BY_ADMIN' &&
+        existing.status === 'RECORDED_BY_ADMIN' &&
         idempotencyKey &&
-        request.adminActionIdempotencyKey === idempotencyKey
+        existing.adminActionIdempotencyKey === idempotencyKey
       ) {
         return res.json({
           success: true,
           idempotent: true,
           message: 'Doctor leave request already recorded (idempotent).',
-          data: { leaveRequest: toAdminLeaveRequestDto(request) }
+          data: { leaveRequest: toAdminLeaveRequestDto(existing) }
         });
       }
 
-      if (request.status !== 'SUBMITTED') {
-        return res.status(422).json({
+      if (existing.status !== 'SUBMITTED') {
+        return res.status(existing.status === 'RECORDED_BY_ADMIN' ? 409 : 422).json({
           success: false,
-          error: { code: 'VALIDATION_FAILED', message: `Cannot record leave in status '${request.status}'.` }
+          error: {
+            code: existing.status === 'RECORDED_BY_ADMIN' ? 'COVER_ASSIGNMENT_CONFLICT' : 'VALIDATION_FAILED',
+            message: `Cannot record leave in status '${existing.status}'.`
+          }
         });
       }
 
-      const coveringDoctorId = req.body?.coveringDoctorId || request.coveringDoctorId || null;
+      const acquired = await DoctorLeaveRequest.findOneAndUpdate(
+        { _id: id, hospitalId, status: 'SUBMITTED', processingCoverLock: { $ne: true } },
+        { $set: { processingCoverLock: true } },
+        { new: true }
+      );
+      if (!acquired) {
+        const latest = await DoctorLeaveRequest.findOne({ _id: id, hospitalId }).lean();
+        if (latest && idempotencyKey && latest.adminActionIdempotencyKey === idempotencyKey) {
+          return res.json({
+            success: true,
+            idempotent: true,
+            message: 'Doctor leave request already recorded (idempotent).',
+            data: { leaveRequest: toAdminLeaveRequestDto(latest) }
+          });
+        }
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'COVER_ASSIGNMENT_CONFLICT',
+            message: 'Another administrator is already processing or finalized this leave request.'
+          }
+        });
+      }
+      lockedId = acquired._id;
+
+      const coveringDoctorId = req.body?.coveringDoctorId || acquired.coveringDoctorId || null;
+      const requireFullCoverage = req.body?.requireFullCoverage === true;
+      const injectFailureAfterFirstMove =
+        process.env.NODE_ENV === 'test' && req.body?.injectFailureAfterFirstMove === true;
+
       const reassignmentService = require('../services/reassignmentService');
       const io = req.app.get('io');
       const leaveResult = await reassignmentService.recordDoctorLeave({
         hospitalId,
-        doctorId: request.doctorId,
-        startDate: request.startDate,
-        endDate: request.endDate,
-        reason: request.reason,
+        doctorId: acquired.doctorId,
+        startDate: acquired.startDate,
+        endDate: acquired.endDate,
+        reason: acquired.reason,
         coveringDoctorId,
         recordedBy: req.user._id,
-        io
+        io,
+        requireFullCoverage,
+        injectFailureAfterFirstMove
       });
 
-      request.status = 'RECORDED_BY_ADMIN';
-      request.recordedEventId = leaveResult.leave.eventId;
-      request.reviewedBy = req.user._id;
-      request.reviewedAt = new Date();
-      if (idempotencyKey) {
-        request.adminActionIdempotencyKey = idempotencyKey;
+      acquired.status = 'RECORDED_BY_ADMIN';
+      acquired.recordedEventId = leaveResult.leave.eventId;
+      acquired.affectedAppointmentsCount = leaveResult.affectedAppointmentsCount;
+      acquired.reviewedBy = req.user._id;
+      acquired.reviewedAt = new Date();
+      acquired.processingCoverLock = false;
+      if (coveringDoctorId) {
+        const covDoc = await Doctor.findById(coveringDoctorId).select('name').lean();
+        acquired.coveringDoctorId = coveringDoctorId;
+        acquired.coveringDoctorName = covDoc?.name || acquired.coveringDoctorName;
       }
-      await request.save();
+      if (idempotencyKey) {
+        acquired.adminActionIdempotencyKey = idempotencyKey;
+      }
+      await acquired.save();
+      lockedId = null;
 
-      const reqDoc = await Doctor.findById(request.doctorId).select('userId name').lean();
+      const populated = await DoctorLeaveRequest.findById(acquired._id)
+        .populate('doctorId', 'name specialty')
+        .populate('coveringDoctorId', 'name specialty')
+        .lean();
+
+      const reqDoc = await Doctor.findById(acquired.doctorId).select('userId name').lean();
       if (reqDoc?.userId) {
         await Notification.create({
           userId: reqDoc.userId,
           hospitalId,
-          title: `Leave Request Approved (${request.startDate})`,
-          message: `Your leave from ${request.startDate} to ${request.endDate} was approved (${leaveResult.movedToCoverCount || 0} appointments reassigned to cover).`,
+          title: `Leave Request Approved (${acquired.startDate})`,
+          message: `Your leave from ${acquired.startDate} to ${acquired.endDate} was approved (${leaveResult.movedToCoverCount || 0} appointments reassigned to cover).`,
           type: 'LEAVE_STATUS',
           link: '/doctor-portal?tab=availability'
         }).catch(() => {});
@@ -772,11 +875,149 @@ class AdminController {
         success: true,
         message: 'Doctor leave recorded by administration and reassignment initiated.',
         data: {
-          leaveRequest: toAdminLeaveRequestDto(request),
+          leaveRequest: toAdminLeaveRequestDto(populated || acquired, {
+            affectedBookingsCount: leaveResult.affectedAppointmentsCount,
+            coveredCount: leaveResult.movedToCoverCount,
+            pendingReassignmentCount: Math.max(0, leaveResult.affectedAppointmentsCount - leaveResult.movedToCoverCount)
+          }),
           leaveDetails: leaveResult
         }
       });
     } catch (err) {
+      if (lockedId) {
+        await DoctorLeaveRequest.updateOne({ _id: lockedId }, { $set: { processingCoverLock: false } }).catch(() => {});
+      }
+      next(err);
+    }
+  }
+
+  async assignLeaveCover(req, res, next) {
+    const { id } = req.params;
+    const hospitalId = resolveScopedHospitalId(req);
+    const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'] || null;
+    const { coveringDoctorId } = req.body || {};
+    const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
+    let lockedId = null;
+
+    try {
+      const existing = await DoctorLeaveRequest.findOne({ _id: id, hospitalId });
+      if (!existing) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'NOT_FOUND', message: 'Doctor leave request not found.' }
+        });
+      }
+
+      if (
+        idempotencyKey &&
+        (existing.coverAssignIdempotencyKey === idempotencyKey ||
+          (existing.status === 'RECORDED_BY_ADMIN' && existing.adminActionIdempotencyKey === idempotencyKey))
+      ) {
+        const populatedReplay = await DoctorLeaveRequest.findById(existing._id)
+          .populate('doctorId', 'name specialty')
+          .populate('coveringDoctorId', 'name specialty')
+          .lean();
+        return res.json({
+          success: true,
+          idempotent: true,
+          message: 'Cover assignment already processed (idempotent).',
+          data: { leaveRequest: toAdminLeaveRequestDto(populatedReplay) }
+        });
+      }
+
+      const acquired = await DoctorLeaveRequest.findOneAndUpdate(
+        { _id: id, hospitalId, processingCoverLock: { $ne: true } },
+        { $set: { processingCoverLock: true } },
+        { new: true }
+      );
+      if (!acquired) {
+        const latest = await DoctorLeaveRequest.findOne({ _id: id, hospitalId }).lean();
+        if (latest && idempotencyKey && latest.coverAssignIdempotencyKey === idempotencyKey) {
+          return res.json({
+            success: true,
+            idempotent: true,
+            message: 'Cover assignment already processed (idempotent).',
+            data: { leaveRequest: toAdminLeaveRequestDto(latest) }
+          });
+        }
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'COVER_ASSIGNMENT_CONFLICT',
+            message: 'Concurrent cover assignment already in progress.'
+          }
+        });
+      }
+      lockedId = acquired._id;
+
+      // Prevent a second admin from re-assigning cover over already covered bookings unless status allows
+      if (acquired.status === 'RECORDED_BY_ADMIN' && acquired.coverAssignIdempotencyKey && idempotencyKey !== acquired.coverAssignIdempotencyKey) {
+        await DoctorLeaveRequest.updateOne({ _id: lockedId }, { $set: { processingCoverLock: false } });
+        lockedId = null;
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'COVER_ASSIGNMENT_CONFLICT',
+            message: 'Cover assignment for this leave has already been completed by an administrator.'
+          }
+        });
+      }
+
+      const injectFailureAfterFirstMove =
+        process.env.NODE_ENV === 'test' && req.body?.injectFailureAfterFirstMove === true;
+      const reassignmentService = require('../services/reassignmentService');
+      const io = req.app.get('io');
+
+      const coverResult = await reassignmentService.assignCoverToLeaveRequest({
+        hospitalId,
+        leaveRequest: acquired,
+        coveringDoctorId,
+        assignedBy: req.user._id,
+        io,
+        injectFailureAfterFirstMove
+      });
+
+      const covDoc = await Doctor.findById(coveringDoctorId).select('name').lean();
+      acquired.status = 'RECORDED_BY_ADMIN';
+      if (coverResult.leave?.eventId) {
+        acquired.recordedEventId = coverResult.leave.eventId;
+      }
+      acquired.coveringDoctorId = coveringDoctorId;
+      acquired.coveringDoctorName = covDoc?.name || acquired.coveringDoctorName;
+      acquired.affectedAppointmentsCount = coverResult.affectedAppointmentsCount;
+      acquired.reviewedBy = req.user._id;
+      acquired.reviewedAt = new Date();
+      acquired.processingCoverLock = false;
+      if (idempotencyKey) {
+        acquired.coverAssignIdempotencyKey = idempotencyKey;
+        if (!acquired.adminActionIdempotencyKey) {
+          acquired.adminActionIdempotencyKey = idempotencyKey;
+        }
+      }
+      await acquired.save();
+      lockedId = null;
+
+      const populated = await DoctorLeaveRequest.findById(acquired._id)
+        .populate('doctorId', 'name specialty')
+        .populate('coveringDoctorId', 'name specialty')
+        .lean();
+
+      res.json({
+        success: true,
+        message: `Assigned ${covDoc?.name || 'covering doctor'} cleanly (${coverResult.movedToCoverCount} booking(s) transferred).`,
+        data: {
+          leaveRequest: toAdminLeaveRequestDto(populated, {
+            affectedBookingsCount: coverResult.affectedAppointmentsCount,
+            coveredCount: coverResult.movedToCoverCount,
+            pendingReassignmentCount: 0
+          }),
+          coverDetails: coverResult
+        }
+      });
+    } catch (err) {
+      if (lockedId) {
+        await DoctorLeaveRequest.updateOne({ _id: lockedId }, { $set: { processingCoverLock: false } }).catch(() => {});
+      }
       next(err);
     }
   }

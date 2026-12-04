@@ -39,8 +39,14 @@ router.get('/audit-logs', (req, res, next) => adminController.getAuditLogs(req, 
 router.get('/audit-logs/:id', (req, res, next) => adminController.getAuditLogById(req, res, next));
 router.get('/leave-requests', (req, res, next) => adminController.getDoctorLeaveRequests(req, res, next));
 router.get('/leave-requests/:id', (req, res, next) => adminController.getDoctorLeaveRequestById(req, res, next));
+router.get('/leave-requests/:id/candidates', (req, res, next) =>
+  adminController.getLeaveCoverCandidates(req, res, next)
+);
 router.patch('/leave-requests/:id/record', (req, res, next) =>
   adminController.recordDoctorLeaveFromRequest(req, res, next)
+);
+router.post('/leave-requests/:id/assign-cover', (req, res, next) =>
+  adminController.assignLeaveCover(req, res, next)
 );
 router.patch('/leave-requests/:id/decline', (req, res, next) =>
   adminController.declineDoctorLeaveRequest(req, res, next)

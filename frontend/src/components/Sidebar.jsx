@@ -448,26 +448,6 @@ export default function Sidebar({ isOpen, onClose }) {
                       <span>{t('common.nav.appointmentManagement')}</span>
                     </Link>
                   </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=cancellations"
-                      className={`nav-link ${isCurrent('/admin-console', 'cancellations') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <AlertTriangle size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.cancellationRequests')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=replacements"
-                      className={`nav-link ${isCurrent('/admin-console', 'replacements') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <UserPlus size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.replacementDoctor')}</span>
-                    </Link>
-                  </li>
                 </ul>
               </div>
 

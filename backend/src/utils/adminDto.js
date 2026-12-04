@@ -171,11 +171,26 @@ function toAdminDoctorDto(doc, actorRole = 'hospital_admin') {
   return base;
 }
 
-function toAdminLeaveRequestDto(reqDoc) {
+function toAdminLeaveRequestDto(reqDoc, liveStats = null) {
   if (!reqDoc) return null;
   const doc = reqDoc.doctorId && typeof reqDoc.doctorId === 'object' ? reqDoc.doctorId : null;
   const covering =
     reqDoc.coveringDoctorId && typeof reqDoc.coveringDoctorId === 'object' ? reqDoc.coveringDoctorId : null;
+
+  const affectedBookingsCount = liveStats?.affectedBookingsCount ?? reqDoc.affectedAppointmentsCount ?? reqDoc.affectedBookingsCount ?? 0;
+  const coveredCount = liveStats?.coveredCount ?? reqDoc.reassignedCount ?? 0;
+  const pendingReassignmentCount = liveStats?.pendingReassignmentCount ?? reqDoc.unmatchedCount ?? 0;
+
+  let coverageState = 'COVERED_NONE';
+  if (reqDoc.status === 'DECLINED') {
+    coverageState = 'DECLINED';
+  } else if (reqDoc.status === 'SUBMITTED') {
+    coverageState = affectedBookingsCount > 0 ? 'NEEDS_COVER' : 'COVERED_NONE';
+  } else if (pendingReassignmentCount > 0) {
+    coverageState = 'ACTION_REQUIRED';
+  } else if (coveredCount > 0) {
+    coverageState = 'ACTIVE_COVERAGE';
+  }
 
   return {
     _id: reqDoc._id,
@@ -185,17 +200,21 @@ function toAdminLeaveRequestDto(reqDoc) {
     doctorName: doc?.name || null,
     doctorSpecialty: doc?.specialty || null,
     coveringDoctorId: covering ? covering._id : reqDoc.coveringDoctorId || null,
-    coveringDoctorName: covering?.name || null,
+    coveringDoctorName: covering?.name || reqDoc.coveringDoctorName || null,
+    coveringDoctorSpecialty: covering?.specialty || null,
     startDate: reqDoc.startDate,
     endDate: reqDoc.endDate,
     startTime: reqDoc.startTime || null,
     endTime: reqDoc.endTime || null,
+    leaveType: reqDoc.leaveType || 'Doctor Leave Request',
     reason: reqDoc.reason || null,
     status: reqDoc.status,
+    recordedEventId: reqDoc.recordedEventId || null,
     adminDecisionReason: reqDoc.adminNotes || null,
-    affectedBookingsCount: reqDoc.affectedBookingsCount ?? 0,
-    reassignedCount: reqDoc.reassignedCount ?? 0,
-    unmatchedCount: reqDoc.unmatchedCount ?? 0,
+    affectedBookingsCount,
+    reassignedCount: coveredCount,
+    unmatchedCount: pendingReassignmentCount,
+    coverageState,
     requestedAt: reqDoc.requestedAt || reqDoc.createdAt,
     reviewedAt: reqDoc.reviewedAt || null,
     createdAt: reqDoc.createdAt,
