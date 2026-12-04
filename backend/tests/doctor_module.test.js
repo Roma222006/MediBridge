@@ -1189,5 +1189,132 @@ describe('MediBridge Doctor Module Verification Suite', () => {
       expect(deniedAccessLog).toBeTruthy();
     });
   });
+
+  describe('Doctor Phase 6 Gate (Referral Transitions, Ownership/Specialty Guards, Idempotency & AuditLog)', () => {
+    it('should enforce strict referral transitions (Sent->Accepted->Arrived->Completed), block illegal jumps (422), isolate foreign hospital/specialty/owner (404), and record AuditLog', async () => {
+      const AuditLog = require('../src/models/AuditLog');
+
+      // Rural Hospital B Doctor creates verified profile & dispatches Cardiology referral to Hospital A (KMCH)
+      await Doctor.findByIdAndUpdate(doctorB._id, {
+        specialty: 'General Medicine',
+        verificationStatus: 'VERIFIED',
+        isActive: true
+      });
+      await Doctor.findByIdAndUpdate(doctorA._id, {
+        specialty: 'Cardiology',
+        verificationStatus: 'VERIFIED',
+        isActive: true
+      });
+
+      // Second doctor at Hospital A with Neurology specialty (specialty isolation check)
+      const neuroUser = await User.create({
+        email: 'neuroA@kmch.org',
+        phone: '+919999000099',
+        password: 'Password123!',
+        role: 'doctor',
+        hospitalId: hospitalA._id
+      });
+      const neuroToken = (await authService.generateTokens(neuroUser)).accessToken;
+      await Doctor.create({
+        userId: neuroUser._id,
+        hospitalId: hospitalA._id,
+        name: 'Dr. Neuro Specialist',
+        specialty: 'Neurology',
+        qualifications: 'MBBS, DM',
+        regNumber: 'TNMC-NEURO-P6',
+        consultationFee: 900,
+        verificationStatus: 'VERIFIED',
+        isActive: true
+      });
+
+      const createRef = await request(app)
+        .post('/api/v1/referrals')
+        .set('Authorization', `Bearer ${doctorBToken}`)
+        .send({
+          patientProfileId: patientProfile._id,
+          receivingHospitalId: hospitalA._id,
+          targetSpecialty: 'Cardiology',
+          clinicalSummary: 'Acute NSTEMI requiring urgent cardiology intervention',
+          priority: 'URGENT',
+          dedupeKey: `p6-ref-${Date.now()}`
+        });
+      expect(createRef.status).toBe(201);
+      const refId = createRef.body.data._id;
+      expect(createRef.body.data.status).toBe('SENT');
+      expect(createRef.body.data.referringDoctorId.toString()).toBe(doctorB._id.toString());
+
+      // Illegal state jump SENT -> COMPLETED blocked (422 INVALID_TRANSITION)
+      const illegalJump = await request(app)
+        .patch(`/api/v1/referrals/${refId}/complete`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ outcomeSummary: 'Skipping steps' });
+      expect(illegalJump.status).toBe(422);
+      expect(illegalJump.body.error.code).toBe('INVALID_TRANSITION');
+
+      // Referring hospital doctor (wrong hospital) and wrong-specialty Neurologist get 404 on receive/accept
+      const foreignAccept = await request(app)
+        .patch(`/api/v1/referrals/${refId}/accept`)
+        .set('Authorization', `Bearer ${doctorBToken}`)
+        .send({});
+      expect(foreignAccept.status).toBe(404);
+
+      const neuroAccept = await request(app)
+        .patch(`/api/v1/referrals/${refId}/accept`)
+        .set('Authorization', `Bearer ${neuroToken}`)
+        .send({});
+      expect(neuroAccept.status).toBe(404);
+
+      // Non-sender Doctor A gets 404 attempting withdraw on Doctor B's outgoing referral
+      const foreignWithdraw = await request(app)
+        .patch(`/api/v1/referrals/${refId}/withdraw`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ reason: 'Unauthorized attempt' });
+      expect(foreignWithdraw.status).toBe(404);
+
+      // Receiving Cardiologist Doctor A runs valid transitions: SENT -> ACCEPTED -> ARRIVED -> COMPLETED
+      const acceptIdem = `p6-accept-${Date.now()}`;
+      const acceptRes1 = await request(app)
+        .patch(`/api/v1/referrals/${refId}/accept`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ idempotencyKey: acceptIdem });
+      expect(acceptRes1.status).toBe(200);
+      expect(acceptRes1.body.data.status).toBe('ACCEPTED');
+
+      // Replay with same idempotencyKey succeeds cleanly without duplicate audit logs
+      const acceptRes2 = await request(app)
+        .patch(`/api/v1/referrals/${refId}/accept`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ idempotencyKey: acceptIdem });
+      expect(acceptRes2.status).toBe(200);
+      expect(acceptRes2.body.data.status).toBe('ACCEPTED');
+
+      const arriveRes = await request(app)
+        .patch(`/api/v1/referrals/${refId}/arrive`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ idempotencyKey: `p6-arrive-${Date.now()}` });
+      expect(arriveRes.status).toBe(200);
+      expect(arriveRes.body.data.status).toBe('ARRIVED');
+
+      const completeRes = await request(app)
+        .patch(`/api/v1/referrals/${refId}/complete`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ outcomeSummary: 'Stabilized in CCU', idempotencyKey: `p6-complete-${Date.now()}` });
+      expect(completeRes.status).toBe(200);
+      expect(completeRes.body.data.status).toBe('COMPLETED');
+
+      // Withdraw after COMPLETED is blocked (422 INVALID_TRANSITION)
+      const lateWithdraw = await request(app)
+        .patch(`/api/v1/referrals/${refId}/withdraw`)
+        .set('Authorization', `Bearer ${doctorBToken}`)
+        .send({ reason: 'Too late' });
+      expect(lateWithdraw.status).toBe(422);
+
+      // AuditLog recorded accept, arrive, and complete
+      const audits = await AuditLog.find({ resourceId: refId.toString() }).lean();
+      expect(audits.some((a) => a.eventType === 'REFERRAL_ACCEPTED')).toBe(true);
+      expect(audits.some((a) => a.eventType === 'REFERRAL_ARRIVED')).toBe(true);
+      expect(audits.some((a) => a.eventType === 'REFERRAL_COMPLETED')).toBe(true);
+    });
+  });
 });
 

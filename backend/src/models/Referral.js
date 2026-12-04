@@ -111,6 +111,10 @@ const referralSchema = new mongoose.Schema(
       sentToReceivedMinutes: { type: Number, default: null },
       arrivalToCompletionMinutes: { type: Number, default: null }
     },
+    processedIdempotencyKeys: {
+      type: [String],
+      default: []
+    },
     statusHistory: [
       {
         fromStatus: String,

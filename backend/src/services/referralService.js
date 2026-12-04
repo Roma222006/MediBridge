@@ -5,8 +5,24 @@ const Doctor = require('../models/Doctor');
 const PatientProfile = require('../models/PatientProfile');
 const OutboxEvent = require('../models/OutboxEvent');
 const AuditLog = require('../models/AuditLog');
+const Notification = require('../models/Notification');
 const User = require('../models/User');
 const notificationTemplateService = require('./notificationTemplateService');
+const { runWithOptionalTransaction } = require('../utils/mongoTransaction');
+
+const REFERRAL_TRANSITIONS = {
+  SENT: ['RECEIVED', 'UNDER_REVIEW', 'ACCEPTED', 'REJECTED', 'WITHDRAWN', 'EXPIRED'],
+  RECEIVED: ['UNDER_REVIEW', 'ACCEPTED', 'REJECTED', 'WITHDRAWN', 'EXPIRED'],
+  UNDER_REVIEW: ['ACCEPTED', 'REJECTED', 'WITHDRAWN', 'EXPIRED'],
+  ACCEPTED: ['PATIENT_NOTIFIED', 'ARRIVED', 'REJECTED'],
+  PATIENT_NOTIFIED: ['ARRIVED', 'COMPLETED'],
+  ARRIVED: ['COMPLETED'],
+  COMPLETED: [],
+  REJECTED: [],
+  WITHDRAWN: [],
+  EXPIRED: [],
+  TRANSFERRED: []
+};
 
 function generateReferralNumber(dateStr) {
   const cleanDate = (dateStr || new Date().toISOString().split('T')[0]).replace(/-/g, '');
@@ -16,6 +32,58 @@ function generateReferralNumber(dateStr) {
     rand += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return `REF-${cleanDate}-${rand}`;
+}
+
+function escapeRegex(value) {
+  return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildError(message, code, statusCode) {
+  const err = new Error(message);
+  err.code = code;
+  err.statusCode = statusCode;
+  return err;
+}
+
+function assertTransition(currentStatus, nextStatus) {
+  const allowed = REFERRAL_TRANSITIONS[currentStatus] || [];
+  if (!allowed.includes(nextStatus)) {
+    throw buildError(
+      `Invalid referral transition from '${currentStatus}' to '${nextStatus}'.`,
+      'INVALID_TRANSITION',
+      422
+    );
+  }
+}
+
+async function assertReceivingActor({ referralId, receivingHospitalId, actorUserId, actorRole, session }) {
+  const query = Referral.findOne({ _id: referralId, receivingHospitalId });
+  if (session) query.session(session);
+  const referral = await query;
+
+  if (!referral) {
+    throw buildError('Referral not found or belongs to another hospital.', 'RESOURCE_NOT_FOUND', 404);
+  }
+
+  if (actorRole === 'doctor' && actorUserId) {
+    const docQuery = Doctor.findOne({ userId: actorUserId }).lean();
+    if (session) docQuery.session(session);
+    const doctor = await docQuery;
+    if (doctor) {
+      if (referral.assignedCityDoctorId && referral.assignedCityDoctorId.toString() !== doctor._id.toString()) {
+        throw buildError('Referral is assigned to a different specialist.', 'RESOURCE_NOT_FOUND', 404);
+      }
+      if (doctor.specialty && referral.targetSpecialty) {
+        const docSpec = doctor.specialty.trim().toLowerCase();
+        const refSpec = referral.targetSpecialty.trim().toLowerCase();
+        if (docSpec && refSpec && !refSpec.includes(docSpec) && !docSpec.includes(refSpec)) {
+          throw buildError('Referral specialty does not match your specialty.', 'RESOURCE_NOT_FOUND', 404);
+        }
+      }
+    }
+  }
+
+  return referral;
 }
 
 class ReferralService {
@@ -44,105 +112,115 @@ class ReferralService {
 
     const patient = await PatientProfile.findById(patientProfileId);
     if (!patient) {
-      const err = new Error('Patient profile not found.');
-      err.code = 'PATIENT_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
+      throw buildError('Patient profile not found.', 'PATIENT_NOT_FOUND', 404);
     }
 
-    if (referringDoctorId) {
+    let resolvedDoctorId = referringDoctorId || userId;
+    if (referringDoctorId || userId) {
       const doctor = await Doctor.findOne({
-        $or: [{ _id: referringDoctorId }, { userId: referringDoctorId }]
+        $or: [
+          ...(referringDoctorId ? [{ _id: referringDoctorId }, { userId: referringDoctorId }] : []),
+          ...(userId ? [{ userId }] : [])
+        ]
       });
       if (doctor) {
         const isVerified =
           doctor.verificationStatus === 'VERIFIED' || doctor.verificationStatus === 'DEMO_NOT_VERIFIED';
         if (!isVerified) {
-          const err = new Error('Unverified doctors cannot create referrals.');
-          err.code = 'DOCTOR_NOT_VERIFIED';
-          err.statusCode = 403;
-          throw err;
+          throw buildError('Unverified doctors cannot create referrals.', 'DOCTOR_NOT_VERIFIED', 403);
         }
+        resolvedDoctorId = doctor._id;
       }
     }
 
     const receivingHospital = await Hospital.findById(receivingHospitalId);
     if (!receivingHospital) {
-      const err = new Error('Receiving hospital not found.');
-      err.code = 'HOSPITAL_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
+      throw buildError('Receiving hospital not found.', 'HOSPITAL_NOT_FOUND', 404);
     }
 
     const referralNumber = generateReferralNumber();
     const deadlineHours = priority === 'CRITICAL' ? 12 : priority === 'URGENT' ? 24 : 48;
     const responseDeadlineAt = new Date(Date.now() + deadlineHours * 60 * 60 * 1000);
 
-    const referral = await Referral.create({
-      referralNumber,
-      dedupeKey: cleanDedupeKey,
-      patientProfileId,
-      referringHospitalId,
-      referringDoctorId,
-      receivingHospitalId,
-      targetSpecialty,
-      clinicalSummary,
-      priority,
-      initialTeleconsultAppointmentId,
-      responseDeadlineAt,
-      status: 'SENT',
-      journeyMetrics: {
-        sentAt: new Date()
-      },
-      statusHistory: [
-        {
-          fromStatus: 'INITIATED',
-          toStatus: 'SENT',
-          reason: 'Referral dispatched by referring physician',
-          changedBy: userId,
-          timestamp: new Date()
-        }
-      ]
-    });
+    const referral = await runWithOptionalTransaction(async (session) => {
+      const sessionOpts = session ? { session } : {};
+      const [created] = await Referral.create(
+        [
+          {
+            referralNumber,
+            dedupeKey: cleanDedupeKey,
+            patientProfileId,
+            referringHospitalId,
+            referringDoctorId: resolvedDoctorId,
+            receivingHospitalId,
+            targetSpecialty,
+            clinicalSummary,
+            priority,
+            initialTeleconsultAppointmentId,
+            responseDeadlineAt,
+            status: 'SENT',
+            journeyMetrics: { sentAt: new Date() },
+            statusHistory: [
+              {
+                fromStatus: 'INITIATED',
+                toStatus: 'SENT',
+                reason: 'Referral dispatched by referring physician',
+                changedBy: userId,
+                timestamp: new Date()
+              }
+            ]
+          }
+        ],
+        sessionOpts
+      );
 
-    const refRecipient = patient?.userId
-      ? await User.findById(patient.userId).select('preferredLanguage').lean()
-      : null;
-    const refLang = notificationTemplateService.normalizeLanguage(refRecipient?.preferredLanguage);
-    const refChannels = notificationTemplateService.renderMultiChannelNotification(
-      'REFERRAL_DISPATCHED',
-      {
-        referralNumber: referral.referralNumber,
-        targetSpecialty,
-        priority
-      },
-      refLang
-    );
+      const refRecipient = patient?.userId
+        ? await User.findById(patient.userId).select('preferredLanguage').lean()
+        : null;
+      const refLang = notificationTemplateService.normalizeLanguage(refRecipient?.preferredLanguage);
+      const refChannels = notificationTemplateService.renderMultiChannelNotification(
+        'REFERRAL_DISPATCHED',
+        { referralNumber: created.referralNumber, targetSpecialty, priority },
+        refLang
+      );
 
-    await OutboxEvent.create({
-      eventType: 'REFERRAL_DISPATCHED',
-      aggregateId: referral._id.toString(),
-      payload: {
-        referralNumber: referral.referralNumber,
-        referringHospitalId,
-        receivingHospitalId,
-        priority,
-        targetSpecialty,
-        recipientLanguage: refLang,
-        renderedChannels: refChannels
-      }
-    });
+      await OutboxEvent.create(
+        [
+          {
+            eventType: 'REFERRAL_DISPATCHED',
+            aggregateId: created._id.toString(),
+            payload: {
+              referralNumber: created.referralNumber,
+              referringHospitalId,
+              receivingHospitalId,
+              priority,
+              targetSpecialty,
+              recipientLanguage: refLang,
+              renderedChannels: refChannels
+            }
+          }
+        ],
+        sessionOpts
+      );
 
-    await AuditLog.create({
-      eventType: 'REFERRAL_CREATED',
-      actorId: userId,
-      hospitalId: referringHospitalId,
-      patientId: patientProfileId,
-      resourceType: 'Referral',
-      resourceId: referral._id.toString(),
-      action: 'DISPATCH_REFERRAL',
-      status: 'EXECUTED',
-      metadata: { referralNumber, priority }
+      await AuditLog.create(
+        [
+          {
+            eventType: 'REFERRAL_CREATED',
+            actorId: userId,
+            hospitalId: referringHospitalId,
+            patientId: patientProfileId,
+            resourceType: 'Referral',
+            resourceId: created._id.toString(),
+            action: 'DISPATCH_REFERRAL',
+            status: 'EXECUTED',
+            metadata: { referralNumber, priority }
+          }
+        ],
+        sessionOpts
+      );
+
+      return created;
     });
 
     if (io) {
@@ -157,270 +235,547 @@ class ReferralService {
     return referral;
   }
 
-  async receiveReferral(referralId, userId, receivingHospitalId) {
-    const referral = await Referral.findOne({
-      _id: referralId,
-      receivingHospitalId
-    });
-
-    if (!referral) {
-      const err = new Error('Referral not found or belongs to another hospital.');
-      err.code = 'RESOURCE_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
-    }
-
-    if (referral.status !== 'SENT') {
-      return referral; // Already acknowledged
-    }
-
-    const now = new Date();
-    const sentTime = referral.journeyMetrics.sentAt || referral.createdAt;
-    const sentToReceivedMinutes = Math.round((now.getTime() - new Date(sentTime).getTime()) / (60 * 1000));
-
-    referral.status = 'RECEIVED';
-    referral.journeyMetrics.receivedAt = now;
-    referral.journeyMetrics.sentToReceivedMinutes = sentToReceivedMinutes;
-    referral.statusHistory.push({
-      fromStatus: 'SENT',
-      toStatus: 'RECEIVED',
-      reason: 'Referral acknowledged in receiving hospital queue',
-      changedBy: userId,
-      timestamp: now
-    });
-
-    await referral.save();
-    return referral;
-  }
-
-  async reviewReferral(referralId, userId, receivingHospitalId) {
-    const referral = await Referral.findOne({ _id: referralId, receivingHospitalId });
-    if (!referral) {
-      const err = new Error('Referral not found.');
-      err.code = 'RESOURCE_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
-    }
-
-    const prev = referral.status;
-    referral.status = 'UNDER_REVIEW';
-    referral.statusHistory.push({
-      fromStatus: prev,
-      toStatus: 'UNDER_REVIEW',
-      reason: 'Clinical specialist assigned to evaluate referral',
-      changedBy: userId,
-      timestamp: new Date()
-    });
-
-    await referral.save();
-    return referral;
-  }
-
-  async acceptReferral(referralId, { assignedCityDoctorId, assignedCitySlotId }, userId, receivingHospitalId, io) {
-    const referral = await Referral.findOne({ _id: referralId, receivingHospitalId });
-    if (!referral) {
-      const err = new Error('Referral not found.');
-      err.code = 'RESOURCE_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
-    }
-
-    const prev = referral.status;
-    referral.status = 'ACCEPTED';
-    referral.assignedCityDoctorId = assignedCityDoctorId || null;
-    referral.assignedCitySlotId = assignedCitySlotId || null;
-    referral.journeyMetrics.acceptedAt = new Date();
-    referral.statusHistory.push({
-      fromStatus: prev,
-      toStatus: 'ACCEPTED',
-      reason: 'Receiving hospital accepted referral and scheduled care intake',
-      changedBy: userId,
-      timestamp: new Date()
-    });
-
-    await referral.save();
-
-    const acceptProfile = await PatientProfile.findById(referral.patientProfileId).select('userId').lean();
-    const acceptRecipient = acceptProfile?.userId
-      ? await User.findById(acceptProfile.userId).select('preferredLanguage').lean()
-      : null;
-    const acceptLang = notificationTemplateService.normalizeLanguage(acceptRecipient?.preferredLanguage);
-    const acceptChannels = notificationTemplateService.renderMultiChannelNotification(
-      'REFERRAL_ACCEPTED',
-      {
-        referralNumber: referral.referralNumber,
-        status: 'ACCEPTED'
-      },
-      acceptLang
-    );
-
-    await OutboxEvent.create({
-      eventType: 'REFERRAL_ACCEPTED',
-      aggregateId: referral._id.toString(),
-      payload: {
-        referralNumber: referral.referralNumber,
-        patientProfileId: referral.patientProfileId,
+  async receiveReferral(referralId, userId, receivingHospitalId, { actorRole, idempotencyKey } = {}) {
+    return runWithOptionalTransaction(async (session) => {
+      const sessionOpts = session ? { session } : {};
+      const referral = await assertReceivingActor({
+        referralId,
         receivingHospitalId,
-        recipientLanguage: acceptLang,
-        renderedChannels: acceptChannels
+        actorUserId: userId,
+        actorRole,
+        session
+      });
+
+      if (idempotencyKey && referral.processedIdempotencyKeys?.includes(idempotencyKey)) {
+        return referral;
       }
-    });
 
-    return referral;
+      if (referral.status === 'RECEIVED') {
+        return referral;
+      }
+
+      assertTransition(referral.status, 'RECEIVED');
+
+      const now = new Date();
+      const sentTime = referral.journeyMetrics.sentAt || referral.createdAt;
+      const sentToReceivedMinutes = Math.round((now.getTime() - new Date(sentTime).getTime()) / (60 * 1000));
+
+      referral.status = 'RECEIVED';
+      referral.journeyMetrics.receivedAt = now;
+      referral.journeyMetrics.sentToReceivedMinutes = sentToReceivedMinutes;
+      if (idempotencyKey) {
+        referral.processedIdempotencyKeys = [...(referral.processedIdempotencyKeys || []), idempotencyKey];
+      }
+      referral.statusHistory.push({
+        fromStatus: 'SENT',
+        toStatus: 'RECEIVED',
+        reason: 'Referral acknowledged in receiving hospital queue',
+        changedBy: userId,
+        timestamp: now
+      });
+
+      await referral.save(sessionOpts);
+      await AuditLog.create(
+        [
+          {
+            eventType: 'REFERRAL_RECEIVED',
+            actorId: userId,
+            actorRole: actorRole || 'doctor',
+            hospitalId: receivingHospitalId,
+            patientId: referral.patientProfileId,
+            resourceType: 'Referral',
+            resourceId: referral._id.toString(),
+            action: 'RECEIVE_REFERRAL',
+            status: 'EXECUTED',
+            metadata: { referralNumber: referral.referralNumber }
+          }
+        ],
+        sessionOpts
+      );
+      return referral;
+    });
   }
 
-  async patientConfirm(referralId, userId) {
-    // Confirm as patient
-    const referral = await Referral.findById(referralId).populate('patientProfileId');
-    if (!referral) {
-      const err = new Error('Referral not found.');
-      err.code = 'RESOURCE_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
-    }
+  async reviewReferral(referralId, userId, receivingHospitalId, { actorRole, idempotencyKey } = {}) {
+    return runWithOptionalTransaction(async (session) => {
+      const sessionOpts = session ? { session } : {};
+      const referral = await assertReceivingActor({
+        referralId,
+        receivingHospitalId,
+        actorUserId: userId,
+        actorRole,
+        session
+      });
 
-    const prev = referral.status;
-    referral.status = 'PATIENT_NOTIFIED';
-    referral.patientConfirmedAt = new Date();
-    referral.statusHistory.push({
-      fromStatus: prev,
-      toStatus: 'PATIENT_NOTIFIED',
-      reason: 'Patient confirmed travel and acceptance of city intake',
-      changedBy: userId,
-      timestamp: new Date()
+      if (idempotencyKey && referral.processedIdempotencyKeys?.includes(idempotencyKey)) {
+        return referral;
+      }
+
+      assertTransition(referral.status, 'UNDER_REVIEW');
+
+      const prev = referral.status;
+      referral.status = 'UNDER_REVIEW';
+      if (idempotencyKey) {
+        referral.processedIdempotencyKeys = [...(referral.processedIdempotencyKeys || []), idempotencyKey];
+      }
+      referral.statusHistory.push({
+        fromStatus: prev,
+        toStatus: 'UNDER_REVIEW',
+        reason: 'Clinical specialist assigned to evaluate referral',
+        changedBy: userId,
+        timestamp: new Date()
+      });
+
+      await referral.save(sessionOpts);
+      await AuditLog.create(
+        [
+          {
+            eventType: 'REFERRAL_UNDER_REVIEW',
+            actorId: userId,
+            actorRole: actorRole || 'doctor',
+            hospitalId: receivingHospitalId,
+            patientId: referral.patientProfileId,
+            resourceType: 'Referral',
+            resourceId: referral._id.toString(),
+            action: 'REVIEW_REFERRAL',
+            status: 'EXECUTED',
+            metadata: { referralNumber: referral.referralNumber, fromStatus: prev }
+          }
+        ],
+        sessionOpts
+      );
+      return referral;
     });
-
-    await referral.save();
-    return referral;
   }
 
-  async markPatientArrived(referralId, userId, receivingHospitalId) {
-    const referral = await Referral.findOne({ _id: referralId, receivingHospitalId });
-    if (!referral) {
-      const err = new Error('Referral not found.');
-      err.code = 'RESOURCE_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
-    }
+  async acceptReferral(
+    referralId,
+    { assignedCityDoctorId, assignedCitySlotId, idempotencyKey } = {},
+    userId,
+    receivingHospitalId,
+    io,
+    actorRole
+  ) {
+    const updated = await runWithOptionalTransaction(async (session) => {
+      const sessionOpts = session ? { session } : {};
+      const referral = await assertReceivingActor({
+        referralId,
+        receivingHospitalId,
+        actorUserId: userId,
+        actorRole,
+        session
+      });
 
-    const prev = referral.status;
-    referral.status = 'ARRIVED';
-    referral.journeyMetrics.arrivedAt = new Date();
-    referral.statusHistory.push({
-      fromStatus: prev,
-      toStatus: 'ARRIVED',
-      reason: 'Patient arrived and checked in at receiving hospital triage',
-      changedBy: userId,
-      timestamp: new Date()
+      if (idempotencyKey && referral.processedIdempotencyKeys?.includes(idempotencyKey)) {
+        return referral;
+      }
+
+      assertTransition(referral.status, 'ACCEPTED');
+
+      let resolvedCityDocId = assignedCityDoctorId || referral.assignedCityDoctorId || null;
+      if (!resolvedCityDocId && actorRole === 'doctor' && userId) {
+        const doc = await Doctor.findOne({ userId }).select('_id').lean();
+        if (doc) resolvedCityDocId = doc._id;
+      }
+
+      const prev = referral.status;
+      referral.status = 'ACCEPTED';
+      referral.assignedCityDoctorId = resolvedCityDocId;
+      referral.assignedCitySlotId = assignedCitySlotId || null;
+      referral.journeyMetrics.acceptedAt = new Date();
+      if (idempotencyKey) {
+        referral.processedIdempotencyKeys = [...(referral.processedIdempotencyKeys || []), idempotencyKey];
+      }
+      referral.statusHistory.push({
+        fromStatus: prev,
+        toStatus: 'ACCEPTED',
+        reason: 'Receiving hospital accepted referral and scheduled care intake',
+        changedBy: userId,
+        timestamp: new Date()
+      });
+
+      await referral.save(sessionOpts);
+
+      const acceptProfile = await PatientProfile.findById(referral.patientProfileId).select('userId').lean();
+      const acceptRecipient = acceptProfile?.userId
+        ? await User.findById(acceptProfile.userId).select('preferredLanguage').lean()
+        : null;
+      const acceptLang = notificationTemplateService.normalizeLanguage(acceptRecipient?.preferredLanguage);
+      const acceptChannels = notificationTemplateService.renderMultiChannelNotification(
+        'REFERRAL_ACCEPTED',
+        { referralNumber: referral.referralNumber, status: 'ACCEPTED' },
+        acceptLang
+      );
+
+      await OutboxEvent.create(
+        [
+          {
+            eventType: 'REFERRAL_ACCEPTED',
+            aggregateId: referral._id.toString(),
+            payload: {
+              referralNumber: referral.referralNumber,
+              patientProfileId: referral.patientProfileId,
+              receivingHospitalId,
+              recipientLanguage: acceptLang,
+              renderedChannels: acceptChannels
+            }
+          }
+        ],
+        sessionOpts
+      );
+
+      await AuditLog.create(
+        [
+          {
+            eventType: 'REFERRAL_ACCEPTED',
+            actorId: userId,
+            actorRole: actorRole || 'doctor',
+            hospitalId: receivingHospitalId,
+            patientId: referral.patientProfileId,
+            resourceType: 'Referral',
+            resourceId: referral._id.toString(),
+            action: 'ACCEPT_REFERRAL',
+            status: 'EXECUTED',
+            metadata: { referralNumber: referral.referralNumber, fromStatus: prev }
+          }
+        ],
+        sessionOpts
+      );
+
+      return referral;
     });
 
-    await referral.save();
-    return referral;
+    if (io) {
+      io.to(`hospital:${receivingHospitalId}`).emit('appointment_updated', { referralId: updated._id });
+    }
+    return updated;
   }
 
-  async completeReferral(referralId, { outcomeSummary }, userId, receivingHospitalId) {
-    const referral = await Referral.findOne({ _id: referralId, receivingHospitalId });
-    if (!referral) {
-      const err = new Error('Referral not found.');
-      err.code = 'RESOURCE_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
-    }
+  async patientConfirm(referralId, userId, idempotencyKey) {
+    return runWithOptionalTransaction(async (session) => {
+      const sessionOpts = session ? { session } : {};
+      const referral = await Referral.findById(referralId).populate('patientProfileId');
+      if (
+        !referral ||
+        !referral.patientProfileId?.userId ||
+        referral.patientProfileId.userId.toString() !== userId.toString()
+      ) {
+        throw buildError('Referral not found.', 'RESOURCE_NOT_FOUND', 404);
+      }
 
-    const now = new Date();
-    const arrivedAt = referral.journeyMetrics.arrivedAt || referral.journeyMetrics.acceptedAt || referral.createdAt;
-    const arrivalToCompletionMinutes = Math.round((now.getTime() - new Date(arrivedAt).getTime()) / (60 * 1000));
+      if (idempotencyKey && referral.processedIdempotencyKeys?.includes(idempotencyKey)) {
+        return referral;
+      }
 
-    const prev = referral.status;
-    referral.status = 'COMPLETED';
-    referral.journeyMetrics.completedAt = now;
-    referral.journeyMetrics.arrivalToCompletionMinutes = arrivalToCompletionMinutes;
-    referral.statusHistory.push({
-      fromStatus: prev,
-      toStatus: 'COMPLETED',
-      reason: outcomeSummary || 'Patient treatment course successfully completed',
-      changedBy: userId,
-      timestamp: now
+      assertTransition(referral.status, 'PATIENT_NOTIFIED');
+
+      const prev = referral.status;
+      referral.status = 'PATIENT_NOTIFIED';
+      referral.patientConfirmedAt = new Date();
+      if (idempotencyKey) {
+        referral.processedIdempotencyKeys = [...(referral.processedIdempotencyKeys || []), idempotencyKey];
+      }
+      referral.statusHistory.push({
+        fromStatus: prev,
+        toStatus: 'PATIENT_NOTIFIED',
+        reason: 'Patient confirmed travel and acceptance of city intake',
+        changedBy: userId,
+        timestamp: new Date()
+      });
+
+      await referral.save(sessionOpts);
+      await AuditLog.create(
+        [
+          {
+            eventType: 'REFERRAL_PATIENT_CONFIRMED',
+            actorId: userId,
+            actorRole: 'patient',
+            hospitalId: referral.receivingHospitalId,
+            patientId: referral.patientProfileId._id,
+            resourceType: 'Referral',
+            resourceId: referral._id.toString(),
+            action: 'PATIENT_CONFIRM_REFERRAL',
+            status: 'EXECUTED',
+            metadata: { referralNumber: referral.referralNumber }
+          }
+        ],
+        sessionOpts
+      );
+      return referral;
     });
-
-    await referral.save();
-    return referral;
   }
 
-  async rejectReferral(referralId, { reason, alternativeHospitalIds = [] }, userId, receivingHospitalId) {
-    const referral = await Referral.findOne({ _id: referralId, receivingHospitalId });
-    if (!referral) {
-      const err = new Error('Referral not found.');
-      err.code = 'RESOURCE_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
-    }
+  async markPatientArrived(referralId, userId, receivingHospitalId, { actorRole, idempotencyKey } = {}) {
+    return runWithOptionalTransaction(async (session) => {
+      const sessionOpts = session ? { session } : {};
+      const referral = await assertReceivingActor({
+        referralId,
+        receivingHospitalId,
+        actorUserId: userId,
+        actorRole,
+        session
+      });
 
-    let alternatives = alternativeHospitalIds;
-    if (!alternatives || alternatives.length === 0) {
-      // Automatically suggest up to 3 alternative network hospitals
-      const altHospitals = await Hospital.find({
-        _id: { $ne: receivingHospitalId },
-        isVerified: true
-      })
-        .limit(3)
-        .select('_id name address');
-      alternatives = altHospitals.map((h) => h._id);
-    }
+      if (idempotencyKey && referral.processedIdempotencyKeys?.includes(idempotencyKey)) {
+        return referral;
+      }
 
-    const prev = referral.status;
-    referral.status = 'REJECTED';
-    referral.alternativeHospitals = alternatives.map((hId) => ({
-      hospitalId: hId,
-      suggestedReason: 'Alternative verified facility with reported specialty capacity'
-    }));
+      assertTransition(referral.status, 'ARRIVED');
 
-    referral.statusHistory.push({
-      fromStatus: prev,
-      toStatus: 'REJECTED',
-      reason: reason || 'Capacity or resource limitation at receiving hospital',
-      changedBy: userId,
-      timestamp: new Date()
+      const prev = referral.status;
+      referral.status = 'ARRIVED';
+      referral.journeyMetrics.arrivedAt = new Date();
+      if (idempotencyKey) {
+        referral.processedIdempotencyKeys = [...(referral.processedIdempotencyKeys || []), idempotencyKey];
+      }
+      referral.statusHistory.push({
+        fromStatus: prev,
+        toStatus: 'ARRIVED',
+        reason: 'Patient arrived and checked in at receiving hospital triage',
+        changedBy: userId,
+        timestamp: new Date()
+      });
+
+      await referral.save(sessionOpts);
+      await AuditLog.create(
+        [
+          {
+            eventType: 'REFERRAL_ARRIVED',
+            actorId: userId,
+            actorRole: actorRole || 'doctor',
+            hospitalId: receivingHospitalId,
+            patientId: referral.patientProfileId,
+            resourceType: 'Referral',
+            resourceId: referral._id.toString(),
+            action: 'MARK_ARRIVED',
+            status: 'EXECUTED',
+            metadata: { referralNumber: referral.referralNumber, fromStatus: prev }
+          }
+        ],
+        sessionOpts
+      );
+      return referral;
     });
-
-    await referral.save();
-    return referral;
   }
 
-  async withdrawReferral(referralId, userId, reason = 'Withdrawn by referring clinician') {
-    const referral = await Referral.findById(referralId);
-    if (!referral) {
-      const err = new Error('Referral not found.');
-      err.code = 'RESOURCE_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
-    }
+  async completeReferral(
+    referralId,
+    { outcomeSummary, idempotencyKey } = {},
+    userId,
+    receivingHospitalId,
+    actorRole
+  ) {
+    return runWithOptionalTransaction(async (session) => {
+      const sessionOpts = session ? { session } : {};
+      const referral = await assertReceivingActor({
+        referralId,
+        receivingHospitalId,
+        actorUserId: userId,
+        actorRole,
+        session
+      });
 
-    if (['ACCEPTED', 'ARRIVED', 'COMPLETED', 'WITHDRAWN'].includes(referral.status)) {
-      const err = new Error(`Cannot withdraw referral in status '${referral.status}'.`);
-      err.code = 'VALIDATION_FAILED';
-      err.statusCode = 422;
-      throw err;
-    }
+      if (idempotencyKey && referral.processedIdempotencyKeys?.includes(idempotencyKey)) {
+        return referral;
+      }
 
-    const prev = referral.status;
-    referral.status = 'WITHDRAWN';
-    referral.statusHistory.push({
-      fromStatus: prev,
-      toStatus: 'WITHDRAWN',
-      reason,
-      changedBy: userId,
-      timestamp: new Date()
+      assertTransition(referral.status, 'COMPLETED');
+
+      const now = new Date();
+      const arrivedAt = referral.journeyMetrics.arrivedAt || referral.journeyMetrics.acceptedAt || referral.createdAt;
+      const arrivalToCompletionMinutes = Math.round((now.getTime() - new Date(arrivedAt).getTime()) / (60 * 1000));
+
+      const prev = referral.status;
+      referral.status = 'COMPLETED';
+      referral.journeyMetrics.completedAt = now;
+      referral.journeyMetrics.arrivalToCompletionMinutes = arrivalToCompletionMinutes;
+      if (idempotencyKey) {
+        referral.processedIdempotencyKeys = [...(referral.processedIdempotencyKeys || []), idempotencyKey];
+      }
+      referral.statusHistory.push({
+        fromStatus: prev,
+        toStatus: 'COMPLETED',
+        reason: outcomeSummary || 'Patient treatment course successfully completed',
+        changedBy: userId,
+        timestamp: now
+      });
+
+      await referral.save(sessionOpts);
+      await AuditLog.create(
+        [
+          {
+            eventType: 'REFERRAL_COMPLETED',
+            actorId: userId,
+            actorRole: actorRole || 'doctor',
+            hospitalId: receivingHospitalId,
+            patientId: referral.patientProfileId,
+            resourceType: 'Referral',
+            resourceId: referral._id.toString(),
+            action: 'COMPLETE_REFERRAL',
+            status: 'EXECUTED',
+            metadata: { referralNumber: referral.referralNumber, fromStatus: prev }
+          }
+        ],
+        sessionOpts
+      );
+      return referral;
     });
-
-    await referral.save();
-    return referral;
   }
 
-  async getHospitalReferrals(hospitalId, type = 'incoming') {
-    const query = type === 'incoming'
-      ? { receivingHospitalId: hospitalId }
-      : { referringHospitalId: hospitalId };
+  async rejectReferral(
+    referralId,
+    { reason, alternativeHospitalIds = [], idempotencyKey } = {},
+    userId,
+    receivingHospitalId,
+    actorRole
+  ) {
+    return runWithOptionalTransaction(async (session) => {
+      const sessionOpts = session ? { session } : {};
+      const referral = await assertReceivingActor({
+        referralId,
+        receivingHospitalId,
+        actorUserId: userId,
+        actorRole,
+        session
+      });
+
+      if (idempotencyKey && referral.processedIdempotencyKeys?.includes(idempotencyKey)) {
+        return referral;
+      }
+
+      assertTransition(referral.status, 'REJECTED');
+
+      let alternatives = alternativeHospitalIds;
+      if (!alternatives || alternatives.length === 0) {
+        const altHospitals = await Hospital.find({
+          _id: { $ne: receivingHospitalId },
+          isVerified: true
+        })
+          .limit(3)
+          .select('_id name address');
+        alternatives = altHospitals.map((h) => h._id);
+      }
+
+      const prev = referral.status;
+      referral.status = 'REJECTED';
+      referral.alternativeHospitals = alternatives.map((hId) => ({
+        hospitalId: hId,
+        suggestedReason: 'Alternative verified facility with reported specialty capacity'
+      }));
+      if (idempotencyKey) {
+        referral.processedIdempotencyKeys = [...(referral.processedIdempotencyKeys || []), idempotencyKey];
+      }
+
+      referral.statusHistory.push({
+        fromStatus: prev,
+        toStatus: 'REJECTED',
+        reason: reason || 'Capacity or resource limitation at receiving hospital',
+        changedBy: userId,
+        timestamp: new Date()
+      });
+
+      await referral.save(sessionOpts);
+      await AuditLog.create(
+        [
+          {
+            eventType: 'REFERRAL_REJECTED',
+            actorId: userId,
+            actorRole: actorRole || 'doctor',
+            hospitalId: receivingHospitalId,
+            patientId: referral.patientProfileId,
+            resourceType: 'Referral',
+            resourceId: referral._id.toString(),
+            action: 'REJECT_REFERRAL',
+            status: 'EXECUTED',
+            metadata: { referralNumber: referral.referralNumber, fromStatus: prev }
+          }
+        ],
+        sessionOpts
+      );
+      return referral;
+    });
+  }
+
+  async withdrawReferral(referralId, userId, reason = 'Withdrawn by referring clinician', { actorRole, idempotencyKey } = {}) {
+    return runWithOptionalTransaction(async (session) => {
+      const sessionOpts = session ? { session } : {};
+      const referral = await Referral.findById(referralId).populate('patientProfileId', 'userId');
+      if (!referral) {
+        throw buildError('Referral not found.', 'RESOURCE_NOT_FOUND', 404);
+      }
+
+      if (actorRole === 'patient') {
+        if (!referral.patientProfileId?.userId || referral.patientProfileId.userId.toString() !== userId.toString()) {
+          throw buildError('Referral not found.', 'RESOURCE_NOT_FOUND', 404);
+        }
+      } else {
+        const doctor = await Doctor.findOne({ userId }).lean();
+        const isSenderUser = referral.referringDoctorId?.toString() === userId.toString();
+        const isSenderDoc = doctor && referral.referringDoctorId?.toString() === doctor._id.toString();
+        if (!isSenderUser && !isSenderDoc) {
+          throw buildError('Referral not found or belongs to another clinician.', 'RESOURCE_NOT_FOUND', 404);
+        }
+      }
+
+      if (idempotencyKey && referral.processedIdempotencyKeys?.includes(idempotencyKey)) {
+        return referral;
+      }
+
+      assertTransition(referral.status, 'WITHDRAWN');
+
+      const prev = referral.status;
+      referral.status = 'WITHDRAWN';
+      if (idempotencyKey) {
+        referral.processedIdempotencyKeys = [...(referral.processedIdempotencyKeys || []), idempotencyKey];
+      }
+      referral.statusHistory.push({
+        fromStatus: prev,
+        toStatus: 'WITHDRAWN',
+        reason,
+        changedBy: userId,
+        timestamp: new Date()
+      });
+
+      await referral.save(sessionOpts);
+      await AuditLog.create(
+        [
+          {
+            eventType: 'REFERRAL_WITHDRAWN',
+            actorId: userId,
+            actorRole: actorRole || 'doctor',
+            hospitalId: referral.referringHospitalId,
+            patientId: referral.patientProfileId?._id || referral.patientProfileId,
+            resourceType: 'Referral',
+            resourceId: referral._id.toString(),
+            action: 'WITHDRAW_REFERRAL',
+            status: 'EXECUTED',
+            metadata: { referralNumber: referral.referralNumber, fromStatus: prev }
+          }
+        ],
+        sessionOpts
+      );
+      return referral;
+    });
+  }
+
+  async getHospitalReferrals(hospitalId, type = 'incoming', { userId, role } = {}) {
+    let query;
+    if (type === 'incoming') {
+      query = { receivingHospitalId: hospitalId };
+      if (role === 'doctor' && userId) {
+        const doctor = await Doctor.findOne({ userId }).select('specialty').lean();
+        if (doctor?.specialty) {
+          query.targetSpecialty = { $regex: escapeRegex(doctor.specialty), $options: 'i' };
+        }
+      }
+    } else {
+      query = { referringHospitalId: hospitalId };
+      if (role === 'doctor' && userId) {
+        const doctor = await Doctor.findOne({ userId }).select('_id').lean();
+        const allowedIds = doctor ? [doctor._id, userId] : [userId];
+        query.referringDoctorId = { $in: allowedIds };
+      }
+    }
 
     return Referral.find(query)
       .populate('patientProfileId', 'fullName dateOfBirth gender phone')

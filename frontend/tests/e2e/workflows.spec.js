@@ -1232,4 +1232,50 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('23. Doctor Phase 6 Gate: Doctor UI Referrals table shows Direction, humanized statuses, and executes Incoming Accept -> Mark Arrived -> Complete transitions', async ({ page }) => {
+    // Dispatch a fresh incoming Cardiology referral from dr.arumugam to KMCH
+    await signIn(page, 'dr.arumugam@medibridge.org', 'DoctorPass123!');
+    const dispatchRes = await page.evaluate(async ({ recvHospId }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const sched = await fetch('/api/v1/doctor/schedule?tab=all', {
+        headers: { Authorization: `Bearer ${token}` }
+      }).then((r) => r.json());
+      const appts = Array.isArray(sched.data) ? sched.data : sched.data?.appointments || [];
+      const pid = appts[0]?.patientProfileId?._id || appts[0]?.patientProfileId;
+      const res = await fetch('/api/v1/referrals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          patientProfileId: pid,
+          receivingHospitalId: recvHospId,
+          targetSpecialty: 'Cardiology',
+          clinicalSummary: 'Phase 6 E2E doctor-to-doctor referral handover',
+          priority: 'URGENT',
+          dedupeKey: `e2e-p6-ref-${Date.now()}`
+        })
+      }).then((r) => r.json());
+      return res.data?.referralNumber;
+    }, { recvHospId: kmchHospitalId });
+    expect(dispatchRes).toBeTruthy();
+    await signOut(page);
+
+    // Log in as Dr. M. Revathi (Cardiology at KMCH) -> Referrals tab -> Accept -> Mark Arrived -> Complete
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    await page.goto('/doctor-portal?tab=referrals');
+    const targetRow = page.getByTestId(`referral-row-${dispatchRes}`);
+    await expect(targetRow).toBeVisible({ timeout: 10_000 });
+    await expect(targetRow).toContainText(/Incoming/i);
+
+    await page.getByTestId(`ref-accept-btn-${dispatchRes}`).click();
+    await expect(targetRow).toContainText(/Accepted/i, { timeout: 10_000 });
+
+    await page.getByTestId(`ref-arrive-btn-${dispatchRes}`).click();
+    await expect(targetRow).toContainText(/Arrived/i, { timeout: 10_000 });
+
+    await page.getByTestId(`ref-complete-btn-${dispatchRes}`).click();
+    await expect(targetRow).toContainText(/Completed/i, { timeout: 10_000 });
+
+    await signOut(page);
+  });
 });

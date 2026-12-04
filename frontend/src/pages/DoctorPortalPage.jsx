@@ -54,7 +54,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
-import { formatDate } from '../utils/formatters';
+import { formatDate, formatTime } from '../utils/formatters';
 
 export default function DoctorPortalPage() {
   const { t } = useTranslation();
@@ -363,11 +363,34 @@ export default function DoctorPortalPage() {
   const [referralsList, setReferralsList] = useState([]);
   const [networkHospitals, setNetworkHospitals] = useState([]);
   const [showCreateRefModal, setShowCreateRefModal] = useState(false);
-  const [refPatientName, setRefPatientName] = useState('');
   const [refPatientProfileId, setRefPatientProfileId] = useState('');
   const [refDestination, setRefDestination] = useState('');
   const [refSpecialty, setRefSpecialty] = useState('Cardiology');
   const [refPriority, setRefPriority] = useState('ROUTINE');
+  const [refClinicalSummary, setRefClinicalSummary] = useState('');
+  const [refActionLoadingId, setRefActionLoadingId] = useState(null);
+
+  const handleReferralTransition = async (refItem, endpointAction, payload = {}) => {
+    setRefActionLoadingId(refItem.id);
+    try {
+      await api.patch(`/referrals/${refItem.id}/${endpointAction}`, {
+        ...payload,
+        idempotencyKey: `ref-${endpointAction}-${refItem.id}-${refItem.status}`
+      });
+      await loadDoctorClinicalData();
+      setMsg({
+        type: 'success',
+        text: t('doctor.portal.referralUpdatedMsg', { num: refItem.referralNo })
+      });
+    } catch (err) {
+      setMsg({
+        type: 'error',
+        text: err.response?.data?.error?.message || t('doctor.portal.failedToUpdateReferral')
+      });
+    } finally {
+      setRefActionLoadingId(null);
+    }
+  };
 
   const loadDoctorClinicalData = async (overrideSlotDate) => {
     try {
@@ -518,24 +541,32 @@ export default function DoctorPortalPage() {
         setPrescriptionsList(dbRx);
       }
 
-      const combinedRefs = [
-        ...(refOutRes?.data?.data || []),
-        ...(refInRes?.data?.data || [])
-      ];
+      const refOutRaw = refOutRes?.data?.data || [];
+      const refInRaw = refInRes?.data?.data || [];
+      const refInIds = new Set(refInRaw.map((r) => r._id));
+      const combinedRefs = [...refInRaw, ...refOutRaw];
       const seenRef = new Set();
       const dedupRefs = [];
       for (const r of combinedRefs) {
         if (!seenRef.has(r._id)) {
           seenRef.add(r._id);
+          const isTerminal = ['COMPLETED', 'REJECTED', 'WITHDRAWN', 'EXPIRED', 'TRANSFERRED'].includes(r.status);
+          const deadlineDate = r.responseDeadlineAt || r.slaDeadline;
           dedupRefs.push({
             id: r._id,
             referralNo: r.referralNumber,
+            direction: refInIds.has(r._id) ? 'INCOMING' : 'OUTGOING',
             patientName: r.patientProfileId?.fullName || 'Patient',
             fromHospital: r.referringHospitalId?.name || 'Network Hospital',
             toHospital: r.receivingHospitalId?.name || 'Receiving Hospital',
             specialty: r.targetSpecialty,
             priority: r.priority || 'ROUTINE',
-            slaCountdown: r.slaDeadline ? new Date(r.slaDeadline).toLocaleString('en-IN') : 'Active SLA',
+            isTerminal,
+            slaCountdown: isTerminal
+              ? ''
+              : deadlineDate
+                ? `${formatDate(deadlineDate)} ${formatTime(deadlineDate)}`
+                : '',
             status: r.status
           });
         }
@@ -543,7 +574,14 @@ export default function DoctorPortalPage() {
       setReferralsList(dedupRefs);
 
       if (hospRes?.data?.success) {
-        const hosps = hospRes.data.data || [];
+        const hosps = (hospRes.data.data || []).map((h) => ({
+          id: h.id || h._id,
+          name: h.name,
+          specialties: [
+            ...(Array.isArray(h.specialties) ? h.specialties : []),
+            ...(Array.isArray(h.departments) ? h.departments : [])
+          ]
+        }));
         setNetworkHospitals(hosps);
         if (hosps.length && !refDestination) {
           setRefDestination(hosps[0].id);
@@ -1705,42 +1743,140 @@ export default function DoctorPortalPage() {
             }}
           >
             <div className="table-container">
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }} data-testid="doctor-referrals-table">
                 <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
                   <tr>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.referralNo')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.referringFacility')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.destination')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.prioritySla')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.status')}</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.referralNo')}</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.directionLabel')}</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.referringFacility')}</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.destination')}</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.prioritySla')}</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.status')}</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.action')}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {referralsList.map((ref) => (
-                    <tr key={ref.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
-                        {ref.referralNo}
-                      </td>
-                      <td style={{ padding: '14px 20px', fontWeight: '700' }}>
-                        {localizeDisplayName(ref.patientName)}
-                      </td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                        {localizeDisplayName(ref.fromHospital)}
-                      </td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                        {localizeDisplayName(ref.toHospital)}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span className={`badge badge-pill ${ref.priority === 'CRITICAL' ? 'badge-danger' : ref.priority === 'URGENT' ? 'badge-warning' : 'badge-neutral'}`}>
-                          {ref.priority} ({ref.slaCountdown})
-                        </span>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span className="badge badge-pill badge-success">{ref.status}</span>
+                  {referralsList.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                        {t('doctor.portal.noReferralsYet')}
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    referralsList.map((ref) => {
+                      const statusLabelKey = `doctor.portal.refStatus_${ref.status}`;
+                      const humanizedStatus = t(statusLabelKey, { defaultValue: translateTerm(ref.status) });
+                      const busy = refActionLoadingId === ref.id;
+                      return (
+                        <tr key={ref.id} data-testid={`referral-row-${ref.referralNo}`} style={{ borderBottom: '1px solid var(--border)' }}>
+                          <td style={{ padding: '14px 16px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
+                            {ref.referralNo}
+                          </td>
+                          <td style={{ padding: '14px 16px' }}>
+                            <span className={`badge badge-pill ${ref.direction === 'INCOMING' ? 'badge-primary' : 'badge-neutral'}`}>
+                              {ref.direction === 'INCOMING' ? t('doctor.portal.directionIncoming') : t('doctor.portal.directionOutgoing')}
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 16px', fontWeight: '700' }}>
+                            {localizeDisplayName(ref.patientName)}
+                            <div style={{ fontSize: '0.75rem', fontWeight: '500', color: 'var(--text-muted)' }}>
+                              {translateTerm(ref.specialty)}
+                            </div>
+                          </td>
+                          <td style={{ padding: '14px 16px', fontSize: '0.8125rem' }}>
+                            {localizeDisplayName(ref.fromHospital)}
+                          </td>
+                          <td style={{ padding: '14px 16px', fontSize: '0.8125rem' }}>
+                            {localizeDisplayName(ref.toHospital)}
+                          </td>
+                          <td style={{ padding: '14px 16px' }}>
+                            <span className={`badge badge-pill ${ref.priority === 'CRITICAL' ? 'badge-danger' : ref.priority === 'URGENT' ? 'badge-warning' : 'badge-neutral'}`}>
+                              {ref.priority}{ref.slaCountdown ? ` • ${ref.slaCountdown}` : ''}
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 16px' }}>
+                            <span className={`badge badge-pill ${ref.status === 'COMPLETED' ? 'badge-success' : ref.status === 'REJECTED' || ref.status === 'WITHDRAWN' ? 'badge-neutral' : 'badge-primary'}`}>
+                              {humanizedStatus}
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 16px' }}>
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                              {ref.direction === 'INCOMING' && ref.status === 'SENT' && (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  data-testid={`ref-receive-btn-${ref.referralNo}`}
+                                  onClick={() => handleReferralTransition(ref, 'receive')}
+                                  className="btn btn-sm btn-outline"
+                                >
+                                  {t('doctor.portal.refActionReceive')}
+                                </button>
+                              )}
+                              {ref.direction === 'INCOMING' && ['SENT', 'RECEIVED', 'UNDER_REVIEW'].includes(ref.status) && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    data-testid={`ref-accept-btn-${ref.referralNo}`}
+                                    onClick={() => handleReferralTransition(ref, 'accept')}
+                                    className="btn btn-sm btn-primary"
+                                  >
+                                    {t('doctor.portal.refActionAccept')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    data-testid={`ref-reject-btn-${ref.referralNo}`}
+                                    onClick={() => handleReferralTransition(ref, 'reject', { reason: 'Insufficient specialty slot capacity' })}
+                                    className="btn btn-sm btn-outline"
+                                  >
+                                    {t('doctor.portal.refActionReject')}
+                                  </button>
+                                </>
+                              )}
+                              {ref.direction === 'INCOMING' && ['ACCEPTED', 'PATIENT_NOTIFIED'].includes(ref.status) && (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  data-testid={`ref-arrive-btn-${ref.referralNo}`}
+                                  onClick={() => handleReferralTransition(ref, 'arrive')}
+                                  className="btn btn-sm btn-primary"
+                                >
+                                  {t('doctor.portal.refActionMarkArrived')}
+                                </button>
+                              )}
+                              {ref.direction === 'INCOMING' && ref.status === 'ARRIVED' && (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  data-testid={`ref-complete-btn-${ref.referralNo}`}
+                                  onClick={() => handleReferralTransition(ref, 'complete', { outcomeSummary: 'Referred specialist care completed' })}
+                                  className="btn btn-sm btn-success"
+                                >
+                                  {t('doctor.portal.refActionComplete')}
+                                </button>
+                              )}
+                              {ref.direction === 'OUTGOING' && ['SENT', 'RECEIVED', 'UNDER_REVIEW'].includes(ref.status) && (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  data-testid={`ref-withdraw-btn-${ref.referralNo}`}
+                                  onClick={() => handleReferralTransition(ref, 'withdraw', { reason: 'Withdrawn by referring doctor' })}
+                                  className="btn btn-sm btn-outline"
+                                >
+                                  {t('doctor.portal.refActionWithdraw')}
+                                </button>
+                              )}
+                              {ref.isTerminal && (
+                                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{'—'}</span>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>
@@ -3147,8 +3283,8 @@ export default function DoctorPortalPage() {
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              if (!refPatientProfileId || !refDestination) {
-                setMsg({ type: 'error', text: 'Select a patient profile and receiving hospital.' });
+              if (!refPatientProfileId || !refDestination || !refClinicalSummary.trim()) {
+                setMsg({ type: 'error', text: t('doctor.portal.referralRequiredFieldsError') });
                 return;
               }
               try {
@@ -3156,12 +3292,13 @@ export default function DoctorPortalPage() {
                   patientProfileId: refPatientProfileId,
                   receivingHospitalId: refDestination,
                   targetSpecialty: refSpecialty,
-                  clinicalSummary: refPatientName || `Specialty referral for ${refSpecialty}`,
-                  priority: refPriority
+                  clinicalSummary: refClinicalSummary.trim(),
+                  priority: refPriority,
+                  dedupeKey: `ref-${refPatientProfileId}-${refDestination}-${refSpecialty}-${Date.now()}`
                 });
                 await loadDoctorClinicalData();
                 setShowCreateRefModal(false);
-                setRefPatientName('');
+                setRefClinicalSummary('');
                 setMsg({
                   type: 'success',
                   text: `Referral ${res.data?.data?.referralNumber || ''} dispatched successfully.`
@@ -3181,7 +3318,7 @@ export default function DoctorPortalPage() {
                 className="form-select"
                 value={refPatientProfileId}
                 onChange={(e) => setRefPatientProfileId(e.target.value)}
-                style={{ width: '100%', height: '40px', borderRadius: '8px', marginBottom: '8px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px' }}
                 required
               >
                 {Array.from(
@@ -3193,28 +3330,6 @@ export default function DoctorPortalPage() {
                 ).map(([pid, pname]) => (
                   <option key={pid} value={pid}>
                     {pname}
-                  </option>
-                ))}
-              </select>
-              <Input
-                type="text"
-                placeholder={t('doctor.portal.patientName')}
-                value={refPatientName}
-                onChange={(e) => setRefPatientName(e.target.value)}
-              />
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.destinationHospital')}</label>
-              <select
-                className="form-select"
-                value={refDestination}
-                onChange={(e) => setRefDestination(e.target.value)}
-                style={{ width: '100%', height: '40px', borderRadius: '8px' }}
-                required
-              >
-                {networkHospitals.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name}
                   </option>
                 ))}
               </select>
@@ -3237,6 +3352,46 @@ export default function DoctorPortalPage() {
                   <option value="CRITICAL">CRITICAL</option>
                 </select>
               </div>
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.destinationHospital')}</label>
+              <select
+                className="form-select"
+                value={refDestination}
+                onChange={(e) => setRefDestination(e.target.value)}
+                style={{ width: '100%', height: '40px', borderRadius: '8px' }}
+                required
+              >
+                {(() => {
+                  const specLower = refSpecialty.trim().toLowerCase();
+                  const filtered = networkHospitals.filter((h) => {
+                    if (doctorSettings.hospitalId && String(h.id) === String(doctorSettings.hospitalId)) return false;
+                    if (!specLower || !Array.isArray(h.specialties) || h.specialties.length === 0) return true;
+                    return h.specialties.some((s) => String(s).toLowerCase().includes(specLower));
+                  });
+                  const listToShow = filtered.length > 0 ? filtered : networkHospitals;
+                  return listToShow.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name}
+                    </option>
+                  ));
+                })()}
+              </select>
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.clinicalSummaryLabel')}</label>
+              <textarea
+                rows="3"
+                data-testid="referral-clinical-summary-input"
+                placeholder={t('doctor.portal.referralClinicalSummaryPlaceholder')}
+                value={refClinicalSummary}
+                onChange={(e) => setRefClinicalSummary(e.target.value)}
+                style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                required
+              />
+              <p style={{ margin: '6px 0 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                {t('doctor.portal.referralConsentReminder')}
+              </p>
             </div>
             <Button type="submit" variant="primary">{t('doctor.portal.dispatchReferralHandover')}</Button>
           </form>

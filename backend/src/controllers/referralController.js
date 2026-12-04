@@ -47,7 +47,10 @@ class ReferralController {
   async getReferrals(req, res, next) {
     try {
       const type = req.query.type || 'incoming';
-      const referrals = await referralService.getHospitalReferrals(req.user.hospitalId, type);
+      const referrals = await referralService.getHospitalReferrals(req.user.hospitalId, type, {
+        userId: req.user._id,
+        role: req.user.role
+      });
       res.json({
         success: true,
         count: referrals.length,
@@ -84,10 +87,12 @@ class ReferralController {
 
   async receiveReferral(req, res, next) {
     try {
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'];
       const referral = await referralService.receiveReferral(
         req.params.id,
         req.user._id,
-        req.user.hospitalId
+        req.user.hospitalId,
+        { actorRole: req.user.role, idempotencyKey }
       );
       res.json({ success: true, data: referral });
     } catch (err) {
@@ -97,10 +102,12 @@ class ReferralController {
 
   async reviewReferral(req, res, next) {
     try {
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'];
       const referral = await referralService.reviewReferral(
         req.params.id,
         req.user._id,
-        req.user.hospitalId
+        req.user.hospitalId,
+        { actorRole: req.user.role, idempotencyKey }
       );
       res.json({ success: true, data: referral });
     } catch (err) {
@@ -111,12 +118,14 @@ class ReferralController {
   async acceptReferral(req, res, next) {
     try {
       const io = req.app.get('io');
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'];
       const referral = await referralService.acceptReferral(
         req.params.id,
-        req.body,
+        { ...(req.body || {}), idempotencyKey },
         req.user._id,
         req.user.hospitalId,
-        io
+        io,
+        req.user.role
       );
       res.json({ success: true, data: referral });
     } catch (err) {
@@ -126,7 +135,8 @@ class ReferralController {
 
   async patientConfirm(req, res, next) {
     try {
-      const referral = await referralService.patientConfirm(req.params.id, req.user._id);
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'];
+      const referral = await referralService.patientConfirm(req.params.id, req.user._id, idempotencyKey);
       res.json({ success: true, data: referral });
     } catch (err) {
       next(err);
@@ -135,10 +145,12 @@ class ReferralController {
 
   async markPatientArrived(req, res, next) {
     try {
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'];
       const referral = await referralService.markPatientArrived(
         req.params.id,
         req.user._id,
-        req.user.hospitalId
+        req.user.hospitalId,
+        { actorRole: req.user.role, idempotencyKey }
       );
       res.json({ success: true, data: referral });
     } catch (err) {
@@ -148,11 +160,13 @@ class ReferralController {
 
   async completeReferral(req, res, next) {
     try {
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'];
       const referral = await referralService.completeReferral(
         req.params.id,
-        req.body,
+        { ...(req.body || {}), idempotencyKey },
         req.user._id,
-        req.user.hospitalId
+        req.user.hospitalId,
+        req.user.role
       );
       res.json({ success: true, data: referral });
     } catch (err) {
@@ -162,11 +176,13 @@ class ReferralController {
 
   async rejectReferral(req, res, next) {
     try {
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'];
       const referral = await referralService.rejectReferral(
         req.params.id,
-        req.body,
+        { ...(req.body || {}), idempotencyKey },
         req.user._id,
-        req.user.hospitalId
+        req.user.hospitalId,
+        req.user.role
       );
       res.json({ success: true, data: referral });
     } catch (err) {
@@ -176,10 +192,12 @@ class ReferralController {
 
   async withdrawReferral(req, res, next) {
     try {
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'];
       const referral = await referralService.withdrawReferral(
         req.params.id,
         req.user._id,
-        req.body?.reason
+        req.body?.reason,
+        { actorRole: req.user.role, idempotencyKey }
       );
       res.json({ success: true, message: 'Referral withdrawn.', data: referral });
     } catch (err) {

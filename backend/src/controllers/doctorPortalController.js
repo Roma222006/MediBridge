@@ -1054,10 +1054,10 @@ class DoctorPortalController {
         });
       }
 
+      const escapedSpec = String(doctor.specialty || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const referrals = await Referral.find({
         receivingHospitalId: req.user.hospitalId,
-        targetSpecialty: { $regex: doctor.specialty, $options: 'i' },
-        status: { $in: ['SENT', 'RECEIVED', 'UNDER_REVIEW', 'ACCEPTED'] }
+        ...(escapedSpec ? { targetSpecialty: { $regex: escapedSpec, $options: 'i' } } : {})
       })
         .populate('patientProfileId', 'fullName dateOfBirth gender')
         .populate('referringHospitalId', 'name address phone')
