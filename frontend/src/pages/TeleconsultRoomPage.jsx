@@ -44,6 +44,7 @@ export default function TeleconsultRoomPage() {
 
   const [sessionData, setSessionData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [joinError, setJoinError] = useState(null);
   const [actionMsg, setActionMsg] = useState(null);
   const [timerSeconds, setTimerSeconds] = useState(0);
 
@@ -59,30 +60,28 @@ export default function TeleconsultRoomPage() {
   const remoteVideoRef = useRef(null);
   const remoteStreamRef = useRef(null);
   const peerConnectionRef = useRef(null);
+  const pendingIceCandidatesRef = useRef([]);
 
   const isDoctor = user?.role === 'doctor';
   const [doctorIdentity, setDoctorIdentity] = useState(null);
 
-  // Clinical Consultation Desk States
+  // Clinical Consultation Desk States (always start empty; loaded from server if recorded)
   const [activeTab, setActiveTab] = useState(isDoctor ? 'notes' : 'prescription'); // 'notes' / 'doctor_info', 'prescription', 'vault', 'chat'
-  const [notesContent, setNotesContent] = useState(
-    'SOAP CLINICAL EVALUATION:\n' +
-    'Subjective: Patient reports mild chest tightness during morning walks. Zero resting angina.\n' +
-    'Objective: Blood Pressure 118/78 mmHg, Resting Heart Rate 72 bpm, SpO2 99% on room air.\n' +
-    'Assessment: Post-angioplasty stent recovery progressing normally. Stable hemodynamics.\n' +
-    'Plan: Continue dual antiplatelet therapy. Review lipid panel in 4 weeks.'
-  );
-  const [saveStatus, setSaveStatus] = useState('Saved');
+  const [notesContent, setNotesContent] = useState('');
+  const [saveStatus, setSaveStatus] = useState('Unsaved');
+  const [noteSaving, setNoteSaving] = useState(false);
+  const [noteVersion, setNoteVersion] = useState(1);
   const [recommendInPerson, setRecommendInPerson] = useState(false);
-  const [prescriptions, setPrescriptions] = useState([
-    { id: 1, drug: 'Tab Atorvastatin', dose: '20mg', freq: '1-0-1 (Night)', duration: '30 Days' },
-    { id: 2, drug: 'Tab Metoprolol Succinate', dose: '25mg', freq: '1-0-0 (Morning)', duration: '30 Days' },
-    { id: 3, drug: 'Tab Ecosprin', dose: '75mg', freq: '0-1-0 (After Lunch)', duration: '30 Days' }
-  ]);
+  const [prescriptions, setPrescriptions] = useState([]);
   const [newDrug, setNewDrug] = useState('');
   const [newDose, setNewDose] = useState('');
-  const [newFreq, setNewFreq] = useState('1-0-0 (Morning)');
-  const [newDuration, setNewDuration] = useState('15 Days');
+  const [newFreq, setNewFreq] = useState('');
+  const [newDuration, setNewDuration] = useState('');
+
+  // Consent-gated Vault records
+  const [vaultRecords, setVaultRecords] = useState([]);
+  const [vaultError, setVaultError] = useState('');
+  const [vaultLoading, setVaultLoading] = useState(false);
 
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
@@ -143,6 +142,10 @@ export default function TeleconsultRoomPage() {
       if (peerConnectionRef.current && offer) {
         try {
           await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(offer));
+          while (pendingIceCandidatesRef.current.length > 0) {
+            const c = pendingIceCandidatesRef.current.shift();
+            await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+          }
           const answer = await peerConnectionRef.current.createAnswer();
           await peerConnectionRef.current.setLocalDescription(answer);
           socket.emit('webrtc_answer', { roomId: id, answer });
@@ -157,6 +160,10 @@ export default function TeleconsultRoomPage() {
       if (peerConnectionRef.current && answer) {
         try {
           await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(answer));
+          while (pendingIceCandidatesRef.current.length > 0) {
+            const c = pendingIceCandidatesRef.current.shift();
+            await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+          }
         } catch (err) {
           console.error('[WebRTC] Error setting remote answer:', err);
         }
@@ -165,11 +172,15 @@ export default function TeleconsultRoomPage() {
 
     // Handle incoming ICE candidate
     socket.on('webrtc_ice_candidate', async ({ candidate }) => {
-      if (peerConnectionRef.current && candidate) {
-        try {
-          await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
-        } catch (err) {
-          console.warn('[WebRTC] ICE candidate could not be queued:', err);
+      if (candidate) {
+        if (peerConnectionRef.current && peerConnectionRef.current.remoteDescription) {
+          try {
+            await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+          } catch (err) {
+            console.warn('[WebRTC] ICE candidate could not be applied:', err);
+          }
+        } else {
+          pendingIceCandidatesRef.current.push(candidate);
         }
       }
     });
@@ -222,6 +233,7 @@ export default function TeleconsultRoomPage() {
   }, []);
 
   const initSession = async () => {
+    setJoinError(null);
     if (isDoctor) {
       api
         .get('/doctor/profile')
@@ -236,34 +248,99 @@ export default function TeleconsultRoomPage() {
     // Check if id is a valid 24-character hexadecimal Mongo ObjectId
     const isMongoId = /^[0-9a-fA-F]{24}$/.test(id);
 
-    if (isMongoId) {
-      try {
-        const res = await api.post(`/teleconsult/session/${id}/join`);
-        if (res.data.success) {
-          setSessionData(res.data.data);
-          if (res.data.data?.doctorProfile) {
-            setDoctorIdentity(res.data.data.doctorProfile);
-          }
-          setLoading(false);
-          return;
-        }
-      } catch (err) {
-        // Fallback session state handled below
-      }
+    if (!isMongoId) {
+      setJoinError(t('doctor.teleconsult.invalidSessionReference'));
+      setLoading(false);
+      return;
     }
 
-    setSessionData({
-      _id: id || '',
-      referenceNumber: id ? `TC-${String(id).slice(-6).toUpperCase()}` : '',
-      participantName: isDoctor ? 'Patient' : (doctorIdentity?.name || 'Attending Physician'),
-      participantRole: isDoctor ? 'Patient' : 'Attending Physician',
-      hospitalName: doctorIdentity?.hospital?.name || doctorIdentity?.hospitalName || '',
-      waitingRoom: false,
-      status: 'ACTIVE_CALL',
-      vitals: null
-    });
+    try {
+      const res = await api.post(`/teleconsult/session/${id}/join`);
+      if (res.data?.success) {
+        const joined = res.data.data;
+        setSessionData(joined);
+        if (joined?.doctorProfile) {
+          setDoctorIdentity(joined.doctorProfile);
+        }
+
+        if (user?.role === 'doctor') {
+          try {
+            const notesRes = await api.get(`/teleconsult/session/${id}/notes`);
+            const savedNote = notesRes.data?.data?.note || notesRes.data?.data;
+            if (savedNote && (savedNote.content || savedNote.chiefComplaint || savedNote.diagnosis)) {
+              setNotesContent(savedNote.content || savedNote.chiefComplaint || '');
+              setRecommendInPerson(Boolean(savedNote.recommendInPerson));
+              setNoteVersion(savedNote.version || 1);
+              setSaveStatus('Saved');
+            }
+          } catch {
+            // Keep notes empty if none saved on server
+          }
+
+          try {
+            const rxListRes = await api.get('/doctor/prescriptions');
+            const matchingRx = (rxListRes.data?.data || []).find(
+              (rx) => String(rx.appointmentId || '') === String(id)
+            );
+            if (matchingRx && Array.isArray(matchingRx.medications)) {
+              setPrescriptions(
+                matchingRx.medications.map((m, i) => ({
+                  id: `${matchingRx._id}-${i}`,
+                  drug: m.name,
+                  dose: m.dose || '',
+                  freq: m.freq || '',
+                  duration: m.duration || ''
+                }))
+              );
+            }
+          } catch {
+            // Keep prescriptions empty if none saved for session
+          }
+        }
+
+        setLoading(false);
+        return;
+      }
+    } catch (err) {
+      setJoinError(
+        err.response?.data?.error?.message || t('doctor.teleconsult.unableToJoinSession')
+      );
+      setLoading(false);
+      return;
+    }
+
     setLoading(false);
   };
+
+  const fetchVaultForRoom = async () => {
+    const pid = sessionData?.patientProfileId;
+    if (!pid && isDoctor) {
+      setVaultRecords([]);
+      setVaultError(t('doctor.portal.consentRequiredForVault'));
+      return;
+    }
+    setVaultLoading(true);
+    setVaultError('');
+    try {
+      const url = isDoctor ? `/vault/records?patientProfileId=${pid}` : '/vault/records';
+      const res = await api.get(url);
+      const payloadData = res.data?.data;
+      setVaultRecords(Array.isArray(payloadData) ? payloadData : (payloadData?.records || []));
+    } catch (err) {
+      setVaultRecords([]);
+      setVaultError(
+        err.response?.data?.error?.message || t('doctor.portal.consentRequiredForVault')
+      );
+    } finally {
+      setVaultLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'vault' && sessionData) {
+      fetchVaultForRoom();
+    }
+  }, [activeTab, sessionData]);
 
   const initWebRTCStream = async () => {
     try {
@@ -362,15 +439,17 @@ export default function TeleconsultRoomPage() {
 
     const newMed = {
       id: Date.now(),
-      drug: newDrug,
-      dose: newDose || '10mg',
-      freq: newFreq,
-      duration: newDuration
+      drug: newDrug.trim(),
+      dose: newDose.trim(),
+      freq: newFreq.trim(),
+      duration: newDuration.trim()
     };
 
     setPrescriptions([...prescriptions, newMed]);
     setNewDrug('');
     setNewDose('');
+    setNewFreq('');
+    setNewDuration('');
     setActionMsg({ type: 'success', text: `Added "${newMed.drug}" to e-Prescription schedule.` });
   };
 
@@ -378,13 +457,78 @@ export default function TeleconsultRoomPage() {
     setPrescriptions(prescriptions.filter((m) => m.id !== medId));
   };
 
-  const handleSaveNotes = () => {
-    localStorage.setItem(localDraftKey, notesContent);
-    setSaveStatus('Saved');
-    setActionMsg({ type: 'success', text: t('doctor.teleconsult.clinicalConsultationNotesCommittedAnd') });
+  const handleSaveNotes = async () => {
+    if (!notesContent.trim()) {
+      setActionMsg({ type: 'error', text: t('doctor.teleconsult.enterNotesBeforeSaving') });
+      return false;
+    }
+    setNoteSaving(true);
+    try {
+      const res = await api.post(`/teleconsult/session/${id}/notes`, {
+        content: notesContent.trim(),
+        version: noteVersion,
+        recommendInPerson,
+        isDraft: false
+      });
+      setSaveStatus('Saved');
+      setNoteVersion(res.data?.data?.version || noteVersion + 1);
+      setActionMsg({ type: 'success', text: t('doctor.teleconsult.clinicalConsultationNotesCommittedAnd') });
+      return true;
+    } catch (err) {
+      setActionMsg({
+        type: 'error',
+        text: err.response?.data?.error?.message || t('doctor.portal.failedToSaveClinicalNotes')
+      });
+      return false;
+    } finally {
+      setNoteSaving(false);
+    }
   };
 
-  const handleEndSession = () => {
+  const handleSaveAndShareRx = async () => {
+    if (prescriptions.length === 0) {
+      setActionMsg({ type: 'error', text: t('doctor.teleconsult.addMedicationBeforeSavingRx') });
+      return;
+    }
+    try {
+      await api.post('/doctor/prescriptions', {
+        patientProfileId: sessionData?.patientProfileId || null,
+        appointmentId: /^[0-9a-fA-F]{24}$/.test(id) ? id : null,
+        patientName: sessionData?.patientName || sessionData?.peerName || 'Patient',
+        patientAge: sessionData?.patientAgeDisplay || '',
+        date: new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0],
+        diagnosis: notesContent.split('\n')[0]?.trim().slice(0, 140) || 'Teleconsultation Rx',
+        medications: prescriptions.map((p) => ({
+          name: p.drug,
+          dose: p.dose || '',
+          freq: p.freq || '',
+          duration: p.duration || ''
+        }))
+      });
+      setActionMsg({ type: 'success', text: t('doctor.teleconsult.demoPrescriptionSavedNotice') });
+    } catch (err) {
+      setActionMsg({
+        type: 'error',
+        text: err.response?.data?.error?.message || t('doctor.portal.failedToSavePrescription')
+      });
+    }
+  };
+
+  const handleEndSession = async () => {
+    if (isDoctor && /^[0-9a-fA-F]{24}$/.test(id)) {
+      try {
+        await api.post(`/teleconsult/session/${id}/end`, {
+          recommendInPerson
+        });
+      } catch (err) {
+        setActionMsg({
+          type: 'error',
+          text: err.response?.data?.error?.message || t('doctor.teleconsult.saveNotesBeforeEnding')
+        });
+        return;
+      }
+    }
+    socket.emit('leave_teleconsult_room', { roomId: id });
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach((track) => track.stop());
     }
@@ -408,8 +552,47 @@ export default function TeleconsultRoomPage() {
     );
   }
 
+  if (joinError) {
+    return (
+      <div style={{ maxWidth: '640px', margin: '48px auto', padding: '24px' }}>
+        <div className="card" data-testid="teleconsult-join-error" style={{ padding: '28px', backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', textAlign: 'center' }}>
+          <AlertTriangle size={36} style={{ color: '#B45309', marginBottom: '12px' }} />
+          <h2 style={{ margin: '0 0 8px 0', color: 'var(--color-heading)' }}>{t('doctor.teleconsult.teleconsultUnavailableTitle')}</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9375rem', marginBottom: '20px' }}>{joinError}</p>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => navigate(isDoctor ? '/doctor-portal?tab=desk' : '/patient-dashboard?tab=appointments')}
+          >
+            {t('doctor.teleconsult.returnToSchedule')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '20px 16px' }}>
+      {sessionData?.demoMode && (
+        <div
+          data-testid="teleconsult-demo-banner"
+          style={{
+            backgroundColor: '#FEF3C7',
+            border: '1px solid #F59E0B',
+            color: '#92400E',
+            padding: '10px 16px',
+            borderRadius: '8px',
+            marginBottom: '14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: '0.8125rem',
+            fontWeight: '700'
+          }}
+        >
+          <span>{t('doctor.teleconsult.demoModeBanner')}</span>
+        </div>
+      )}
       {/* Header with Call Status & Timer */}
       <div
         className="card"
@@ -450,7 +633,7 @@ export default function TeleconsultRoomPage() {
                 <span>{remoteConnected ? 'Peer Connected' : 'Teleconsult Session'}</span>
               </span>
             </div>
-            <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.teleconsult.consultationWith')} <strong lang="en">{sessionData?.participantName}</strong> {'•'} <span lang="en">{sessionData?.hospitalName}</span>
+            <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.teleconsult.consultationWith')} <strong lang="en">{sessionData?.peerName || sessionData?.participantName}</strong> {'•'} <span lang="en">{sessionData?.hospitalName || sessionData?.doctorProfile?.hospitalName || ''}</span>
             </p>
           </div>
         </div>
@@ -755,25 +938,25 @@ export default function TeleconsultRoomPage() {
             <div style={{ textAlign: 'center' }}>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('doctor.teleconsult.bloodPressure')}</span>
               <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>
-                {sessionData?.vitals?.bp || '118/78 mmHg'}
+                {sessionData?.vitals?.bp || '—'}
               </div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('doctor.teleconsult.heartRate')}</span>
               <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-primary)', marginTop: '2px' }}>
-                {sessionData?.vitals?.pulse || '72 bpm'}
+                {sessionData?.vitals?.pulse || '—'}
               </div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('doctor.teleconsult.oxygenSpo2')}</span>
               <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--status-success-solid)', marginTop: '2px' }}>
-                {sessionData?.vitals?.spO2 || '99%'}
+                {sessionData?.vitals?.spO2 || '—'}
               </div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>{t('doctor.teleconsult.temperature')}</span>
               <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>
-                {sessionData?.vitals?.temp || '98.4 °F'}
+                {sessionData?.vitals?.temp || '—'}
               </div>
             </div>
           </div>
@@ -892,13 +1075,20 @@ export default function TeleconsultRoomPage() {
               <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.teleconsult.physicianAssessmentProgressNotes')} </span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700' }}> {saveStatus === 'Saved' ? 'Draft cached locally' : 'Unsaved'} </span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700' }}>
+                    {saveStatus === 'Saved' ? t('doctor.teleconsult.savedOnServer') : t('doctor.teleconsult.unsavedStatus')}
+                  </span>
                 </div>
 
                 <textarea
                   rows="12"
+                  data-testid="teleconsult-notes-textarea"
                   value={notesContent}
-                  onChange={(e) => setNotesContent(e.target.value)}
+                  placeholder={t('doctor.portal.enterClinicalNotesPlaceholder')}
+                  onChange={(e) => {
+                    setNotesContent(e.target.value);
+                    setSaveStatus('Unsaved');
+                  }}
                   style={{
                     width: '100%',
                     padding: '12px',
@@ -928,12 +1118,14 @@ export default function TeleconsultRoomPage() {
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: 'auto' }}>
                   <button
                     type="button"
+                    data-testid="teleconsult-save-notes-btn"
+                    disabled={noteSaving}
                     onClick={handleSaveNotes}
                     className="btn btn-sm btn-primary"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
                     <Save size={14} />
-                    <span>{t('doctor.teleconsult.commitClinicalNotes')}</span>
+                    <span>{noteSaving ? t('doctor.portal.savingLabel') : t('doctor.teleconsult.commitClinicalNotes')}</span>
                   </button>
                 </div>
               </div>
@@ -985,10 +1177,12 @@ export default function TeleconsultRoomPage() {
                   </div>
                 </div>
 
-                <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>{t('doctor.teleconsult.doctorSClinicalInstructions')}</span>
-                  <p style={{ margin: '6px 0 0 0', fontSize: '0.8125rem', color: 'var(--text)', lineHeight: '1.5' }}> {t('doctor.teleconsult.pleaseKeepYourMorningBlood')} </p>
-                </div>
+                {sessionData?.waitingMessage && (
+                  <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                    <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>{t('doctor.teleconsult.sessionStatusLabel')}</span>
+                    <p style={{ margin: '6px 0 0 0', fontSize: '0.8125rem', color: 'var(--text)', lineHeight: '1.5' }}>{sessionData.waitingMessage}</p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1000,7 +1194,7 @@ export default function TeleconsultRoomPage() {
                     <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                       {isDoctor ? t('doctor.teleconsult.activeMedicationRegimen') : t('doctor.teleconsult.prescribedMedicationsForThisVisit')}
                     </span>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('doctor.teleconsult.prescriptionRef')} {sessionData?.referenceNumber || 'RX-202611-0491'}
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('doctor.teleconsult.prescriptionRef')} {sessionData?.referenceNumber || 'DRAFT'}
                     </div>
                   </div>
 
@@ -1010,11 +1204,13 @@ export default function TeleconsultRoomPage() {
                       generatePrescriptionPDF(
                         {
                           id: id,
-                          rxNumber: sessionData?.referenceNumber || 'RX-202611-0491',
-                          patientName: isDoctor ? sessionData?.participantName : (user?.fullName || 'Roma R'),
-                          patientAge: '42 / Female',
+                          patientProfileId: sessionData?.patientProfileId,
+                          rxNumber: sessionData?.referenceNumber || 'DRAFT',
+                          patientName: isDoctor ? (sessionData?.patientName || sessionData?.peerName || 'Patient') : (user?.fullName || 'Patient'),
+                          patientAge: sessionData?.patientAgeDisplay || '',
                           date: formatDate(new Date(), { lng: 'en' }),
-                          diagnosis: 'Coronary Artery Disease & Essential Hypertension',
+                          diagnosis: notesContent.split('\n')[0]?.trim() || 'Not recorded',
+                          vitals: sessionData?.vitals || null,
                           medications: prescriptions.map((p) => ({
                             name: p.drug,
                             dose: p.dose,
@@ -1043,39 +1239,45 @@ export default function TeleconsultRoomPage() {
 
                 {/* Medication Items List */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '200px', overflowY: 'auto' }}>
-                  {prescriptions.map((med) => (
-                    <div
-                      key={med.id}
-                      style={{
-                        padding: '10px 12px',
-                        backgroundColor: '#FAF6F7',
-                        borderRadius: '8px',
-                        border: '1px solid var(--border)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center'
-                      }}
-                    >
-                      <div>
-                        <div style={{ fontWeight: '700', fontSize: '0.8125rem', color: 'var(--color-heading)' }}>
-                          {med.drug} ({med.dose})
-                        </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                          {med.freq} {'•'} {med.duration}
-                        </div>
-                      </div>
-                      {isDoctor && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveMedication(med.id)}
-                          style={{ background: 'none', border: 'none', color: 'var(--status-critical-solid)', cursor: 'pointer', padding: '4px' }}
-                          title={t('doctor.teleconsult.removeMedication')}
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      )}
+                  {prescriptions.length === 0 ? (
+                    <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                      {t('doctor.portal.noMedicationsAddedYet')}
                     </div>
-                  ))}
+                  ) : (
+                    prescriptions.map((med) => (
+                      <div
+                        key={med.id}
+                        style={{
+                          padding: '10px 12px',
+                          backgroundColor: '#FAF6F7',
+                          borderRadius: '8px',
+                          border: '1px solid var(--border)',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center'
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontWeight: '700', fontSize: '0.8125rem', color: 'var(--color-heading)' }}>
+                            {med.drug}{med.dose ? ` (${med.dose})` : ''}
+                          </div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                            {[med.freq, med.duration].filter(Boolean).join(' • ')}
+                          </div>
+                        </div>
+                        {isDoctor && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveMedication(med.id)}
+                            style={{ background: 'none', border: 'none', color: 'var(--status-critical-solid)', cursor: 'pointer', padding: '4px' }}
+                            title={t('doctor.teleconsult.removeMedication')}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
+                    ))
+                  )}
                 </div>
 
                 {/* DOCTOR ONLY: Add Drug Form */}
@@ -1105,6 +1307,7 @@ export default function TeleconsultRoomPage() {
                         onChange={(e) => setNewFreq(e.target.value)}
                         style={{ padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                       >
+                        <option value="">{t('doctor.teleconsult.selectFrequencyPlaceholder')}</option>
                         <option value="1-0-0 (Morning)">{t('doctor.teleconsult.k100Morning')}</option>
                         <option value="0-0-1 (Night)">{t('doctor.teleconsult.k001Night')}</option>
                         <option value="1-0-1 (Morning & Night)">{t('doctor.teleconsult.k101MorningNight')}</option>
@@ -1134,7 +1337,8 @@ export default function TeleconsultRoomPage() {
                 {isDoctor && (
                   <button
                     type="button"
-                    onClick={() => setActionMsg({ type: 'success', text: t('doctor.teleconsult.demoPrescriptionSavedNotice') })}
+                    data-testid="teleconsult-save-rx-btn"
+                    onClick={handleSaveAndShareRx}
                     className="btn btn-sm btn-primary"
                     style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '6px' }}
                   >
@@ -1214,40 +1418,81 @@ export default function TeleconsultRoomPage() {
 
             {/* TAB: HEALTH VAULT RECORDS */}
             {activeTab === 'vault' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {isDoctor ? t('doctor.teleconsult.patientDiagnosticHistory') : t('doctor.teleconsult.myHealthVaultDocuments')}
-                </span>
-                {[
-                  { name: 'Comprehensive Lipid Profile.pdf', date: '20 Nov 2026', type: 'Lab Report' },
-                  { name: 'Siemens 3T MRI Brain Axial Scan.pdf', date: '18 Nov 2026', type: 'Radiology' },
-                  { name: '12-Lead Electrocardiogram (ECG).pdf', date: '12 Nov 2026', type: 'Cardiology' }
-                ].map((doc, idx) => (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }} data-testid="teleconsult-vault-tab">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                    {isDoctor ? t('doctor.teleconsult.patientDiagnosticHistory') : t('doctor.teleconsult.myHealthVaultDocuments')}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline"
+                    onClick={fetchVaultForRoom}
+                    style={{ fontSize: '0.75rem', padding: '4px 8px' }}
+                  >
+                    <RefreshCw size={12} />
+                  </button>
+                </div>
+                {vaultLoading ? (
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', padding: '12px 0' }}>
+                    {t('doctor.portal.loadingVaultRecords')}
+                  </div>
+                ) : vaultError ? (
                   <div
-                    key={idx}
+                    data-testid="teleconsult-vault-denied"
                     style={{
-                      padding: '10px 12px',
+                      padding: '12px',
                       borderRadius: '8px',
-                      backgroundColor: '#FAF6F7',
-                      border: '1px solid var(--border)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      fontSize: '0.8125rem'
+                      backgroundColor: '#FFF5F5',
+                      border: '1px solid #FECACA',
+                      color: '#991B1B',
+                      fontSize: '0.8125rem',
+                      fontWeight: '600'
                     }}
                   >
-                    <div>
-                      <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{doc.name}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{doc.type} {'•'} {doc.date}</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setActionMsg({ type: 'success', text: `Opening "${doc.name}" in high-resolution viewer.` })}
-                      className="btn btn-sm btn-outline"
-                      style={{ fontSize: '0.75rem', padding: '4px 8px' }}
-                    > {t('doctor.teleconsult.view')} </button>
+                    {vaultError}
                   </div>
-                ))}
+                ) : vaultRecords.length === 0 ? (
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', padding: '12px 0' }}>
+                    {t('doctor.portal.noVaultRecordsUploaded')}
+                  </div>
+                ) : (
+                  vaultRecords.map((rec) => (
+                    <div
+                      key={rec._id || rec.id}
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: '8px',
+                        backgroundColor: '#FAF6F7',
+                        border: '1px solid var(--border)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        fontSize: '0.8125rem'
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{rec.title || rec.fileName}</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                          {rec.category} {'•'} {rec.recordDate ? formatDate(rec.recordDate) : ''}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const dlRes = await api.get(`/vault/records/${rec._id || rec.id}/download-url`);
+                            const url = dlRes.data?.data?.downloadUrl;
+                            if (url) window.open(url, '_blank', 'noopener,noreferrer');
+                          } catch (dlErr) {
+                            setVaultError(dlErr.response?.data?.error?.message || t('doctor.portal.consentRequiredForVault'));
+                          }
+                        }}
+                        className="btn btn-sm btn-outline"
+                        style={{ fontSize: '0.75rem', padding: '4px 8px' }}
+                      > {t('doctor.teleconsult.view')} </button>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>

@@ -9,6 +9,7 @@ const Slot = require('../models/Slot');
 const Prescription = require('../models/Prescription');
 const FollowUp = require('../models/FollowUp');
 const ConsultationNote = require('../models/ConsultationNote');
+const HealthRecord = require('../models/HealthRecord');
 const OutboxEvent = require('../models/OutboxEvent');
 const config = require('../config');
 const vaultStorageService = require('../services/vaultStorageService');
@@ -1456,21 +1457,119 @@ class DoctorPortalController {
           error: { code: 'MISSING_FIELDS', message: 'patientName and diagnosis are required.' }
         });
       }
+
+      let verifiedAppt = null;
+      if (appointmentId) {
+        verifiedAppt = await Appointment.findOne({ _id: appointmentId, doctorId: doctor._id }).lean();
+        if (!verifiedAppt) {
+          return res.status(404).json({
+            success: false,
+            error: { code: 'NOT_FOUND', message: 'Appointment not found for this doctor.' }
+          });
+        }
+      }
+
+      const resolvedProfileId = patientProfileId || verifiedAppt?.patientProfileId || null;
+      let resolvedProfile = null;
+      if (resolvedProfileId) {
+        const hasRelationship =
+          verifiedAppt ||
+          (await Appointment.findOne({ doctorId: doctor._id, patientProfileId: resolvedProfileId }).select('_id').lean());
+        if (!hasRelationship) {
+          return res.status(404).json({
+            success: false,
+            error: { code: 'NOT_FOUND', message: 'No consultation relationship found for this patient.' }
+          });
+        }
+        resolvedProfile = await PatientProfile.findById(resolvedProfileId).select('userId fullName dateOfBirth gender').lean();
+      }
+
       const cleanDate = date || getTodayIST(0);
-      const code = rxNumber || `RX-${cleanDate.replace(/-/g, '').slice(0, 6)}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const isValidRxCode = typeof rxNumber === 'string' && /^RX-/i.test(rxNumber.trim());
+      const code = isValidRxCode
+        ? rxNumber.trim()
+        : `RX-${cleanDate.replace(/-/g, '').slice(0, 6)}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      let computedAge = patientAge ? String(patientAge).trim() : '';
+      if (!computedAge && resolvedProfile?.dateOfBirth) {
+        const dob = new Date(resolvedProfile.dateOfBirth);
+        if (!Number.isNaN(dob.getTime())) {
+          const yrs = Math.max(0, Math.floor((Date.now() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000)));
+          computedAge = resolvedProfile.gender ? `${yrs} yrs / ${resolvedProfile.gender}` : `${yrs} yrs`;
+        }
+      }
+
+      const cleanMeds = Array.isArray(medications)
+        ? medications.filter((m) => m && String(m.name || '').trim()).map((m) => ({
+            name: String(m.name).trim(),
+            dose: String(m.dose || '').trim(),
+            freq: String(m.freq || '').trim(),
+            duration: String(m.duration || '').trim()
+          }))
+        : [];
+
       const created = await Prescription.create({
         hospitalId: doctor.hospitalId,
         doctorId: doctor._id,
-        patientProfileId: patientProfileId || null,
-        appointmentId: appointmentId || null,
+        patientProfileId: resolvedProfileId,
+        appointmentId: verifiedAppt?._id || appointmentId || null,
         rxNumber: code,
         patientName: String(patientName).trim(),
-        patientAge: patientAge || 'Adult',
+        patientAge: computedAge || '',
         date: cleanDate,
         diagnosis: String(diagnosis).trim(),
         status: 'Saved to patient vault',
-        medications: Array.isArray(medications) ? medications : []
+        medications: cleanMeds
       });
+
+      // Save an integrity-checked prescription summary copy into Patient Health Vault when linked to a patient
+      if (resolvedProfile?.userId) {
+        const sanitizePdfText = (s) => String(s || '').replace(/[()\\]/g, ' ').replace(/[^\x20-\x7E]/g, '');
+        const lines = [
+          `MediBridge Demonstration Prescription (no digital signature)`,
+          `Rx Ref: ${sanitizePdfText(code)}  Date: ${sanitizePdfText(cleanDate)}`,
+          `Doctor: ${sanitizePdfText(doctor.name)} (${sanitizePdfText(doctor.regNumber)})`,
+          `Patient: ${sanitizePdfText(created.patientName)}`,
+          `Diagnosis: ${sanitizePdfText(created.diagnosis)}`,
+          ...cleanMeds.map((m, idx) => `${idx + 1}. ${sanitizePdfText(m.name)} ${sanitizePdfText(m.dose)} ${sanitizePdfText(m.freq)} ${sanitizePdfText(m.duration)}`.trim())
+        ];
+        const streamText = `BT\n/F1 10 Tf\n40 760 Td\n14 TL\n${lines.map((l) => `(${l}) Tj T*`).join('\n')}\nET`;
+        const pdfPayload = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n4 0 obj << /Length ${streamText.length} >> stream\n${streamText}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\nxref\n0 6\n0000000000 65535 f \ntrailer << /Size 6 /Root 1 0 R >>\nstartxref\n9\n%%EOF`;
+        const stored = vaultStorageService.saveFile(Buffer.from(pdfPayload, 'utf8'), `${code}.pdf`, 'application/pdf');
+        await HealthRecord.create({
+          patientProfileId: resolvedProfile._id,
+          ownerUserId: resolvedProfile.userId,
+          title: `Prescription ${code} (${cleanDate})`,
+          category: 'prescription',
+          fileKey: stored.fileKey,
+          fileName: `${code}.pdf`,
+          mimeType: stored.mimeType,
+          fileSizeBytes: stored.fileSizeBytes,
+          sha256Hash: stored.sha256Hash,
+          scanStatus: 'CLEAN',
+          fileDataBase64: stored.fileDataBase64,
+          metadata: {
+            source: 'DOCTOR_PRESCRIPTION',
+            rxNumber: code,
+            doctorId: doctor._id,
+            doctorName: doctor.name,
+            demonstrationNotice: 'Demonstration prescription (no digital signature)'
+          }
+        });
+        await AuditLog.create({
+          eventType: 'PRESCRIPTION_SAVED_TO_VAULT',
+          actorId: req.user._id,
+          actorRole: 'doctor',
+          hospitalId: doctor.hospitalId,
+          patientId: resolvedProfile._id,
+          resourceType: 'Prescription',
+          resourceId: created._id.toString(),
+          action: 'CREATE_PRESCRIPTION',
+          status: 'EXECUTED',
+          metadata: { rxNumber: code }
+        });
+      }
+
       res.status(201).json({ success: true, data: created });
     } catch (err) {
       next(err);

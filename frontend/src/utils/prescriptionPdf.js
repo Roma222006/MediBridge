@@ -57,12 +57,12 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
   doc.setTextColor(...deepPlum);
-  doc.text(`Rx Reference: ${rx.rxNumber || 'RX-202611-0491'}`, 196, 40, { align: 'right' });
+  doc.text(`Rx Reference: ${rx.rxNumber || 'PENDING'}`, 196, 40, { align: 'right' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(70, 65, 70);
-  doc.text(`Date of Issue: ${rx.date || '24 Nov 2026'}`, 196, 44.5, { align: 'right' });
+  doc.text(`Date of Issue: ${rx.date || new Date().toISOString().split('T')[0]}`, 196, 44.5, { align: 'right' });
   doc.text(`Consultation Mode: ${rx.mode || 'In-Person OPD Consultation'}`, 196, 48.5, { align: 'right' });
   const patPlatformId = `MB-PAT-${String(rx.patientProfileId || rx.id || '').slice(-8).toUpperCase() || 'DEMO'}`;
   doc.text(`Patient ID: ${patPlatformId}`, 196, 52.5, { align: 'right' });
@@ -78,8 +78,10 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setFontSize(9.5);
   doc.setTextColor(...charcoal);
   doc.text(`Patient Name: ${rx.patientName}`, 18, 62.5);
-  doc.text(`Age / Gender: ${rx.patientAge || '42 / Female'}`, 95, 62.5);
-  doc.text(`Token #: 04 (OPD-204)`, 160, 62.5);
+  doc.text(`Age / Gender: ${rx.patientAge || '—'}`, 95, 62.5);
+  if (rx.opdRoom) {
+    doc.text(`Room: ${rx.opdRoom}`, 160, 62.5);
+  }
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.8);
@@ -89,9 +91,16 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.3);
   doc.setTextColor(...charcoal);
-  doc.text(rx.diagnosis || 'Essential (primary) hypertension, Atherosclerotic cardiovascular disease', 52, 71.5);
+  doc.text(rx.diagnosis || 'Not recorded', 52, 71.5);
 
   // 5. VITALS STRIP AT VISIT
+  const vitalParts = [];
+  if (rx.vitals?.bp) vitalParts.push(`BP: ${rx.vitals.bp}`);
+  if (rx.vitals?.pulse) vitalParts.push(`Pulse: ${rx.vitals.pulse}`);
+  if (rx.vitals?.spO2) vitalParts.push(`SpO2: ${rx.vitals.spO2}`);
+  if (rx.vitals?.temp) vitalParts.push(`Temp: ${rx.vitals.temp}`);
+  if (rx.vitals?.weight) vitalParts.push(`Weight: ${rx.vitals.weight}`);
+
   doc.setFillColor(...paleRose);
   doc.roundedRect(14, 81, 182, 8, 1.5, 1.5, 'F');
 
@@ -102,7 +111,7 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
 
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(...charcoal);
-  doc.text('Blood Pressure: 122/80 mmHg   |   Pulse: 72 bpm   |   SpO2: 99%   |   Temp: 98.4 F   |   Weight: 64 kg', 40, 86.5);
+  doc.text(vitalParts.length > 0 ? vitalParts.join('   |   ') : 'Not recorded', 40, 86.5);
 
   // 6. Rx SYMBOL & TABLE HEADER
   doc.setFont('helvetica', 'bold');

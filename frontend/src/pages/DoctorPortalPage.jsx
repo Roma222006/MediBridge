@@ -240,68 +240,117 @@ export default function DoctorPortalPage() {
   };
 
   // ==========================================================================
-  // 4. PRESCRIPTIONS DEMO DATA
+  // 4. PRESCRIPTIONS & CLINICAL DESK STATE (server-driven, empty by default)
   // ==========================================================================
-  const [prescriptionsList, setPrescriptionsList] = useState([
-    {
-      id: 'rx-1',
-      rxNumber: 'RX-202611-0491',
-      patientName: 'Priya R',
-      patientAge: '42 / Female',
-      date: '24 Nov 2026',
-      diagnosis: 'Coronary Artery Disease & Essential Hypertension',
-      status: 'Saved to patient vault',
-      medications: [
-        { name: 'Tab Atorvastatin', dose: '20mg', freq: '0-0-1 (Night)', duration: '30 Days' },
-        { name: 'Tab Metoprolol Succinate', dose: '25mg', freq: '1-0-0 (Morning)', duration: '30 Days' },
-        { name: 'Tab Ecosprin', dose: '75mg', freq: '0-1-0 (After Lunch)', duration: '30 Days' }
-      ]
-    },
-    {
-      id: 'rx-2',
-      rxNumber: 'RX-202611-0490',
-      patientName: 'Arun K',
-      patientAge: '55 / Male',
-      date: '24 Nov 2026',
-      diagnosis: 'Post-PTCA Drug-Eluting Stent Recovery',
-      status: 'Saved to patient vault',
-      medications: [
-        { name: 'Tab Clopidogrel', dose: '75mg', freq: '1-0-0 (Morning)', duration: '30 Days' },
-        { name: 'Tab Rosuvastatin', dose: '10mg', freq: '0-0-1 (Night)', duration: '30 Days' },
-        { name: 'Tab Ramipril', dose: '2.5mg', freq: '1-0-0 (Morning)', duration: '30 Days' }
-      ]
-    },
-    {
-      id: 'rx-3',
-      rxNumber: 'RX-202611-0482',
-      patientName: 'Deepa N',
-      patientAge: '36 / Female',
-      date: '23 Nov 2026',
-      diagnosis: 'Paroxysmal Supraventricular Tachycardia (PSVT)',
-      status: 'Saved to patient vault',
-      medications: [
-        { name: 'Tab Propranolol', dose: '20mg', freq: '1-0-1 (Twice Daily)', duration: '15 Days' },
-        { name: 'Cap CoQ10', dose: '100mg', freq: '1-0-0 (Morning)', duration: '30 Days' }
-      ]
-    },
-    {
-      id: 'rx-4',
-      rxNumber: 'RX-202611-0475',
-      patientName: 'Rajesh M',
-      patientAge: '61 / Male',
-      date: '22 Nov 2026',
-      diagnosis: 'Dilated Cardiomyopathy with Reduced Ejection Fraction',
-      status: 'Saved to patient vault',
-      medications: [
-        { name: 'Tab Sacubitril / Valsartan', dose: '50mg', freq: '1-0-1 (Twice Daily)', duration: '30 Days' },
-        { name: 'Tab Furosemide', dose: '20mg', freq: '1-0-0 (Morning)', duration: '15 Days' }
-      ]
-    }
-  ]);
+  const [prescriptionsList, setPrescriptionsList] = useState([]);
   const [showAddRxModal, setShowAddRxModal] = useState(false);
   const [newRxPatient, setNewRxPatient] = useState('');
   const [newRxDiagnosis, setNewRxDiagnosis] = useState('');
   const [newRxDrug, setNewRxDrug] = useState('');
+  const [newRxDose, setNewRxDose] = useState('');
+  const [newRxFreq, setNewRxFreq] = useState('');
+  const [newRxDuration, setNewRxDuration] = useState('');
+
+  const [deskNote, setDeskNote] = useState({
+    chiefComplaint: '',
+    diagnosis: '',
+    examinationFindings: '',
+    vitals: { bp: '', pulse: '', spO2: '', temp: '', weight: '' }
+  });
+  const [deskMedications, setDeskMedications] = useState([]);
+  const [deskNewMed, setDeskNewMed] = useState({ name: '', dose: '', freq: '', duration: '' });
+  const [deskVaultRecords, setDeskVaultRecords] = useState([]);
+  const [deskVaultError, setDeskVaultError] = useState('');
+  const [deskVaultLoading, setDeskVaultLoading] = useState(false);
+  const [deskNoteSaving, setDeskNoteSaving] = useState(false);
+  const [deskNoteSavedAt, setDeskNoteSavedAt] = useState(null);
+  const [deskShowVault, setDeskShowVault] = useState(false);
+
+  const openClinicalDesk = async (apt) => {
+    setActiveDeskPatient(apt);
+    setDeskNote({
+      chiefComplaint: '',
+      diagnosis: '',
+      examinationFindings: '',
+      vitals: { bp: '', pulse: '', spO2: '', temp: '', weight: '' }
+    });
+    setDeskNewMed({ name: '', dose: '', freq: '', duration: '' });
+    setDeskVaultRecords([]);
+    setDeskVaultError('');
+    setDeskShowVault(false);
+    setDeskNoteSavedAt(null);
+
+    const existingRxForAppt = prescriptionsList.find((rx) => String(rx.appointmentId || '') === String(apt.id || ''));
+    setDeskMedications(existingRxForAppt?.medications || []);
+
+    if (/^[a-f\d]{24}$/i.test(String(apt.id))) {
+      try {
+        const res = await api.get(`/doctor/appointments/${apt.id}/notes`);
+        const saved = res.data?.data?.note || res.data?.data;
+        if (saved) {
+          setDeskNote({
+            chiefComplaint: saved.chiefComplaint || saved.content || '',
+            diagnosis: saved.diagnosis || '',
+            examinationFindings: saved.examinationFindings || '',
+            vitals: {
+              bp: saved.vitals?.bp || '',
+              pulse: saved.vitals?.pulse || '',
+              spO2: saved.vitals?.spO2 || '',
+              temp: saved.vitals?.temp || '',
+              weight: saved.vitals?.weight || ''
+            }
+          });
+          setDeskNoteSavedAt(saved.updatedAt || saved.savedAt || null);
+        }
+      } catch {
+        // Keep fields empty if none saved yet
+      }
+    }
+  };
+
+  const fetchDeskVault = async (patientProfileId) => {
+    if (!patientProfileId) {
+      setDeskVaultRecords([]);
+      setDeskVaultError(t('doctor.portal.consentRequiredForVault'));
+      return;
+    }
+    setDeskVaultLoading(true);
+    setDeskVaultError('');
+    try {
+      const res = await api.get(`/vault/records?patientProfileId=${patientProfileId}`);
+      const payloadData = res.data?.data;
+      setDeskVaultRecords(Array.isArray(payloadData) ? payloadData : (payloadData?.records || []));
+    } catch (err) {
+      setDeskVaultRecords([]);
+      setDeskVaultError(
+        err.response?.data?.error?.message || t('doctor.portal.consentRequiredForVault')
+      );
+    } finally {
+      setDeskVaultLoading(false);
+    }
+  };
+
+  const handleSaveDeskNotes = async () => {
+    if (!activeDeskPatient?.id || !/^[a-f\d]{24}$/i.test(String(activeDeskPatient.id))) return false;
+    setDeskNoteSaving(true);
+    try {
+      const res = await api.post(`/doctor/appointments/${activeDeskPatient.id}/notes`, {
+        chiefComplaint: deskNote.chiefComplaint,
+        diagnosis: deskNote.diagnosis,
+        examinationFindings: deskNote.examinationFindings,
+        vitals: deskNote.vitals,
+        isDraft: false
+      });
+      setDeskNoteSavedAt(res.data?.data?.updatedAt || new Date().toISOString());
+      setMsg({ type: 'success', text: t('doctor.portal.clinicalNotesSaved') });
+      return true;
+    } catch (err) {
+      setMsg({ type: 'error', text: err.response?.data?.error?.message || t('doctor.portal.failedToSaveClinicalNotes') });
+      return false;
+    } finally {
+      setDeskNoteSaving(false);
+    }
+  };
 
   // ==========================================================================
   // 5. FOLLOW-UPS DEMO DATA
@@ -361,30 +410,37 @@ export default function DoctorPortalPage() {
         const rawAppts = Array.isArray(schedRes.data.data)
           ? schedRes.data.data
           : schedRes.data.data?.appointments || [];
-        const mappedAppts = rawAppts.map((a) => ({
-          id: a._id,
-          version: a.version,
-          patientProfileId: a.patientProfileId?._id || a.patientProfileId,
-          referenceNumber: a.referenceNumber,
-          date: a.date,
-          time: a.startTime,
-          patient: a.patientProfileId?.fullName || 'Patient',
-          mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
-          reason: a.followUpNotes || a.serviceId?.name || a.referenceNumber || 'Consultation',
-          status:
-            a.status === 'COMPLETED'
-              ? 'Completed'
-              : a.status === 'IN_CONSULTATION'
-                ? 'In Progress'
-                : a.status === 'CANCELLED'
-                  ? 'Cancelled'
-                  : a.status === 'REASSIGNMENT_PENDING'
-                    ? 'Pending'
-                    : 'Confirmed',
-          rawStatus: a.status,
-          actionType: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'consult' : 'view',
-          sub: a.date === todayStr ? 'today' : a.status === 'COMPLETED' ? 'history' : 'upcoming'
-        }));
+        const mappedAppts = rawAppts.map((a) => {
+          const ageText = a.patientAge != null ? `${a.patientAge}` : '';
+          const genderText = a.patientProfileId?.gender
+            ? `${String(a.patientProfileId.gender).charAt(0).toUpperCase()}${String(a.patientProfileId.gender).slice(1).toLowerCase()}`
+            : '';
+          return {
+            id: a._id,
+            version: a.version,
+            patientProfileId: a.patientProfileId?._id || a.patientProfileId,
+            referenceNumber: a.referenceNumber,
+            date: a.date,
+            time: a.startTime,
+            patient: a.patientProfileId?.fullName || 'Patient',
+            patientAgeDisplay: [ageText, genderText].filter(Boolean).join(' / '),
+            mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
+            reason: a.followUpNotes || a.serviceId?.name || a.referenceNumber || 'Consultation',
+            status:
+              a.status === 'COMPLETED'
+                ? 'Completed'
+                : a.status === 'IN_CONSULTATION'
+                  ? 'In Progress'
+                  : a.status === 'CANCELLED'
+                    ? 'Cancelled'
+                    : a.status === 'REASSIGNMENT_PENDING'
+                      ? 'Pending'
+                      : 'Confirmed',
+            rawStatus: a.status,
+            actionType: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'consult' : 'view',
+            sub: a.date === todayStr ? 'today' : a.status === 'COMPLETED' ? 'history' : 'upcoming'
+          };
+        });
         setScreen5Appointments(mappedAppts);
         setConfirmedCount(rawAppts.filter((a) => ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION', 'COMPLETED'].includes(a.status)).length);
         if (mappedAppts.length && !refPatientProfileId) {
@@ -446,15 +502,17 @@ export default function DoctorPortalPage() {
         setDoctorSlots(slotsRes.data.data || []);
       }
 
-      if (rxRes?.data?.success && Array.isArray(rxRes.data.data) && rxRes.data.data.length > 0) {
+      if (rxRes?.data?.success && Array.isArray(rxRes.data.data)) {
         const dbRx = rxRes.data.data.map((rx) => ({
           id: rx._id,
+          appointmentId: rx.appointmentId || null,
+          patientProfileId: rx.patientProfileId || null,
           rxNumber: rx.rxNumber,
           patientName: rx.patientName,
-          patientAge: rx.patientAge || 'Adult',
+          patientAge: rx.patientAge || '—',
           date: rx.date,
           diagnosis: rx.diagnosis,
-          status: rx.status || 'Saved to patient vault',
+          status: rx.status || t('doctor.portal.savedToPatientVaultStatus'),
           medications: rx.medications || []
         }));
         setPrescriptionsList(dbRx);
@@ -952,7 +1010,7 @@ export default function DoctorPortalPage() {
                                 ) : (
                                   <button
                                     type="button"
-                                    onClick={() => setActiveDeskPatient(apt)}
+                                    onClick={() => openClinicalDesk(apt)}
                                     className="btn btn-sm btn-outline"
                                     style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                                   >
@@ -1115,7 +1173,7 @@ export default function DoctorPortalPage() {
                               ) : (
                                 <button
                                   type="button"
-                                  onClick={() => setActiveDeskPatient(apt)}
+                                  onClick={() => openClinicalDesk(apt)}
                                   className="btn btn-sm btn-outline"
                                   style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                                 >
@@ -1438,46 +1496,56 @@ export default function DoctorPortalPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {prescriptionsList.map((rx) => (
-                    <tr key={rx.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
-                        {rx.rxNumber}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{localizeDisplayName(rx.patientName)}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{rx.patientAge} {'•'} {rx.date}</div>
-                      </td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                        {rx.diagnosis}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                          {rx.medications.map((m, idx) => (
-                            <span key={idx} style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--color-heading)' }}>
-                              {'•'} {m.name} ({m.dose}) {'-'} {m.freq}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span className="badge badge-pill badge-success">{rx.status}</span>
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            generatePrescriptionPDF(rx, doctorSettings);
-                            setMsg({ type: 'success', text: `Generated & downloaded official prescription PDF for ${rx.rxNumber} (${rx.patientName}).` });
-                          }}
-                          className="btn btn-sm btn-outline"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                        >
-                          <Download size={13} />
-                          <span>{t('doctor.portal.pdf')}</span>
-                        </button>
+                  {prescriptionsList.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} style={{ padding: '28px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                        {t('doctor.portal.noPrescriptionsIssuedYet')}
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    prescriptionsList.map((rx) => (
+                      <tr key={rx.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
+                          {rx.rxNumber}
+                        </td>
+                        <td style={{ padding: '14px 20px' }}>
+                          <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{localizeDisplayName(rx.patientName)}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                            {rx.patientAge && rx.patientAge !== '—' ? `${rx.patientAge} • ` : ''}{rx.date}
+                          </div>
+                        </td>
+                        <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
+                          {rx.diagnosis || '—'}
+                        </td>
+                        <td style={{ padding: '14px 20px' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                            {(rx.medications || []).map((m, idx) => (
+                              <span key={idx} style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--color-heading)' }}>
+                                {'•'} {m.name}{m.dose ? ` (${m.dose})` : ''}{m.freq ? ` - ${m.freq}` : ''}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                        <td style={{ padding: '14px 20px' }}>
+                          <span className="badge badge-pill badge-success">{rx.status}</span>
+                        </td>
+                        <td style={{ padding: '14px 20px' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              generatePrescriptionPDF(rx, doctorSettings);
+                              setMsg({ type: 'success', text: `Generated & downloaded demonstration prescription PDF for ${rx.rxNumber} (${rx.patientName}).` });
+                            }}
+                            className="btn btn-sm btn-outline"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                          >
+                            <Download size={13} />
+                            <span>{t('doctor.portal.pdf')}</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -2587,9 +2655,9 @@ export default function DoctorPortalPage() {
           isOpen={Boolean(activeDeskPatient)}
           onClose={() => setActiveDeskPatient(null)}
           title={`${t('doctor.portal.appointmentsClinicalDesk')} • ${activeDeskPatient.patient}${doctorSettings.opdRoom ? ` (${doctorSettings.opdRoom})` : ''}`}
-          maxWidth="840px"
+          maxWidth="860px"
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} data-testid="clinical-desk-modal">
             {/* Patient Demographic Banner */}
             <div
               style={{
@@ -2622,66 +2690,201 @@ export default function DoctorPortalPage() {
                   {activeDeskPatient.patient?.substring(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                       {activeDeskPatient.patient}
                     </h3>
-                    <span className="badge badge-pill badge-primary">{t('doctor.portal.opdToken', { num: '04' })}</span>
+                    {activeDeskPatient.referenceNumber && (
+                      <span className="badge badge-pill badge-neutral">{activeDeskPatient.referenceNumber}</span>
+                    )}
                   </div>
-                  <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.portal.k42YrsFemaleUhidKmch')} {activeDeskPatient.time} {'•'} {translateTerm(activeDeskPatient.mode)}
+                  <p style={{ margin: '3px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                    {activeDeskPatient.patientAgeDisplay ? `${activeDeskPatient.patientAgeDisplay} • ` : ''}
+                    {activeDeskPatient.date} {'•'} {activeDeskPatient.time} {'•'} {translateTerm(activeDeskPatient.mode)}
                   </p>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  data-testid="desk-vault-toggle"
+                  className="btn btn-sm btn-outline"
+                  onClick={() => {
+                    const next = !deskShowVault;
+                    setDeskShowVault(next);
+                    if (next) {
+                      fetchDeskVault(activeDeskPatient.patientProfileId);
+                    }
+                  }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                >
+                  <Lock size={13} />
+                  <span>{t('doctor.portal.patientVaultTab')}</span>
+                </button>
                 <span className={`badge badge-pill ${activeDeskPatient.status === 'Completed' ? 'badge-success' : 'badge-primary'}`}>
                   {translateTerm(activeDeskPatient.status)}
                 </span>
               </div>
             </div>
 
-            {/* Vitals Strip */}
+            {deskShowVault && (
+              <div
+                data-testid="desk-vault-panel"
+                style={{
+                  backgroundColor: '#FAF6F7',
+                  border: '1px solid var(--border)',
+                  borderRadius: '8px',
+                  padding: '14px 16px'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                  <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                    {t('doctor.portal.consentGatedHealthVault')}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline"
+                    onClick={() => fetchDeskVault(activeDeskPatient.patientProfileId)}
+                    style={{ fontSize: '0.75rem', padding: '4px 8px' }}
+                  >
+                    <RefreshCw size={12} />
+                  </button>
+                </div>
+                {deskVaultLoading ? (
+                  <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{t('doctor.portal.loadingVaultRecords')}</p>
+                ) : deskVaultError ? (
+                  <div
+                    data-testid="desk-vault-denied"
+                    style={{ padding: '10px 12px', borderRadius: '6px', backgroundColor: '#FFF5F5', border: '1px solid #FECACA', color: '#991B1B', fontSize: '0.8125rem', fontWeight: '600' }}
+                  >
+                    {deskVaultError}
+                  </div>
+                ) : deskVaultRecords.length === 0 ? (
+                  <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{t('doctor.portal.noVaultRecordsUploaded')}</p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {deskVaultRecords.map((rec) => (
+                      <div
+                        key={rec._id || rec.id}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          padding: '8px 12px',
+                          borderRadius: '6px',
+                          backgroundColor: '#FFFFFF',
+                          border: '1px solid var(--border)',
+                          fontSize: '0.8125rem'
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{rec.title || rec.fileName}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                            {rec.category} {'•'} {rec.recordDate ? formatDate(rec.recordDate) : ''}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline"
+                          onClick={async () => {
+                            try {
+                              const dlRes = await api.get(`/vault/records/${rec._id || rec.id}/download-url`);
+                              const url = dlRes.data?.data?.downloadUrl;
+                              if (url) window.open(url, '_blank', 'noopener,noreferrer');
+                            } catch (dlErr) {
+                              setDeskVaultError(dlErr.response?.data?.error?.message || t('doctor.portal.consentRequiredForVault'));
+                            }
+                          }}
+                        >
+                          {t('doctor.portal.viewRecord')}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Editable Vitals Strip (starts empty unless recorded on server) */}
             <div
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
                 borderRadius: '8px',
-                padding: '12px 18px',
+                padding: '12px 16px',
                 display: 'grid',
                 gridTemplateColumns: 'repeat(5, 1fr)',
-                gap: '12px',
-                textAlign: 'center'
+                gap: '10px'
               }}
             >
               <div>
-                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.bloodPressure')}</span>
-                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>{'122/80 mmHg'}</div>
+                <label style={{ display: 'block', fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>{t('doctor.portal.bloodPressure')}</label>
+                <input
+                  type="text"
+                  data-testid="desk-vital-bp"
+                  value={deskNote.vitals.bp}
+                  onChange={(e) => setDeskNote((prev) => ({ ...prev, vitals: { ...prev.vitals, bp: e.target.value } }))}
+                  placeholder="—"
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                />
               </div>
               <div>
-                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.heartRate')}</span>
-                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-primary)', marginTop: '2px' }}>{'72 bpm'}</div>
+                <label style={{ display: 'block', fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>{t('doctor.portal.heartRate')}</label>
+                <input
+                  type="text"
+                  data-testid="desk-vital-pulse"
+                  value={deskNote.vitals.pulse}
+                  onChange={(e) => setDeskNote((prev) => ({ ...prev, vitals: { ...prev.vitals, pulse: e.target.value } }))}
+                  placeholder="—"
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                />
               </div>
               <div>
-                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>SpO2</span>
-                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--status-success-solid)', marginTop: '2px' }}>99%</div>
+                <label style={{ display: 'block', fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>SpO2</label>
+                <input
+                  type="text"
+                  data-testid="desk-vital-spo2"
+                  value={deskNote.vitals.spO2}
+                  onChange={(e) => setDeskNote((prev) => ({ ...prev, vitals: { ...prev.vitals, spO2: e.target.value } }))}
+                  placeholder="—"
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                />
               </div>
               <div>
-                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.temp')}</span>
-                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>{'98.4 °F'}</div>
+                <label style={{ display: 'block', fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>{t('doctor.portal.temp')}</label>
+                <input
+                  type="text"
+                  data-testid="desk-vital-temp"
+                  value={deskNote.vitals.temp}
+                  onChange={(e) => setDeskNote((prev) => ({ ...prev, vitals: { ...prev.vitals, temp: e.target.value } }))}
+                  placeholder="—"
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                />
               </div>
               <div>
-                <span style={{ fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('doctor.portal.weightBmi')}</span>
-                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '2px' }}>{'64 kg (24.2)'}</div>
+                <label style={{ display: 'block', fontSize: '0.6875rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>{t('doctor.portal.weightBmi')}</label>
+                <input
+                  type="text"
+                  data-testid="desk-vital-weight"
+                  value={deskNote.vitals.weight}
+                  onChange={(e) => setDeskNote((prev) => ({ ...prev, vitals: { ...prev.vitals, weight: e.target.value } }))}
+                  placeholder="—"
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                />
               </div>
             </div>
 
-            {/* Clinical Evaluation Grid */}
+            {/* Clinical Evaluation Grid (all empty by default) */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.chiefComplaintsClinicalPresentation')} </label>
                 <textarea
                   rows="3"
-                  defaultValue="Patient presents for follow-up review. Reports mild exertional dyspnea on ascending 2 flights of stairs. Zero chest pain at rest. Regular compliance with morning cardiac medications."
+                  data-testid="desk-chief-complaint"
+                  value={deskNote.chiefComplaint}
+                  onChange={(e) => setDeskNote((prev) => ({ ...prev, chiefComplaint: e.target.value }))}
+                  placeholder={t('doctor.portal.enterClinicalNotesPlaceholder')}
                   style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                 />
               </div>
@@ -2690,21 +2893,27 @@ export default function DoctorPortalPage() {
                 <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.provisionalDiagnosisIcd10')} </label>
                 <input
                   type="text"
-                  defaultValue="I25.10 - Atherosclerotic heart disease of native coronary artery & Essential Hypertension"
+                  data-testid="desk-diagnosis"
+                  value={deskNote.diagnosis}
+                  onChange={(e) => setDeskNote((prev) => ({ ...prev, diagnosis: e.target.value }))}
+                  placeholder={t('doctor.portal.enterDiagnosisPlaceholder')}
                   style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem', fontWeight: '600' }}
                 />
                 <div style={{ marginTop: '8px' }}>
                   <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}> {t('doctor.portal.physicalExaminationFindings')} </label>
                   <input
                     type="text"
-                    defaultValue="S1 S2 heard normal. Chest clear bilaterally. No peripheral ankle edema."
+                    data-testid="desk-exam-findings"
+                    value={deskNote.examinationFindings}
+                    onChange={(e) => setDeskNote((prev) => ({ ...prev, examinationFindings: e.target.value }))}
+                    placeholder={t('doctor.portal.enterExamPlaceholder')}
                     style={{ width: '100%', height: '36px', padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                   />
                 </div>
               </div>
             </div>
 
-            {/* Prescriptions Section in Desk */}
+            {/* Prescriptions Section in Desk (starts empty unless issued) */}
             <div style={{ border: '1px solid var(--border)', borderRadius: '8px', padding: '14px', backgroundColor: '#FFFFFF' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -2716,114 +2925,209 @@ export default function DoctorPortalPage() {
                 </span>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {[
-                  { name: 'Tab Atorvastatin', dose: '20mg', freq: '0-0-1 (Night, After Food)', duration: '30 Days' },
-                  { name: 'Tab Metoprolol Succinate', dose: '25mg', freq: '1-0-0 (Morning, Empty Stomach)', duration: '30 Days' },
-                  { name: 'Tab Ecosprin', dose: '75mg', freq: '0-1-0 (After Lunch)', duration: '30 Days' }
-                ].map((m, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '8px 12px',
-                      backgroundColor: '#FAF6F7',
-                      borderRadius: '8px',
-                      fontSize: '0.8125rem'
-                    }}
-                  >
-                    <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{idx + 1}. {m.name} ({m.dose})</span>
-                    <span style={{ color: 'var(--text)' }}>{m.freq}</span>
-                    <span style={{ fontWeight: '600', color: 'var(--color-primary)' }}>{m.duration}</span>
-                  </div>
-                ))}
+              {deskMedications.length === 0 ? (
+                <p style={{ margin: '0 0 10px 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                  {t('doctor.portal.noMedicationsAddedYet')}
+                </p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '10px' }}>
+                  {deskMedications.map((m, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '8px 12px',
+                        backgroundColor: '#FAF6F7',
+                        borderRadius: '8px',
+                        fontSize: '0.8125rem'
+                      }}
+                    >
+                      <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>
+                        {idx + 1}. {m.name}{m.dose ? ` (${m.dose})` : ''}
+                      </span>
+                      <span style={{ color: 'var(--text)' }}>{m.freq || '—'}</span>
+                      <span style={{ fontWeight: '600', color: 'var(--color-primary)' }}>{m.duration || '—'}</span>
+                      <button
+                        type="button"
+                        onClick={() => setDeskMedications((prev) => prev.filter((_, i) => i !== idx))}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--status-critical-solid)' }}
+                        aria-label={t('doctor.portal.removeMedication')}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1.2fr 1fr auto', gap: '6px', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  data-testid="desk-med-name"
+                  placeholder={t('doctor.portal.medNamePlaceholder')}
+                  value={deskNewMed.name}
+                  onChange={(e) => setDeskNewMed((prev) => ({ ...prev, name: e.target.value }))}
+                  style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                />
+                <input
+                  type="text"
+                  data-testid="desk-med-dose"
+                  placeholder={t('doctor.portal.dosePlaceholder')}
+                  value={deskNewMed.dose}
+                  onChange={(e) => setDeskNewMed((prev) => ({ ...prev, dose: e.target.value }))}
+                  style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                />
+                <input
+                  type="text"
+                  data-testid="desk-med-freq"
+                  placeholder={t('doctor.portal.freqPlaceholder')}
+                  value={deskNewMed.freq}
+                  onChange={(e) => setDeskNewMed((prev) => ({ ...prev, freq: e.target.value }))}
+                  style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                />
+                <input
+                  type="text"
+                  data-testid="desk-med-duration"
+                  placeholder={t('doctor.portal.durationPlaceholder')}
+                  value={deskNewMed.duration}
+                  onChange={(e) => setDeskNewMed((prev) => ({ ...prev, duration: e.target.value }))}
+                  style={{ padding: '7px 10px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                />
+                <button
+                  type="button"
+                  data-testid="desk-med-add"
+                  className="btn btn-sm btn-outline"
+                  onClick={() => {
+                    if (!deskNewMed.name.trim()) return;
+                    setDeskMedications((prev) => [
+                      ...prev,
+                      {
+                        name: deskNewMed.name.trim(),
+                        dose: deskNewMed.dose.trim(),
+                        freq: deskNewMed.freq.trim(),
+                        duration: deskNewMed.duration.trim()
+                      }
+                    ]);
+                    setDeskNewMed({ name: '', dose: '', freq: '', duration: '' });
+                  }}
+                >
+                  <PlusCircle size={14} />
+                </button>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: '16px' }}>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  generatePrescriptionPDF(
-                    {
-                      id: activeDeskPatient.id,
-                      rxNumber: `RX-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-0491`,
-                      patientName: activeDeskPatient.patient,
-                      patientAge: '42 / Female',
-                      date: formatDate(new Date(), { lng: 'en' }),
-                      diagnosis: 'Coronary Artery Disease & Essential Hypertension',
-                      medications: [
-                        { name: 'Tab Atorvastatin', dose: '20mg', freq: '0-0-1 (Night, After Food)', duration: '30 Days' },
-                        { name: 'Tab Metoprolol Succinate', dose: '25mg', freq: '1-0-0 (Morning, Empty Stomach)', duration: '30 Days' },
-                        { name: 'Tab Ecosprin', dose: '75mg', freq: '0-1-0 (After Lunch)', duration: '30 Days' }
-                      ]
-                    },
-                    doctorSettings
-                  );
-                }}
-                icon={Download}
-              > {t('doctor.portal.downloadPrescriptionPdf')} </Button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: '16px', flexWrap: 'wrap', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    generatePrescriptionPDF(
+                      {
+                        id: activeDeskPatient.id,
+                        patientProfileId: activeDeskPatient.patientProfileId,
+                        rxNumber: activeDeskPatient.referenceNumber || 'DRAFT',
+                        patientName: activeDeskPatient.patient,
+                        patientAge: activeDeskPatient.patientAgeDisplay || '',
+                        opdRoom: doctorSettings.opdRoom || '',
+                        date: formatDate(new Date(), { lng: 'en' }),
+                        diagnosis: deskNote.diagnosis || '',
+                        vitals: deskNote.vitals,
+                        medications: deskMedications
+                      },
+                      doctorSettings
+                    );
+                  }}
+                  icon={Download}
+                > {t('doctor.portal.downloadPrescriptionPdf')} </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  data-testid="desk-save-notes-btn"
+                  disabled={deskNoteSaving}
+                  onClick={handleSaveDeskNotes}
+                  icon={Save}
+                >
+                  {deskNoteSaving ? t('doctor.portal.savingLabel') : t('doctor.portal.saveClinicalNotes')}
+                </Button>
+                {deskNoteSavedAt && (
+                  <span style={{ fontSize: '0.75rem', color: 'var(--status-success-text)', fontWeight: '600' }}>
+                    {t('doctor.portal.savedLabel')}
+                  </span>
+                )}
+              </div>
 
               <div style={{ display: 'flex', gap: '10px' }}>
                 <Button type="button" variant="tertiary" onClick={() => setActiveDeskPatient(null)}> {t('doctor.portal.closeDesk')} </Button>
                 <Button
                   type="button"
                   variant="primary"
+                  data-testid="desk-complete-visit-btn"
                   icon={CheckCircle}
                   onClick={async () => {
-                    if (/^[a-f\d]{24}$/i.test(String(activeDeskPatient.id))) {
+                    const isObjId = /^[a-f\d]{24}$/i.test(String(activeDeskPatient.id));
+                    const hasNoteContent =
+                      deskNote.chiefComplaint.trim() ||
+                      deskNote.diagnosis.trim() ||
+                      deskNote.examinationFindings.trim() ||
+                      Object.values(deskNote.vitals).some((v) => String(v || '').trim());
+
+                    if (isObjId && hasNoteContent) {
+                      const savedOk = await handleSaveDeskNotes();
+                      if (!savedOk) return;
+                    }
+
+                    if (isObjId) {
                       try {
                         await api.patch(`/doctor/appointments/${activeDeskPatient.id}/status`, {
                           status: 'COMPLETED',
-                          notes: 'Clinical consultation completed via MediBridge Doctor Desk'
+                          notes: deskNote.diagnosis.trim() || deskNote.chiefComplaint.trim() || 'Consultation completed via Doctor Desk'
                         });
                       } catch (err) {
-                        console.warn('[DoctorDesk] Status completion warning:', err.message);
+                        setMsg({
+                          type: 'error',
+                          text: err.response?.data?.error?.message || t('doctor.portal.failedToCompleteConsultation')
+                        });
+                        return;
                       }
                     }
-                    // Mark appointment completed
+
                     const updated = screen5Appointments.map((a) =>
-                      a.id === activeDeskPatient.id ? { ...a, status: 'Completed' } : a
+                      a.id === activeDeskPatient.id ? { ...a, status: 'Completed', rawStatus: 'COMPLETED' } : a
                     );
                     setScreen5Appointments(updated);
 
-                    // Persist Rx to MongoDB
-                    const newRxPayload = {
-                      patientProfileId: activeDeskPatient.patientProfileId || null,
-                      appointmentId: /^[a-f\d]{24}$/i.test(String(activeDeskPatient.id)) ? activeDeskPatient.id : null,
-                      rxNumber: `RX-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-049${Math.floor(Math.random() * 80 + 10)}`,
-                      patientName: activeDeskPatient.patient,
-                      patientAge: 'Adult',
-                      date: formatDate(new Date()),
-                      diagnosis: 'Clinical Consultation Summary & Therapy Plan',
-                      medications: [
-                        { name: 'Tab Atorvastatin', dose: '20mg', freq: '0-0-1 (Night)', duration: '30 Days' },
-                        { name: 'Tab Metoprolol Succinate', dose: '25mg', freq: '1-0-0 (Morning)', duration: '30 Days' },
-                        { name: 'Tab Ecosprin', dose: '75mg', freq: '0-1-0 (After Lunch)', duration: '30 Days' }
-                      ]
-                    };
-                    let savedRx = { id: `rx-${Date.now()}`, ...newRxPayload, status: 'Saved to patient vault' };
-                    try {
-                      const createdRxRes = await api.post('/doctor/prescriptions', newRxPayload);
-                      if (createdRxRes.data?.data) {
-                        savedRx = { id: createdRxRes.data.data._id, ...createdRxRes.data.data };
+                    if (deskMedications.length > 0 || deskNote.diagnosis.trim()) {
+                      const newRxPayload = {
+                        patientProfileId: activeDeskPatient.patientProfileId || null,
+                        appointmentId: isObjId ? activeDeskPatient.id : null,
+                        patientName: activeDeskPatient.patient,
+                        patientAge: activeDeskPatient.patientAgeDisplay || '',
+                        date: new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0],
+                        diagnosis: deskNote.diagnosis.trim() || deskNote.chiefComplaint.trim() || 'Clinical Consultation Summary',
+                        medications: deskMedications
+                      };
+                      try {
+                        const createdRxRes = await api.post('/doctor/prescriptions', newRxPayload);
+                        if (createdRxRes.data?.data) {
+                          const created = createdRxRes.data.data;
+                          setPrescriptionsList((prev) => [{ id: created._id, ...created }, ...prev]);
+                        }
+                      } catch (rxErr) {
+                        setMsg({
+                          type: 'error',
+                          text: rxErr.response?.data?.error?.message || t('doctor.portal.failedToSavePrescription')
+                        });
                       }
-                    } catch {
-                      // Non-blocking fallback
                     }
-                    setPrescriptionsList((prev) => [savedRx, ...prev]);
-
-                    // Auto download PDF
-                    generatePrescriptionPDF(savedRx, doctorSettings);
 
                     setActiveDeskPatient(null);
                     setMsg({
                       type: 'success',
-                      text: `Consultation completed for ${activeDeskPatient.patient}. Demonstration prescription saved to patient vault.`
+                      text: t('doctor.portal.consultationCompletedForPatient', { name: activeDeskPatient.patient })
                     });
                   }}
                 > {t('doctor.portal.completeVisitIssueRx')} </Button>
@@ -2949,14 +3253,23 @@ export default function DoctorPortalPage() {
           <form
             onSubmit={async (e) => {
               e.preventDefault();
+              const matchedAppt = screen5Appointments.find(
+                (a) => a.patient?.trim().toLowerCase() === newRxPatient.trim().toLowerCase()
+              );
               const payload = {
-                rxNumber: `RX-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`,
+                patientProfileId: matchedAppt?.patientProfileId || null,
+                appointmentId: matchedAppt?.id && /^[a-f\d]{24}$/i.test(String(matchedAppt.id)) ? matchedAppt.id : null,
                 patientName: newRxPatient.trim(),
-                patientAge: 'Adult',
+                patientAge: matchedAppt?.patientAgeDisplay || '',
                 date: new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0],
                 diagnosis: newRxDiagnosis.trim(),
                 medications: [
-                  { name: newRxDrug.trim(), dose: '10mg', freq: '1-0-1 (Morning & Night)', duration: '30 Days' }
+                  {
+                    name: newRxDrug.trim(),
+                    dose: newRxDose.trim(),
+                    freq: newRxFreq.trim(),
+                    duration: newRxDuration.trim()
+                  }
                 ]
               };
               try {
@@ -2965,12 +3278,14 @@ export default function DoctorPortalPage() {
                 setPrescriptionsList((prev) => [
                   {
                     id: created?._id || `rx-${Date.now()}`,
-                    rxNumber: created?.rxNumber || payload.rxNumber,
+                    appointmentId: created?.appointmentId || payload.appointmentId,
+                    patientProfileId: created?.patientProfileId || payload.patientProfileId,
+                    rxNumber: created?.rxNumber || '',
                     patientName: created?.patientName || payload.patientName,
-                    patientAge: created?.patientAge || payload.patientAge,
+                    patientAge: created?.patientAge || payload.patientAge || '—',
                     date: created?.date || payload.date,
                     diagnosis: created?.diagnosis || payload.diagnosis,
-                    status: created?.status || 'Saved to patient vault',
+                    status: created?.status || t('doctor.portal.savedToPatientVaultStatus'),
                     medications: created?.medications || payload.medications
                   },
                   ...prev
@@ -2979,7 +3294,10 @@ export default function DoctorPortalPage() {
                 setNewRxPatient('');
                 setNewRxDiagnosis('');
                 setNewRxDrug('');
-                setMsg({ type: 'success', text: `e-Prescription persisted to MongoDB for ${payload.patientName}.` });
+                setNewRxDose('');
+                setNewRxFreq('');
+                setNewRxDuration('');
+                setMsg({ type: 'success', text: `Demonstration prescription saved to patient vault for ${payload.patientName}.` });
               } catch (err) {
                 setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Failed to save prescription.' });
               }
@@ -3015,6 +3333,35 @@ export default function DoctorPortalPage() {
                 onChange={(e) => setNewRxDrug(e.target.value)}
                 required
               />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '600', marginBottom: '4px' }}>{t('doctor.portal.doseLabel')}</label>
+                <Input
+                  type="text"
+                  placeholder={t('doctor.portal.dosePlaceholder')}
+                  value={newRxDose}
+                  onChange={(e) => setNewRxDose(e.target.value)}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '600', marginBottom: '4px' }}>{t('doctor.portal.freqLabel')}</label>
+                <Input
+                  type="text"
+                  placeholder={t('doctor.portal.freqPlaceholder')}
+                  value={newRxFreq}
+                  onChange={(e) => setNewRxFreq(e.target.value)}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '600', marginBottom: '4px' }}>{t('doctor.portal.durationLabel')}</label>
+                <Input
+                  type="text"
+                  placeholder={t('doctor.portal.durationPlaceholder')}
+                  value={newRxDuration}
+                  onChange={(e) => setNewRxDuration(e.target.value)}
+                />
+              </div>
             </div>
             <Button type="submit" variant="primary">{t('doctor.portal.saveToPatientVaultBtn')}</Button>
           </form>

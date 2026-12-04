@@ -492,18 +492,25 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(revathiCard).toBeVisible({ timeout: 10_000 });
     await revathiCard.click();
 
-    // Ensure at least Morning & Afternoon/Evening sections render with multiple open slots
-    const openSlots = page.locator('#book-appointment button:not([disabled]):has-text("Available")');
+    // Ensure at least Morning & Afternoon/Evening sections render with multiple open slots; switch to +2d if late evening IST leaves <3 slots today
+    let openSlots = page.locator('#book-appointment button:not([disabled]):has-text("Available")');
     await expect(openSlots.first()).toBeVisible({ timeout: 10_000 });
+    if ((await openSlots.count()) < 3) {
+      const futDateStr = new Date(Date.now() + (48 + 5.5) * 3600 * 1000).toISOString().split('T')[0];
+      await page.locator('#book-appointment input[type="date"]').first().fill(futDateStr);
+      await page.waitForTimeout(700);
+      openSlots = page.locator('#book-appointment button:not([disabled]):has-text("Available")');
+      await expect(openSlots.first()).toBeVisible({ timeout: 10_000 });
+    }
     expect(await openSlots.count()).toBeGreaterThanOrEqual(3);
 
-    // Book First Slot (e.g., first available slot)
-    await openSlots.first().click();
+    // Book First Slot (avoiding seeded 09:00 slot collision by picking index 2)
+    await openSlots.nth(2).click();
     await page.locator('button', { hasText: /Confirm Booking|Confirm/i }).last().click();
-    const firstAlert = page.locator('text=/Reference:\\s*MB-|MB-\\d{8}-/i').first();
-    await expect(firstAlert).toBeVisible({ timeout: 15_000 });
-    const firstAlertText = await firstAlert.innerText();
-    const refMatch = firstAlertText.match(/MB-\d+-[A-Z0-9]+/i);
+    const firstStatus = page.locator('[role="status"]', { hasText: /MB-/i }).first();
+    await expect(firstStatus).toBeVisible({ timeout: 15_000 });
+    const dialogText = await firstStatus.innerText();
+    const refMatch = dialogText.match(/MB-\d+-[A-Z0-9]+/i);
     expect(refMatch).toBeTruthy();
     const bookingRefText = refMatch[0];
 
@@ -512,7 +519,7 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(refreshedOpenSlots.last()).toBeVisible({ timeout: 10_000 });
     await refreshedOpenSlots.last().click();
     await page.locator('button', { hasText: /Confirm Booking|Confirm/i }).last().click();
-    await expect(page.locator('text=/Reference:|MB-/i').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('[role="status"]', { hasText: /MB-/i }).first()).toBeVisible({ timeout: 15_000 });
 
     // Confirm both bookings appear in Patient Dashboard Appointments tab
     await page.goto('/patient-dashboard?tab=appointments');
@@ -526,6 +533,12 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     const apptRow = page.locator('tr', { hasText: bookingRefText }).first();
     await apptRow.locator('button', { hasText: /Reschedule/i }).first().click();
+    const reschedSelect = page.locator('[role="dialog"] select').first();
+    await expect(reschedSelect).toBeVisible({ timeout: 10_000 });
+    const reschedOpts = reschedSelect.locator('option');
+    if ((await reschedOpts.count()) > 2) {
+      await reschedSelect.selectOption({ index: 2 });
+    }
     const confirmReschedBtn = page.locator('button[type="submit"]').last();
     await expect(confirmReschedBtn).toBeEnabled({ timeout: 10_000 });
     await confirmReschedBtn.click();
@@ -1158,6 +1171,65 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
       await page.getByTestId('confirm-doctor-cancel-btn').click();
       await expect(page.locator('[role="alert"]').first()).toContainText(/cancelled|released/i, { timeout: 10_000 });
     }
+    await signOut(page);
+  });
+
+  test('22. Doctor Phase 5 Gate: Empty Clinical Desk + Server Notes, Honest Prescriptions Badge, Teleconsult Demo Mode & Consent-Gated Vault', async ({ page }) => {
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    await expect(page).toHaveURL(/\/doctor-portal/, { timeout: 10_000 });
+    await expect(page.getByTestId('doctor-kpi-today')).toBeVisible({ timeout: 10_000 });
+
+    // 1. Prescriptions tab uses honest demonstration badge (no signed claim)
+    await page.goto('/doctor-portal?tab=prescriptions');
+    await expect(page.locator('main, #root').first()).toContainText('Demonstration prescription (no digital signature)', { timeout: 10_000 });
+
+    // 2. Open Desk on an In-Person appointment and verify all clinical fields start EMPTY
+    await page.goto('/doctor-portal?tab=desk');
+    const openDeskBtns = page.locator('button', { hasText: /Open Desk/i });
+    await expect(openDeskBtns.first()).toBeVisible({ timeout: 10_000 });
+    await openDeskBtns.first().click();
+
+    await expect(page.getByTestId('clinical-desk-modal')).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByTestId('desk-vital-bp')).toHaveValue('');
+    await expect(page.getByTestId('desk-vital-pulse')).toHaveValue('');
+    await expect(page.getByTestId('desk-chief-complaint')).toHaveValue('');
+    await expect(page.getByTestId('desk-diagnosis')).toHaveValue('');
+
+    const deskBodyText = await page.getByTestId('clinical-desk-modal').innerText();
+    expect(deskBodyText).not.toContain('122/80 mmHg');
+    expect(deskBodyText).not.toContain('Tab Atorvastatin');
+
+    // Fill structured clinical notes & save on server
+    await page.getByTestId('desk-vital-bp').fill('126/80 mmHg');
+    await page.getByTestId('desk-chief-complaint').fill('Phase 5 E2E verified clinical complaint');
+    await page.getByTestId('desk-diagnosis').fill('I10 Essential Hypertension (E2E)');
+    await page.getByTestId('desk-save-notes-btn').click();
+    await expect(page.getByTestId('clinical-desk-modal')).toContainText(/Saved/i, { timeout: 10_000 });
+
+    // Check consent-gated Vault inside Desk
+    await page.getByTestId('desk-vault-toggle').click();
+    await expect(page.getByTestId('desk-vault-panel')).toBeVisible({ timeout: 5_000 });
+
+    await page.keyboard.press('Escape');
+
+    // 3. Join Teleconsultation Room and verify Demo Mode banner, empty notes, server note save & Vault tab
+    await page.goto('/doctor-portal?tab=desk');
+    const joinTeleLinks = page.locator('a', { hasText: /Join Video Consult/i });
+    await expect(joinTeleLinks.first()).toBeVisible({ timeout: 10_000 });
+    await joinTeleLinks.first().click();
+
+    await expect(page).toHaveURL(/\/teleconsult\/room\//, { timeout: 10_000 });
+    await expect(page.getByTestId('teleconsult-demo-banner')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('teleconsult-demo-banner')).toContainText(/Demo mode/i);
+    await expect(page.getByTestId('teleconsult-notes-textarea')).toHaveValue('');
+
+    await page.getByTestId('teleconsult-notes-textarea').fill('Teleconsult clinical evaluation saved to MongoDB.');
+    await page.getByTestId('teleconsult-save-notes-btn').click();
+    await expect(page.locator('#root')).toContainText(/Saved on server/i, { timeout: 10_000 });
+
+    await page.locator('button', { hasText: /Patient Vault/i }).click();
+    await expect(page.getByTestId('teleconsult-vault-tab')).toBeVisible({ timeout: 10_000 });
+
     await signOut(page);
   });
 });

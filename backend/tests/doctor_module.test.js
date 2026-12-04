@@ -989,5 +989,205 @@ describe('MediBridge Doctor Module Verification Suite', () => {
       expect(cancelRes2.body.idempotent).toBe(true);
     });
   });
+
+  describe('Doctor Phase 5 Gate (Desk Notes, Admin Clinical Isolation, Teleconsult Window, Rx Vault & Consent)', () => {
+    it('should enforce structured Desk clinical notes save, deny hospital/super admins (403) and foreign doctors (404), enforce join window, link Rx to Patient Vault, and gate Vault by active consent', async () => {
+      const HealthRecord = require('../src/models/HealthRecord');
+      const PatientAccessLog = require('../src/models/PatientAccessLog');
+      const AuditLog = require('../src/models/AuditLog');
+
+      // 1. Clinical notes start empty on Desk and Teleconsult endpoints
+      const emptyDeskNotes = await request(app)
+        .get(`/api/v1/doctor/appointments/${appointmentA._id}/notes`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(emptyDeskNotes.status).toBe(200);
+      expect(emptyDeskNotes.body.data).toBeNull();
+
+      // Admin & Super-Admin are NEVER allowed to view clinical notes/status (403)
+      const adminGetNotes = await request(app)
+        .get(`/api/v1/doctor/appointments/${appointmentA._id}/notes`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(adminGetNotes.status).toBe(403);
+
+      const superGetNotes = await request(app)
+        .get(`/api/v1/teleconsult/session/${appointmentA._id}/notes`)
+        .set('Authorization', `Bearer ${superAdminToken}`);
+      expect(superGetNotes.status).toBe(403);
+
+      const adminTeleStatus = await request(app)
+        .get(`/api/v1/teleconsult/session/${appointmentA._id}/status`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(adminTeleStatus.status).toBe(403);
+
+      // Foreign Doctor B gets 404 on Doctor A's appointment notes
+      const docBGetNotes = await request(app)
+        .get(`/api/v1/doctor/appointments/${appointmentA._id}/notes`)
+        .set('Authorization', `Bearer ${doctorBToken}`);
+      expect(docBGetNotes.status).toBe(404);
+
+      // 2. Save structured clinical notes & vitals via Desk endpoint
+      const saveDeskNotes = await request(app)
+        .post(`/api/v1/doctor/appointments/${appointmentA._id}/notes`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({
+          chiefComplaint: 'Mild exertional dyspnea',
+          diagnosis: 'I10 Essential Hypertension',
+          examinationFindings: 'S1 S2 normal, chest clear',
+          vitals: { bp: '124/82 mmHg', pulse: '74 bpm', spO2: '98%' },
+          isDraft: false
+        });
+      expect(saveDeskNotes.status).toBe(200);
+      expect(saveDeskNotes.body.data.diagnosis).toBe('I10 Essential Hypertension');
+      expect(saveDeskNotes.body.data.vitals.bp).toBe('124/82 mmHg');
+
+      const reloadedNotes = await request(app)
+        .get(`/api/v1/doctor/appointments/${appointmentA._id}/notes`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(reloadedNotes.status).toBe(200);
+      expect(reloadedNotes.body.data.chiefComplaint).toBe('Mild exertional dyspnea');
+
+      // 3. Teleconsult 10-minute pre-start join-window guard vs DEMO_MODE=true override
+      const futureIst = new Date(Date.now() + (5.5 + 3) * 3600 * 1000);
+      const futDate = futureIst.toISOString().split('T')[0];
+      const futStart = `${String(futureIst.getUTCHours()).padStart(2, '0')}:${String(futureIst.getUTCMinutes()).padStart(2, '0')}`;
+      const futEndDate = new Date(futureIst.getTime() + 30 * 60000);
+      const futEnd = `${String(futEndDate.getUTCHours()).padStart(2, '0')}:${String(futEndDate.getUTCMinutes()).padStart(2, '0')}`;
+
+      const teleSlot = await Slot.create({
+        hospitalId: hospitalA._id,
+        serviceId: serviceA._id,
+        doctorId: doctorA._id,
+        date: futDate,
+        startTime: futStart,
+        endTime: futEnd,
+        type: 'consultation_tele',
+        status: 'BOOKED'
+      });
+      const teleAppt = await Appointment.create({
+        referenceNumber: `MB-P5-TELE-${Date.now()}`,
+        hospitalId: hospitalA._id,
+        doctorId: doctorA._id,
+        serviceId: serviceA._id,
+        slotId: teleSlot._id,
+        patientProfileId: patientProfile._id,
+        date: futDate,
+        startTime: futStart,
+        endTime: futEnd,
+        type: 'consultation_tele',
+        consultationFee: 600,
+        status: 'CONFIRMED'
+      });
+
+      const origDemo = process.env.DEMO_MODE;
+      process.env.DEMO_MODE = 'false';
+      const earlyJoin = await request(app)
+        .post(`/api/v1/teleconsult/session/${teleAppt._id}/join`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(earlyJoin.status).toBe(422);
+      expect(earlyJoin.body.error.code).toBe('OUTSIDE_JOIN_WINDOW');
+
+      process.env.DEMO_MODE = 'true';
+      const demoJoin = await request(app)
+        .post(`/api/v1/teleconsult/session/${teleAppt._id}/join`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(demoJoin.status).toBe(200);
+      expect(demoJoin.body.data.demoMode).toBe(true);
+      process.env.DEMO_MODE = origDemo;
+
+      // 4. Issuing Rx with patientProfileId links a PDF HealthRecord in Patient Vault + AuditLog; foreign patient denied (404)
+      const foreignPatRx = await request(app)
+        .post('/api/v1/doctor/prescriptions')
+        .set('Authorization', `Bearer ${doctorBToken}`)
+        .send({
+          patientProfileId: patientProfile._id,
+          patientName: 'Foreign Patient',
+          diagnosis: 'Unauthorized check',
+          medications: [{ name: 'Tab Aspirin', dose: '75mg' }]
+        });
+      expect(foreignPatRx.status).toBe(404);
+
+      const rxRes = await request(app)
+        .post('/api/v1/doctor/prescriptions')
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({
+          patientProfileId: patientProfile._id,
+          appointmentId: appointmentA._id,
+          patientName: patientProfile.fullName,
+          diagnosis: 'I10 Essential Hypertension',
+          medications: [{ name: 'Tab Amlodipine', dose: '5mg', freq: '1-0-0', duration: '30 Days' }]
+        });
+      expect(rxRes.status).toBe(201);
+      expect(rxRes.body.data.status).toBe('Saved to patient vault');
+
+      const rxVaultRecord = await HealthRecord.findOne({
+        patientProfileId: patientProfile._id,
+        category: 'prescription',
+        'metadata.source': 'DOCTOR_PRESCRIPTION'
+      }).lean();
+      expect(rxVaultRecord).toBeTruthy();
+      expect(rxVaultRecord.fileName).toContain('.pdf');
+
+      const rxAudit = await AuditLog.findOne({
+        eventType: 'PRESCRIPTION_SAVED_TO_VAULT',
+        resourceId: rxRes.body.data._id.toString()
+      }).lean();
+      expect(rxAudit).toBeTruthy();
+
+      // 5. Patient Vault access for Doctor A obeys ConsentGrant: denied (403) -> granted (200 + access log) -> revoked (403)
+      const vaultDenied = await request(app)
+        .get(`/api/v1/vault/records?patientProfileId=${patientProfile._id}`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(vaultDenied.status).toBe(403);
+      expect(vaultDenied.body.error.code).toBe('CONSENT_REQUIRED_OR_REVOKED');
+
+      const grantRes = await request(app)
+        .post('/api/v1/vault/consent')
+        .set('Authorization', `Bearer ${patientToken}`)
+        .set('Idempotency-Key', `p5-doc-consent-${Date.now()}`)
+        .send({
+          patientProfileId: patientProfile._id.toString(),
+          doctorId: doctorA._id.toString(),
+          purpose: 'Cardiology consultation follow-up',
+          durationHours: 24
+        });
+      expect(grantRes.status).toBe(201);
+      const consentId = grantRes.body.data._id;
+
+      const vaultAllowed = await request(app)
+        .get(`/api/v1/vault/records?patientProfileId=${patientProfile._id}`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(vaultAllowed.status).toBe(200);
+      expect(vaultAllowed.body.data.length).toBeGreaterThanOrEqual(1);
+
+      const grantAccessLog = await PatientAccessLog.findOne({
+        patientProfileId: patientProfile._id,
+        actorId: doctorAUser._id,
+        consentArtifactId: consentId,
+        action: 'VIEW_METADATA',
+        accessGranted: true
+      }).lean();
+      expect(grantAccessLog).toBeTruthy();
+
+      const revokeRes = await request(app)
+        .patch(`/api/v1/vault/consent/${consentId}/revoke`)
+        .set('Authorization', `Bearer ${patientToken}`)
+        .send({ reason: 'Consultation completed' });
+      expect(revokeRes.status).toBe(200);
+
+      const vaultRevoked = await request(app)
+        .get(`/api/v1/vault/records?patientProfileId=${patientProfile._id}`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(vaultRevoked.status).toBe(403);
+      expect(vaultRevoked.body.error.code).toBe('CONSENT_REQUIRED_OR_REVOKED');
+
+      const deniedAccessLog = await PatientAccessLog.findOne({
+        patientProfileId: patientProfile._id,
+        actorId: doctorAUser._id,
+        action: 'VIEW_METADATA',
+        accessGranted: false
+      }).lean();
+      expect(deniedAccessLog).toBeTruthy();
+    });
+  });
 });
 

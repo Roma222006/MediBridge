@@ -4,6 +4,22 @@ const Doctor = require('../models/Doctor');
 const PatientProfile = require('../models/PatientProfile');
 const config = require('../config');
 const { computeTwoStageSummary } = require('../utils/doctorVerification');
+const { parseSlotStartTimestampMs } = require('../utils/dateTime');
+const { isDemoModeEnabled } = require('../utils/demoGuard');
+
+function computeAgeDisplay(dateOfBirth, gender) {
+  let ageStr = '';
+  if (dateOfBirth) {
+    const dob = new Date(dateOfBirth);
+    if (!Number.isNaN(dob.getTime())) {
+      const diff = Date.now() - dob.getTime();
+      const years = Math.max(0, Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000)));
+      ageStr = `${years} yrs`;
+    }
+  }
+  const cleanGender = gender ? String(gender).trim() : '';
+  return [ageStr, cleanGender].filter(Boolean).join(' / ') || 'Adult';
+}
 
 class TeleconsultController {
   async joinSession(req, res, next) {
@@ -13,7 +29,7 @@ class TeleconsultController {
 
       const appointment = await Appointment.findById(appointmentId)
         .populate('doctorId', 'name specialty qualifications regNumber councilName opdRoom department verificationStatus verifiedAt registrationCheckedAt employmentConfirmedAt userId')
-        .populate('patientProfileId', 'fullName userId')
+        .populate('patientProfileId', 'fullName dateOfBirth gender userId')
         .populate('hospitalId', 'name');
 
       if (!appointment) {
@@ -53,6 +69,26 @@ class TeleconsultController {
           success: false,
           error: { code: 'JOIN_UNAUTHORIZED', message: 'You are not an authorized participant in this consultation.' }
         });
+      }
+
+      // Enforce 10-minute pre-start join window outside DEMO_MODE=true
+      const demoMode = isDemoModeEnabled();
+      const startMs = parseSlotStartTimestampMs(appointment.date, appointment.startTime);
+      const endMsRaw = parseSlotStartTimestampMs(appointment.date, appointment.endTime);
+      const effectiveEndMs = Number.isFinite(endMsRaw) && endMsRaw > startMs ? endMsRaw : startMs + 30 * 60 * 1000;
+      const nowMs = Date.now();
+      if (!demoMode && Number.isFinite(startMs)) {
+        const earliestJoinMs = startMs - 10 * 60 * 1000;
+        const latestJoinMs = effectiveEndMs + 60 * 60 * 1000;
+        if (nowMs < earliestJoinMs || nowMs > latestJoinMs) {
+          return res.status(422).json({
+            success: false,
+            error: {
+              code: 'OUTSIDE_JOIN_WINDOW',
+              message: `Teleconsultation room opens 10 minutes before scheduled time (${appointment.date} ${appointment.startTime}).`
+            }
+          });
+        }
       }
 
       const participantRole = isDoctor ? 'DOCTOR' : 'PATIENT';
@@ -127,11 +163,22 @@ class TeleconsultController {
       res.json({
         success: true,
         data: {
+          appointmentId: appointment._id,
+          patientProfileId: appointment.patientProfileId?._id || null,
+          patientAgeDisplay: computeAgeDisplay(appointment.patientProfileId?.dateOfBirth, appointment.patientProfileId?.gender),
+          scheduledDate: appointment.date,
+          scheduledTime: appointment.startTime,
           referenceNumber: appointment.referenceNumber,
           participantRole,
           participantName,
+          patientName: appointment.patientProfileId?.fullName || 'Patient',
+          peerName: isDoctor
+            ? (appointment.patientProfileId?.fullName || 'Patient')
+            : (appointment.doctorId?.name || 'Attending Physician'),
+          hospitalName: appointment.hospitalId?.name || '',
           sessionToken,
           status: appointment.status,
+          demoMode,
           waitingRoom: isWaiting,
           waitingMessage: isWaiting
             ? 'You have securely entered the waiting room. ' +
@@ -151,15 +198,43 @@ class TeleconsultController {
   async getSessionStatus(req, res, next) {
     try {
       const { appointmentId } = req.params;
+      const user = req.user;
+
+      if (user.role !== 'doctor' && user.role !== 'patient') {
+        return res.status(403).json({
+          success: false,
+          error: {
+            code: 'FORBIDDEN',
+            message: 'Clinical session status is restricted to participating doctor and patient accounts.'
+          }
+        });
+      }
+
       const appointment = await Appointment.findById(appointmentId)
-        .populate('doctorId', 'name specialty')
-        .populate('patientProfileId', 'fullName')
+        .populate('doctorId', 'userId')
+        .populate('patientProfileId', 'userId')
         .lean();
 
       if (!appointment) {
         return res.status(404).json({
           success: false,
           error: { code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found.' }
+        });
+      }
+
+      const isOwnerDoctor =
+        user.role === 'doctor' &&
+        appointment.doctorId?.userId &&
+        appointment.doctorId.userId.toString() === user._id.toString();
+      const isOwnerPatient =
+        user.role === 'patient' &&
+        appointment.patientProfileId?.userId &&
+        appointment.patientProfileId.userId.toString() === user._id.toString();
+
+      if (!isOwnerDoctor && !isOwnerPatient) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'NOT_FOUND', message: 'Session not found for this account.' }
         });
       }
 
@@ -181,7 +256,17 @@ class TeleconsultController {
   async saveNotes(req, res, next) {
     try {
       const { appointmentId } = req.params;
-      const { content, isDraft, version, recommendInPerson, convertedToReferral } = req.body;
+      const {
+        content,
+        chiefComplaint,
+        diagnosis,
+        examinationFindings,
+        vitals,
+        isDraft,
+        version,
+        recommendInPerson,
+        convertedToReferral
+      } = req.body;
       const user = req.user;
 
       if (user.role !== 'doctor') {
@@ -214,15 +299,36 @@ class TeleconsultController {
         });
       }
 
-      if (!isDraft && (!content || !content.trim())) {
+      const cleanChief = chiefComplaint !== undefined ? String(chiefComplaint).trim() : undefined;
+      const cleanDiag = diagnosis !== undefined ? String(diagnosis).trim() : undefined;
+      const cleanExam = examinationFindings !== undefined ? String(examinationFindings).trim() : undefined;
+      const cleanRawContent = content !== undefined ? String(content).trim() : undefined;
+      const synthesizedContent =
+        cleanRawContent ||
+        [cleanChief && `Chief Complaint: ${cleanChief}`, cleanDiag && `Diagnosis: ${cleanDiag}`, cleanExam && `Exam: ${cleanExam}`]
+          .filter(Boolean)
+          .join('\n');
+
+      if (!isDraft && !synthesizedContent) {
         return res.status(422).json({
           success: false,
-          error: { code: 'VALIDATION_FAILED', message: 'Clinical notes content cannot be blank when finalizing consultation.' }
+          error: { code: 'VALIDATION_FAILED', message: 'Clinical notes content or structured diagnosis/complaint cannot be blank when finalizing consultation.' }
         });
       }
 
       const ConsultationNote = require('../models/ConsultationNote');
       let note = await ConsultationNote.findOne({ appointmentId, doctorId: doctor._id });
+
+      const cleanVitals =
+        vitals && typeof vitals === 'object'
+          ? {
+              bp: String(vitals.bp || '').trim(),
+              pulse: String(vitals.pulse || '').trim(),
+              spO2: String(vitals.spO2 || '').trim(),
+              temp: String(vitals.temp || '').trim(),
+              weight: String(vitals.weight || '').trim()
+            }
+          : undefined;
 
       if (note) {
         if (version !== undefined && note.version !== Number(version)) {
@@ -231,7 +337,11 @@ class TeleconsultController {
             error: { code: 'ALREADY_HANDLED', message: `Conflict: Note version mismatch (current v${note.version}, sent v${version}).` }
           });
         }
-        note.content = content || note.content;
+        if (synthesizedContent) note.content = synthesizedContent;
+        if (cleanChief !== undefined) note.chiefComplaint = cleanChief;
+        if (cleanDiag !== undefined) note.diagnosis = cleanDiag;
+        if (cleanExam !== undefined) note.examinationFindings = cleanExam;
+        if (cleanVitals !== undefined) note.vitals = cleanVitals;
         note.isDraft = isDraft !== undefined ? isDraft : false;
         note.version = (note.version || 1) + 1;
         note.savedAt = new Date();
@@ -244,7 +354,11 @@ class TeleconsultController {
           doctorId: doctor._id,
           patientProfileId: appointment.patientProfileId,
           hospitalId: appointment.hospitalId,
-          content: content || '',
+          content: synthesizedContent || '',
+          chiefComplaint: cleanChief || '',
+          diagnosis: cleanDiag || '',
+          examinationFindings: cleanExam || '',
+          vitals: cleanVitals || { bp: '', pulse: '', spO2: '', temp: '', weight: '' },
           version: 1,
           isDraft: isDraft !== undefined ? isDraft : false,
           savedAt: new Date(),
@@ -268,11 +382,26 @@ class TeleconsultController {
       const { appointmentId } = req.params;
       const user = req.user;
 
+      if (user.role !== 'doctor') {
+        return res.status(403).json({
+          success: false,
+          error: { code: 'FORBIDDEN', message: 'Clinical consultation notes are restricted to attending physicians.' }
+        });
+      }
+
       const doctor = await Doctor.findOne({ userId: user._id });
       if (!doctor) {
         return res.status(404).json({
           success: false,
           error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+
+      const appointment = await Appointment.findById(appointmentId).select('doctorId').lean();
+      if (!appointment || !appointment.doctorId || appointment.doctorId.toString() !== doctor._id.toString()) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'NOT_FOUND', message: 'Consultation note not found for this doctor.' }
         });
       }
 

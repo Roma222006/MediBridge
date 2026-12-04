@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const router = express.Router();
 const doctorPortalController = require('../controllers/doctorPortalController');
+const teleconsultController = require('../controllers/teleconsultController');
 const authMiddleware = require('../middlewares/authMiddleware');
 const rbacMiddleware = require('../middlewares/rbacMiddleware');
 const tenantGuard = require('../middlewares/tenantGuard');
@@ -61,6 +62,14 @@ router.post('/appointments/:id/cancel', (req, res, next) =>
 router.patch('/appointments/:id/status', (req, res, next) =>
   doctorPortalController.updateAppointmentStatus(req, res, next)
 );
+router.get('/appointments/:id/notes', (req, res, next) => {
+  req.params.appointmentId = req.params.id;
+  return teleconsultController.getNotes(req, res, next);
+});
+router.post('/appointments/:id/notes', (req, res, next) => {
+  req.params.appointmentId = req.params.id;
+  return teleconsultController.saveNotes(req, res, next);
+});
 router.get('/notifications', (req, res, next) =>
   doctorPortalController.getNotifications(req, res, next)
 );

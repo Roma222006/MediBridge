@@ -9,10 +9,12 @@ const Appointment = require('../src/models/Appointment');
 const PatientProfile = require('../src/models/PatientProfile');
 const User = require('../src/models/User');
 const authService = require('../src/services/authService');
-const { addDaysToDateStr, getTodayIST } = require('../src/utils/dateTime');
+const { getTodayIST } = require('../src/utils/dateTime');
 
-const TELE_DATE = addDaysToDateStr(getTodayIST(0), 3);
-const TELE_REF = `MB-${TELE_DATE.replace(/-/g, '')}-NEUR`;
+let TELE_DATE = getTodayIST(0);
+let TELE_START = '10:00';
+let TELE_END = '10:30';
+let TELE_REF = `MB-${TELE_DATE.replace(/-/g, '')}-NEUR`;
 
 let hospital, doctor, doctorToken, patientToken, patientProfile, adminToken, teleconsultAppt, unrelatedPatientToken;
 
@@ -110,13 +112,20 @@ beforeEach(async () => {
     price: 900
   });
 
+  const nowIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const endIst = new Date(nowIst.getTime() + 30 * 60 * 1000);
+  TELE_DATE = nowIst.toISOString().split('T')[0];
+  TELE_START = `${String(nowIst.getUTCHours()).padStart(2, '0')}:${String(nowIst.getUTCMinutes()).padStart(2, '0')}`;
+  TELE_END = `${String(endIst.getUTCHours()).padStart(2, '0')}:${String(endIst.getUTCMinutes()).padStart(2, '0')}`;
+  TELE_REF = `MB-${TELE_DATE.replace(/-/g, '')}-NEUR`;
+
   const slot = await Slot.create({
     hospitalId: hospital._id,
     doctorId: doctor._id,
     serviceId: service._id,
     date: TELE_DATE,
-    startTime: '10:00',
-    endTime: '10:30',
+    startTime: TELE_START,
+    endTime: TELE_END,
     type: 'consultation_tele',
     status: 'BOOKED'
   });
@@ -129,8 +138,8 @@ beforeEach(async () => {
     slotId: slot._id,
     patientProfileId: patientProfile._id,
     date: TELE_DATE,
-    startTime: '10:00',
-    endTime: '10:30',
+    startTime: TELE_START,
+    endTime: TELE_END,
     type: 'consultation_tele',
     consultationFee: 900,
     status: 'CONFIRMED'
