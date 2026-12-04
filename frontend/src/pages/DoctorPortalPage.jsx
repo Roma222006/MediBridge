@@ -86,37 +86,7 @@ export default function DoctorPortalPage() {
   // ==========================================================================
   // 1. DASHBOARD & CLINICAL SCHEDULE (Loaded from MongoDB /api/v1/doctor/*)
   // ==========================================================================
-  const [pendingRequests, setPendingRequests] = useState([]);
   const [confirmedCount, setConfirmedCount] = useState(0);
-  const [cancellationCount, setCancellationCount] = useState(0);
-
-  const handleAcceptRequest = async (reqItem) => {
-    try {
-      await api.patch(`/doctor/appointments/${reqItem.id}/status`, {
-        status: 'CONFIRMED',
-        version: reqItem.version,
-        outcomeSummary: 'Accepted by doctor via Doctor Portal'
-      });
-      await loadDoctorClinicalData();
-      setMsg({ type: 'success', text: `Confirmed appointment for ${reqItem.patient} (${reqItem.dateTime}).` });
-    } catch (err) {
-      setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to confirm appointment.' });
-    }
-  };
-
-  const handleRejectRequest = async (reqItem) => {
-    try {
-      await api.patch(`/doctor/appointments/${reqItem.id}/status`, {
-        status: 'CANCELLED',
-        version: reqItem.version,
-        outcomeSummary: 'Declined by doctor via Doctor Portal'
-      });
-      await loadDoctorClinicalData();
-      setMsg({ type: 'success', text: `Cancelled appointment request for ${reqItem.patient} and released slot.` });
-    } catch (err) {
-      setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to cancel appointment.' });
-    }
-  };
 
   const handleDoctorApptStatus = async (apt, nextStatus, labelText) => {
     try {
@@ -130,11 +100,6 @@ export default function DoctorPortalPage() {
     } catch (err) {
       setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to update appointment status.' });
     }
-  };
-
-  const handleResetRequests = () => {
-    loadDoctorClinicalData();
-    setMsg({ type: 'success', text: t('doctor.portal.resetPendingDemoAppointmentRequests') });
   };
 
   // ==========================================================================
@@ -357,19 +322,6 @@ export default function DoctorPortalPage() {
         }));
         setScreen5Appointments(mappedAppts);
         setConfirmedCount(rawAppts.filter((a) => ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION', 'COMPLETED'].includes(a.status)).length);
-        setCancellationCount(rawAppts.filter((a) => ['CANCELLED', 'REASSIGNMENT_PENDING'].includes(a.status)).length);
-        setPendingRequests(
-          rawAppts
-            .filter((a) => a.status === 'REASSIGNMENT_PENDING' || a.status === 'RESERVED')
-            .map((a) => ({
-              id: a._id,
-              version: a.version,
-              patient: a.patientProfileId?.fullName || 'Patient',
-              dateTime: `${a.date}, ${a.startTime}`,
-              mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
-              reason: a.reassignmentDetails?.reason || a.referenceNumber
-            }))
-        );
         if (mappedAppts.length && !refPatientProfileId) {
           setRefPatientProfileId(mappedAppts[0].patientProfileId || '');
         }
@@ -379,6 +331,8 @@ export default function DoctorPortalPage() {
         setLeaveRequests(
           (leaveRes.data.data || []).map((l) => ({
             id: l._id,
+            startDate: l.startDate,
+            endDate: l.endDate,
             dates: `${l.startDate} to ${l.endDate}`,
             type: 'Leave Request',
             duration: 'Scheduled',
@@ -726,163 +680,182 @@ export default function DoctorPortalPage() {
             </div>
           </div>
 
-          {/* 4 Metric Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {screen5Appointments.filter((a) => a.sub === 'today').length}
-                </span>
-                <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-blush-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
-                  <Calendar size={18} />
+          {/* 4 Metric Cards: Today's schedule, Next patient, Open referrals, Upcoming leave */}
+          {(() => {
+            const todayAppts = screen5Appointments
+              .filter((a) => a.sub === 'today' && a.rawStatus !== 'CANCELLED')
+              .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+            const todayIso = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
+            const nextAppt = screen5Appointments
+              .filter((a) => ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION'].includes(a.rawStatus) && String(a.date || '') >= todayIso)
+              .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))[0];
+            const openReferralsCount = referralsList.filter((r) => !['COMPLETED', 'REJECTED', 'WITHDRAWN', 'EXPIRED'].includes(r.status)).length;
+            const upcomingLeaves = leaveRequests.filter((l) => l.status !== 'REJECTED' && String(l.endDate || todayIso) >= todayIso);
+            return (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+                  <div className="card" data-testid="doctor-kpi-today" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                        {todayAppts.length}
+                      </span>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-blush-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
+                        <Calendar size={18} />
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.todaySAppointments')} </div>
+                  </div>
+
+                  <div className="card" data-testid="doctor-kpi-next" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                      <span style={{ fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {nextAppt ? localizeDisplayName(nextAppt.patient) : t('doctor.portal.noUpcomingPatient')}
+                      </span>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--status-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--status-success-solid)', flexShrink: 0 }}>
+                        <UserCheck size={18} />
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}>
+                      {t('doctor.portal.nextPatient')}{nextAppt ? ` • ${nextAppt.date} ${nextAppt.time}` : ''}
+                    </div>
+                  </div>
+
+                  <div className="card" data-testid="doctor-kpi-referrals" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                        {openReferralsCount}
+                      </span>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-pale-rose)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
+                        <Send size={18} />
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.openReferrals')} </div>
+                  </div>
+
+                  <div className="card" data-testid="doctor-kpi-leave" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                        {upcomingLeaves.length}
+                      </span>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#B77A32' }}>
+                        <Clock size={18} />
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.upcomingLeave')} </div>
+                  </div>
                 </div>
-              </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.todaySAppointments')} </div>
-            </div>
 
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '1.875rem', fontWeight: '800', color: pendingRequests.length > 0 ? '#B77A32' : 'var(--color-heading)' }}>
-                  {pendingRequests.length}
-                </span>
-                <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#B77A32' }}>
-                  <Clock size={18} />
+                {/* Today's Schedule Queue */}
+                <div
+                  className="card"
+                  data-testid="doctor-dashboard-schedule"
+                  style={{
+                    padding: 0,
+                    overflow: 'hidden',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid var(--border)',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: '20px 24px',
+                      borderBottom: '1px solid var(--border)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center'
+                    }}
+                  >
+                    <div>
+                      <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                        {`${t('doctor.portal.todaySScheduleHeading')} (${todayAppts.length})`}
+                      </h3>
+                      <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.portal.todaySScheduleSubheading')} </p>
+                    </div>
+
+                    <Link
+                      to="/doctor-portal?tab=desk"
+                      style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-primary)', textDecoration: 'none' }}
+                    > {t('doctor.portal.viewAll')} </Link>
+                  </div>
+
+                  <div className="table-container">
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                      <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
+                        <tr>
+                          <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.time')}</th>
+                          <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
+                          <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.mode')}</th>
+                          <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.status')}</th>
+                          <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.action')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {todayAppts.length === 0 ? (
+                          <tr>
+                            <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                              {t('doctor.portal.noAppointmentsScheduledToday')}
+                            </td>
+                          </tr>
+                        ) : (
+                          todayAppts.map((apt) => (
+                            <tr key={apt.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                              <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--color-heading)' }}>{apt.time}</td>
+                              <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--color-heading)' }}>
+                                {localizeDisplayName(apt.patient)}
+                              </td>
+                              <td style={{ padding: '14px 20px' }}>
+                                <span
+                                  style={{
+                                    display: 'inline-block',
+                                    padding: '2px 10px',
+                                    borderRadius: '6px',
+                                    fontSize: '0.75rem',
+                                    fontWeight: '700',
+                                    backgroundColor: apt.mode === 'Online' ? '#F8DDE3' : '#F3F4F6',
+                                    color: apt.mode === 'Online' ? 'var(--color-primary)' : 'var(--text)'
+                                  }}
+                                >
+                                  {translateTerm(apt.mode)}
+                                </span>
+                              </td>
+                              <td style={{ padding: '14px 20px' }}>
+                                <span className={`badge badge-pill ${apt.status === 'Completed' ? 'badge-success' : apt.status === 'In Progress' ? 'badge-primary' : 'badge-neutral'}`}>
+                                  {apt.status}
+                                </span>
+                              </td>
+                              <td style={{ padding: '14px 20px' }}>
+                                {apt.mode === 'Online' && (apt.status === 'Confirmed' || apt.status === 'In Progress') ? (
+                                  <Link
+                                    to={`/teleconsult/room/${apt.id}`}
+                                    className="btn btn-sm btn-primary"
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
+                                  >
+                                    <Video size={13} />
+                                    <span>{t('doctor.portal.joinVideoConsult')}</span>
+                                  </Link>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveDeskPatient(apt)}
+                                    className="btn btn-sm btn-outline"
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                                  >
+                                    <Stethoscope size={13} />
+                                    <span>{t('doctor.portal.openDesk')}</span>
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.pendingRequests')} </div>
-            </div>
-
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {confirmedCount}
-                </span>
-                <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--status-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--status-success-solid)' }}>
-                  <CheckCircle size={18} />
-                </div>
-              </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.confirmedAppointments')} </div>
-            </div>
-
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {cancellationCount}
-                </span>
-                <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-pale-rose)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
-                  <RefreshCw size={18} />
-                </div>
-              </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.cancellationRequests')} </div>
-            </div>
-          </div>
-
-          {/* Pending Appointment Requests Section (SCREEN 4) */}
-          <div
-            className="card"
-            style={{
-              padding: 0,
-              overflow: 'hidden',
-              backgroundColor: '#FFFFFF',
-              border: '1px solid var(--border)',
-              borderRadius: '8px',
-            }}
-          >
-            <div
-              style={{
-                padding: '20px 24px',
-                borderBottom: '1px solid var(--border)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}
-            >
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.pendingAppointmentRequests')}{pendingRequests.length})
-                </h3>
-                <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.portal.reviewAndConfirmOrDecline')} </p>
-              </div>
-
-              {pendingRequests.length === 0 ? (
-                <button
-                  type="button"
-                  onClick={handleResetRequests}
-                  style={{ background: 'none', border: 'none', color: 'var(--color-primary)', fontWeight: '700', fontSize: '0.8125rem', cursor: 'pointer' }}
-                > {t('doctor.portal.reloadDemoRequests')} </button>
-              ) : (
-                <Link
-                  to="/doctor-portal?tab=desk"
-                  style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-primary)', textDecoration: 'none' }}
-                > {t('doctor.portal.viewAll')} </Link>
-              )}
-            </div>
-
-            <div className="table-container">
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
-                  <tr>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.dateTime')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.mode')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.reason')}</th>
-                    <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.action')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pendingRequests.length === 0 ? (
-                    <tr>
-                      <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)', fontSize: '0.875rem' }}> {t('doctor.portal.allPendingConsultationRequestsHave')} </td>
-                    </tr>
-                  ) : (
-                    pendingRequests.map((req) => (
-                      <tr key={req.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--color-heading)' }}>
-                          {localizeDisplayName(req.patient)}
-                        </td>
-                        <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
-                          {req.dateTime}
-                        </td>
-                        <td style={{ padding: '14px 20px' }}>
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '2px 10px',
-                              borderRadius: '6px',
-                              fontSize: '0.75rem',
-                              fontWeight: '700',
-                              backgroundColor: req.mode === 'Online' ? '#F8DDE3' : '#F3F4F6',
-                              color: req.mode === 'Online' ? 'var(--color-primary)' : 'var(--text)'
-                            }}
-                          >
-                            {translateTerm(req.mode)}
-                          </span>
-                        </td>
-                        <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                          {translateTerm(req.reason)}
-                        </td>
-                        <td style={{ padding: '14px 20px' }}>
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <button
-                              type="button"
-                              onClick={() => handleAcceptRequest(req)}
-                              className="btn btn-sm btn-primary"
-                              style={{ padding: '5px 14px', fontSize: '0.75rem' }}
-                            > {t('doctor.portal.accept')} </button>
-                            <button
-                              type="button"
-                              onClick={() => handleRejectRequest(req)}
-                              className="btn btn-sm btn-outline"
-                              style={{ padding: '5px 14px', fontSize: '0.75rem', color: '#C44752', borderColor: '#C44752' }}
-                            > {t('doctor.portal.reject')} </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+              </>
+            );
+          })()}
         </div>
       )}
 
@@ -918,10 +891,9 @@ export default function DoctorPortalPage() {
           {/* Sub-tabs pills */}
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {[
-              { id: 'today', label: `Today's Queue (${screen5Appointments.length})` },
-              { id: 'pending', label: `Pending Requests (${pendingRequests.length})` },
-              { id: 'teleconsult', label: t('doctor.portal.onlineTeleconsultations4') },
-              { id: 'history', label: t('doctor.portal.pastConsultations12') }
+              { id: 'today', label: `${t('doctor.portal.todaySScheduleHeading')} (${screen5Appointments.length})` },
+              { id: 'teleconsult', label: `${t('doctor.portal.onlineTeleconsultationsLabel')} (${screen5Appointments.filter((a) => a.mode === 'Online').length})` },
+              { id: 'history', label: `${t('doctor.portal.pastConsultationsLabel')} (${screen5Appointments.filter((a) => a.status === 'Completed').length})` }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -1048,7 +1020,7 @@ export default function DoctorPortalPage() {
                                   {t('common.status.COMPLETED')}
                                 </button>
                               )}
-                              {['RESERVED', 'CONFIRMED', 'CHECKED_IN'].includes(apt.rawStatus) && (
+                              {['CONFIRMED', 'CHECKED_IN'].includes(apt.rawStatus) && (
                                 <button
                                   type="button"
                                   className="btn btn-sm btn-outline"
@@ -1062,85 +1034,6 @@ export default function DoctorPortalPage() {
                           </td>
                         </tr>
                       ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {/* Tab 2: Pending Requests */}
-          {apptSubTab === 'pending' && (
-            <div
-              className="card"
-              style={{
-                padding: 0,
-                overflow: 'hidden',
-                backgroundColor: '#FFFFFF',
-                border: '1px solid var(--border)',
-                borderRadius: '8px',
-              }}
-            >
-              <div className="table-container">
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                  <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
-                    <tr>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.dateTime')}</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.mode')}</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.reason')}</th>
-                      <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.action')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pendingRequests.length === 0 ? (
-                      <tr>
-                        <td colSpan="5" style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}> {t('doctor.portal.noPendingRequestsAtThis')} </td>
-                      </tr>
-                    ) : (
-                      pendingRequests.map((req) => (
-                        <tr key={req.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                          <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--color-heading)' }}>
-                            {req.patient}
-                          </td>
-                          <td style={{ padding: '14px 20px', fontSize: '0.875rem' }}>
-                            {req.dateTime}
-                          </td>
-                          <td style={{ padding: '14px 20px' }}>
-                            <span
-                              style={{
-                                display: 'inline-block',
-                                padding: '2px 10px',
-                                borderRadius: '6px',
-                                fontSize: '0.75rem',
-                                fontWeight: '700',
-                                backgroundColor: req.mode === 'Online' ? '#F8DDE3' : '#F3F4F6',
-                                color: req.mode === 'Online' ? 'var(--color-primary)' : 'var(--text)'
-                              }}
-                            >
-                              {req.mode}
-                            </span>
-                          </td>
-                          <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                            {req.reason}
-                          </td>
-                          <td style={{ padding: '14px 20px' }}>
-                            <div style={{ display: 'flex', gap: '8px' }}>
-                              <button
-                                type="button"
-                                onClick={() => handleAcceptRequest(req)}
-                                className="btn btn-sm btn-primary"
-                              > {t('doctor.portal.accept')} </button>
-                              <button
-                                type="button"
-                                onClick={() => handleRejectRequest(req)}
-                                className="btn btn-sm btn-outline"
-                                style={{ color: '#C44752', borderColor: '#C44752' }}
-                              > {t('doctor.portal.reject')} </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                    )}
                   </tbody>
                 </table>
               </div>

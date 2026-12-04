@@ -662,6 +662,81 @@ describe('MediBridge Doctor Module Verification Suite', () => {
       expect(profileRes.body.data.verificationStatus).toBe('VERIFIED');
       expect(profileRes.body.data.verificationBadgeText).toContain('Registration checked on');
     });
+
+    it('Phase 2 Gate: enforces instant atomic booking with no accept/reject booking routes (404) or RESERVED confirm (422)', async () => {
+      // Ensure doctorA has VERIFIED status & future available slot
+      await Doctor.findByIdAndUpdate(doctorA._id, {
+        verificationStatus: 'VERIFIED',
+        isActive: true,
+        availableDays: [0, 1, 2, 3, 4, 5, 6]
+      });
+
+      const futureDate = new Date(Date.now() + 3 * 86400 * 1000).toISOString().split('T')[0];
+      const atomicSlot = await Slot.create({
+        hospitalId: hospitalA._id,
+        serviceId: serviceA._id,
+        doctorId: doctorA._id,
+        date: futureDate,
+        startTime: '11:00',
+        endTime: '11:30',
+        type: 'consultation_in_person',
+        status: 'AVAILABLE'
+      });
+
+      // No accept/reject booking endpoints exist on doctor routes
+      const acceptAttempt = await request(app)
+        .patch(`/api/v1/doctor/appointments/${appointmentA._id}/accept`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(acceptAttempt.status).toBe(404);
+
+      const rejectAttempt = await request(app)
+        .post(`/api/v1/doctor/appointments/${appointmentA._id}/reject`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(rejectAttempt.status).toBe(404);
+
+      // RESERVED appointments cannot be manually confirmed via doctor status endpoint
+      const reservedAppt = await Appointment.create({
+        referenceNumber: `APT-RES-${Date.now()}`,
+        hospitalId: hospitalA._id,
+        patientProfileId: patientProfile._id,
+        doctorId: doctorA._id,
+        serviceId: serviceA._id,
+        slotId: atomicSlot._id,
+        date: futureDate,
+        startTime: '11:00',
+        endTime: '11:30',
+        type: 'consultation_in_person',
+        consultationFee: 600,
+        status: 'RESERVED',
+        version: 0
+      });
+      const resReservedConfirm = await request(app)
+        .patch(`/api/v1/doctor/appointments/${reservedAppt._id}/status`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ status: 'CONFIRMED', version: 0 });
+      expect(resReservedConfirm.status).toBe(422);
+
+      // Atomic booking hold + confirm yields immediate CONFIRMED status without doctor approval
+      const holdRes = await request(app)
+        .post('/api/v1/bookings/hold')
+        .set('Authorization', `Bearer ${patientToken}`)
+        .send({ slotId: atomicSlot._id, patientProfileId: patientProfile._id });
+      expect(holdRes.status).toBe(200);
+
+      const confirmRes = await request(app)
+        .post('/api/v1/bookings/confirm')
+        .set('Authorization', `Bearer ${patientToken}`)
+        .set('Idempotency-Key', `phase2-atomic-${Date.now()}`)
+        .send({
+          slotId: atomicSlot._id,
+          patientProfileId: patientProfile._id,
+          schemeApplied: 'none'
+        });
+      expect(confirmRes.status).toBe(201);
+      expect(confirmRes.body.data.appointment.status).toBe('CONFIRMED');
+      const bookedSlot = await Slot.findById(atomicSlot._id).lean();
+      expect(bookedSlot.status).toBe('BOOKED');
+    });
   });
 });
 

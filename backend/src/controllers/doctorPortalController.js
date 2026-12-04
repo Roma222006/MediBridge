@@ -356,10 +356,8 @@ class DoctorPortalController {
         });
       }
 
-      // Valid status transitions permitted for Doctor role
+      // Valid status transitions permitted for Doctor role (atomic bookings confirm via patient checkout; no accept/reject step)
       const validTransitions = {
-        RESERVED: ['CONFIRMED', 'CANCELLED'],
-        REASSIGNMENT_PENDING: ['CONFIRMED', 'CANCELLED'],
         CONFIRMED: ['CHECKED_IN', 'IN_CONSULTATION', 'CANCELLED'],
         CHECKED_IN: ['IN_CONSULTATION', 'CANCELLED'],
         IN_CONSULTATION: ['COMPLETED']

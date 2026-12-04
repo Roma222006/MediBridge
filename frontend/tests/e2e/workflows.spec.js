@@ -1074,4 +1074,27 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('19. Doctor Phase 2 Gate: Dashboard shows schedule/next-patient/referrals/leave and zero Accept/Reject or Pending Requests UI', async ({ page }) => {
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    await expect(page).toHaveURL(/\/doctor-portal/);
+
+    await expect(page.getByTestId('doctor-kpi-today')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('doctor-kpi-next')).toBeVisible();
+    await expect(page.getByTestId('doctor-kpi-referrals')).toBeVisible();
+    await expect(page.getByTestId('doctor-kpi-leave')).toBeVisible();
+    await expect(page.getByTestId('doctor-dashboard-schedule')).toBeVisible();
+
+    const dashboardText = await page.locator('main, .main-content, #root').first().innerText();
+    expect(dashboardText).not.toMatch(/Pending Appointment Requests/i);
+    expect(dashboardText).not.toMatch(/Reload Demo Requests/i);
+    expect(dashboardText).not.toMatch(/Cancellation Requests/i);
+    await expect(page.locator('button', { hasText: /^Accept$/i })).toHaveCount(0);
+    await expect(page.locator('button', { hasText: /^Reject$/i })).toHaveCount(0);
+
+    await page.goto('/doctor-portal?tab=desk');
+    await expect(page.locator('button', { hasText: /Pending Requests/i })).toHaveCount(0);
+
+    await signOut(page);
+  });
 });
