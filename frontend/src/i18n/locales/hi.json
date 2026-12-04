@@ -2053,7 +2053,16 @@
       "eGSwitchedToSecondary": "उदा. कतार चेतावनी के बाद वर्कर प्रक्रिया पुनः प्रारंभ की गई।",
       "resolutionSummaryPostMortemActions": "समाधान सारांश एवं घटना-पश्चात कार्रवाइयाँ *",
       "explainHowTheIncidentWas": "समझाएँ कि घटना को कैसे ठीक किया गया (जैसे: वैकल्पिक ISP गेटवे के माध्यम से ट्रैफ़िक पुनः रूट किया गया; शून्य सत्र ड्रॉप)।",
-      "updating": "अपडेट हो रहा है..."
+      "updating": "अपडेट हो रहा है...",
+      "measuredLiveProbes": "लाइव API, डेटाबेस, स्टोरेज और आउटबॉक्स जांच द्वारा मापा गया",
+      "rollingWindowSamples": "हालिया अनुरोध (रोलिंग 5xx %)",
+      "outboxBacklogLabel": "आउटबॉक्स बैकलॉग",
+      "oldestPendingPrefix": "सबसे पुराना:",
+      "staleBedsPrefix": "पुराने बेड:",
+      "apiServerComponent": "API सर्वर (रोलिंग विंडो)",
+      "outboxWorkerComponent": "आउटबॉक्स कतार व वर्कर",
+      "bedCapacitySyncComponent": "अस्पताल बेड क्षमता सिंक",
+      "vaultStorageComponent": "फ़ाइल वॉल्ट स्टोरेज"
     },
     "roleManagement": {
       "viewPatientDashboard": "रोगी डैशबोर्ड देखें",

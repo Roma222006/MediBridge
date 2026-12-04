@@ -2053,7 +2053,16 @@
       "eGSwitchedToSecondary": "ಉದಾ. ಕ್ಯೂ ಎಚ್ಚರಿಕೆಯ ನಂತರ ವರ್ಕರ್ ಪ್ರಕ್ರಿಯೆಯನ್ನು ಮರುಪ್ರಾರಂಭಿಸಲಾಗಿದೆ.",
       "resolutionSummaryPostMortemActions": "ಪರಿಹಾರ ಸಾರಾಂಶ ಮತ್ತು ನಂತರದ ಕ್ರಮಗಳು *",
       "explainHowTheIncidentWas": "ಘಟನೆಯನ್ನು ಹೇಗೆ ಸರಿಪಡಿಸಲಾಯಿತು ಎಂಬುದನ್ನು ವಿವರಿಸಿ (ಉದಾ. ಪರ್ಯಾಯ ISP ಗೇಟ್‌ವೇ ಮೂಲಕ ಟ್ರಾಫಿಕ್ ಮರು-ರೂಟ್ ಮಾಡಲಾಗಿದೆ; ಶೂನ್ಯ ಸೆಷನ್‌ಗಳು ಕಡಿತಗೊಂಡಿವೆ).",
-      "updating": "ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ..."
+      "updating": "ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ...",
+      "measuredLiveProbes": "ಲೈವ್ API, ಡೇಟಾಬೇಸ್, ಸ್ಟೋರೇಜ್ ಮತ್ತು ಔಟ್‌ಬಾಕ್ಸ್ ಪರಿಶೀಲನೆಗಳಿಂದ ಅಳೆಯಲಾಗಿದೆ",
+      "rollingWindowSamples": "ಇತ್ತೀಚಿನ ವಿನಂತಿಗಳು (5xx %)",
+      "outboxBacklogLabel": "ಔಟ್‌ಬಾಕ್ಸ್ ಬಾಕಿ",
+      "oldestPendingPrefix": "ಹಳೆಯದು:",
+      "staleBedsPrefix": "ಹಳೆಯ ಹಾಸಿಗೆಗಳು:",
+      "apiServerComponent": "API ಸರ್ವರ್",
+      "outboxWorkerComponent": "ಔಟ್‌ಬಾಕ್ಸ್ ಸರತಿ ಮತ್ತು ವರ್ಕರ್",
+      "bedCapacitySyncComponent": "ಆಸ್ಪತ್ರೆ ಹಾಸಿಗೆ ಸಿಂಕ್",
+      "vaultStorageComponent": "ಫೈಲ್ ವಾಲ್ಟ್ ಸ್ಟೋರೇಜ್"
     },
     "roleManagement": {
       "viewPatientDashboard": "ರೋಗಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ವೀಕ್ಷಿಸಿ",

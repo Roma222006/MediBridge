@@ -2053,7 +2053,16 @@
       "eGSwitchedToSecondary": "எ.கா. வரிசை எச்சரிக்கைக்குப் பிறகு பணிச் செயலி மறுதொடக்கம் செய்யப்பட்டது.",
       "resolutionSummaryPostMortemActions": "தீர்வுச் சுருக்கம் & பிந்தைய ஆய்வு நடவடிக்கைகள் *",
       "explainHowTheIncidentWas": "நிகழ்வு எவ்வாறு மீட்டெடுக்கப்பட்டது என்பதை விளக்கவும் (எ.கா. மாற்று ISP நுழைவாயில் வழியாகப் போக்குவரத்து திருப்பிவிடப்பட்டது; அமர்வுகள் எதுவும் துண்டிக்கப்படவில்லை).",
-      "updating": "புதுப்பிக்கிறது..."
+      "updating": "புதுப்பிக்கிறது...",
+      "measuredLiveProbes": "நேரலை API, தரவுத்தளம் & அவுட்பாக்ஸ் சோதனைகளால் அளவிடப்பட்டது",
+      "rollingWindowSamples": "சமீபத்திய கோரிக்கைகள் (5xx %)",
+      "outboxBacklogLabel": "அவுட்பாக்ஸ் நிலுவை",
+      "oldestPendingPrefix": "பழையது:",
+      "staleBedsPrefix": "பழைய படுக்கை:",
+      "apiServerComponent": "API சேவையகம்",
+      "outboxWorkerComponent": "அவுட்பாக்ஸ் வரிசை & பணியாளர்",
+      "bedCapacitySyncComponent": "மருத்துவமனை படுக்கை ஒத்திசைவு",
+      "vaultStorageComponent": "கோப்பு பெட்டக சேமிப்பகம்"
     },
     "roleManagement": {
       "viewPatientDashboard": "நோயாளர் முகப்புப் பலகையைப் பார்க்க",

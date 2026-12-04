@@ -17,6 +17,9 @@ const RolePermission = require('../models/RolePermission');
 const CredentialDocument = require('../models/CredentialDocument');
 const notificationTemplateService = require('../services/notificationTemplateService');
 const platformMetricsService = require('../services/platformMetricsService');
+const bookingService = require('../services/bookingService');
+const vaultStorageService = require('../services/vaultStorageService');
+const { getRollingMetrics } = require('../middlewares/metricsCollector');
 const { computeTwoStageSummary } = require('../utils/doctorVerification');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
 const { getTodayIST } = require('../utils/dateTime');
@@ -1348,128 +1351,172 @@ class SuperAdminController {
   }
 
   // =========================================================================
-  // 6. PLATFORM MONITORING & INCIDENT MANAGEMENT
+  // 6. PLATFORM HEALTH & INCIDENT MANAGEMENT (MEASURED PROBES)
   // =========================================================================
   async getPlatformHealth(req, res, next) {
     try {
-      const now = Date.now();
       const services = [];
 
-      // 1. Database Connection check
+      // 1. MongoDB Ping
       const dbStart = Date.now();
       const dbConnected = mongoose.connection.readyState === 1;
       let dbLatency = 0;
-      if (dbConnected) {
-        await mongoose.connection.db.admin().ping();
+      if (dbConnected && mongoose.connection.db?.admin) {
+        await mongoose.connection.db.admin().ping().catch(() => {});
         dbLatency = Date.now() - dbStart;
       }
       services.push({
-        name: 'Database Connection (MongoDB)',
+        name: 'MongoDB Database',
         status: dbConnected ? 'OPERATIONAL' : 'UNAVAILABLE',
         responseTimeMs: dbLatency,
         lastChecked: new Date(),
-        details: dbConnected ? 'Replica set connected and healthy' : 'Connection pool offline'
+        details: dbConnected ? 'Connected and responding to ping' : 'Database connection unavailable'
       });
 
-      // 2. Authentication & JWT Service
+      // 2. API Server Rolling Window Metrics
+      const rolling = getRollingMetrics();
       services.push({
-        name: 'Authentication & Session Service',
-        status: 'OPERATIONAL',
-        responseTimeMs: 8,
+        name: 'API Server (Rolling Window)',
+        status: rolling.errorRatePercent > 10 ? 'DEGRADED' : 'OPERATIONAL',
+        responseTimeMs: rolling.averageLatencyMs,
         lastChecked: new Date(),
-        details: 'HMAC SHA-256 JWT rotation and token family verification active'
+        details: `${rolling.sampleCount} recent requests observed; ${rolling.errorRatePercent}% 5xx rate`
       });
 
-      // 3. Appointment Service
+      // 3. Appointment & Atomic Slot Query Health
       const apptStart = Date.now();
-      await Appointment.estimatedDocumentCount();
+      const totalAppointments = await Appointment.countDocuments({});
       const apptLatency = Date.now() - apptStart;
       services.push({
-        name: 'Appointment & Slot Service',
-        status: 'OPERATIONAL',
+        name: 'Appointments & Booking Queries',
+        status: dbConnected ? 'OPERATIONAL' : 'UNAVAILABLE',
         responseTimeMs: apptLatency,
         lastChecked: new Date(),
-        details: 'OPD queue manager and transaction lock healthy'
+        details: `${totalAppointments} appointment records indexed`
       });
 
-      // 4. Hospital Discovery Service (Geospatial)
-      const geoStart = Date.now();
-      await Hospital.findOne().select('_id');
-      const geoLatency = Date.now() - geoStart;
+      // 4. Vault Storage Write Probe
+      const vaultProbe = vaultStorageService.healthProbe();
       services.push({
-        name: 'Hospital Discovery & Spatial Index',
-        status: 'OPERATIONAL',
-        responseTimeMs: geoLatency,
+        name: 'File Vault Storage',
+        status: vaultProbe.operational ? 'OPERATIONAL' : 'DEGRADED',
+        responseTimeMs: vaultProbe.latencyMs,
         lastChecked: new Date(),
-        details: '2dsphere index active for Tamil Nadu district routing'
+        details: vaultProbe.operational
+          ? 'Local storage directory write/unlink probe succeeded'
+          : `Storage probe warning (${vaultProbe.error || 'fallback active'})`
       });
 
-      // 5. Availability & Leave Engine
+      // 5. Outbox Queue & Reconciler Worker
+      const outboxStart = Date.now();
+      const [pendingOutboxCount, oldestPendingDoc, lastBackupSetting, bedMetricsReport] = await Promise.all([
+        OutboxEvent.countDocuments({ status: 'PENDING' }),
+        OutboxEvent.findOne({ status: 'PENDING' }).sort({ createdAt: 1 }).select('createdAt').lean(),
+        SystemSetting.findOne({ key: 'last_backup_at' }).select('value updatedAt').lean(),
+        platformMetricsService.getDashboardOverview()
+      ]);
+      const outboxQueryMs = Date.now() - outboxStart;
+      const oldestPendingAgeMinutes = oldestPendingDoc?.createdAt
+        ? Math.max(0, Math.floor((Date.now() - new Date(oldestPendingDoc.createdAt).getTime()) / 60000))
+        : 0;
+      const workerStatus = bookingService.getWorkerStatus();
+
       services.push({
-        name: 'Doctor Availability & Leave Reassignment',
-        status: 'OPERATIONAL',
-        responseTimeMs: 14,
+        name: 'Outbox Queue & Worker',
+        status: oldestPendingAgeMinutes >= 15 || pendingOutboxCount >= 20 ? 'DEGRADED' : 'OPERATIONAL',
+        responseTimeMs: outboxQueryMs,
         lastChecked: new Date(),
-        details: 'Reassignment service configured'
+        details: `${pendingOutboxCount} pending events (oldest ${oldestPendingAgeMinutes}m)${
+          workerStatus.lastRunAt ? `; last worker run ${new Date(workerStatus.lastRunAt).toISOString()}` : ''
+        }`
       });
 
-      // 6. Tertiary Referral Service
+      // 6. Hospital Bed Capacity Freshness
+      const staleHospitalsCount = bedMetricsReport.metrics.staleHospitalsCount || 0;
+      const staleThresholdMinutes = bedMetricsReport.metrics.staleThresholdMinutes || 120;
       services.push({
-        name: 'Referral Gateway',
-        status: 'OPERATIONAL',
-        responseTimeMs: 12,
+        name: 'Hospital Bed Capacity Sync',
+        status: staleHospitalsCount > 0 ? 'DEGRADED' : 'OPERATIONAL',
+        responseTimeMs: 0,
         lastChecked: new Date(),
-        details: 'Inter-facility transfer routes active'
+        details:
+          staleHospitalsCount > 0
+            ? `${staleHospitalsCount} active hospitals exceed ${staleThresholdMinutes}m stale threshold`
+            : `All active approved hospitals updated within ${staleThresholdMinutes}m`
       });
 
-      // 7. Notification Service
-      services.push({
-        name: 'Notification Delivery Service',
-        status: 'OPERATIONAL',
-        responseTimeMs: 9,
-        lastChecked: new Date(),
-        details: 'In-app notification queue configured'
+      // Auto-create / auto-resolve real operational incidents
+      const activeStaleInc = await PlatformIncident.findOne({
+        service: 'Hospital Bed Capacity Sync',
+        status: { $in: ['OPEN', 'INVESTIGATING', 'ACKNOWLEDGED'] }
       });
+      if (staleHospitalsCount > 0 && !activeStaleInc) {
+        await PlatformIncident.create({
+          incidentNumber: `INC-BEDS-${Date.now().toString().slice(-6)}`,
+          service: 'Hospital Bed Capacity Sync',
+          severity: staleHospitalsCount >= 3 ? 'HIGH' : 'MEDIUM',
+          title: `Stale bed capacity detected across ${staleHospitalsCount} active hospital(s)`,
+          description: `One or more approved hospitals have not updated general or ICU bed counts within the ${staleThresholdMinutes}-minute threshold.`,
+          status: 'OPEN',
+          assignedTo: 'Platform Operations',
+          firstDetectedAt: new Date(),
+          lastUpdatedAt: new Date()
+        });
+      } else if (staleHospitalsCount === 0 && activeStaleInc) {
+        activeStaleInc.status = 'RESOLVED';
+        activeStaleInc.resolvedAt = new Date();
+        activeStaleInc.lastUpdatedAt = new Date();
+        activeStaleInc.resolutionDetails = 'All active approved hospitals now report fresh bed counts.';
+        await activeStaleInc.save();
+      }
 
-      // 8. File Storage Service
-      services.push({
-        name: 'Credential Document Vault Storage',
-        status: 'OPERATIONAL',
-        responseTimeMs: 16,
-        lastChecked: new Date(),
-        details: 'Document storage configured'
+      const activeOutboxInc = await PlatformIncident.findOne({
+        service: 'Outbox Queue & Worker',
+        status: { $in: ['OPEN', 'INVESTIGATING', 'ACKNOWLEDGED'] }
       });
-
-      // 9. Teleconsultation WebRTC Gateway
-      services.push({
-        name: 'Teleconsultation Signaling',
-        status: 'OPERATIONAL',
-        responseTimeMs: 11,
-        lastChecked: new Date(),
-        details: 'Room signaling available (demo)'
-      });
-
-      // Calculate performance aggregates
-      const totalAppointments = await Appointment.countDocuments({});
-      const failedAuditEvents = await AuditLog.countDocuments({ status: 'FAILED' });
-      const totalAuditEvents = await AuditLog.countDocuments({});
-      const errorRate = totalAuditEvents > 0 ? ((failedAuditEvents / totalAuditEvents) * 100).toFixed(2) : '0.00';
+      if ((oldestPendingAgeMinutes >= 15 || pendingOutboxCount >= 20) && !activeOutboxInc) {
+        await PlatformIncident.create({
+          incidentNumber: `INC-OUTBOX-${Date.now().toString().slice(-6)}`,
+          service: 'Outbox Queue & Worker',
+          severity: 'HIGH',
+          title: `Outbox backlog alert (${pendingOutboxCount} pending, oldest ${oldestPendingAgeMinutes}m)`,
+          description: `Pending outbox notifications exceed configured backlog limits.`,
+          status: 'OPEN',
+          assignedTo: 'Platform Operations',
+          firstDetectedAt: new Date(),
+          lastUpdatedAt: new Date()
+        });
+      } else if (oldestPendingAgeMinutes < 15 && pendingOutboxCount < 20 && activeOutboxInc) {
+        activeOutboxInc.status = 'RESOLVED';
+        activeOutboxInc.resolvedAt = new Date();
+        activeOutboxInc.lastUpdatedAt = new Date();
+        activeOutboxInc.resolutionDetails = 'Outbox queue backlog cleared.';
+        await activeOutboxInc.save();
+      }
 
       const activeSessionsCount = await RefreshToken.countDocuments({
         expiresAt: { $gt: new Date() }
       });
+
+      const hasDegraded = services.some((s) => s.status !== 'OPERATIONAL');
 
       res.json({
         success: true,
         data: {
           services,
           metrics: {
-            overallStatus: dbConnected ? 'OPERATIONAL' : 'DEGRADED',
-            averageResponseTimeMs: Math.round(services.reduce((acc, s) => acc + s.responseTimeMs, 0) / services.length),
-            requestVolumeTotal: totalAuditEvents + 1420,
-            errorRatePercent: parseFloat(errorRate),
+            overallStatus: !dbConnected ? 'UNAVAILABLE' : hasDegraded ? 'DEGRADED' : 'OPERATIONAL',
+            averageResponseTimeMs: rolling.averageLatencyMs,
+            requestVolumeTotal: rolling.sampleCount,
+            errorRatePercent: rolling.errorRatePercent,
             activeSessions: activeSessionsCount,
-            dbLatencyMs: dbLatency
+            dbLatencyMs: dbLatency,
+            pendingOutboxCount,
+            oldestPendingAgeMinutes,
+            lastWorkerRunAt: workerStatus.lastRunAt,
+            staleHospitalsCount,
+            staleThresholdMinutes,
+            lastBackupAt: lastBackupSetting?.value || lastBackupSetting?.updatedAt || null
           }
         }
       });
@@ -1486,10 +1533,17 @@ class SuperAdminController {
         query.status = status;
       }
 
-      const incidents = await PlatformIncident.find(query)
+      const rawIncidents = await PlatformIncident.find(query)
         .sort({ firstDetectedAt: -1 })
-        .populate('assignedAdminId', 'email')
+        .populate('assignedAdminId', 'email role')
         .lean();
+
+      const incidents = rawIncidents.map((inc) => ({
+        ...inc,
+        assignedAdminId: inc.assignedAdminId
+          ? { ...inc.assignedAdminId, email: maskEmail(inc.assignedAdminId.email) }
+          : null
+      }));
 
       res.json({
         success: true,
@@ -1566,6 +1620,13 @@ class SuperAdminController {
       }
 
       if (status) {
+        const VALID_STATUSES = ['OPEN', 'ACKNOWLEDGED', 'INVESTIGATING', 'RESOLVED', 'CLOSED'];
+        if (!VALID_STATUSES.includes(status)) {
+          return res.status(400).json({
+            success: false,
+            error: { code: 'INVALID_INCIDENT_STATUS', message: 'Invalid incident lifecycle status.' }
+          });
+        }
         incident.status = status;
         if (status === 'RESOLVED' || status === 'CLOSED') {
           incident.resolvedAt = new Date();

@@ -33,11 +33,11 @@ export default function PlatformMonitoringView({ onToast }) {
   // Open Incident Modal
   const [showOpenModal, setShowOpenModal] = useState(false);
   const [newIncident, setNewIncident] = useState({
-    service: 'Teleconsultation WebRTC Gateway',
+    service: 'API Server (Rolling Window)',
     severity: 'MEDIUM',
     title: '',
     description: '',
-    assignedTo: 'Super Admin Operations'
+    assignedTo: 'Platform Operations'
   });
   const [submittingIncident, setSubmittingIncident] = useState(false);
 
@@ -85,16 +85,19 @@ export default function PlatformMonitoringView({ onToast }) {
 
     setSubmittingIncident(true);
     try {
-      const res = await api.post('/super-admin/incidents', newIncident);
+      const idempotencyKey = `inc-create-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const res = await api.post('/super-admin/incidents', newIncident, {
+        headers: { 'Idempotency-Key': idempotencyKey }
+      });
       if (res.data?.success) {
         if (onToast) onToast(`Incident ${res.data.data.incidentNumber} logged.`);
         setShowOpenModal(false);
         setNewIncident({
-          service: 'Teleconsultation WebRTC Gateway',
+          service: 'API Server (Rolling Window)',
           severity: 'MEDIUM',
           title: '',
           description: '',
-          assignedTo: 'Super Admin Operations'
+          assignedTo: 'Platform Operations'
         });
         fetchHealthAndIncidents();
       }
@@ -124,7 +127,10 @@ export default function PlatformMonitoringView({ onToast }) {
         resolutionDetails: manageStatus === 'RESOLVED' || manageStatus === 'CLOSED' ? resolutionDetails.trim() : undefined
       };
 
-      const res = await api.patch(`/super-admin/incidents/${selectedIncident._id}`, payload);
+      const idempotencyKey = `inc-upd-${selectedIncident._id}-${manageStatus}-${Date.now()}`;
+      const res = await api.patch(`/super-admin/incidents/${selectedIncident._id}`, payload, {
+        headers: { 'Idempotency-Key': idempotencyKey }
+      });
       if (res.data?.success) {
         if (onToast) onToast(`Incident ${selectedIncident.incidentNumber} updated to ${manageStatus}.`);
         setShowManageModal(false);
@@ -238,32 +244,66 @@ export default function PlatformMonitoringView({ onToast }) {
       >
         <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.systemStatus')}</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#15803D', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#15803D' }} />
-            {telemetry?.metrics?.overallStatus || 'OPERATIONAL'}
+          <div
+            style={{
+              fontSize: '1.5rem',
+              fontWeight: '800',
+              color: telemetry?.metrics?.overallStatus === 'OPERATIONAL' ? '#15803D' : '#B77A32',
+              marginTop: '4px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
+          >
+            <span
+              style={{
+                width: '10px',
+                height: '10px',
+                borderRadius: '4px',
+                backgroundColor: telemetry?.metrics?.overallStatus === 'OPERATIONAL' ? '#15803D' : '#B77A32'
+              }}
+            />
+            {telemetry?.metrics?.overallStatus || '—'}
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.tamilNaduGatewayClusterOnline')} </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
+            {t('superAdmin.platformMonitoring.measuredLiveProbes')}
+          </div>
         </div>
 
         <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.avgApiLatency')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', marginTop: '4px' }}>
-            {telemetry?.metrics?.averageResponseTimeMs || 12} {t('superAdmin.platformMonitoring.ms')} </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.databasePing')} {telemetry?.metrics?.dbLatencyMs || 2} {t('superAdmin.platformMonitoring.ms')} </div>
+            {telemetry?.metrics?.averageResponseTimeMs ?? 0} {t('superAdmin.platformMonitoring.ms')}
+          </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
+            {t('superAdmin.platformMonitoring.databasePing')} {telemetry?.metrics?.dbLatencyMs ?? 0} {t('superAdmin.platformMonitoring.ms')}
+          </div>
         </div>
 
         <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.errorRate')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: telemetry?.metrics?.errorRatePercent > 2 ? '#B83245' : '#15803D', marginTop: '4px' }}>
-            {telemetry?.metrics?.errorRatePercent || '0.00'}%
+            {telemetry?.metrics?.errorRatePercent ?? 0}%
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.evaluatedOverTotalPlatformEvents')} </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
+            {telemetry?.metrics?.requestVolumeTotal ?? 0} {t('superAdmin.platformMonitoring.rollingWindowSamples')}
+          </div>
+        </div>
+
+        <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)' }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.outboxBacklogLabel')}</div>
+          <div style={{ fontSize: '1.5rem', fontWeight: '800', color: (telemetry?.metrics?.pendingOutboxCount || 0) > 0 ? '#B77A32' : '#15803D', marginTop: '4px' }}>
+            {telemetry?.metrics?.pendingOutboxCount ?? 0}
+          </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
+            {t('superAdmin.platformMonitoring.oldestPendingPrefix')} {`${telemetry?.metrics?.oldestPendingAgeMinutes ?? 0}m`} {'•'} {t('superAdmin.platformMonitoring.staleBedsPrefix')} {telemetry?.metrics?.staleHospitalsCount ?? 0}
+          </div>
         </div>
 
         <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.activeSessions')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', marginTop: '4px' }}>
-            {telemetry?.metrics?.activeSessions || 0}
+            {telemetry?.metrics?.activeSessions ?? 0}
           </div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.activeVerifiedJwtRefreshFamilies')} </div>
         </div>
@@ -490,12 +530,12 @@ export default function PlatformMonitoringView({ onToast }) {
                       onChange={(e) => setNewIncident({ ...newIncident, service: e.target.value })}
                       style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', fontSize: '0.8125rem' }}
                     >
-                      <option value="Teleconsultation WebRTC Gateway">{t('superAdmin.platformMonitoring.teleconsultationWebrtcGateway')}</option>
-                      <option value="Notification Delivery Service">{t('superAdmin.platformMonitoring.notificationDeliveryService')}</option>
-                      <option value="Appointment & Slot Service">{t('superAdmin.platformMonitoring.appointmentSlotService')}</option>
-                      <option value="Database Connection (MongoDB)">{t('superAdmin.platformMonitoring.databaseConnectionMongodb')}</option>
-                      <option value="Hospital Discovery & Spatial Index">{t('superAdmin.platformMonitoring.hospitalDiscoverySpatialIndex')}</option>
-                      <option value="Authentication & Session Service">{t('superAdmin.platformMonitoring.authenticationSessionService')}</option>
+                      <option value="API Server (Rolling Window)">{t('superAdmin.platformMonitoring.apiServerComponent')}</option>
+                      <option value="Outbox Queue & Worker">{t('superAdmin.platformMonitoring.outboxWorkerComponent')}</option>
+                      <option value="Appointments & Booking Queries">{t('superAdmin.platformMonitoring.appointmentSlotService')}</option>
+                      <option value="MongoDB Database">{t('superAdmin.platformMonitoring.databaseConnectionMongodb')}</option>
+                      <option value="Hospital Bed Capacity Sync">{t('superAdmin.platformMonitoring.bedCapacitySyncComponent')}</option>
+                      <option value="File Vault Storage">{t('superAdmin.platformMonitoring.vaultStorageComponent')}</option>
                     </select>
                   </div>
 

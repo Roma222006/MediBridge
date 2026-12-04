@@ -32,6 +32,21 @@ function checkMagicBytes(buffer, mimeType) {
 }
 
 class VaultStorageService {
+  healthProbe() {
+    const start = Date.now();
+    try {
+      if (!fs.existsSync(VAULT_DIR)) {
+        fs.mkdirSync(VAULT_DIR, { recursive: true });
+      }
+      const probePath = path.join(VAULT_DIR, `.probe_${process.pid}_${Date.now()}`);
+      fs.writeFileSync(probePath, 'ok');
+      fs.unlinkSync(probePath);
+      return { operational: true, latencyMs: Date.now() - start, directory: 'medibridge-vault' };
+    } catch (err) {
+      return { operational: false, latencyMs: Date.now() - start, error: err.code || 'WRITE_PROBE_FAILED' };
+    }
+  }
+
   saveFile(buffer, originalName, mimeType) {
     if (!checkMagicBytes(buffer, mimeType)) {
       const err = new Error('File content does not match reported MIME type (magic byte check failed).');

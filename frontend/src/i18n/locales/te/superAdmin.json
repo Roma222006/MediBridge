@@ -225,7 +225,16 @@
     "eGSwitchedToSecondary": "ఉదా. క్యూ హెచ్చరిక తర్వాత వర్కర్ ప్రాసెస్ పునఃప్రారంభించబడింది.",
     "resolutionSummaryPostMortemActions": "పరిష్కార సారాంశం & పోస్ట్-మార్టమ్ చర్యలు *",
     "explainHowTheIncidentWas": "సంఘటన ఎలా పునరుద్ధరించబడిందో వివరించండి (ఉదా. ప్రత్యామ్నాయ ISP గేట్‌వే ద్వారా ట్రాఫిక్ రీ-రూట్ చేయబడింది; జీరో డ్రాప్డ్ సెషన్లు).",
-    "updating": "నవీకరిస్తోంది..."
+    "updating": "నవీకరిస్తోంది...",
+    "measuredLiveProbes": "లైవ్ API, డేటాబేస్, స్టోరేజ్ & అవుట్‌బాక్స్ తనిఖీల ద్వారా కొలవబడింది",
+    "rollingWindowSamples": "ఇటీవలి అభ్యర్థనలు (5xx %)",
+    "outboxBacklogLabel": "అవుట్‌బాక్స్ బ్యాక్‌లాగ్",
+    "oldestPendingPrefix": "పాతది:",
+    "staleBedsPrefix": "పాత పడకలు:",
+    "apiServerComponent": "API సర్వర్",
+    "outboxWorkerComponent": "అవుట్‌బాక్స్ క్యూ & వర్కర్",
+    "bedCapacitySyncComponent": "ఆసుపత్రి పడకల సమకాలీకరణ",
+    "vaultStorageComponent": "ఫైల్ వాల్ట్ స్టోరేజ్"
   },
   "roleManagement": {
     "viewPatientDashboard": "రోగి డ్యాష్‌బోర్డ్‌ను చూడండి",

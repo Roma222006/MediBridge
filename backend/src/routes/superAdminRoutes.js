@@ -35,11 +35,11 @@ router.patch('/users/:id/status', idempotencyMiddleware, (req, res, next) => sup
 // 5. Role & Permission Matrix (Read-Only Code Definition)
 router.get('/roles', (req, res, next) => superAdminController.getRoles(req, res, next));
 
-// 6. Platform Monitoring & Incidents
+// 6. Platform Health & Incidents
 router.get('/monitoring', (req, res, next) => superAdminController.getPlatformHealth(req, res, next));
 router.get('/incidents', (req, res, next) => superAdminController.getIncidents(req, res, next));
-router.post('/incidents', (req, res, next) => superAdminController.createIncident(req, res, next));
-router.patch('/incidents/:id', (req, res, next) => superAdminController.updateIncident(req, res, next));
+router.post('/incidents', idempotencyMiddleware, (req, res, next) => superAdminController.createIncident(req, res, next));
+router.patch('/incidents/:id', idempotencyMiddleware, (req, res, next) => superAdminController.updateIncident(req, res, next));
 
 // 7. Platform Audit Logs
 router.get('/audit-logs', (req, res, next) => superAdminController.getAuditLogs(req, res, next));

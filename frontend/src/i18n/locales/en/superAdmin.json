@@ -225,7 +225,16 @@
     "eGSwitchedToSecondary": "e.g. Restarted worker process after queue alert.",
     "resolutionSummaryPostMortemActions": "Resolution Summary & Post-Mortem Actions *",
     "explainHowTheIncidentWas": "Explain how the incident was recovered (e.g. Traffic re-routed via alternative ISP gateway; zero dropped sessions).",
-    "updating": "Updating..."
+    "updating": "Updating...",
+    "measuredLiveProbes": "Measured from live API, database, storage & outbox checks",
+    "rollingWindowSamples": "recent requests (rolling 5xx %)",
+    "outboxBacklogLabel": "OUTBOX BACKLOG",
+    "oldestPendingPrefix": "Oldest:",
+    "staleBedsPrefix": "Stale beds:",
+    "apiServerComponent": "API Server (Rolling Window)",
+    "outboxWorkerComponent": "Outbox Queue & Worker",
+    "bedCapacitySyncComponent": "Hospital Bed Capacity Sync",
+    "vaultStorageComponent": "File Vault Storage"
   },
   "roleManagement": {
     "viewPatientDashboard": "View Patient Dashboard",

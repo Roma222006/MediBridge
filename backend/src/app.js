@@ -5,6 +5,7 @@ const mongoSanitize = require('express-mongo-sanitize');
 const rateLimit = require('express-rate-limit');
 const config = require('./config');
 const requestLogger = require('./middlewares/requestLogger');
+const { metricsCollector } = require('./middlewares/metricsCollector');
 const errorHandler = require('./middlewares/errorHandler');
 
 const authRoutes = require('./routes/authRoutes');
@@ -50,6 +51,7 @@ app.use(mongoSanitize());
 
 // Correlation ID & Structured Logging
 app.use(requestLogger);
+app.use(metricsCollector);
 
 // Rate Limiter for Authentication & Sensitive Endpoints
 const authLimiter = rateLimit({

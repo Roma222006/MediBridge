@@ -1027,9 +1027,19 @@ class BookingService {
       await ev.save();
     }
 
+    this.lastReconcilerRunAt = new Date();
+    this.lastReconcilerProcessed = pendingEvents.length;
+
     return {
       releasedHoldsCount: expiredSlots.modifiedCount || 0,
       processedOutboxCount: pendingEvents.length
+    };
+  }
+
+  getWorkerStatus() {
+    return {
+      lastRunAt: this.lastReconcilerRunAt || null,
+      lastProcessedCount: this.lastReconcilerProcessed || 0
     };
   }
 }

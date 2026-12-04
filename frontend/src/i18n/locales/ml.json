@@ -2053,7 +2053,16 @@
       "eGSwitchedToSecondary": "ഉദാ. ക്യൂ മുന്നറിയിപ്പിന് ശേഷം വർക്കർ പ്രക്രിയ പുനരാരംഭിച്ചു.",
       "resolutionSummaryPostMortemActions": "പരിഹാര സംഗ്രഹവും പോസ്റ്റ്-മോർട്ടം നടപടികളും *",
       "explainHowTheIncidentWas": "സംഭവം എങ്ങനെ വീണ്ടെടുത്തുവെന്ന് വിശദീകരിക്കുക (ഉദാ. ബദൽ ISP ഗേറ്റ്‌വേ വഴി ട്രാഫിക് വഴിതിരിച്ചുവിട്ടു; സെഷനുകളൊന്നും നഷ്ടപ്പെട്ടില്ല).",
-      "updating": "അപ്ഡേറ്റ് ചെയ്യുന്നു..."
+      "updating": "അപ്ഡേറ്റ് ചെയ്യുന്നു...",
+      "measuredLiveProbes": "ലൈവ് API, ഡാറ്റാബേസ്, സ്റ്റോറേജ് & ഔട്ട്ബോക്സ് പരിശോധനകളാൽ അളന്നത്",
+      "rollingWindowSamples": "സമീപകാല അഭ്യർത്ഥനകൾ (5xx %)",
+      "outboxBacklogLabel": "ഔട്ട്ബോക്സ് കുടിശ്ശിക",
+      "oldestPendingPrefix": "പഴയത്:",
+      "staleBedsPrefix": "പഴയ കിടക്കകൾ:",
+      "apiServerComponent": "API സെർവർ",
+      "outboxWorkerComponent": "ഔട്ട്ബോക്സ് ക്യൂ & വർക്കർ",
+      "bedCapacitySyncComponent": "ആശുപത്രി കിടക്ക സമന്വയം",
+      "vaultStorageComponent": "ഫയൽ വോൾട്ട് സ്റ്റോറേജ്"
     },
     "roleManagement": {
       "viewPatientDashboard": "രോഗി ഡാഷ്‌ബോർഡ് കാണുക",

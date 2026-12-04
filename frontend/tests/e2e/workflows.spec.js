@@ -1471,4 +1471,17 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('32. Super-Admin Phase 7 Gate: Platform Health shows measured probes, Outbox backlog metrics & incidents without microservice claims', async ({ page }) => {
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+    await page.goto('/admin-console?tab=monitoring');
+
+    await expect(page.getByText(/Platform Health/i).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/OUTBOX BACKLOG/i)).toBeVisible();
+    await expect(page.getByText(/MongoDB Database/i)).toBeVisible();
+    const text = await page.locator('#root').innerText();
+    expect(text).not.toMatch(/microservice|Tamil Nadu Gateway|automated doctor replacement/i);
+
+    await signOut(page);
+  });
 });
