@@ -74,7 +74,8 @@
     "doctor": "వైద్యుడు",
     "user": "వినియోగదారు",
     "breadcrumbAria": "బ్రెడ్‌క్రంబ్",
-    "mainNavAria": "ప్రధాన నావిగేషన్"
+    "mainNavAria": "ప్రధాన నావిగేషన్",
+    "consentAccess": "సమ్మతి & యాక్సెస్"
   },
   "header": {
     "toggleMenu": "నావిగేషన్ మెనూను మార్చండి",

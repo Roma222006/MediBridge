@@ -21,7 +21,7 @@ module.exports = {
   },
   rateLimit: {
     windowMs: 15 * 60 * 1000,
-    max: 200
+    max: parseInt(process.env.RATE_LIMIT_MAX || '200', 10)
   },
   bookingCutoffMinutes: parseInt(process.env.BOOKING_CUTOFF_MINUTES || '30', 10),
   lockout: {

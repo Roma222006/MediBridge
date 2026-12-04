@@ -74,7 +74,8 @@
     "doctor": "डॉक्टर",
     "user": "उपयोगकर्ता",
     "breadcrumbAria": "ब्रेडक्रंब नेविगेशन",
-    "mainNavAria": "मुख्य नेविगेशन"
+    "mainNavAria": "मुख्य नेविगेशन",
+    "consentAccess": "सहमति व एक्सेस"
   },
   "header": {
     "toggleMenu": "नेविगेशन मेनू टॉगल करें",

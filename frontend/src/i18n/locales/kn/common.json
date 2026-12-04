@@ -74,7 +74,8 @@
     "doctor": "ವೈದ್ಯರು",
     "user": "ಬಳಕೆದಾರ",
     "breadcrumbAria": "ಬ್ರೆಡ್‌ಕ್ರಂಬ್",
-    "mainNavAria": "ಮುಖ್ಯ ನ್ಯಾವಿಗೇಷನ್"
+    "mainNavAria": "ಮುಖ್ಯ ನ್ಯಾವಿಗೇಷನ್",
+    "consentAccess": "ಸಮ್ಮತಿ & ಪ್ರವೇಶ"
   },
   "header": {
     "toggleMenu": "ನ್ಯಾವಿಗೇಷನ್ ಮೆನು ಟಾಗಲ್ ಮಾಡಿ",

@@ -128,9 +128,17 @@ async function purgeDemoRecords() {
     Hospital,
     User
   ];
-  await Promise.all(models.map((M) => M.deleteMany({ isDemo: true })));
+  await Promise.all(
+    models.map((M) => (M === PatientAccessLog ? M.collection.deleteMany({ isDemo: true }) : M.deleteMany({ isDemo: true })))
+  );
   // Also purge any legacy pre-isDemo unflagged demo seed records in safe demo DB
-  await Promise.all(models.map((M) => M.deleteMany({ isDemo: { $ne: true }, seedKey: null })));
+  await Promise.all(
+    models.map((M) =>
+      M === PatientAccessLog
+        ? M.collection.deleteMany({ isDemo: { $ne: true }, seedKey: null })
+        : M.deleteMany({ isDemo: { $ne: true }, seedKey: null })
+    )
+  );
 }
 
 async function seedDemoData(options = {}) {
@@ -139,6 +147,7 @@ async function seedDemoData(options = {}) {
 
   console.log(`[Seed] Connecting to MongoDB demo DB "${dbName}" (DEMO_MODE=true)...`);
   await connectDB(config.mongoUri);
+  await ConsentArtifact.syncIndexes().catch(() => {});
 
   if (reset) {
     console.log('[Seed] --reset flag detected: purging existing isDemo records...');
@@ -1561,18 +1570,23 @@ async function seedDemoData(options = {}) {
     revocationReason: 'Consultation completed'
   });
 
-  await upsertBySeedKey(PatientAccessLog, 'pal_demo_1', {
-    patientProfileId: romaFatherProfile._id,
-    healthRecordId: vaultDocs.vault_roma_father_mri._id,
-    consentArtifactId: activeConsent._id,
-    actorId: doctorsByKey.doc_revathi.user._id,
-    actorRole: 'doctor',
-    actorName: doctorsByKey.doc_revathi.name,
-    action: 'VIEW_METADATA',
-    accessGranted: true,
-    clinicalPurpose: activeConsent.purpose,
-    timestamp: new Date(Date.now() - 30 * 60 * 1000)
-  });
+  const existingPal = await PatientAccessLog.findOne({ seedKey: 'pal_demo_1' });
+  if (!existingPal) {
+    await PatientAccessLog.create({
+      seedKey: 'pal_demo_1',
+      isDemo: true,
+      patientProfileId: romaFatherProfile._id,
+      healthRecordId: vaultDocs.vault_roma_father_mri._id,
+      consentArtifactId: activeConsent._id,
+      actorId: doctorsByKey.doc_revathi.user._id,
+      actorRole: 'doctor',
+      actorName: doctorsByKey.doc_revathi.name,
+      action: 'VIEW_METADATA',
+      accessGranted: true,
+      clinicalPurpose: activeConsent.purpose,
+      timestamp: new Date(Date.now() - 30 * 60 * 1000)
+    });
+  }
 
   // Seed doctor-created FollowUp records (explicit single source of truth for Patient Follow-ups tab)
   const completedNote = completedConsultAppt

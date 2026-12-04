@@ -35,7 +35,8 @@ class VaultController {
 
   async grantConsent(req, res, next) {
     try {
-      const { patientProfileId, doctorId, allowedRecordIds, purpose, durationHours } = req.body;
+      const { patientProfileId, doctorId, allowedRecordIds, purpose, durationHours, idempotencyKey: bodyKey } = req.body;
+      const idempotencyKey = req.headers['idempotency-key'] || bodyKey;
       if (!patientProfileId || !doctorId || !purpose) {
         return res.status(400).json({
           success: false,
@@ -50,7 +51,8 @@ class VaultController {
         purpose,
         durationHours: durationHours ? parseInt(durationHours, 10) : 24,
         userId: req.user._id,
-        ipAddress: req.ip
+        ipAddress: req.ip,
+        idempotencyKey
       });
 
       res.status(201).json({
@@ -263,6 +265,19 @@ class VaultController {
         success: true,
         count: consents.length,
         data: consents
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async listDoctors(req, res, next) {
+    try {
+      const doctors = await vaultService.listConsentedDoctors();
+      res.json({
+        success: true,
+        count: doctors.length,
+        data: doctors
       });
     } catch (err) {
       next(err);

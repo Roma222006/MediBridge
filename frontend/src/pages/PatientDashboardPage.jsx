@@ -10,6 +10,7 @@ import PageHeader from '../components/PageHeader';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Modal from '../components/ui/Modal';
+import EmptyState from '../components/ui/EmptyState';
 import {
   Calendar,
   FileText,
@@ -210,6 +211,15 @@ export default function PatientDashboardPage() {
   const [consents, setConsents] = useState([]);
   const [accessLogs, setAccessLogs] = useState([]);
   const [referrals, setReferrals] = useState([]);
+  const [consentDoctors, setConsentDoctors] = useState([]);
+  const [revokingConsentId, setRevokingConsentId] = useState(null);
+  const [showGrantConsentModal, setShowGrantConsentModal] = useState(false);
+  const [consentDoctorId, setConsentDoctorId] = useState('');
+  const [consentRecordIds, setConsentRecordIds] = useState([]);
+  const [consentPurpose, setConsentPurpose] = useState('');
+  const [consentDurationHours, setConsentDurationHours] = useState('24');
+  const [grantingConsent, setGrantingConsent] = useState(false);
+  const [consentFormError, setConsentFormError] = useState('');
 
   // Dynamic Family Profiles isolated per authenticated user
   const [familyMembers, setFamilyMembers] = useState([]);
@@ -509,14 +519,15 @@ export default function PatientDashboardPage() {
           fetchedProfiles?.find((p) => p.isDefault)?._id || fetchedProfiles?.[0]?._id;
       }
 
-      const [apptRes, followUpsRes, reassRes, refRes, vaultRes, consentRes, logRes] = await Promise.all([
+      const [apptRes, followUpsRes, reassRes, refRes, vaultRes, consentRes, logRes, doctorsRes] = await Promise.all([
         api.get('/bookings/my-bookings').catch(() => null),
         api.get('/bookings/my-followups').catch(() => null),
         api.get('/reassignments/pending').catch(() => null),
         api.get('/referrals/my-referrals').catch(() => null),
         targetProfileId ? api.get(`/vault/records?patientProfileId=${targetProfileId}`).catch(() => null) : Promise.resolve(null),
         targetProfileId ? api.get(`/vault/consents?patientProfileId=${targetProfileId}`).catch(() => null) : Promise.resolve(null),
-        targetProfileId ? api.get(`/vault/access-logs?patientProfileId=${targetProfileId}`).catch(() => null) : Promise.resolve(null)
+        targetProfileId ? api.get(`/vault/access-logs?patientProfileId=${targetProfileId}`).catch(() => null) : Promise.resolve(null),
+        api.get('/vault/doctors').catch(() => null)
       ]);
 
       if (apptRes?.data?.success) {
@@ -558,11 +569,117 @@ export default function PatientDashboardPage() {
       if (vaultRes?.data?.success) setVaultRecords(vaultRes.data.data || []);
       if (consentRes?.data?.success) setConsents(consentRes.data.data || []);
       if (logRes?.data?.success) setAccessLogs(logRes.data.data || []);
+      if (doctorsRes?.data?.success) setConsentDoctors(doctorsRes.data.data || []);
       if (refRes?.data?.success) setReferrals(refRes.data.data || []);
     } catch (err) {
       console.error('[PatientDashboard] Error loading data:', err.message);
     } finally {
       setLoadingDashboard(false);
+    }
+  };
+
+  const formatConsentRemaining = (expiresAt) => {
+    if (!expiresAt) return '—';
+    const diffMs = new Date(expiresAt).getTime() - Date.now();
+    if (diffMs <= 0) return t('patient.dashboard.consentStatusExpired');
+    const totalMinutes = Math.ceil(diffMs / 60000);
+    if (totalMinutes < 60) {
+      return t('patient.dashboard.consentExpiresInMinutes', { count: totalMinutes });
+    }
+    const hours = Math.floor(totalMinutes / 60);
+    if (hours >= 24) {
+      const days = Math.floor(hours / 24);
+      const remHours = hours % 24;
+      return remHours > 0
+        ? t('patient.dashboard.consentExpiresInDaysHours', { days, hours: remHours })
+        : t('patient.dashboard.consentExpiresInDays', { count: days });
+    }
+    return t('patient.dashboard.consentExpiresInHours', { count: hours });
+  };
+
+  const getAccessActionLabel = (action) => {
+    const map = {
+      VIEW_METADATA: t('patient.dashboard.logActionViewMetadata'),
+      DOWNLOAD_FILE: t('patient.dashboard.logActionDownloadFile'),
+      GRANT_CONSENT: t('patient.dashboard.logActionGrantConsent'),
+      REVOKE_CONSENT: t('patient.dashboard.logActionRevokeConsent'),
+      UPLOAD_RECORD: t('patient.dashboard.logActionUploadRecord'),
+      DELETE_RECORD: t('patient.dashboard.logActionDeleteRecord')
+    };
+    return map[action] || String(action || 'ACCESS').replace(/_/g, ' ');
+  };
+
+  const handleGrantConsent = async (e) => {
+    e.preventDefault();
+    let profileId = activeProfile?._id;
+    if (!profileId && fetchPatientProfiles) {
+      const refreshed = await fetchPatientProfiles();
+      profileId = refreshed?.find((p) => p.isDefault)?._id || refreshed?.[0]?._id;
+    }
+    if (!profileId) {
+      setConsentFormError(t('patient.booking.profileRequired'));
+      return;
+    }
+    if (!consentDoctorId || !consentPurpose.trim()) {
+      setConsentFormError(t('errors.MISSING_FIELDS', { defaultValue: 'Please select a doctor and enter a clinical purpose.' }));
+      return;
+    }
+
+    setGrantingConsent(true);
+    setConsentFormError('');
+    const idempotencyKey =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `consent-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+    try {
+      await api.post(
+        '/vault/consent',
+        {
+          patientProfileId: profileId,
+          doctorId: consentDoctorId,
+          allowedRecordIds: consentRecordIds,
+          purpose: consentPurpose.trim(),
+          durationHours: Number(consentDurationHours) || 24,
+          idempotencyKey
+        },
+        { headers: { 'Idempotency-Key': idempotencyKey } }
+      );
+      await loadData();
+      setShowGrantConsentModal(false);
+      setConsentDoctorId('');
+      setConsentRecordIds([]);
+      setConsentPurpose('');
+      setConsentDurationHours('24');
+      setMsg({ type: 'success', text: t('patient.dashboard.consentGrantedSuccess') });
+    } catch (err) {
+      const code = err?.response?.data?.error?.code;
+      const localized = code ? t(`errors.${code}`, { defaultValue: '' }) : '';
+      const errMsg = localized || err?.response?.data?.error?.message || err?.message || t('errors.VALIDATION_FAILED');
+      setConsentFormError(errMsg);
+    } finally {
+      setGrantingConsent(false);
+    }
+  };
+
+  const handleRevokeConsent = async (consentId) => {
+    if (!consentId) return;
+    setRevokingConsentId(consentId);
+    try {
+      await api.patch(`/vault/consent/${consentId}/revoke`, {
+        reason: 'Revoked by patient from Consent & Access portal'
+      });
+      await loadData();
+      setMsg({ type: 'success', text: t('patient.dashboard.consentRevokedSuccess') });
+    } catch (err) {
+      const code = err?.response?.data?.error?.code;
+      const localized = code ? t(`errors.${code}`, { defaultValue: '' }) : '';
+      setMsg({
+        type: 'error',
+        text: localized || err?.response?.data?.error?.message || err?.message || t('errors.HTTP_404')
+      });
+    } finally {
+      setRevokingConsentId(null);
     }
   };
 
@@ -2266,6 +2383,329 @@ export default function PatientDashboardPage() {
       )}
 
       {/* ========================================================
+          SUB-TAB: CONSENT & ACCESS LOG VIEW
+          ======================================================== */}
+      {activeTab === 'consent' && (() => {
+        const nowMs = Date.now();
+        const normalizedConsents = consents.map((c) => {
+          const expired = c.status === 'ACTIVE' && c.expiresAt && new Date(c.expiresAt).getTime() <= nowMs;
+          return {
+            ...c,
+            resolvedStatus: expired ? 'EXPIRED' : (c.effectiveStatus || c.status)
+          };
+        });
+        const activeConsentsList = normalizedConsents.filter((c) => c.resolvedStatus === 'ACTIVE' && !c.revokedAt);
+        const deniedAttemptsCount = accessLogs.filter((l) => l.accessGranted === false).length;
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {/* Header Card */}
+            <div
+              className="card"
+              style={{
+                backgroundColor: '#FFFFFF',
+                border: '1px solid var(--border)',
+                borderRadius: '16px',
+                padding: '24px 28px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '16px',
+                boxShadow: 'var(--shadow-card)'
+              }}
+            >
+              <div>
+                <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <ShieldCheck size={22} style={{ color: 'var(--color-primary)' }} />
+                  <span>{t('patient.dashboard.consentAccessTitle')}</span>
+                </h1>
+                <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                  {t('patient.dashboard.consentAccessSubtitle')}
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  data-testid="grant-consent-btn"
+                  onClick={() => {
+                    setConsentFormError('');
+                    if (!consentDoctorId && consentDoctors.length > 0) {
+                      setConsentDoctorId(consentDoctors[0]._id);
+                    }
+                    setShowGrantConsentModal(true);
+                  }}
+                  className="btn btn-primary"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <PlusCircle size={15} />
+                  <span>{t('patient.dashboard.grantConsentBtn')}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Summary KPI Cards */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+                <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>
+                  {t('patient.dashboard.activeConsentsTile')}
+                </span>
+                <div data-testid="consent-active-count" style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
+                  {activeConsentsList.length}
+                </div>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  {activeProfile?.fullName || user?.fullName}
+                </span>
+              </div>
+
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+                <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>
+                  {t('patient.dashboard.inactiveConsentsTile')}
+                </span>
+                <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
+                  {normalizedConsents.length - activeConsentsList.length}
+                </div>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  {t('patient.dashboard.revokedOrExpiredHint')}
+                </span>
+              </div>
+
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+                <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>
+                  {t('patient.dashboard.accessEventsLoggedTile')}
+                </span>
+                <div data-testid="access-log-count" style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
+                  {accessLogs.length}
+                </div>
+                <span style={{ fontSize: '0.75rem', color: deniedAttemptsCount > 0 ? '#B91C1C' : 'var(--text-muted)' }}>
+                  {t('patient.dashboard.deniedAttemptsSummary', { count: deniedAttemptsCount })}
+                </span>
+              </div>
+            </div>
+
+            {/* Granted Consents Section */}
+            <div
+              className="card"
+              style={{
+                backgroundColor: '#FFFFFF',
+                border: '1px solid var(--border)',
+                borderRadius: '16px',
+                padding: '24px 28px',
+                boxShadow: 'var(--shadow-card)'
+              }}
+            >
+              <h2 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                {t('patient.dashboard.grantedConsentsHeading')}
+              </h2>
+
+              {normalizedConsents.length === 0 ? (
+                <EmptyState
+                  title={t('patient.dashboard.noConsentsTitle')}
+                  description={t('patient.dashboard.noConsentsDesc')}
+                />
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {normalizedConsents.map((c) => {
+                    const isActive = c.resolvedStatus === 'ACTIVE' && !c.revokedAt;
+                    const isRevoked = c.resolvedStatus === 'REVOKED';
+                    const doctorName = c.grantedToDoctorId?.name || t('patient.dashboard.attendingPhysician');
+                    const hospitalName = c.grantedToHospitalId?.name || 'MediBridge Network Hospital';
+                    const coveredRecords = Array.isArray(c.allowedRecordIds) && c.allowedRecordIds.length > 0
+                      ? c.allowedRecordIds.map((rec) => rec?.title || rec?.fileName || String(rec)).join(', ')
+                      : t('patient.dashboard.allProfileRecords');
+
+                    return (
+                      <div
+                        key={c._id}
+                        data-testid={`consent-card-${c._id}`}
+                        style={{
+                          border: '1px solid var(--border)',
+                          borderRadius: '12px',
+                          padding: '16px 18px',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'flex-start',
+                          flexWrap: 'wrap',
+                          gap: '16px',
+                          backgroundColor: isActive ? '#FFFFFF' : '#FAF6F7'
+                        }}
+                      >
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: '1 1 320px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
+                              {localizeDisplayName(doctorName)}
+                            </span>
+                            {c.grantedToDoctorId?.specialty && (
+                              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                ({translateTerm(c.grantedToDoctorId.specialty)})
+                              </span>
+                            )}
+                            <span
+                              data-testid="consent-status-badge"
+                              className={`badge badge-pill ${
+                                isActive ? 'badge-success' : isRevoked ? 'badge-danger' : 'badge-warning'
+                              }`}
+                            >
+                              {isActive
+                                ? t('patient.dashboard.consentStatusActive')
+                                : isRevoked
+                                ? t('patient.dashboard.consentStatusRevoked')
+                                : t('patient.dashboard.consentStatusExpired')}
+                            </span>
+                          </div>
+
+                          <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                            <strong>{t('patient.dashboard.facilityLabel')}</strong> {localizeDisplayName(hospitalName)}
+                          </div>
+
+                          <div style={{ fontSize: '0.8125rem', color: 'var(--color-heading)' }}>
+                            <strong>{t('patient.dashboard.recordsCoveredLabel')}</strong> {coveredRecords}
+                          </div>
+
+                          <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                            <strong>{t('patient.dashboard.purposeLabel')}</strong> {c.purpose}
+                          </div>
+
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                            {isRevoked ? (
+                              <>
+                                {t('patient.dashboard.revokedAtLabel')} {formatDate(c.revokedAt || c.updatedAt)}
+                                {c.revocationReason ? ` • ${c.revocationReason}` : ''}
+                              </>
+                            ) : (
+                              <>
+                                {t('patient.dashboard.expiresLabel')} {formatDate(c.expiresAt)} ({formatConsentRemaining(c.expiresAt)})
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {isActive && (
+                          <button
+                            type="button"
+                            data-testid="revoke-consent-btn"
+                            disabled={revokingConsentId === c._id}
+                            onClick={() => handleRevokeConsent(c._id)}
+                            className="btn btn-sm btn-outline"
+                            style={{
+                              borderColor: '#DC2626',
+                              color: '#B91C1C',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px'
+                            }}
+                          >
+                            <Lock size={14} />
+                            <span>
+                              {revokingConsentId === c._id
+                                ? t('patient.dashboard.revokingConsent')
+                                : t('patient.dashboard.revokeConsentBtn')}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Append-Only Access History Section */}
+            <div
+              className="card"
+              style={{
+                backgroundColor: '#FFFFFF',
+                border: '1px solid var(--border)',
+                borderRadius: '16px',
+                padding: 0,
+                overflow: 'hidden',
+                boxShadow: 'var(--shadow-card)'
+              }}
+            >
+              <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)' }}>
+                <h2 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                  {t('patient.dashboard.accessHistoryHeading')}
+                </h2>
+                <p style={{ margin: '4px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                  {t('patient.dashboard.accessHistorySubtitle')}
+                </p>
+              </div>
+
+              {accessLogs.length === 0 ? (
+                <div style={{ padding: '24px' }}>
+                  <EmptyState
+                    title={t('patient.dashboard.noAccessLogsTitle')}
+                    description={t('patient.dashboard.noAccessLogsDesc')}
+                  />
+                </div>
+              ) : (
+                <div className="table-container">
+                  <table data-testid="access-history-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                    <thead style={{ backgroundColor: 'var(--color-pale-rose)', borderBottom: '1px solid var(--border)' }}>
+                      <tr>
+                        <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>
+                          {t('patient.dashboard.logColTimestamp')}
+                        </th>
+                        <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>
+                          {t('patient.dashboard.logColActor')}
+                        </th>
+                        <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>
+                          {t('patient.dashboard.logColAction')}
+                        </th>
+                        <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>
+                          {t('patient.dashboard.logColOutcome')}
+                        </th>
+                        <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>
+                          {t('patient.dashboard.logColDetails')}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {accessLogs.map((log) => (
+                        <tr key={log._id} style={{ borderBottom: '1px solid var(--border)' }}>
+                          <td style={{ padding: '12px 20px', fontSize: '0.8125rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                            {formatDateTime(log.timestamp)}
+                          </td>
+                          <td style={{ padding: '12px 20px', fontSize: '0.8125rem' }}>
+                            <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>
+                              {localizeDisplayName(log.actorName || log.actorRole || 'User')}
+                            </div>
+                            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                              {log.actorRole}
+                            </div>
+                          </td>
+                          <td style={{ padding: '12px 20px', fontSize: '0.8125rem', fontWeight: '600' }}>
+                            {getAccessActionLabel(log.action)}
+                          </td>
+                          <td style={{ padding: '12px 20px' }}>
+                            <span
+                              className={`badge badge-pill ${
+                                log.accessGranted ? 'badge-success' : 'badge-danger'
+                              }`}
+                            >
+                              {log.accessGranted
+                                ? t('patient.dashboard.logOutcomeAllowed')
+                                : t('patient.dashboard.logOutcomeDenied')}
+                            </span>
+                          </td>
+                          <td style={{ padding: '12px 20px', fontSize: '0.8125rem', color: log.accessGranted ? 'var(--text-muted)' : '#B91C1C' }}>
+                            {log.healthRecordId?.title ? `${log.healthRecordId.title} • ` : ''}
+                            {log.accessGranted
+                              ? (log.clinicalPurpose || '—')
+                              : (log.denialReason || t('patient.dashboard.logOutcomeDenied'))}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ========================================================
           SUB-TAB: FOLLOW-UPS VIEW (Doctor Care Plans & Reviews)
           ======================================================== */}
       {activeTab === 'followups' && (
@@ -3614,6 +4054,113 @@ export default function PatientDashboardPage() {
 
             <Button type="submit" variant="primary" disabled={uploading || Boolean(uploadError)} style={{ marginTop: '10px' }}>
               {uploading ? t('patient.dashboard.uploadingStoring') : t('patient.dashboard.uploadDocument')}
+            </Button>
+          </form>
+        </Modal>
+      )}
+
+      {/* GRANT CONSENT MODAL */}
+      {showGrantConsentModal && (
+        <Modal
+          isOpen={showGrantConsentModal}
+          onClose={() => {
+            setConsentFormError('');
+            setShowGrantConsentModal(false);
+          }}
+          title={t('patient.dashboard.grantConsentModalTitle')}
+        >
+          <form onSubmit={handleGrantConsent} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {consentFormError && (
+              <div style={{ padding: '10px 12px', borderRadius: '8px', backgroundColor: '#FEE2E2', color: '#991B1B', fontSize: '0.8125rem' }}>
+                {consentFormError}
+              </div>
+            )}
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
+                {t('patient.dashboard.selectDoctorLabel')}
+              </label>
+              <select
+                className="form-select"
+                value={consentDoctorId}
+                onChange={(e) => setConsentDoctorId(e.target.value)}
+                required
+                style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+              >
+                <option value="">{t('patient.dashboard.chooseDoctorPlaceholder')}</option>
+                {consentDoctors.map((doc) => (
+                  <option key={doc._id} value={doc._id}>
+                    {`${localizeDisplayName(doc.name)} — ${translateTerm(doc.specialty)}${doc.hospitalId?.name ? ` (${localizeDisplayName(doc.hospitalId.name)})` : ''}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
+                {t('patient.dashboard.consentDurationLabel')}
+              </label>
+              <select
+                className="form-select"
+                value={consentDurationHours}
+                onChange={(e) => setConsentDurationHours(e.target.value)}
+                style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+              >
+                <option value="2">{t('patient.dashboard.duration2Hours')}</option>
+                <option value="24">{t('patient.dashboard.duration24Hours')}</option>
+                <option value="72">{t('patient.dashboard.duration72Hours')}</option>
+                <option value="168">{t('patient.dashboard.duration7Days')}</option>
+                <option value="720">{t('patient.dashboard.duration30Days')}</option>
+              </select>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
+                {t('patient.dashboard.purposeLabel')}
+              </label>
+              <Input
+                type="text"
+                value={consentPurpose}
+                onChange={(e) => setConsentPurpose(e.target.value)}
+                placeholder={t('patient.dashboard.purposePlaceholder')}
+                required
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}>
+                {t('patient.dashboard.recordsScopeLabel')}
+              </label>
+              <p style={{ margin: '0 0 8px 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                {t('patient.dashboard.recordsScopeHelp')}
+              </p>
+              {allVaultRecords.length > 0 && (
+                <div style={{ maxHeight: '140px', overflowY: 'auto', border: '1px solid var(--border)', borderRadius: '10px', padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  {allVaultRecords.map((rec) => {
+                    const checked = consentRecordIds.includes(rec._id);
+                    return (
+                      <label key={rec._id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8125rem', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setConsentRecordIds((prev) => [...prev, rec._id]);
+                            } else {
+                              setConsentRecordIds((prev) => prev.filter((id) => id !== rec._id));
+                            }
+                          }}
+                        />
+                        <span>{rec.title}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <Button type="submit" variant="primary" disabled={grantingConsent} style={{ marginTop: '6px' }}>
+              {grantingConsent ? t('patient.dashboard.grantingConsent') : t('patient.dashboard.confirmGrantConsent')}
             </Button>
           </form>
         </Modal>

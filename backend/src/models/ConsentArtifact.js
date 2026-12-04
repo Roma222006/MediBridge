@@ -56,6 +56,10 @@ const consentArtifactSchema = new mongoose.Schema(
     revocationReason: {
       type: String,
       default: null
+    },
+    idempotencyKey: {
+      type: String,
+      default: undefined
     }
   },
   {
@@ -65,5 +69,9 @@ const consentArtifactSchema = new mongoose.Schema(
 
 consentArtifactSchema.plugin(demoPlugin);
 consentArtifactSchema.index({ grantedToDoctorId: 1, status: 1, expiresAt: 1 });
+consentArtifactSchema.index(
+  { ownerUserId: 1, idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } }
+);
 
 module.exports = mongoose.model('ConsentArtifact', consentArtifactSchema);

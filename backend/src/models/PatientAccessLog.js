@@ -70,4 +70,17 @@ const patientAccessLogSchema = new mongoose.Schema(
 patientAccessLogSchema.plugin(demoPlugin);
 patientAccessLogSchema.index({ patientProfileId: 1, timestamp: -1 });
 
+function rejectMutation(next) {
+  const err = new Error('PatientAccessLog is append-only and existing entries cannot be modified or deleted.');
+  err.code = 'APPEND_ONLY_LOG';
+  err.statusCode = 403;
+  return next(err);
+}
+
+for (const hook of ['updateOne', 'updateMany', 'findOneAndUpdate', 'replaceOne', 'deleteOne', 'deleteMany', 'findOneAndDelete']) {
+  patientAccessLogSchema.pre(hook, function guardAppendOnly(next) {
+    return rejectMutation(next);
+  });
+}
+
 module.exports = mongoose.model('PatientAccessLog', patientAccessLogSchema);

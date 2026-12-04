@@ -74,7 +74,8 @@
     "doctor": "Doctor",
     "user": "User",
     "breadcrumbAria": "Breadcrumb",
-    "mainNavAria": "Main Navigation"
+    "mainNavAria": "Main Navigation",
+    "consentAccess": "Consent & Access"
   },
   "header": {
     "toggleMenu": "Toggle navigation menu",

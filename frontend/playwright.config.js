@@ -34,7 +34,8 @@ export default defineConfig({
       PORT: '5055',
       MONGODB_URI: 'mongodb://127.0.0.1:27017/medibridge_e2e',
       NODE_ENV: 'development',
-      DEMO_MODE: 'true'
+      DEMO_MODE: 'true',
+      RATE_LIMIT_MAX: '2000'
     }
   }
 });

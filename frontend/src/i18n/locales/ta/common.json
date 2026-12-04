@@ -74,7 +74,8 @@
     "doctor": "மருத்துவர்",
     "user": "பயனர்",
     "breadcrumbAria": "வழிகாட்டிப் பாதை",
-    "mainNavAria": "முதன்மை வழிசெலுத்தல்"
+    "mainNavAria": "முதன்மை வழிசெலுத்தல்",
+    "consentAccess": "ஒப்புதல் & அணுகல்"
   },
   "header": {
     "toggleMenu": "வழிசெலுத்தல் மெனுவை மாற்றுக",

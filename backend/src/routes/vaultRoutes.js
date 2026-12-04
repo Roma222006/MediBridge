@@ -63,4 +63,8 @@ router.get('/consents', (req, res, next) =>
   vaultController.getConsents(req, res, next)
 );
 
+router.get('/doctors', (req, res, next) =>
+  vaultController.listDoctors(req, res, next)
+);
+
 module.exports = router;

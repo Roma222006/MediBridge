@@ -74,7 +74,8 @@
     "doctor": "ഡോക്ടർ",
     "user": "ഉപയോക്താവ്",
     "breadcrumbAria": "ബ്രെഡ്ക്രംബ്",
-    "mainNavAria": "പ്രധാന നാവിഗേഷൻ"
+    "mainNavAria": "പ്രധാന നാവിഗേഷൻ",
+    "consentAccess": "സമ്മതവും ആക്സസും"
   },
   "header": {
     "toggleMenu": "നാവിഗേഷൻ മെനു തുറക്കുക/അടയ്ക്കുക",

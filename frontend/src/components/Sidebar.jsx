@@ -133,6 +133,16 @@ export default function Sidebar({ isOpen, onClose }) {
                 </li>
                 <li>
                   <Link
+                    to="/patient-dashboard?tab=consent"
+                    className={`nav-link ${isCurrent('/patient-dashboard', 'consent') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <ShieldCheck size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.consentAccess')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     to="/patient-dashboard?tab=family"
                     className={`nav-link ${isCurrent('/patient-dashboard', 'family') ? 'active' : ''}`}
                     onClick={onClose}

@@ -864,4 +864,79 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(page.locator('tbody tr', { hasText: uniqueVaultTitle }).first()).toBeVisible({ timeout: 12_000 });
     await signOut(page);
   });
+
+  test('14. Phase 5 Gate: Consent & Access nav tab, grant consent, immediate revoke blocks doctor & logs allowed/denied', async ({ page }) => {
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+
+    // Navigate using Sidebar "Consent & Access" link
+    const consentNav = page.locator('aside a[href="/patient-dashboard?tab=consent"]');
+    await expect(consentNav).toBeVisible({ timeout: 10_000 });
+    await consentNav.click();
+    await expect(page).toHaveURL(/tab=consent/);
+    await expect(page.getByTestId('access-log-count')).toBeVisible({ timeout: 10_000 });
+
+    // Grant time-bound consent to Dr. M. Revathi for Roma's self profile
+    await page.getByTestId('grant-consent-btn').click();
+    const consentModal = page.locator('[role="dialog"]');
+    await expect(consentModal).toBeVisible();
+    const revathiOption = await consentModal.locator('select').first().locator('option', { hasText: /Revathi/i }).first().getAttribute('value');
+    expect(revathiOption).toBeTruthy();
+    await consentModal.locator('select').first().selectOption(revathiOption);
+    await consentModal.locator('select').nth(1).selectOption('24');
+    await consentModal.locator('input[type="text"]').first().fill('Phase 5 Consent & Access Gate Review');
+    await consentModal.locator('button[type="submit"]').click();
+
+    const activeCard = page.locator('[data-testid^="consent-card-"]', { hasText: 'Phase 5 Consent & Access Gate Review' }).first();
+    await expect(activeCard).toBeVisible({ timeout: 12_000 });
+    await expect(activeCard.getByTestId('consent-status-badge')).toContainText(/Active/i);
+
+    const patientProfileId = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const res = await fetch('/api/v1/patient-profiles', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json());
+      return res.data.find((p) => p.isDefault)?._id || res.data[0]._id;
+    });
+    await signOut(page);
+
+    // Doctor reads Roma's self Vault records while consent is ACTIVE -> Allowed & logged
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    const docAllowStatus = await page.evaluate(async (profileId) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const res = await fetch(`/api/v1/vault/records?patientProfileId=${profileId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      return res.status;
+    }, patientProfileId);
+    expect(docAllowStatus).toBe(200);
+    await signOut(page);
+
+    // Patient views Consent & Access, sees Allowed doctor inspection log, then Revokes immediately
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto('/patient-dashboard?tab=consent');
+    await expect(page.getByTestId('access-history-table')).toContainText('Allowed', { timeout: 10_000 });
+    await expect(page.getByTestId('access-history-table')).toContainText('Phase 5 Consent & Access Gate Review');
+
+    const cardToRevoke = page.locator('[data-testid^="consent-card-"]', { hasText: 'Phase 5 Consent & Access Gate Review' }).first();
+    await cardToRevoke.getByTestId('revoke-consent-btn').click();
+    await expect(cardToRevoke.getByTestId('consent-status-badge')).toContainText(/Revoked/i, { timeout: 12_000 });
+    await signOut(page);
+
+    // Doctor is immediately blocked (403) and denied attempt is logged
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    const docDenyStatus = await page.evaluate(async (profileId) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const res = await fetch(`/api/v1/vault/records?patientProfileId=${profileId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      return res.status;
+    }, patientProfileId);
+    expect(docDenyStatus).toBe(403);
+    await signOut(page);
+
+    // Patient reloads and verifies Denied attempt appears in Append-Only Access History
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto('/patient-dashboard?tab=consent');
+    await expect(page.getByTestId('access-history-table')).toContainText('Denied', { timeout: 10_000 });
+    await expect(page.getByTestId('access-history-table')).toContainText('Consent Revoked');
+    await signOut(page);
+  });
 });

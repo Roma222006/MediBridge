@@ -75,8 +75,16 @@ class VaultService {
     purpose,
     durationHours = 24,
     userId,
-    ipAddress
+    ipAddress,
+    idempotencyKey
   }) {
+    if (idempotencyKey) {
+      const existing = await ConsentArtifact.findOne({ ownerUserId: userId, idempotencyKey });
+      if (existing) {
+        return existing;
+      }
+    }
+
     const profile = await PatientProfile.findOne({ _id: patientProfileId, userId });
     if (!profile) {
       const err = new Error('Patient profile not found or access denied.');
@@ -93,18 +101,55 @@ class VaultService {
       throw err;
     }
 
-    const expiresAt = new Date(Date.now() + durationHours * 60 * 60 * 1000);
+    const hours = Number(durationHours);
+    if (!Number.isFinite(hours) || hours < 1 || hours > 8760) {
+      const err = new Error('Consent duration must be between 1 and 8760 hours.');
+      err.code = 'INVALID_DURATION';
+      err.statusCode = 400;
+      throw err;
+    }
 
-    const consent = await ConsentArtifact.create({
-      patientProfileId,
-      ownerUserId: userId,
-      grantedToDoctorId: doctor._id,
-      grantedToHospitalId: doctor.hospitalId,
-      allowedRecordIds,
-      purpose,
-      status: 'ACTIVE',
-      expiresAt
-    });
+    const normalizedRecordIds = Array.isArray(allowedRecordIds)
+      ? [...new Set(allowedRecordIds.map((id) => String(id).trim()).filter(Boolean))]
+      : [];
+
+    if (normalizedRecordIds.length > 0) {
+      const ownedRecordsCount = await HealthRecord.countDocuments({
+        _id: { $in: normalizedRecordIds },
+        patientProfileId,
+        ownerUserId: userId,
+        isDeleted: false
+      });
+      if (ownedRecordsCount !== normalizedRecordIds.length) {
+        const err = new Error('One or more selected health records could not be found.');
+        err.code = 'RECORD_NOT_FOUND';
+        err.statusCode = 404;
+        throw err;
+      }
+    }
+
+    const expiresAt = new Date(Date.now() + hours * 60 * 60 * 1000);
+
+    let consent;
+    try {
+      consent = await ConsentArtifact.create({
+        patientProfileId,
+        ownerUserId: userId,
+        grantedToDoctorId: doctor._id,
+        grantedToHospitalId: doctor.hospitalId,
+        allowedRecordIds: normalizedRecordIds,
+        purpose: String(purpose).trim(),
+        status: 'ACTIVE',
+        expiresAt,
+        ...(idempotencyKey ? { idempotencyKey } : {})
+      });
+    } catch (createErr) {
+      if (createErr?.code === 11000 && idempotencyKey) {
+        const replay = await ConsentArtifact.findOne({ ownerUserId: userId, idempotencyKey });
+        if (replay) return replay;
+      }
+      throw createErr;
+    }
 
     await PatientAccessLog.create({
       patientProfileId,
@@ -114,7 +159,7 @@ class VaultService {
       actorName: profile.fullName,
       action: 'GRANT_CONSENT',
       accessGranted: true,
-      clinicalPurpose: `Granted ${durationHours}h access to ${doctor.name} for: ${purpose}`,
+      clinicalPurpose: `Granted ${hours}h access to ${doctor.name} for: ${String(purpose).trim()}`,
       ipAddress
     });
 
@@ -130,16 +175,22 @@ class VaultService {
       throw err;
     }
 
+    if (consent.status === 'REVOKED') {
+      return consent;
+    }
+
     consent.status = 'REVOKED';
     consent.revokedAt = new Date();
     consent.revocationReason = reason;
     await consent.save();
 
+    const profile = await PatientProfile.findById(consent.patientProfileId).select('fullName').lean();
     await PatientAccessLog.create({
       patientProfileId: consent.patientProfileId,
       consentArtifactId: consent._id,
       actorId: userId,
       actorRole: 'patient',
+      actorName: profile?.fullName || 'Patient',
       action: 'REVOKE_CONSENT',
       accessGranted: true,
       clinicalPurpose: `Consent revoked: ${reason}`,
@@ -178,11 +229,14 @@ class VaultService {
       revokedAt: null
     });
 
+    const doctor = doctorId ? await Doctor.findById(doctorId).select('name').lean() : null;
+
     if (!activeConsent) {
       await PatientAccessLog.create({
         patientProfileId,
         actorId: user._id,
         actorRole: 'doctor',
+        actorName: doctor?.name || 'Doctor',
         action: 'VIEW_METADATA',
         accessGranted: false,
         denialReason: 'No active or unexpired consent found for this doctor',
@@ -203,7 +257,6 @@ class VaultService {
 
     const records = await HealthRecord.find(query).sort({ createdAt: -1 });
 
-    const doctor = await Doctor.findById(doctorId);
     await PatientAccessLog.create({
       patientProfileId,
       consentArtifactId: activeConsent._id,
@@ -238,6 +291,7 @@ class VaultService {
     let consentArtifactId = null;
 
     if (user.role === 'doctor') {
+      const doctor = doctorId ? await Doctor.findById(doctorId).select('name').lean() : null;
       const activeConsent = await ConsentArtifact.findOne({
         patientProfileId: record.patientProfileId,
         grantedToDoctorId: doctorId,
@@ -252,6 +306,7 @@ class VaultService {
           healthRecordId: record._id,
           actorId: user._id,
           actorRole: 'doctor',
+          actorName: doctor?.name || 'Doctor',
           action: 'DOWNLOAD_FILE',
           accessGranted: false,
           denialReason: 'Consent revoked or expired',
@@ -274,6 +329,7 @@ class VaultService {
           healthRecordId: record._id,
           actorId: user._id,
           actorRole: 'doctor',
+          actorName: doctor?.name || 'Doctor',
           action: 'DOWNLOAD_FILE',
           accessGranted: false,
           denialReason: 'Record is outside scope of allowed records in consent artifact',
@@ -288,7 +344,6 @@ class VaultService {
 
       consentArtifactId = activeConsent._id;
 
-      const doctor = await Doctor.findById(doctorId);
       await PatientAccessLog.create({
         patientProfileId: record.patientProfileId,
         healthRecordId: record._id,
@@ -394,10 +449,31 @@ class VaultService {
       throw err;
     }
 
-    return ConsentArtifact.find({ patientProfileId })
+    const now = new Date();
+    const consents = await ConsentArtifact.find({ patientProfileId })
       .populate('grantedToDoctorId', 'name specialty qualifications')
       .populate('grantedToHospitalId', 'name')
+      .populate('allowedRecordIds', 'title category fileName')
       .sort({ createdAt: -1 })
+      .lean();
+
+    return consents.map((c) => {
+      const isExpired = c.status === 'ACTIVE' && c.expiresAt && new Date(c.expiresAt) <= now;
+      return {
+        ...c,
+        effectiveStatus: isExpired ? 'EXPIRED' : c.status
+      };
+    });
+  }
+
+  async listConsentedDoctors() {
+    return Doctor.find({
+      isActive: true,
+      verificationStatus: { $in: ['VERIFIED', 'DEMO_NOT_VERIFIED'] }
+    })
+      .select('name specialty qualifications hospitalId')
+      .populate('hospitalId', 'name')
+      .sort({ name: 1 })
       .lean();
   }
 }
