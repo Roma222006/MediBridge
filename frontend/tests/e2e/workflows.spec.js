@@ -975,4 +975,28 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(page.locator('[data-testid^="emergency-hospital-card-"]').first()).toBeVisible();
     await context.setOffline(false);
   });
+
+  test('16. Phase 7 Gate: Consistent doctor naming, friendly schemes & native language, MB-PAT ID, data minimisation & INR formatting', async ({ page }) => {
+    // 1. Discover & Hospital Details show INR currency (not Rs.), formatted Next slot, and friendly scheme names
+    await page.goto('/discover');
+    await expect(page.locator('main')).toContainText('₹', { timeout: 12_000 });
+    await expect(page.locator('text=From Rs.')).toHaveCount(0);
+
+    await page.locator('a[href^="/hospital/"]').first().click();
+    await page.waitForURL(/\/hospital\//, { timeout: 10_000 });
+    await expect(page.locator('main')).not.toContainText('PRIVATE_STAR');
+    await expect(page.locator('main')).not.toContainText('PRIVATE_HDFC');
+
+    // 2. Patient Profile renders MB-PAT platform ID (no KMCH- UHID), native language ("English"), and zero Race Course / Raghavan / #SH-884192 placeholders
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto('/patient-dashboard?tab=profile');
+    await expect(page.getByTestId('platform-patient-id')).toContainText(/^MB-PAT-/, { timeout: 10_000 });
+    await expect(page.getByTestId('profile-preferred-language')).toHaveText('English');
+    await expect(page.locator('main')).not.toContainText('KMCH-');
+    await expect(page.locator('main')).not.toContainText('42/1 Race Course Road');
+    await expect(page.locator('main')).not.toContainText('Raghavan R');
+    await expect(page.locator('main')).not.toContainText('#SH-884192');
+    await expect(page.locator('main')).not.toContainText('Dr. Sundar M');
+    await signOut(page);
+  });
 });

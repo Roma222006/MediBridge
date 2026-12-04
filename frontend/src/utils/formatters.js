@@ -1,5 +1,5 @@
 import i18n from '../i18n/config';
-import { getLocaleTagForLanguage } from '../i18n/languageConfig';
+import { getLocaleTagForLanguage, getEnabledLanguagesForPortal, TIER1_LANGUAGES, normalizeLanguageCode } from '../i18n/languageConfig';
 
 export const DEFAULT_TIMEZONE = 'Asia/Kolkata';
 
@@ -163,4 +163,66 @@ export function compareLocalizedStrings(a, b, lng = i18n.resolvedLanguage || i18
   } catch {
     return strA.localeCompare(strB);
   }
+}
+
+function parseSlotTimeParts(timeStr) {
+  const raw = String(timeStr || '').trim().toUpperCase();
+  const m = /^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/.exec(raw);
+  if (!m) return null;
+  let hh = parseInt(m[1], 10);
+  const mm = parseInt(m[2], 10);
+  if (m[3] === 'PM' && hh < 12) hh += 12;
+  if (m[3] === 'AM' && hh === 12) hh = 0;
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+export function formatSlotTime(timeStr, { dateStr = '2026-01-01', timeZone = DEFAULT_TIMEZONE, lng } = {}) {
+  const hhmm = parseSlotTimeParts(timeStr);
+  if (!hhmm) return String(timeStr || '');
+  const iso = `${String(dateStr).slice(0, 10)}T${hhmm}:00+05:30`;
+  return formatTime(iso, { timeZone, lng }) || String(timeStr || '');
+}
+
+export function formatSlotDateTime(dateStr, timeStr, { timeZone = DEFAULT_TIMEZONE, lng } = {}) {
+  if (!dateStr) return '';
+  const dayPart = String(dateStr).slice(0, 10);
+  const hhmm = parseSlotTimeParts(timeStr);
+  if (hhmm) {
+    const iso = `${dayPart}T${hhmm}:00+05:30`;
+    return formatDateTime(iso, { timeZone, lng }) || `${formatDate(dayPart, { timeZone, lng })} ${hhmm}`;
+  }
+  return formatDate(`${dayPart}T10:00:00+05:30`, { timeZone, lng }) || dayPart;
+}
+
+export function formatPlatformPatientId(profileId, userId) {
+  const rawId = String(profileId || userId || '').trim();
+  if (!rawId) return 'MB-PAT-DEMO';
+  return `MB-PAT-${rawId.slice(-8).toUpperCase()}`;
+}
+
+export function formatSchemeLabel(code, t) {
+  const key = String(code || '').trim().toLowerCase();
+  const labels = {
+    pmjay: () => (t ? t('patient.booking.schemePmjay', { defaultValue: 'Ayushman Bharat (PM-JAY)' }) : 'Ayushman Bharat (PM-JAY)'),
+    cmchis: () => (t ? t('patient.booking.schemeCmchis', { defaultValue: 'Chief Minister Comprehensive Scheme (CMCHIS)' }) : 'Chief Minister Comprehensive Scheme (CMCHIS)'),
+    private_star: () => (t ? t('patient.hospitalDetails.schemePrivateStar', { defaultValue: 'Star Health Partner Network' }) : 'Star Health Partner Network'),
+    private_hdfc: () => (t ? t('patient.hospitalDetails.schemePrivateHdfc', { defaultValue: 'HDFC ERGO Partner Network' }) : 'HDFC ERGO Partner Network'),
+    private_icici: () => (t ? t('patient.hospitalDetails.schemePrivateIcici', { defaultValue: 'ICICI Lombard Partner Network' }) : 'ICICI Lombard Partner Network'),
+    none: () => (t ? t('patient.hospitalDetails.schemeNone', { defaultValue: 'Standard Self-Pay' }) : 'Standard Self-Pay')
+  };
+  if (labels[key]) return labels[key]();
+  return key.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+export function formatSchemeList(codes, t) {
+  const list = Array.isArray(codes) && codes.length > 0 ? codes : ['none'];
+  return list.map((c) => formatSchemeLabel(c, t)).join(', ');
+}
+
+export function formatLanguageName(code, portal = 'patient') {
+  const normalized = normalizeLanguageCode(code);
+  const portalLang = getEnabledLanguagesForPortal(portal).find((l) => l.code === normalized);
+  if (portalLang?.nativeLabel) return portalLang.nativeLabel;
+  const fallback = TIER1_LANGUAGES.find((l) => l.code === normalized);
+  return fallback?.nativeLabel || normalized;
 }

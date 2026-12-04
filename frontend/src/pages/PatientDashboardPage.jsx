@@ -61,7 +61,14 @@ import {
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n/config';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
-import { formatDate, formatDateTime, formatNumber } from '../utils/formatters';
+import {
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  formatSlotDateTime,
+  formatPlatformPatientId,
+  formatLanguageName
+} from '../utils/formatters';
 import { getEnabledLanguagesForPortal, normalizeLanguageCode } from '../i18n/languageConfig';
 import {
   isSlotBookableClient,
@@ -78,7 +85,7 @@ import {
 const DEFAULT_FOLLOWUPS = [
   {
     id: 'fol-1',
-    doctorName: 'Dr. Sundar M',
+    doctorName: 'Dr. K. Sundaram',
     specialty: 'Interventional Cardiology',
     hospitalName: 'Kovai Medical Center & Hospital (KMCH)',
     titleKey: 'patient.dashboard.postAngioplastyStentRecoveryEcg',
@@ -134,65 +141,6 @@ const DEFAULT_FOLLOWUPS = [
   }
 ];
 
-const DEFAULT_FAMILY_MEMBERS = [
-  {
-    _id: 'fam-self',
-    fullName: 'Roma R',
-    relationship: 'Self',
-    isDefault: true,
-    dateOfBirth: '1998-08-14',
-    gender: 'Female',
-    bloodGroup: 'O+',
-    insurance: 'Star Health Family Optima (#SH-884192)',
-    conditions: 'None Reported',
-    emergencyContact: '+91 98421 55678',
-    recordsCount: 5,
-    upcomingAppts: 2
-  },
-  {
-    _id: 'fam-father',
-    fullName: 'Raghavan R',
-    relationship: 'Father',
-    isDefault: false,
-    dateOfBirth: '1964-03-02',
-    gender: 'Male',
-    bloodGroup: 'B+',
-    insurance: 'Chief Minister Comprehensive (CMCHIS-90218)',
-    conditions: 'Type-2 Diabetes, Hypertension (Grade 1)',
-    emergencyContact: '+91 94431 82910',
-    recordsCount: 4,
-    upcomingAppts: 1
-  },
-  {
-    _id: 'fam-daughter',
-    fullName: 'Ananya R',
-    relationship: 'Daughter',
-    isDefault: false,
-    dateOfBirth: '2020-01-12',
-    gender: 'Female',
-    bloodGroup: 'O+',
-    insurance: 'Star Health Family Floater Dependent',
-    conditions: 'Penicillin Sensitivity (Allergy Alert)',
-    emergencyContact: 'Roma R (Mother)',
-    recordsCount: 2,
-    upcomingAppts: 0
-  },
-  {
-    _id: 'fam-spouse',
-    fullName: 'Kirthika R',
-    relationship: 'Spouse',
-    isDefault: false,
-    dateOfBirth: '1995-09-22',
-    gender: 'Male',
-    bloodGroup: 'A+',
-    insurance: 'United India Corporate Health (#UII-55102)',
-    conditions: 'Seasonal Asthma',
-    emergencyContact: '+91 98421 55678',
-    recordsCount: 1,
-    upcomingAppts: 0
-  }
-];
-
 export default function PatientDashboardPage() {
   const { t } = useTranslation();
   const { user, activeProfile, profiles, switchProfile, fetchPatientProfiles, refreshProfiles, updateUser } = useAuth();
@@ -236,11 +184,13 @@ export default function PatientDashboardPage() {
         dateOfBirth: p.dateOfBirth ? p.dateOfBirth.slice(0, 10) : '1998-08-14',
         gender: p.gender ? (p.gender.charAt(0).toUpperCase() + p.gender.slice(1)) : 'Female',
         bloodGroup: p.bloodGroup || 'O+',
-        insurance: p.insurance?.policyNumber ? `${p.insurance.provider || 'Health Insurance'} (${p.insurance.policyNumber})` : 'Star Health Family Optima (#SH-884192)',
-        conditions: p.conditions || 'None Reported',
-        emergencyContact: p.emergencyContact?.phone || p.phone || user?.phone || '+91 98421 55678',
-        recordsCount: 2,
-        upcomingAppts: 1
+        insurance: p.insurance?.policyNumber
+          ? `${p.insurance.provider || 'Health Insurance'} (${p.insurance.policyNumber})`
+          : t('patient.dashboard.notProvided'),
+        conditions: p.conditions || t('patient.dashboard.notProvided'),
+        emergencyContact: p.emergencyContact?.phone || p.phone || user?.phone || t('patient.dashboard.notProvided'),
+        recordsCount: 0,
+        upcomingAppts: 0
       }));
       setFamilyMembers(mapped);
       const savedActiveId = localStorage.getItem('medibridge_active_family_id');
@@ -258,12 +208,12 @@ export default function PatientDashboardPage() {
         fullName: selfName,
         relationship: 'Self',
         isDefault: true,
-        dateOfBirth: '1998-08-14',
-        gender: 'Female',
-        bloodGroup: 'O+',
-        insurance: 'Star Health Family Optima (#SH-884192)',
-        conditions: 'None Reported',
-        emergencyContact: user.phone || '+91 98421 55678',
+        dateOfBirth: '',
+        gender: '',
+        bloodGroup: '',
+        insurance: t('patient.dashboard.notProvided'),
+        conditions: t('patient.dashboard.notProvided'),
+        emergencyContact: user.phone || t('patient.dashboard.notProvided'),
         recordsCount: 0,
         upcomingAppts: 0
       }];
@@ -429,13 +379,13 @@ export default function PatientDashboardPage() {
   const [settingsName, setSettingsName] = useState('');
   const [settingsEmail, setSettingsEmail] = useState('');
   const [settingsPhone, setSettingsPhone] = useState('');
-  const [settingsDob, setSettingsDob] = useState('1998-08-14');
-  const [settingsGender, setSettingsGender] = useState('Female');
-  const [settingsBlood, setSettingsBlood] = useState('O+');
+  const [settingsDob, setSettingsDob] = useState('');
+  const [settingsGender, setSettingsGender] = useState('');
+  const [settingsBlood, setSettingsBlood] = useState('');
   const [settingsLanguage, setSettingsLanguage] = useState(() => normalizeLanguageCode(i18n.resolvedLanguage || i18n.language));
-  const [settingsAddress, setSettingsAddress] = useState('42/1 Race Course Road, Coimbatore, Tamil Nadu 641018');
-  const [settingsEmergencyName, setSettingsEmergencyName] = useState('Raghavan R');
-  const [settingsEmergencyPhone, setSettingsEmergencyPhone] = useState('+91 94431 82910');
+  const [settingsAddress, setSettingsAddress] = useState('');
+  const [settingsEmergencyName, setSettingsEmergencyName] = useState('');
+  const [settingsEmergencyPhone, setSettingsEmergencyPhone] = useState('');
 
   const [notifSms, setNotifSms] = useState(() => {
     return localStorage.getItem(`mb_notif_sms_${userKey}`) !== 'false';
@@ -467,9 +417,9 @@ export default function PatientDashboardPage() {
       const activeName = activeProfile?.fullName || user.fullName || user.email.split('@')[0];
       const activeEmail = user.email || '';
       const activePhone = activeProfile?.phone || user.phone || '';
-      const activeDob = activeProfile?.dateOfBirth ? activeProfile.dateOfBirth.slice(0, 10) : '1998-08-14';
-      const activeGender = activeProfile?.gender ? (activeProfile.gender.charAt(0).toUpperCase() + activeProfile.gender.slice(1)) : 'Female';
-      const activeBlood = activeProfile?.bloodGroup || 'O+';
+      const activeDob = activeProfile?.dateOfBirth ? activeProfile.dateOfBirth.slice(0, 10) : '';
+      const activeGender = activeProfile?.gender ? (activeProfile.gender.charAt(0).toUpperCase() + activeProfile.gender.slice(1)) : '';
+      const activeBlood = activeProfile?.bloodGroup || '';
 
       setSettingsName(localStorage.getItem(`mb_settings_name_${userKey}`) || activeName);
       setSettingsEmail(localStorage.getItem(`mb_settings_email_${userKey}`) || activeEmail);
@@ -477,9 +427,9 @@ export default function PatientDashboardPage() {
       setSettingsDob(localStorage.getItem(`mb_settings_dob_${userKey}`) || activeDob);
       setSettingsGender(localStorage.getItem(`mb_settings_gender_${userKey}`) || activeGender);
       setSettingsBlood(localStorage.getItem(`mb_settings_blood_${userKey}`) || activeBlood);
-      setSettingsAddress(localStorage.getItem(`mb_settings_address_${userKey}`) || '42/1 Race Course Road, Coimbatore, Tamil Nadu 641018');
-      setSettingsEmergencyName(localStorage.getItem(`mb_settings_em_name_${userKey}`) || 'Raghavan R');
-      setSettingsEmergencyPhone(localStorage.getItem(`mb_settings_em_phone_${userKey}`) || '+91 94431 82910');
+      setSettingsAddress(localStorage.getItem(`mb_settings_address_${userKey}`) || activeProfile?.address || '');
+      setSettingsEmergencyName(localStorage.getItem(`mb_settings_em_name_${userKey}`) || activeProfile?.emergencyContact?.name || '');
+      setSettingsEmergencyPhone(localStorage.getItem(`mb_settings_em_phone_${userKey}`) || activeProfile?.emergencyContact?.phone || '');
     }
   }, [user, activeProfile, userKey]);
 
@@ -1756,7 +1706,10 @@ export default function PatientDashboardPage() {
                     {translateTerm(nextAppointment.doctorId?.specialty || nextAppointment.serviceId?.specialty || 'General')}
                   </div>
                   <div style={{ fontSize: '0.8125rem', color: 'var(--color-heading)', fontWeight: '600', marginTop: '6px' }}>
-                    {(nextAppointment.date || nextAppointment.slotId?.date)} {t('patient.dashboard.at')} {(nextAppointment.startTime || nextAppointment.slotId?.startTime)}
+                    {formatSlotDateTime(
+                      nextAppointment.date || nextAppointment.slotId?.date,
+                      nextAppointment.startTime || nextAppointment.slotId?.startTime
+                    )}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                     {localizeDisplayName(nextAppointment.hospitalId?.name || 'MediBridge Network Hospital')}
@@ -2020,7 +1973,9 @@ export default function PatientDashboardPage() {
                         {localizeDisplayName(appt.hospitalId?.name || 'Medical Center')}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>{appt.date || appt.slotId?.date} {t('patient.dashboard.at')} {appt.startTime || appt.slotId?.startTime}</div>
+                        <div style={{ fontWeight: '600', fontSize: '0.8125rem' }}>
+                          {formatSlotDateTime(appt.date || appt.slotId?.date, appt.startTime || appt.slotId?.startTime)}
+                        </div>
                         <span className="badge badge-pill badge-neutral" style={{ textTransform: 'capitalize', fontSize: '0.7rem' }}>
                           {appt.type === 'consultation_tele' || appt.slotId?.type === 'teleconsult'
                             ? t('patient.dashboard.teleconsultation')
@@ -2765,7 +2720,7 @@ export default function PatientDashboardPage() {
               {nextScheduledFollowUp ? (
                 <>
                   <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '6px' }}>
-                    {nextScheduledFollowUp.date} {nextScheduledFollowUp.time ? `• ${nextScheduledFollowUp.time}` : ''}
+                    {formatSlotDateTime(nextScheduledFollowUp.date, nextScheduledFollowUp.time)}
                   </div>
                   <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>
                     {localizeDisplayName(nextScheduledFollowUp.doctorName)} ({nextScheduledFollowUp.mode === 'teleconsult' ? translateTerm('Teleconsultation') : t('patient.dashboard.inPersonVisit')})
@@ -2889,7 +2844,7 @@ export default function PatientDashboardPage() {
 
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                      {fol.date} {fol.time ? `• ${fol.time}` : ''}
+                      {formatSlotDateTime(fol.date, fol.time)}
                     </div>
                     <span
                       style={{
@@ -3301,7 +3256,7 @@ export default function PatientDashboardPage() {
                     {activeProfile?.relationship || 'Self'}
                   </span>
                 </div>
-                <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.primaryPatientId')} <strong style={{ color: 'var(--color-heading)' }}>KMCH-{String(Math.abs((settingsName || 'Patient').split('').reduce((a, b) => a + b.charCodeAt(0), 100000))).slice(0, 6)}</strong> {t('patient.dashboard.registeredMember')} </p>
+                <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.primaryPatientId')} <strong data-testid="platform-patient-id" style={{ color: 'var(--color-heading)' }}>{formatPlatformPatientId(activeProfile?._id, user?._id)}</strong> {t('patient.dashboard.registeredMember')} </p>
               </div>
             </div>
 
@@ -3328,19 +3283,19 @@ export default function PatientDashboardPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.dateOfBirth2')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }}>{settingsDob}</strong>
+                  <strong style={{ color: 'var(--color-heading)' }}>{settingsDob ? formatDate(settingsDob) : t('patient.dashboard.notProvided')}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.gender')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }}>{settingsGender}</strong>
+                  <strong style={{ color: 'var(--color-heading)' }}>{settingsGender ? translateTerm(settingsGender) : t('patient.dashboard.notProvided')}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.bloodGroup')}</span>
-                  <strong style={{ color: 'var(--color-primary)' }}>{settingsBlood}</strong>
+                  <strong style={{ color: 'var(--color-primary)' }}>{settingsBlood || t('patient.dashboard.notProvided')}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.preferredLanguage')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }}>{settingsLanguage}</strong>
+                  <strong data-testid="profile-preferred-language" style={{ color: 'var(--color-heading)' }}>{formatLanguageName(settingsLanguage || i18n.resolvedLanguage)}</strong>
                 </div>
               </div>
             </div>
@@ -3354,15 +3309,15 @@ export default function PatientDashboardPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.primaryPhone')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }}>{settingsPhone}</strong>
+                  <strong style={{ color: 'var(--color-heading)' }}>{settingsPhone || t('patient.dashboard.notProvided')}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.emailAddress')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }}>{settingsEmail}</strong>
+                  <strong style={{ color: 'var(--color-heading)' }}>{settingsEmail || t('patient.dashboard.notProvided')}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.residentialAddress')}</span>
-                  <strong style={{ color: 'var(--color-heading)', textAlign: 'right', maxWidth: '180px' }}>{settingsAddress}</strong>
+                  <strong style={{ color: 'var(--color-heading)', textAlign: 'right', maxWidth: '180px' }}>{settingsAddress || t('patient.dashboard.notProvided')}</strong>
                 </div>
               </div>
             </div>
@@ -3376,11 +3331,11 @@ export default function PatientDashboardPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.nomineeContact')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }}>{settingsEmergencyName}</strong>
+                  <strong style={{ color: 'var(--color-heading)' }}>{settingsEmergencyName || t('patient.dashboard.notProvided')}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.emergencyPhone')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }}>{settingsEmergencyPhone}</strong>
+                  <strong style={{ color: 'var(--color-heading)' }}>{settingsEmergencyPhone || t('patient.dashboard.notProvided')}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.emergencyAmbulanceLabel')}</span>
@@ -3502,13 +3457,17 @@ export default function PatientDashboardPage() {
 
                     <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.emergencyNominee')}</span>
-                      <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsEmergencyName} ({settingsEmergencyPhone})</strong>
+                      <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
+                        {settingsEmergencyName
+                          ? `${settingsEmergencyName}${settingsEmergencyPhone ? ` (${settingsEmergencyPhone})` : ''}`
+                          : t('patient.dashboard.notProvided')}
+                      </strong>
                     </div>
                   </div>
 
                   <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.residentialAddress')}</span>
-                    <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsAddress}</strong>
+                    <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsAddress || t('patient.dashboard.notProvided')}</strong>
                   </div>
                 </div>
               ) : (

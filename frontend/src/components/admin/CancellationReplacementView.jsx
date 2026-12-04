@@ -46,7 +46,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
         id: 'rep-pair-2',
         absentDoctor: 'Dr. Prakash R',
         absentSpecialty: 'Orthopedics',
-        coveringDoctor: 'Dr. Sundar M',
+        coveringDoctor: 'Dr. K. Sundaram',
         coveringSpecialty: 'Cardiology & Trauma Surgery Backup',
         patientName: 'Karthik S',
         token: 'T-104',
@@ -79,7 +79,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
   const cancellations = repState.cancellations || [];
 
   const [availableReplacements, setAvailableReplacements] = useState([
-    { id: 'rep-1', name: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology', experience: '14 Yrs', verified: true, availableSlots: 6, dutyStatus: 'On Duty' },
+    { id: 'rep-1', name: 'Dr. K. Sundaram', specialty: 'Cardiology', department: 'Cardiology', experience: '14 Yrs', verified: true, availableSlots: 6, dutyStatus: 'On Duty' },
     { id: 'rep-2', name: 'Dr. Anand K', specialty: 'General Medicine', department: 'General Medicine', experience: '11 Yrs', verified: true, availableSlots: 8, dutyStatus: 'On Duty' }
   ]);
 
@@ -105,7 +105,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
   const [selectedCan, setSelectedCan] = useState(null);
   const [showMatchModal, setShowMatchModal] = useState(false);
   const [showNewPairModal, setShowNewPairModal] = useState(false);
-  const [chosenReplacementDoctor, setChosenReplacementDoctor] = useState('Dr. Sundar M');
+  const [chosenReplacementDoctor, setChosenReplacementDoctor] = useState('Dr. K. Sundaram');
   const [replacementNote, setReplacementNote] = useState('Patient informed via SMS. No consultation fee difference charged.');
 
   // New Replacement Pair Form
@@ -135,7 +135,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
   const handleOpenMatch = (can) => {
     setSelectedCan(can);
     const match = availableReplacements.find((r) => r.department === can.department) || availableReplacements[0];
-    setChosenReplacementDoctor(match?.name || 'Dr. Sundar M');
+    setChosenReplacementDoctor(match?.name || 'Dr. K. Sundaram');
     setShowMatchModal(true);
   };
 
@@ -692,7 +692,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                   <option value="Dr. Lavanya S (Neurology)">{'Dr. Lavanya S ('}{translateTerm('Neurology')}{')'}</option>
                   <option value="Dr. Prakash R (Orthopedics)">{'Dr. Prakash R ('}{translateTerm('Orthopedics')}{')'}</option>
                   <option value="Dr. M. Revathi (Cardiology)">{'Dr. M. Revathi ('}{translateTerm('Cardiology')}{')'}</option>
-                  <option value="Dr. Sundar M (Cardiology)">{'Dr. Sundar M ('}{translateTerm('Cardiology')}{')'}</option>
+                  <option value="Dr. K. Sundaram (Cardiology)">{'Dr. K. Sundaram ('}{translateTerm('Cardiology')}{')'}</option>
                 </select>
               </div>
 
@@ -703,7 +703,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                   onChange={(e) => setNewPairForm({ ...newPairForm, coveringDoctor: e.target.value })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                 >
-                  <option value="Dr. Sundar M (Cardiology)">{'Dr. Sundar M ('}{translateTerm('Cardiology')}{')'}</option>
+                  <option value="Dr. K. Sundaram (Cardiology)">{'Dr. K. Sundaram ('}{translateTerm('Cardiology')}{')'}</option>
                   <option value="Dr. Anand K (General Medicine)">{t('admin.cancellationReplacement.drAnandKGeneralMedicine')}</option>
                   <option value="Dr. Prakash R (Orthopedics)">{'Dr. Prakash R ('}{translateTerm('Orthopedics')}{')'}</option>
                   <option value="Dr. Priya Dharshini (Pediatrics)">{'Dr. Priya Dharshini ('}{translateTerm('Pediatrics')}{')'}</option>

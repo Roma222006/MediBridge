@@ -56,7 +56,7 @@
     "nextSlot": "அடுத்த நேரம்: {{date}} {{time}}",
     "noOpenSlots": "நேரங்கள் இல்லை",
     "doctorsAvailable": "{{count}} மருத்துவர்கள்",
-    "fromFee": "ரூ. {{amount}} முதல்",
+    "fromFee": "₹{{amount}} முதல்",
     "prevPage": "முந்தையது",
     "nextPage": "அடுத்தது",
     "pageInfo": "பக்கம் {{page}}",
@@ -135,7 +135,11 @@
     "dialEmergencyBtn": "அவசர உதவி 108 / 112",
     "schemesAccepted": "ஏற்கப்படும் திட்டங்கள்:",
     "operatingHoursLabel": "செயல்பாட்டு நேரம்:",
-    "facilitiesTitle": "மருத்துவ வசதிகள் & சேவைகள்"
+    "facilitiesTitle": "மருத்துவ வசதிகள் & சேவைகள்",
+    "schemePrivateStar": "ஸ்டார் ஹெல்த் கூட்டாளர் நெட்வொர்க்",
+    "schemePrivateHdfc": "எச்டிஎஃப்சி எர்கோ கூட்டாளர் நெட்வொர்க்",
+    "schemePrivateIcici": "ஐசிஐசிஐ லோம்பார்ட் கூட்டாளர் நெட்வொர்க்",
+    "schemeNone": "நேரடி கட்டணம்"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "ஆஞ்சியோபிளாஸ்டி ஸ்டென்ட் குணமடைதல் & ECG பரிசோதனை",
@@ -494,7 +498,8 @@
     "grantingConsent": "ஒப்புதல் சேமிக்கப்படுகிறது...",
     "confirmGrantConsent": "கால வரம்பு ஒப்புதல் வழங்கு",
     "consentGrantedSuccess": "ஒப்புதல் வழங்கப்பட்டு பதிவில் சேர்க்கப்பட்டது.",
-    "consentRevokedSuccess": "ஒப்புதல் உடனடியாக ரத்து செய்யப்பட்டு பதிவானது."
+    "consentRevokedSuccess": "ஒப்புதல் உடனடியாக ரத்து செய்யப்பட்டு பதிவானது.",
+    "notProvided": "வழங்கப்படவில்லை"
   },
   "booking": {
     "signInRequired": "இந்த முன்பதிவை முடிக்க உங்கள் MediBridge நோயாளர் கணக்கில் உள்நுழையவும்.",

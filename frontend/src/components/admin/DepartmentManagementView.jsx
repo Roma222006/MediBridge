@@ -23,7 +23,7 @@ export default function DepartmentManagementView({ onToast }) {
   const [statusFilter, setStatusFilter] = useState('All');
 
   const [departments, persistDepartments] = useAdminWorkspaceState('departments', [
-    { id: 'dept-1', name: 'Cardiology & Cardiac Surgery', code: 'CARD', hod: 'Dr. Sundar M', totalDoctors: 8, totalBeds: 45, icuBeds: 12, opdRooms: '201 - 208', status: 'Active' },
+    { id: 'dept-1', name: 'Cardiology & Cardiac Surgery', code: 'CARD', hod: 'Dr. K. Sundaram', totalDoctors: 8, totalBeds: 45, icuBeds: 12, opdRooms: '201 - 208', status: 'Active' },
     { id: 'dept-2', name: 'Neurology & Neuro Surgery', code: 'NEUR', hod: 'Dr. Lavanya S', totalDoctors: 5, totalBeds: 30, icuBeds: 6, opdRooms: '301 - 305', status: 'Active' },
     { id: 'dept-3', name: 'Orthopedics & Joint Replacement', code: 'ORTH', hod: 'Dr. Prakash R', totalDoctors: 7, totalBeds: 40, icuBeds: 4, opdRooms: '107 - 112', status: 'Active' },
     { id: 'dept-4', name: 'General Medicine & Diabetology', code: 'GMED', hod: 'Dr. Anand K', totalDoctors: 12, totalBeds: 60, icuBeds: 8, opdRooms: '101 - 106', status: 'Active' },
@@ -37,7 +37,7 @@ export default function DepartmentManagementView({ onToast }) {
   const [newDept, setNewDept] = useState({
     name: '',
     code: '',
-    hod: 'Dr. Sundar M',
+    hod: 'Dr. K. Sundaram',
     totalDoctors: 4,
     totalBeds: 20,
     icuBeds: 4,
@@ -65,7 +65,7 @@ export default function DepartmentManagementView({ onToast }) {
     };
     await persistDepartments((prev) => [entry, ...prev]);
     setShowAddModal(false);
-    setNewDept({ name: '', code: '', hod: 'Dr. Sundar M', totalDoctors: 4, totalBeds: 20, icuBeds: 4, opdRooms: 'OPD Wing C' });
+    setNewDept({ name: '', code: '', hod: 'Dr. K. Sundaram', totalDoctors: 4, totalBeds: 20, icuBeds: 4, opdRooms: 'OPD Wing C' });
     if (onToast) {
       onToast({
         type: 'success',

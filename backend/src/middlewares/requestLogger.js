@@ -8,17 +8,17 @@ function requestLogger(req, res, next) {
 
   res.on('finish', () => {
     const duration = Date.now() - req.startTime;
-    // Log structured message, omitting any sensitive medical or auth payloads
+    // Log structured message strictly omitting query tokens, emails, phones, or auth payloads
+    const safePath = String(req.path || (req.originalUrl || '').split('?')[0] || '/');
     if (process.env.NODE_ENV !== 'test') {
       console.log(
         JSON.stringify({
           time: new Date().toISOString(),
           requestId,
           method: req.method,
-          url: req.originalUrl,
+          path: safePath,
           status: res.statusCode,
-          durationMs: duration,
-          ip: req.ip
+          durationMs: duration
         })
       );
     }

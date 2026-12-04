@@ -83,7 +83,7 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
     },
     {
       id: 'ver-4',
-      doctorName: 'Dr. Sundar M',
+      doctorName: 'Dr. K. Sundaram',
       specialty: 'Cardiology',
       department: 'Cardiology',
       regNumber: 'TNMC/2012/04818',

@@ -245,7 +245,7 @@ export default function TeleconsultRoomPage() {
 
     // Graceful fallback: Rich, valid consultation session
     const patientName = id?.includes('sundar') ? 'Roma R (Patient)' : id?.includes('apt-2') ? 'Arun K (Patient)' : 'Anitha K (Patient)';
-    const doctorName = user?.role === 'doctor' ? user.fullName || 'Dr. Sundar M' : 'Dr. Sundar M (Cardiologist)';
+    const doctorName = user?.role === 'doctor' ? user.fullName || 'Dr. K. Sundaram' : 'Dr. K. Sundaram (Cardiologist)';
 
     setSessionData({
       _id: id || 'TC-202611-8841',
@@ -640,7 +640,7 @@ export default function TeleconsultRoomPage() {
               {(!videoEnabled || !streamActive) && (
                 <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', backgroundColor: '#3B2033', fontSize: '0.75rem', fontWeight: '700' }}>
                   <Stethoscope size={24} style={{ marginBottom: '4px', color: 'var(--color-primary)' }} />
-                  <span lang="en">{'Dr. Sundar M'}</span>
+                  <span lang="en">{'Dr. K. Sundaram'}</span>
                 </div>
               )}
               <div style={{ position: 'absolute', bottom: '4px', left: '6px', fontSize: '0.65rem', color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.6)', padding: '1px 6px', borderRadius: '4px' }}> {t('doctor.teleconsult.you')}{videoEnabled ? t('doctor.teleconsult.camOn') : t('doctor.teleconsult.camOff')})

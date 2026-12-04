@@ -1,7 +1,7 @@
 function errorHandler(err, req, res, next) {
-  // Log unexpected errors
+  // Log concise sanitized error summary without leaking request PII or tokens
   if (process.env.NODE_ENV !== 'test') {
-    console.error(`[Error] [${req.id || 'NO_ID'}]`, err);
+    console.error(`[Error] [${req.id || 'NO_ID'}] ${err.code || err.name || 'ERROR'}: ${err.message}`);
   }
 
   // Handle Mongoose CastError / ValidationError

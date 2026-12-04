@@ -23,7 +23,7 @@ export default function FacilityManagementView({ onToast }) {
 
   const [facilityState, saveFacilityState] = useAdminWorkspaceState('facilities', {
     theatres: [
-      { id: 'ot-1', name: 'OT 1 - Advanced Cardiac Surgical Suite', specialty: 'Cardiothoracic Surgery', status: 'In Surgery', procedure: 'Coronary Artery Bypass (CABG)', surgeon: 'Dr. Sundar M', token: 'T-089', estimatedEnd: '01:30 PM' },
+      { id: 'ot-1', name: 'OT 1 - Advanced Cardiac Surgical Suite', specialty: 'Cardiothoracic Surgery', status: 'In Surgery', procedure: 'Coronary Artery Bypass (CABG)', surgeon: 'Dr. K. Sundaram', token: 'T-089', estimatedEnd: '01:30 PM' },
       { id: 'ot-2', name: 'OT 2 - Neuro Navigation & Spine Suite', specialty: 'Neurosurgery', status: 'Available', procedure: 'Ready for Next Case', surgeon: 'Sterilized', token: 'None', estimatedEnd: '-' },
       { id: 'ot-3', name: 'OT 3 - Orthopedic Joint Replacement OT', specialty: 'Orthopedics', status: 'Available', procedure: 'Sterilized & Prepped', surgeon: 'Ready', token: 'None', estimatedEnd: '-' },
       { id: 'ot-4', name: 'OT 4 - Minimally Invasive Laparoscopic OT', specialty: 'General & GI Surgery', status: 'Turnaround', procedure: 'Sterilization & Cleaning in Progress', surgeon: 'Nursing Team', token: 'None', estimatedEnd: '15 Mins' },

@@ -18,7 +18,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { localizeDisplayName, translateTerm } from '../i18n/terms';
-import { formatRelativeTime } from '../utils/formatters';
+import { formatRelativeTime, formatNumber, formatDate, formatSlotTime } from '../utils/formatters';
 import { buildBookingUrl } from '../utils/appointmentNavigation';
 import { isSlotBookableClient } from '../utils/slotTime';
 
@@ -176,7 +176,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
             </span>
             {h.minPrice > 0 && (
               <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>
-                {t('patient.search.fromFee', { amount: h.minPrice })}
+                {t('patient.search.fromFee', { amount: formatNumber(h.minPrice) })}
               </span>
             )}
           </div>
@@ -245,7 +245,10 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                   color: '#15803D'
                 }}
               >
-                {t('patient.search.nextSlot', { date: h.nextAvailableSlot.date, time: h.nextAvailableSlot.startTime })}
+                {t('patient.search.nextSlot', {
+                  date: formatDate(`${h.nextAvailableSlot.date}T10:00:00+05:30`),
+                  time: formatSlotTime(h.nextAvailableSlot.startTime)
+                })}
               </span>
             ) : (
               <span

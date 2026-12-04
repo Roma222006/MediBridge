@@ -56,7 +56,7 @@
     "nextSlot": "अगला स्लॉट: {{date}} {{time}}",
     "noOpenSlots": "कोई स्लॉट नहीं",
     "doctorsAvailable": "{{count}} डॉक्टर",
-    "fromFee": "रु. {{amount}} से",
+    "fromFee": "₹{{amount}} से",
     "prevPage": "पिछला",
     "nextPage": "अगला",
     "pageInfo": "पृष्ठ {{page}}",
@@ -135,7 +135,11 @@
     "dialEmergencyBtn": "आपातकाल 108 / 112",
     "schemesAccepted": "स्वीकृत योजनाएं:",
     "operatingHoursLabel": "कार्य समय:",
-    "facilitiesTitle": "चिकित्सा सुविधाएँ और सेवाएँ"
+    "facilitiesTitle": "चिकित्सा सुविधाएँ और सेवाएँ",
+    "schemePrivateStar": "स्टार हेल्थ पार्टनर नेटवर्क",
+    "schemePrivateHdfc": "एचडीएफसी एर्गो पार्टनर नेटवर्क",
+    "schemePrivateIcici": "आईसीआईसीआई लोम्बार्ड पार्टनर नेटवर्क",
+    "schemeNone": "मानक स्व-भुगतान"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "एंजियोप्लास्टी स्टेंट रिकवरी एवं ECG जाँच",
@@ -494,7 +498,8 @@
     "grantingConsent": "सहमति सहेजी जा रही है...",
     "confirmGrantConsent": "समयबद्ध सहमति दें",
     "consentGrantedSuccess": "सहमति प्रदान की गई और लॉग में दर्ज की गई।",
-    "consentRevokedSuccess": "सहमति तुरंत निरस्त की गई और लॉग में दर्ज हुई।"
+    "consentRevokedSuccess": "सहमति तुरंत निरस्त की गई और लॉग में दर्ज हुई।",
+    "notProvided": "प्रदान नहीं किया गया"
   },
   "booking": {
     "signInRequired": "इस बुकिंग को पूर्ण करने के लिए कृपया अपने MediBridge रोगी खाते में साइन इन करें।",

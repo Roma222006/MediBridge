@@ -23,8 +23,9 @@
 
 ## Backend Test Verification Summary
 
-- **Total Test Suites**: 14 passed, 14 total
-- **Total Tests**: 94 passed, 94 total
+- **Total Test Suites**: 15 passed, 15 total
+- **Total Tests**: 97 passed, 97 total
+  - `phase7_privacy_gate.test.js`: 3 passed (Static scan for zero `Dr. Sundar M`, fabricated `KMCH-` UHIDs, or hardcoded Race Course / `#SH-884192` strings; `requestLogger` query token/PII stripping and IP omission; production `errorHandler` stack omission).
   - `phase5_consent_gate.test.js`: 2 passed (`Idempotency-Key` on consent grant, record-scoped `allowedRecordIds` / `403 CONSENT_SCOPE_EXCEEDED`, immediate revocation enforcement, append-only `PatientAccessLog` mutation guard, `effectiveStatus: 'EXPIRED'`, `404` foreign isolation & `403 VAULT_ACCESS_PROHIBITED` on `/vault/doctors`).
   - `phase4_vault_gate.test.js`: 4 passed (Upload/download SHA-256 checksum computation & verification, honest `409 FILE_INTEGRITY_MISMATCH` on tampered files, distinct digests, `404` foreign ownership isolation, `403 VAULT_ACCESS_PROHIBITED` for `super_admin`, magic-byte & 10 MB `FILE_TOO_LARGE` rejection).
   - `final_round_fixes.test.js`: Passed (100-parallel booking race, multi-session `generate-slots` with break exclusion, non-overlapping Morning/Afternoon/Evening same-day bookings, `PATIENT_SCHEDULE_CONFLICT`, `DOCTOR_SCHEDULE_CONFLICT`, cross-date midnight-crossing overlap guard, cancellation slot release, notifications persistence, Admin Doctor CRUD & Hospital Profile updates, Doctor `CONFIRMED -> IN_CONSULTATION -> COMPLETED`).
@@ -43,8 +44,8 @@
 
 ## Frontend Build & Dev Server Status
 
-- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `10.16 s`; `test:claims`: `0` banned claims across `181` files; `i18n:check`: `2484/2484` keys across all 6 locales; `lint:i18n`: `0` errors).
-- **Branch**: `fix-patient-portal` (Phase 6 verified).
+- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `7.44 s`; `test:claims`: `0` banned claims across `181` files; `i18n:check`: `2489/2489` keys across all 6 locales; `lint:i18n`: `0` errors).
+- **Branch**: `fix-patient-portal` (Phase 7 verified).
 
 ---
 
@@ -59,7 +60,7 @@
 | **Phase 4: Health Vault Integrity** | **Done** | Backend SHA-256 download verification (`vaultController.js` returning `409 FILE_INTEGRITY_MISMATCH` on tamper + `X-Content-Sha256`), `errorHandler.js` (`400 FILE_TOO_LARGE`), `seedDemoData.js` (distinct per-record PDF buffers & `'cardiology'` ECG category), `PatientDashboardPage.jsx` (removed `"Clinical record integrity confirmed... physiological bounds"` text, honest issuer/size/digest display, real signed-URL `iframe`/`img` file preview, active consent filtering), Jest (`13/13` suites, `91/91` tests including `phase4_vault_gate.test.js`), Playwright E2E (`17/17` passed), DB `seed:integrity` (`errorCount: 0`), `11` patient routes `0` console errors, `test:claims` (`0`), `i18n:check` (`2417/2417`), `lint:i18n` (`0`). |
 | **Phase 5: Consent & Access Log UI** | **Done** | Added `"Consent & Access"` Sidebar nav item (`?tab=consent`), Consent & Access dashboard tab showing granted doctor/hospital permissions, covered record titles, live expiry countdown, immediate **Revoke Access**, **Grant Time-Bound Consent** modal (`/vault/doctors`), and chronological **Append-Only Access History** table (`ALLOWED`/`DENIED` events with zero medical file content); hardened backend `ConsentArtifact` (`idempotencyKey` partial unique index, `allowedRecordIds` ownership validation & population, `effectiveStatus`), `PatientAccessLog` append-only `pre` hooks, and `seedDemoData.js` append-only seed handling; Jest (`14/14` suites, `93/93` tests), Playwright E2E (`18/18` passed), DB `seed:integrity` (`errorCount: 0`), `12` patient routes `0` console errors, `test:claims` (`0`), `i18n:check` (`2476/2476`), `lint:i18n` (`0`). |
 | **Phase 6: Emergency Offline & Age** | **Done** | Added 5s `AbortController`+Axios timeout and Retry UI on [EmergencyPage.jsx](file:///c:/Users/romar/Downloads/medibridge/frontend/src/pages/EmergencyPage.jsx); wired SW registration in `main.jsx` and upgraded `sw.js` (`v4`) to cache Vite `/assets/*`, locales & `/emergency/offline-bundle`; added `localStorage` fallback snapshot (`medibridge_emergency_cache_v1`); enriched `/emergency/nearest` & `/offline-bundle` with ISO `lastUpdated`, `minutesAgo`, and `isStale` without `'108'` phone impersonation (`Hospital.js`, `seedDemoData.js`, `emergencyController.js`); formatted age via `formatRelativeTime` across 6 locales with explicit stale warning banners & `112`/`108` buttons; Jest (`14/14` suites, `94/94` tests), Playwright E2E (`19/19` passed), DB `seed:integrity` (`errorCount: 0`), `12` patient routes `0` console errors, `test:claims` (`0`), `i18n:check` (`2484/2484`), `lint:i18n` (`0`). |
-| **Phase 7: Data Consistency & Privacy** | **Partial** | Pending Phase 7 (`Dr. K. Sundaram` canonicalization, scheme/language labels, platform Patient ID, unified Intl dates/money, PII log audit). |
+| **Phase 7: Data Consistency & Privacy** | **Done** | Canonicalized `"Dr. K. Sundaram"` across frontend/admin/PDF/seed (`terms.js`, `clinicalSummaryPdf.js`, `TeleconsultRoomPage.jsx`, `PatientDashboardPage.jsx`, 6 admin views, `seedDemoData.js`); replaced `KMCH-` UHIDs with neutral `MB-PAT-` platform ID (`formatPlatformPatientId`); minimized unstored Profile/Settings defaults (`Not provided`); formatted scheme codes (`formatSchemeList`), native language names (`formatLanguageName`), dates/times (`formatSlotDateTime`), and `₹` fees (`fromFee`) across 6 locales; stripped query PII/tokens & IPs in `requestLogger.js` and raw error dumps in `errorHandler.js`; Jest (`15/15` suites, `97/97` tests including `phase7_privacy_gate.test.js`), Playwright E2E (`20/20` passed), DB `seed:integrity` (`errorCount: 0`), `12` routes `0` console errors, `test:claims` (`0`), `i18n:check` (`2489/2489`), `lint:i18n` (`0`). |
 | **Phase 8: Languages & Lazy Loading** | **Partial** | 6-language parity (`2378/2378`) verified; Tamil `"Self"` translation refinement, header wrap checks, & draft banner pending Phase 8. |
 | **Phase 9: Design Polish** | **Future** | Pending final visual pass (radius <= 8px, flat borders, zero gradients/shadows) if time permits. |
 

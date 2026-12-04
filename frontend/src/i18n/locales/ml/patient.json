@@ -56,7 +56,7 @@
     "nextSlot": "അടുത്ത സ്ലോട്ട്: {{date}} {{time}}",
     "noOpenSlots": "സ്ലോട്ടുകളില്ല",
     "doctorsAvailable": "{{count}} ഡോക്ടർമാർ",
-    "fromFee": "രൂപ {{amount}} മുതൽ",
+    "fromFee": "₹{{amount}} മുതൽ",
     "prevPage": "മുമ്പത്തെ",
     "nextPage": "അടുത്തത്",
     "pageInfo": "പേജ് {{page}}",
@@ -135,7 +135,11 @@
     "dialEmergencyBtn": "അടിയന്തരം 108 / 112",
     "schemesAccepted": "സ്വീകരിക്കുന്ന പദ്ധതികൾ:",
     "operatingHoursLabel": "പ്രവർത്തന സമയം:",
-    "facilitiesTitle": "ക്ലിനിക്കൽ സൗകര്യങ്ങളും സേവനങ്ങളും"
+    "facilitiesTitle": "ക്ലിനിക്കൽ സൗകര്യങ്ങളും സേവനങ്ങളും",
+    "schemePrivateStar": "സ്റ്റാർ ഹെൽത്ത് പങ്കാളി ശൃംഖല",
+    "schemePrivateHdfc": "എച്ച്‌ഡിഎഫ്‌സി എർഗോ പങ്കാളി ശൃംഖല",
+    "schemePrivateIcici": "ഐസിഐസിഐ ലോംബാർഡ് പങ്കാളി ശൃംഖല",
+    "schemeNone": "സാധാരണ സ്വയം-പേയ്‌മെന്റ്"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "ആൻജിയോപ്ലാസ്റ്റിക്ക് ശേഷമുള്ള സ്റ്റെന്റ് വീണ്ടെടുക്കലും ECG പരിശോധനയും",
@@ -494,7 +498,8 @@
     "grantingConsent": "സമ്മതം നൽകുന്നു...",
     "confirmGrantConsent": "സമയബന്ധിത സമ്മതം നൽകുക",
     "consentGrantedSuccess": "സമ്മതം നൽകുകയും ലോഗിൽ രേഖപ്പെടുത്തുകയും ചെയ്തു.",
-    "consentRevokedSuccess": "സമ്മതം ഉടനടി പിൻവലിക്കുകയും ലോഗിൽ രേഖപ്പെടുത്തുകയും ചെയ്തു."
+    "consentRevokedSuccess": "സമ്മതം ഉടനടി പിൻവലിക്കുകയും ലോഗിൽ രേഖപ്പെടുത്തുകയും ചെയ്തു.",
+    "notProvided": "നൽകിയിട്ടില്ല"
   },
   "booking": {
     "signInRequired": "ഈ ബുക്കിംഗ് പൂർത്തിയാക്കാൻ ദയവായി നിങ്ങളുടെ MediBridge രോഗി അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്യുക.",

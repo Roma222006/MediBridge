@@ -56,7 +56,7 @@
     "nextSlot": "Next slot: {{date}} {{time}}",
     "noOpenSlots": "No slots listed",
     "doctorsAvailable": "{{count}} doctors",
-    "fromFee": "From Rs. {{amount}}",
+    "fromFee": "From ₹{{amount}}",
     "prevPage": "Previous",
     "nextPage": "Next",
     "pageInfo": "Page {{page}}",
@@ -135,7 +135,11 @@
     "dialEmergencyBtn": "Emergency 108 / 112",
     "schemesAccepted": "Accepted Schemes:",
     "operatingHoursLabel": "Operating Hours:",
-    "facilitiesTitle": "Clinical Facilities & Amenities"
+    "facilitiesTitle": "Clinical Facilities & Amenities",
+    "schemePrivateStar": "Star Health Partner Network",
+    "schemePrivateHdfc": "HDFC ERGO Partner Network",
+    "schemePrivateIcici": "ICICI Lombard Partner Network",
+    "schemeNone": "Standard Self-Pay"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "Post-Angioplasty Stent Recovery & ECG Check",
@@ -494,7 +498,8 @@
     "grantingConsent": "Granting Consent...",
     "confirmGrantConsent": "Grant Time-Bound Consent",
     "consentGrantedSuccess": "Consent granted and logged. The doctor can now access selected records until expiry or revocation.",
-    "consentRevokedSuccess": "Consent revoked immediately and logged."
+    "consentRevokedSuccess": "Consent revoked immediately and logged.",
+    "notProvided": "Not provided"
   },
   "booking": {
     "signInRequired": "Please sign in to your MediBridge patient account to complete this booking.",

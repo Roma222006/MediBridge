@@ -47,7 +47,7 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
   // 4. METADATA STRIP
   const folId = (followup.id || followup._id || 'FOL-8841').toUpperCase();
   const patName = activeProfile.fullName || user.fullName || 'Roma R';
-  const docName = followup.doctorName || 'Dr. Sundar M';
+  const docName = followup.doctorName || 'Dr. K. Sundaram';
   const specialty = followup.specialty || 'Interventional Cardiology';
   const encDate = followup.date || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const encTime = followup.time || '10:30 AM';
@@ -72,7 +72,8 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
   doc.setTextColor(...charcoal);
   doc.text(`Patient Full Name: ${patName}`, 18, 54);
   doc.text(`Relationship: ${activeProfile.relationship || 'Self'}`, 105, 54);
-  doc.text(`UHID: KMCH-${String(Math.abs(patName.split('').reduce((acc, c) => acc + c.charCodeAt(0), 100000))).slice(0, 6)}`, 160, 54);
+  const platformId = `MB-PAT-${String(activeProfile._id || user._id || '').slice(-8).toUpperCase() || String(Math.abs(patName.split('').reduce((acc, c) => acc + c.charCodeAt(0), 100000))).slice(0, 8)}`;
+  doc.text(`Patient ID: ${platformId}`, 152, 54);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);

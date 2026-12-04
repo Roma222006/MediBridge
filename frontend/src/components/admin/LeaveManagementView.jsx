@@ -370,7 +370,7 @@ export default function LeaveManagementView({ onToast }) {
                 onChange={(e) => setNewCoveringDoctor(e.target.value)}
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
               >
-                <option value="Dr. Sundar M (Cardiology)">{t('admin.leaveManagement.drSundarMCardiologySenior')}</option>
+                <option value="Dr. K. Sundaram (Cardiology)">{t('admin.leaveManagement.drSundarMCardiologySenior')}</option>
                 <option value="Dr. M. Revathi (Cardiology)">{t('admin.leaveManagement.drMRevathiCardiologyAssociate')}</option>
                 <option value="Dr. Lavanya S (Neurology)">{t('admin.leaveManagement.drLavanyaSNeurologyConsultant')}</option>
                 <option value="Dr. Prakash R (Orthopedics)">{t('admin.leaveManagement.drPrakashROrthopedicsSenior')}</option>

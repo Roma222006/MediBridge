@@ -66,7 +66,8 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setTextColor(70, 65, 70);
   doc.text(`Date of Issue: ${rx.date || '24 Nov 2026'}`, 196, 44.5, { align: 'right' });
   doc.text(`Consultation Mode: ${rx.mode || 'In-Person OPD Consultation'}`, 196, 48.5, { align: 'right' });
-  doc.text(`UHID: KMCH-UHID-${(rx.id ? Math.abs(String(rx.id).split('').reduce((a, b) => (a << 5) - a + b.charCodeAt(0), 0)) % 900000 + 100000 : '884920')}`, 196, 52.5, { align: 'right' });
+  const patPlatformId = `MB-PAT-${String(rx.patientProfileId || rx.id || '').slice(-8).toUpperCase() || 'DEMO'}`;
+  doc.text(`Patient ID: ${patPlatformId}`, 196, 52.5, { align: 'right' });
 
   // 4. PATIENT DEMOGRAPHICS & CLINICAL DIAGNOSIS BOX
   doc.setFillColor(...blushPink);

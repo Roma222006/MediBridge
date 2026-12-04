@@ -56,7 +56,7 @@
     "nextSlot": "తదుపరి స్లాట్: {{date}} {{time}}",
     "noOpenSlots": "స్లాట్లు లేవు",
     "doctorsAvailable": "{{count}} వైద్యులు",
-    "fromFee": "రూ. {{amount}} నుండి",
+    "fromFee": "₹{{amount}} నుండి",
     "prevPage": "మునుపటిది",
     "nextPage": "తదుపరి",
     "pageInfo": "పేజీ {{page}}",
@@ -135,7 +135,11 @@
     "dialEmergencyBtn": "అత్యవసర 108 / 112",
     "schemesAccepted": "ఆమోదించబడిన పథకాలు:",
     "operatingHoursLabel": "పని వేళలు:",
-    "facilitiesTitle": "వైద్య సౌకర్యాలు & సేవలు"
+    "facilitiesTitle": "వైద్య సౌకర్యాలు & సేవలు",
+    "schemePrivateStar": "స్టార్ హెల్త్ పార్ట్‌నర్ నెట్‌వర్క్",
+    "schemePrivateHdfc": "హెచ్‌డిఎఫ్‌సి ఎర్గో పార్ట్‌నర్ నెట్‌వర్క్",
+    "schemePrivateIcici": "ఐసిఐసిఐ లోంబార్డ్ పార్ట్‌నర్ నెట్‌వర్క్",
+    "schemeNone": "సాధారణ స్వయం-చెల్లింపు"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "యాంజియోప్లాస్టీ తర్వాత స్టెంట్ రికవరీ & ECG తనిఖీ",
@@ -494,7 +498,8 @@
     "grantingConsent": "సమ్మతి ఇస్తోంది...",
     "confirmGrantConsent": "సమ్మతి ఇవ్వండి",
     "consentGrantedSuccess": "సమ్మతి ఇవ్వబడింది మరియు లాగ్ చేయబడింది.",
-    "consentRevokedSuccess": "సమ్మతి తక్షణమే రద్దు చేయబడింది మరియు లాగ్ చేయబడింది."
+    "consentRevokedSuccess": "సమ్మతి తక్షణమే రద్దు చేయబడింది మరియు లాగ్ చేయబడింది.",
+    "notProvided": "అందించబడలేదు"
   },
   "booking": {
     "signInRequired": "ఈ బుకింగ్‌ను పూర్తి చేయడానికి దయచేసి మీ MediBridge రోగి ఖాతాలోకి సైన్ ఇన్ చేయండి.",

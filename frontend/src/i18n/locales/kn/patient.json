@@ -56,7 +56,7 @@
     "nextSlot": "ಮುಂದಿನ ಸ್ಲಾಟ್: {{date}} {{time}}",
     "noOpenSlots": "ಸ್ಲಾಟ್‌ಗಳಿಲ್ಲ",
     "doctorsAvailable": "{{count}} ವೈದ್ಯರು",
-    "fromFee": "ರೂ. {{amount}} ರಿಂದ",
+    "fromFee": "₹{{amount}} ರಿಂದ",
     "prevPage": "ಹಿಂದಿನದು",
     "nextPage": "ಮುಂದಿನದು",
     "pageInfo": "ಪುಟ {{page}}",
@@ -135,7 +135,11 @@
     "dialEmergencyBtn": "ತುರ್ತು 108 / 112",
     "schemesAccepted": "ಅಂಗೀಕೃತ ಯೋಜನೆಗಳು:",
     "operatingHoursLabel": "ಕಾರ್ಯನಿರ್ವಹಣಾ ಸಮಯ:",
-    "facilitiesTitle": "ವೈದ್ಯಕೀಯ ಸೌಲಭ್ಯಗಳು ಮತ್ತು ಸೇವೆಗಳು"
+    "facilitiesTitle": "ವೈದ್ಯಕೀಯ ಸೌಲಭ್ಯಗಳು ಮತ್ತು ಸೇವೆಗಳು",
+    "schemePrivateStar": "ಸ್ಟಾರ್ ಹೆಲ್ತ್ ಪಾಲುದಾರ ಜಾಲ",
+    "schemePrivateHdfc": "ಎಚ್‌ಡಿಎಫ್‌ಸಿ ಎರ್ಗೋ ಪಾಲುದಾರ ಜಾಲ",
+    "schemePrivateIcici": "ಐಸಿಐಸಿಐ ಲೊಂಬಾರ್ಡ್ ಪಾಲುದಾರ ಜಾಲ",
+    "schemeNone": "ಸಾಮಾನ್ಯ ಸ್ವಯಂ-ಪಾವತಿ"
   },
   "dashboard": {
     "postAngioplastyStentRecoveryEcg": "ಆಂಜಿಯೋಪ್ಲಾಸ್ಟಿ ನಂತರದ ಸ್ಟೆಂಟ್ ಚೇತರಿಕೆ ಮತ್ತು ECG ತಪಾಸಣೆ",
@@ -494,7 +498,8 @@
     "grantingConsent": "ಸಮ್ಮತಿ ನೀಡಲಾಗುತ್ತಿದೆ...",
     "confirmGrantConsent": "ಸಮಯ-ಮಿತಿ ಸಮ್ಮತಿ ನೀಡಿ",
     "consentGrantedSuccess": "ಸಮ್ಮತಿ ನೀಡಲಾಗಿದೆ ಮತ್ತು ಲಾಗ್‌ನಲ್ಲಿ ದಾಖಲಾಗಿದೆ.",
-    "consentRevokedSuccess": "ಸಮ್ಮತಿ ತಕ್ಷಣ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ದಾಖಲಾಗಿದೆ."
+    "consentRevokedSuccess": "ಸಮ್ಮತಿ ತಕ್ಷಣ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ದಾಖಲಾಗಿದೆ.",
+    "notProvided": "ಒದಗಿಸಲಾಗಿಲ್ಲ"
   },
   "booking": {
     "signInRequired": "ಈ ಬುಕಿಂಗ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ MediBridge ರೋಗಿ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",

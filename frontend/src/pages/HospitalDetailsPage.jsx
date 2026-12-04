@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
-import { formatRelativeTime } from '../utils/formatters';
+import { formatRelativeTime, formatNumber, formatSchemeList } from '../utils/formatters';
 import { isSlotBookableClient } from '../utils/slotTime';
 import { api } from '../services/api';
 import { socket } from '../services/socket';
@@ -397,7 +397,7 @@ export default function HospitalDetailsPage() {
             {t('patient.hospitalDetails.modesLabel')}
           </p>
           <div style={{ fontSize: '0.78rem', color: 'var(--color-heading)', fontWeight: '600' }}>
-            {t('patient.hospitalDetails.schemesAccepted')} {(hospital.schemesSupported || ['none']).join(', ').toUpperCase()}
+            {t('patient.hospitalDetails.schemesAccepted')} {formatSchemeList(hospital.schemesSupported, t)}
           </div>
         </div>
 
@@ -492,7 +492,7 @@ export default function HospitalDetailsPage() {
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #FAF6F7' }}>
                         <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                          {t('patient.hospitalDetails.feeLabel', { amount: doc.consultationFee || 500 })}
+                          {t('patient.hospitalDetails.feeLabel', { amount: formatNumber(doc.consultationFee || 500) })}
                         </span>
                         <span style={{ fontSize: '0.75rem', fontWeight: '600', color: isSelected ? 'var(--color-primary)' : 'var(--text-muted)' }}>
                           {isSelected ? t('patient.hospitalDetails.selected') : t('patient.hospitalDetails.select')}
