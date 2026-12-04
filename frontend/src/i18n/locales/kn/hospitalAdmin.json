@@ -375,7 +375,11 @@
     "sendRequestToDoctor": "ವೈದ್ಯರಿಗೆ ವಿನಂತಿ ಕಳುಹಿಸಿ",
     "areYouSureYouWant": "ಈ ವೈದ್ಯರ ಪ್ರಮಾಣಪತ್ರ ಅರ್ಜಿಯನ್ನು ತಿರಸ್ಕರಿಸಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ? ದಯವಿಟ್ಟು ಸಾಂಸ್ಥಿಕ ಕಾರಣವನ್ನು ಒದಗಿಸಿ.",
     "eGExpiredCouncilRegistration": "ಉದಾ. ಅವಧಿ ಮೀರಿದ ಕೌನ್ಸಿಲ್ ನೋಂದಣಿ, ಆಸ್ಪತ್ರೆ ಕ್ಲಿನಿಕಲ್ ಮಾರ್ಗಸೂಚಿಗಳೊಂದಿಗೆ ಪ್ರಮಾಣಪತ್ರ ಹೊಂದಾಣಿಕೆಯಾಗದಿರುವುದು...",
-    "confirmRejection": "ತಿರಸ್ಕರಣೆಯನ್ನು ದೃಢೀಕರಿಸಿ"
+    "confirmRejection": "ತಿರಸ್ಕರಣೆಯನ್ನು ದೃಢೀಕರಿಸಿ",
+    "stage1PendingOption": "ಹಂತ 1 ಬಾಕಿ",
+    "stage2PendingOption": "ಹಂತ 2 ಬಾಕಿ",
+    "confirmEmploymentAction": "ಉದ್ಯೋಗ ದೃಢೀಕರಿಸಿ ಮುಂದುವರಿಸಿ",
+    "employmentAlreadyConfirmed": "ಉದ್ಯೋಗ ದೃಢೀಕರಿಸಲಾಗಿದೆ (ಹಂತ 2)"
   },
   "facilityManagement": {
     "operationTheatreReadinessStatusUpdated": "ಶಸ್ತ್ರಚಿಕಿತ್ಸಾ ಕೊಠಡಿ ಸನ್ನದ್ಧತೆ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ.",

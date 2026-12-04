@@ -500,5 +500,13 @@
     "theUserWillRegainNormal": "? ഉപയോക്താവിന് സാധാരണ പോർട്ടൽ ലോഗിൻ അനുമതികൾ തിരികെ ലഭിക്കും.",
     "cancel": "റദ്ദാക്കുക",
     "processing": "പ്രോസസ്സ് ചെയ്യുന്നു..."
+  },
+  "doctorVerification": {
+    "queueTitle": "ഡോക്ടർ രജിസ്ട്രേഷൻ പരിശോധന ക്യൂ",
+    "queueSubtitle": "ആശുപത്രി സ്ഥിരീകരിച്ച ഡോക്ടർമാരുടെ മെഡിക്കൽ കൗൺസിൽ രജിസ്ട്രേഷൻ നമ്പറുകളുടെ ഘട്ടം 2 അവലോകനം.",
+    "lookupSourceLabel": "രജിസ്ട്രി പരിശോധന ഉറവിടം",
+    "lookupOutcomeLabel": "പരിശോധനാ കുറിപ്പ് / ഫലം",
+    "markRegistrationCheckedBtn": "രജിസ്ട്രേഷൻ പരിശോധിച്ചതായി അടയാളപ്പെടുത്തുക",
+    "registrationAlreadyChecked": "രജിസ്ട്രേഷൻ പരിശോധിച്ചു"
   }
 }

@@ -200,7 +200,12 @@
     "todaySScheduleSubheading": "पुष्ट अपॉइंटमेंट और सक्रिय क्लिनिकल डेस्क कतार",
     "noAppointmentsScheduledToday": "आज के लिए कोई अपॉइंटमेंट निर्धारित नहीं है।",
     "onlineTeleconsultationsLabel": "ऑनलाइन टेलीपरामर्श",
-    "pastConsultationsLabel": "पिछले परामर्श"
+    "pastConsultationsLabel": "पिछले परामर्श",
+    "selectFileBeforeUpload": "अपलोड करने से पहले कृपया प्रमाणपत्र दस्तावेज़ फ़ाइल चुनें।",
+    "stage1EmploymentLabel": "चरण 1: अस्पताल रोजगार पुष्टि",
+    "stage2RegistrationLabel": "चरण 2: चिकित्सा परिषद पंजीकरण जांच",
+    "pendingHospitalConfirmation": "अस्पताल पुष्टि लंबित है",
+    "otherCredentialDocument": "विशेषज्ञता फ़ेलोशिप / अन्य प्रमाणपत्र"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "सुप्रभात। आपके MediBridge टेलीपरामर्श सत्र में स्वागत है। क्या आप मुझे ठीक से सुन और देख पा रहे हैं?",

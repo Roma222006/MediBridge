@@ -75,7 +75,8 @@
     "user": "User",
     "breadcrumbAria": "Breadcrumb",
     "mainNavAria": "Main Navigation",
-    "consentAccess": "Consent & Access"
+    "consentAccess": "Consent & Access",
+    "doctorRegistrationQueue": "Doctor Registration Queue"
   },
   "header": {
     "toggleMenu": "Toggle navigation menu",

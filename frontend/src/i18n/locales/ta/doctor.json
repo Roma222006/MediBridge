@@ -200,7 +200,12 @@
     "todaySScheduleSubheading": "உறுதிசெய்யப்பட்ட முன்பதிவுகள் மற்றும் மருத்துவ மேசை வரிசை",
     "noAppointmentsScheduledToday": "இன்று எந்த சந்திப்பும் திட்டமிடப்படவில்லை.",
     "onlineTeleconsultationsLabel": "ஆன்லைன் தொலைமருத்துவம்",
-    "pastConsultationsLabel": "கடந்த ஆலோசனைகள்"
+    "pastConsultationsLabel": "கடந்த ஆலோசனைகள்",
+    "selectFileBeforeUpload": "பதிவேற்றம் செய்வதற்கு முன் சான்றிதழ் கோப்பைத் தேர்ந்தெடுக்கவும்.",
+    "stage1EmploymentLabel": "நிலை 1: மருத்துவமனை பணி உறுதிப்படுத்தல்",
+    "stage2RegistrationLabel": "நிலை 2: மருத்துவ கவுன்சில் பதிவு சரிபார்ப்பு",
+    "pendingHospitalConfirmation": "மருத்துவமனை உறுதிப்படுத்தல் நிலுவையில் உள்ளது",
+    "otherCredentialDocument": "சிறப்புப் பயிற்சி / பிற சான்றிதழ்"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "காலை வணக்கம். உங்கள் MediBridge தொலைமருத்துவ ஆலோசனை அமர்வுக்கு நல்வரவு. என் குரலும் காட்சியும் தெளிவாகத் தெரிகிறதா?",

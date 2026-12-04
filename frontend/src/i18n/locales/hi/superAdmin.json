@@ -500,5 +500,13 @@
     "theUserWillRegainNormal": "? उपयोगकर्ता को सामान्य पोर्टल लॉगिन अनुमतियाँ पुनः प्राप्त हो जाएँगी।",
     "cancel": "रद्द करें",
     "processing": "प्रक्रिया जारी है..."
+  },
+  "doctorVerification": {
+    "queueTitle": "डॉक्टर पंजीकरण सत्यापन कतार",
+    "queueSubtitle": "अस्पताल द्वारा पुष्ट डॉक्टरों के चिकित्सा परिषद पंजीकरण नंबरों की चरण 2 प्लेटफ़ॉर्म समीक्षा।",
+    "lookupSourceLabel": "रजिस्ट्री जांच स्रोत",
+    "lookupOutcomeLabel": "जांच टिप्पणी / परिणाम",
+    "markRegistrationCheckedBtn": "पंजीकरण जांचा गया चिह्नित करें",
+    "registrationAlreadyChecked": "पंजीकरण जांचा गया"
   }
 }

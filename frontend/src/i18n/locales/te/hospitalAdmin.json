@@ -375,7 +375,11 @@
     "sendRequestToDoctor": "వైద్యునికి అభ్యర్థన పంపండి",
     "areYouSureYouWant": "మీరు ఖచ్చితంగా ఈ వైద్యుల అర్హత దరఖాస్తును తిరస్కరించాలనుకుంటున్నారా? దయచేసి సంస్థాగత కారణాన్ని అందించండి.",
     "eGExpiredCouncilRegistration": "ఉదా. గడువు ముగిసిన కౌన్సిల్ నమోదు, ఆసుపత్రి క్లినికల్ మార్గదర్శకాలతో అర్హత సరిపోలకపోవడం...",
-    "confirmRejection": "తిరస్కరణను నిర్ధారించండి"
+    "confirmRejection": "తిరస్కరణను నిర్ధారించండి",
+    "stage1PendingOption": "దశ 1 పెండింగ్",
+    "stage2PendingOption": "దశ 2 పెండింగ్",
+    "confirmEmploymentAction": "ఉద్యోగాన్ని నిర్ధారించి పంపండి",
+    "employmentAlreadyConfirmed": "ఉద్యోగం నిర్ధారించబడింది (దశ 2)"
   },
   "facilityManagement": {
     "operationTheatreReadinessStatusUpdated": "ఆపరేషన్ థియేటర్ సంసిద్ధత స్థితి నవీకరించబడింది.",

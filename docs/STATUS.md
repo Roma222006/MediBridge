@@ -44,8 +44,8 @@
 
 ## Frontend Build & Dev Server Status
 
-- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `5.85 s`; CSS `40.83 kB`, initial entry `index-DRyYoz5y.js` `206.61 kB`, lazy-split `patient-B9dDK3Bv.js` `24.14 kB`, `DoctorPortalPage-ByKiMeep.js` `97.84 kB`; `test:claims`: `0` banned claims across `181` files; `i18n:check`: `2469/2469` keys across all 6 locales; `lint:i18n`: `0` errors; `test:i18n`: passed).
-- **Branch**: `fix-doctor-portal` (Doctor Phases 0–2 verified; Patient Phases 0–9 committed on `fix-patient-portal`).
+- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `15.00 s`; CSS `40.83 kB`, initial entry `index-N0ot4xOm.js` `206.94 kB`, lazy-split `patient-B9dDK3Bv.js` `24.14 kB`, `DoctorPortalPage-DNazJPRB.js` `100.49 kB`; `test:claims`: `0` banned claims across `181` files; `i18n:check`: `2485/2485` keys across all 6 locales; `lint:i18n`: `0` errors; `test:i18n`: passed).
+- **Branch**: `fix-doctor-portal` (Doctor Phases 0–3 verified; Patient Phases 0–9 committed on `fix-patient-portal`).
 
 ---
 
@@ -73,7 +73,8 @@
 | **Phase 0: Audit** | **Done** | [DOCTOR_FIX_AUDIT.md](file:///c:/Users/romar/Downloads/medibridge/docs/DOCTOR_FIX_AUDIT.md) completed answering mandatory items a)–e) and Phases 1–11 gap matrix via two-doctor live probe, DB consistency audit (`41/41` active bookings matched to `BOOKED` slots), and permission matrix probe. |
 | **Phase 1: Remove False Claims** | **Done** | Extended `frontend/scripts/check-claims.js` to ban `NDHM`, `Verified Medical Practitioner`, `Verified Active`, `E2EE`, `cryptographically`, `trauma divert`, `SLA Enforced` alongside existing terms (`0` violations across `181` source & 6-locale files); removed false verified badges, fake `TNMC-123456` / `SHA256` hash / certificates, fake teleconsult bitrate/E2EE/signed claims, `"Good Standing (NDHM)"`, `"1125+ Verified"`, `"Annual Leave Allowance"`, and NDHM PDF copy across `DoctorPortalPage.jsx`, `TeleconsultRoomPage.jsx`, `prescriptionPdf.js`, `clinicalSummaryPdf.js`, `Prescription.js`, `doctorPortalController.js`, and all 6 locales (`2472/2472` keys, `0` lint/claims errors); wired Credentials view to `/doctor/documents`; Jest (`15/15`, `97/97`), Playwright E2E (`22/22`), `seed:integrity` (`errorCount: 0`), and `9` Doctor Portal tabs (`0` console errors). |
 | **Phase 2: Remove Accept/Reject** | **Done** | Removed Pending Requests / Accept / Reject UI & `RESERVED -> CONFIRMED` doctor transitions; verified via Jest (`15/15`, `98/98`), Playwright E2E (`23/23`), `seed:integrity` (`errorCount: 0`, `41/41` booking-slot consistency), `0` console errors across `9` Doctor tabs, `test:claims` (`0`), `i18n:check` (`2469/2469`), `lint:i18n` (`0`), `test:i18n` (passed), Vite build (`5.85 s`). |
-| **Phases 3–10 & Demo Seed** | **Pending** | Planned in `docs/DOCTOR_FIX_AUDIT.md`. |
+| **Phase 3: Doctor Identity & Verification** | **Done** | Added `employmentConfirmedAt/By`, `registrationCheckedAt/By`, and `opdRoom` on `Doctor` + shared [doctorVerification.js](file:///c:/Users/romar/Downloads/medibridge/backend/src/utils/doctorVerification.js); reset Stage 2 cleanly with `AuditLog` on specialty/regNumber edits; removed hardcoded identities/`TNMC-123456`/`Room 204`/`localStorage` profile overrides across `DoctorPortalPage.jsx`, `TeleconsultRoomPage.jsx`, `clinicalSummaryPdf.js`, and `HospitalDetailsPage.jsx`; wired live FormData credential upload & signed download in Doctor Portal; replaced mock `DoctorVerificationView.jsx` and `AdminConsolePage.jsx` inspection with live `/admin/doctors` two-stage actions + Super-Admin Registration Queue; synced 6 locales (`2485/2485`); verified via Jest (`15/15`, `99/99`), Playwright E2E (`24/24`), `seed:integrity` (`errorCount: 0`), `0` console errors across `9` Doctor + Super-Admin + Admin verification tabs, `test:claims` (`0`), `lint:i18n` (`0`), `test:i18n` (passed), Vite build (`15.00 s`). |
+| **Phases 4–10 & Demo Seed** | **Pending** | Planned in `docs/DOCTOR_FIX_AUDIT.md`. |
 
 ---
 

@@ -200,7 +200,12 @@
     "todaySScheduleSubheading": "Atomic confirmed bookings and active clinical desk queue",
     "noAppointmentsScheduledToday": "No appointments scheduled for today.",
     "onlineTeleconsultationsLabel": "Online Teleconsultations",
-    "pastConsultationsLabel": "Past Consultations"
+    "pastConsultationsLabel": "Past Consultations",
+    "selectFileBeforeUpload": "Please select a credential document file before uploading.",
+    "stage1EmploymentLabel": "Stage 1: Hospital Employment Check",
+    "stage2RegistrationLabel": "Stage 2: Medical Council Registration Check",
+    "pendingHospitalConfirmation": "Pending hospital confirmation",
+    "otherCredentialDocument": "Specialty Fellowship / Other Certificate"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?",

@@ -14,34 +14,7 @@ const notificationTemplateService = require('../services/notificationTemplateSer
 const { getTodayIST } = require('../utils/dateTime');
 const { mergeScheduleConfig, generateSlotsForDoctor } = require('../services/slotGenerationService');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
-
-function computeVerificationBadge(doctor) {
-  if (doctor.verificationStatus === 'DEMO_NOT_VERIFIED') {
-    return 'Demo, not verified';
-  }
-  if (doctor.verificationStatus === 'VERIFIED') {
-    const dateStr = new Date(doctor.verifiedAt || doctor.updatedAt).toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    });
-    const council = doctor.councilName || 'State Medical Council';
-    return `Registration checked on ${dateStr} (${doctor.regNumber}, ${council})`;
-  }
-  if (doctor.verificationStatus === 'SUBMITTED') {
-    return 'Verification submitted — pending review';
-  }
-  if (doctor.verificationStatus === 'UNDER_REVIEW') {
-    return 'Under administrative review';
-  }
-  if (doctor.verificationStatus === 'ADDITIONAL_INFO_REQUIRED') {
-    return 'Additional information required';
-  }
-  if (doctor.verificationStatus === 'REJECTED') {
-    return 'Verification rejected';
-  }
-  return 'Profile incomplete';
-}
+const { computeVerificationBadge, computeTwoStageSummary } = require('../utils/doctorVerification');
 
 class DoctorPortalController {
   async getProfile(req, res, next) {
@@ -56,6 +29,8 @@ class DoctorPortalController {
           error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found for this user.' }
         });
       }
+
+      const stageSummary = computeTwoStageSummary(doctor);
 
       res.json({
         success: true,
@@ -73,11 +48,16 @@ class DoctorPortalController {
           subSpecialty: doctor.subSpecialty || null,
           designation: doctor.designation || 'Consultant',
           languagesSpoken: doctor.languagesSpoken || ['English', 'Tamil'],
-          department: doctor.department || 'General',
+          department: doctor.department || doctor.specialty || 'General',
+          opdRoom: doctor.opdRoom || '',
           verificationStatus: doctor.verificationStatus,
           reviewStage: doctor.reviewStage || 'NONE',
           verifiedAt: doctor.verifiedAt || null,
-          verificationBadgeText: computeVerificationBadge(doctor),
+          employmentConfirmedAt: stageSummary.employmentConfirmedAt,
+          registrationCheckedAt: stageSummary.registrationCheckedAt,
+          employmentStatusLabel: stageSummary.employmentStatusLabel,
+          registrationStatusLabel: stageSummary.registrationStatusLabel,
+          verificationBadgeText: stageSummary.verificationBadgeText,
           verificationHistory: doctor.verificationHistory || [],
           experienceYears: doctor.experienceYears,
           consultationFee: doctor.consultationFee,
@@ -172,7 +152,9 @@ class DoctorPortalController {
             name: doctor.name,
             specialty: doctor.specialty,
             regNumber: doctor.regNumber,
-            verificationStatus: doctor.verificationStatus
+            opdRoom: doctor.opdRoom || '',
+            verificationStatus: doctor.verificationStatus,
+            verificationBadgeText: computeVerificationBadge(doctor)
           },
           date: targetDate || today,
           activeTab: tab || 'today',
@@ -666,30 +648,34 @@ class DoctorPortalController {
         designation,
         languagesSpoken,
         department,
+        opdRoom,
         experienceYears,
         consultModes,
         consultationFee
       } = req.body;
 
-      // Rule 3.4: A change to name, registration number, council or qualifications
-      // resets the status to Submitted and removes the doctor from new bookings until re-checked;
-      // existing bookings stay. Doctor cannot approve their own verification or edit hospital affiliation.
+      // Reject self-approval or hospital transfer attempts explicitly or strip safely
+      // A change to name, registration number, council, specialty or qualifications
+      // resets verification to SUBMITTED / HOSPITAL_STAGE and clears Stage 2 stamp,
+      // while existing bookings stay intact.
       const isCoreCredentialModified =
-        (name !== undefined && name.trim() !== doctor.name) ||
-        (regNumber !== undefined && regNumber.trim() !== doctor.regNumber) ||
-        (councilName !== undefined && councilName.trim() !== doctor.councilName) ||
-        (councilState !== undefined && councilState.trim() !== doctor.councilState) ||
-        (qualifications !== undefined && qualifications.trim() !== doctor.qualifications);
+        (name !== undefined && String(name).trim() !== doctor.name) ||
+        (regNumber !== undefined && String(regNumber).trim() !== doctor.regNumber) ||
+        (councilName !== undefined && String(councilName).trim() !== doctor.councilName) ||
+        (councilState !== undefined && String(councilState).trim() !== doctor.councilState) ||
+        (specialty !== undefined && String(specialty).trim() !== doctor.specialty) ||
+        (qualifications !== undefined && String(qualifications).trim() !== doctor.qualifications);
 
-      if (name !== undefined) doctor.name = name.trim();
-      if (regNumber !== undefined) doctor.regNumber = regNumber.trim();
-      if (councilName !== undefined) doctor.councilName = councilName.trim();
-      if (councilState !== undefined) doctor.councilState = councilState.trim();
-      if (qualifications !== undefined) doctor.qualifications = qualifications.trim();
-      if (specialty !== undefined) doctor.specialty = specialty.trim();
-      if (subSpecialty !== undefined) doctor.subSpecialty = subSpecialty.trim();
-      if (designation !== undefined) doctor.designation = designation.trim();
-      if (department !== undefined) doctor.department = department.trim();
+      if (name !== undefined) doctor.name = String(name).trim();
+      if (regNumber !== undefined) doctor.regNumber = String(regNumber).trim();
+      if (councilName !== undefined) doctor.councilName = String(councilName).trim();
+      if (councilState !== undefined) doctor.councilState = String(councilState).trim();
+      if (qualifications !== undefined) doctor.qualifications = String(qualifications).trim();
+      if (specialty !== undefined) doctor.specialty = String(specialty).trim();
+      if (subSpecialty !== undefined) doctor.subSpecialty = String(subSpecialty).trim();
+      if (designation !== undefined) doctor.designation = String(designation).trim();
+      if (department !== undefined) doctor.department = String(department).trim();
+      if (opdRoom !== undefined) doctor.opdRoom = String(opdRoom).trim();
       if (experienceYears !== undefined) doctor.experienceYears = Number(experienceYears);
       if (consultationFee !== undefined) doctor.consultationFee = Number(consultationFee);
       if (Array.isArray(languagesSpoken)) doctor.languagesSpoken = languagesSpoken;
@@ -705,6 +691,12 @@ class DoctorPortalController {
       if (isCoreCredentialModified) {
         doctor.verificationStatus = 'SUBMITTED';
         doctor.reviewStage = 'HOSPITAL_STAGE';
+        doctor.verifiedAt = null;
+        doctor.verifiedBy = null;
+        doctor.registrationCheckedAt = null;
+        doctor.registrationCheckedBy = null;
+        doctor.employmentConfirmedAt = null;
+        doctor.employmentConfirmedBy = null;
         doctor.verificationHistory.push({
           stage: 'hospital',
           status: 'SUBMITTED',
@@ -716,6 +708,27 @@ class DoctorPortalController {
       }
 
       await doctor.save();
+      invalidatePublicSearchCache();
+
+      if (isCoreCredentialModified) {
+        await AuditLog.create({
+          eventType: 'DOCTOR_CREDENTIALS_MODIFIED',
+          actorId: req.user._id,
+          actorRole: 'doctor',
+          hospitalId: doctor.hospitalId,
+          resourceType: 'Doctor',
+          resourceId: doctor._id.toString(),
+          action: 'RESET_VERIFICATION',
+          status: 'EXECUTED',
+          metadata: {
+            name: doctor.name,
+            specialty: doctor.specialty,
+            regNumber: doctor.regNumber
+          }
+        });
+      }
+
+      const stageSummary = computeTwoStageSummary(doctor);
 
       res.json({
         success: true,
@@ -733,9 +746,15 @@ class DoctorPortalController {
           subSpecialty: doctor.subSpecialty,
           designation: doctor.designation,
           department: doctor.department,
+          opdRoom: doctor.opdRoom || '',
           verificationStatus: doctor.verificationStatus,
           reviewStage: doctor.reviewStage,
-          verificationBadgeText: computeVerificationBadge(doctor),
+          verifiedAt: doctor.verifiedAt || null,
+          employmentConfirmedAt: stageSummary.employmentConfirmedAt,
+          registrationCheckedAt: stageSummary.registrationCheckedAt,
+          employmentStatusLabel: stageSummary.employmentStatusLabel,
+          registrationStatusLabel: stageSummary.registrationStatusLabel,
+          verificationBadgeText: stageSummary.verificationBadgeText,
           verificationHistory: doctor.verificationHistory
         }
       });

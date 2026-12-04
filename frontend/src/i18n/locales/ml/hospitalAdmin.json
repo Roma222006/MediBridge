@@ -375,7 +375,11 @@
     "sendRequestToDoctor": "ഡോക്ടർക്ക് അഭ്യർത്ഥന അയയ്ക്കുക",
     "areYouSureYouWant": "ഈ ഡോക്ടർ യോഗ്യതാപത്ര അപേക്ഷ നിരസിക്കണമെന്ന് ഉറപ്പാണോ? ദയവായി ഒരു സ്ഥാപനപരമായ കാരണം നൽകുക.",
     "eGExpiredCouncilRegistration": "ഉദാ. കാലഹരണപ്പെട്ട കൗൺസിൽ രജിസ്ട്രേഷൻ, ആശുപത്രി ക്ലിനിക്കൽ മാർഗ്ഗനിർദ്ദേശങ്ങളുമായി പൊരുത്തപ്പെടാത്ത യോഗ്യതാപത്രം...",
-    "confirmRejection": "നിരസിക്കൽ സ്ഥിരീകരിക്കുക"
+    "confirmRejection": "നിരസിക്കൽ സ്ഥിരീകരിക്കുക",
+    "stage1PendingOption": "ഘട്ടം 1 തീർച്ചപ്പെടുത്തിയിട്ടില്ല",
+    "stage2PendingOption": "ഘട്ടം 2 തീർച്ചപ്പെടുത്തിയിട്ടില്ല",
+    "confirmEmploymentAction": "തൊഴിൽ സ്ഥിരീകരിച്ച് അയയ്ക്കുക",
+    "employmentAlreadyConfirmed": "തൊഴിൽ സ്ഥിരീകരിച്ചു (ഘട്ടം 2)"
   },
   "facilityManagement": {
     "operationTheatreReadinessStatusUpdated": "ഓപ്പറേഷൻ തിയേറ്റർ സജ്ജതാ നില അപ്ഡേറ്റ് ചെയ്തു.",

@@ -3,6 +3,7 @@ const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
 const PatientProfile = require('../models/PatientProfile');
 const config = require('../config');
+const { computeTwoStageSummary } = require('../utils/doctorVerification');
 
 class TeleconsultController {
   async joinSession(req, res, next) {
@@ -11,7 +12,7 @@ class TeleconsultController {
       const user = req.user;
 
       const appointment = await Appointment.findById(appointmentId)
-        .populate('doctorId', 'name specialty userId')
+        .populate('doctorId', 'name specialty qualifications regNumber councilName opdRoom department verificationStatus verifiedAt registrationCheckedAt employmentConfirmedAt userId')
         .populate('patientProfileId', 'fullName userId')
         .populate('hospitalId', 'name');
 
@@ -107,6 +108,22 @@ class TeleconsultController {
       const doctorPresent = !!appointment.teleconsultSession.doctorJoinedAt;
       const isWaiting = isPatient && !doctorPresent;
 
+      const docProfile = appointment.doctorId
+        ? {
+            id: appointment.doctorId._id,
+            name: appointment.doctorId.name,
+            specialty: appointment.doctorId.specialty,
+            qualifications: appointment.doctorId.qualifications,
+            regNumber: appointment.doctorId.regNumber,
+            councilName: appointment.doctorId.councilName,
+            opdRoom: appointment.doctorId.opdRoom || '',
+            department: appointment.doctorId.department || appointment.doctorId.specialty || '',
+            hospitalName: appointment.hospitalId?.name || '',
+            verificationStatus: appointment.doctorId.verificationStatus,
+            ...computeTwoStageSummary(appointment.doctorId)
+          }
+        : null;
+
       res.json({
         success: true,
         data: {
@@ -117,10 +134,12 @@ class TeleconsultController {
           status: appointment.status,
           waitingRoom: isWaiting,
           waitingMessage: isWaiting
-            ? 'You have securely entered the waiting room. Dr. ' +
+            ? 'You have securely entered the waiting room. ' +
               (appointment.doctorId ? appointment.doctorId.name : 'Specialist') +
               ' will join shortly.'
             : 'Teleconsultation bridge active.',
+          doctorProfile: docProfile,
+          doctorVerificationBadge: docProfile?.verificationBadgeText || 'Demo, not verified',
           tierDelivered: 'Tier 1 (Booking-linked session, participant-bound token, waiting room state & join authorization)'
         }
       });

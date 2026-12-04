@@ -61,6 +61,7 @@ export default function TeleconsultRoomPage() {
   const peerConnectionRef = useRef(null);
 
   const isDoctor = user?.role === 'doctor';
+  const [doctorIdentity, setDoctorIdentity] = useState(null);
 
   // Clinical Consultation Desk States
   const [activeTab, setActiveTab] = useState(isDoctor ? 'notes' : 'prescription'); // 'notes' / 'doctor_info', 'prescription', 'vault', 'chat'
@@ -83,12 +84,7 @@ export default function TeleconsultRoomPage() {
   const [newFreq, setNewFreq] = useState('1-0-0 (Morning)');
   const [newDuration, setNewDuration] = useState('15 Days');
 
-  // Real-time In-Call Chat Messages
-  const [chatMessages, setChatMessages] = useState([
-    { sender: 'doctor', name: 'Dr. M. Revathi', time: '10:00 AM', text: t('doctor.teleconsult.goodMorningWelcomeToYour') },
-    { sender: 'patient', name: 'Roma R', time: '10:01 AM', text: t('doctor.teleconsult.goodMorningDoctorYesAudio') },
-    { sender: 'doctor', name: 'Dr. M. Revathi', time: '10:02 AM', text: t('doctor.teleconsult.excellentIHaveReviewedYour') }
-  ]);
+  const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
 
   const handleSendChat = (e) => {
@@ -226,6 +222,17 @@ export default function TeleconsultRoomPage() {
   }, []);
 
   const initSession = async () => {
+    if (isDoctor) {
+      api
+        .get('/doctor/profile')
+        .then((profileRes) => {
+          if (profileRes.data?.success && profileRes.data?.data) {
+            setDoctorIdentity(profileRes.data.data);
+          }
+        })
+        .catch(() => null);
+    }
+
     // Check if id is a valid 24-character hexadecimal Mongo ObjectId
     const isMongoId = /^[0-9a-fA-F]{24}$/.test(id);
 
@@ -234,32 +241,26 @@ export default function TeleconsultRoomPage() {
         const res = await api.post(`/teleconsult/session/${id}/join`);
         if (res.data.success) {
           setSessionData(res.data.data);
+          if (res.data.data?.doctorProfile) {
+            setDoctorIdentity(res.data.data.doctorProfile);
+          }
           setLoading(false);
           return;
         }
       } catch (err) {
-        // Fallback to demo session gracefully
+        // Fallback session state handled below
       }
     }
 
-    // Graceful fallback: Rich, valid consultation session
-    const patientName = id?.includes('sundar') ? 'Roma R (Patient)' : id?.includes('apt-2') ? 'Arun K (Patient)' : 'Anitha K (Patient)';
-    const doctorName = user?.role === 'doctor' ? user.fullName || 'Dr. K. Sundaram' : 'Dr. K. Sundaram (Cardiologist)';
-
     setSessionData({
-      _id: id || 'TC-202611-8841',
-      referenceNumber: `TC-202611-${(id?.substring(0, 4) || '8841').toUpperCase()}`,
-      participantName: user?.role === 'doctor' ? patientName : doctorName,
-      participantRole: user?.role === 'doctor' ? 'Patient' : 'Attending Physician',
-      hospitalName: 'Kovai Medical Center & Hospital (KMCH)',
+      _id: id || '',
+      referenceNumber: id ? `TC-${String(id).slice(-6).toUpperCase()}` : '',
+      participantName: isDoctor ? 'Patient' : (doctorIdentity?.name || 'Attending Physician'),
+      participantRole: isDoctor ? 'Patient' : 'Attending Physician',
+      hospitalName: doctorIdentity?.hospital?.name || doctorIdentity?.hospitalName || '',
       waitingRoom: false,
       status: 'ACTIVE_CALL',
-      vitals: {
-        bp: '118/78 mmHg',
-        pulse: '72 bpm',
-        spO2: '99%',
-        temp: '98.4 °F'
-      }
+      vitals: null
     });
     setLoading(false);
   };
@@ -629,9 +630,9 @@ export default function TeleconsultRoomPage() {
                 }}
               />
               {(!videoEnabled || !streamActive) && (
-                <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', backgroundColor: '#3B2033', fontSize: '0.75rem', fontWeight: '700' }}>
+                <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', backgroundColor: '#3B2033', fontSize: '0.75rem', fontWeight: '700', padding: '0 6px', textAlign: 'center' }}>
                   <Stethoscope size={24} style={{ marginBottom: '4px', color: 'var(--color-primary)' }} />
-                  <span lang="en">{'Dr. K. Sundaram'}</span>
+                  <span lang="en">{(isDoctor ? (doctorIdentity?.name || user?.fullName) : user?.fullName) || 'Participant'}</span>
                 </div>
               )}
               <div style={{ position: 'absolute', bottom: '4px', left: '6px', fontSize: '0.65rem', color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.6)', padding: '1px 6px', borderRadius: '4px' }}> {t('doctor.teleconsult.you')}{videoEnabled ? t('doctor.teleconsult.camOn') : t('doctor.teleconsult.camOff')})
@@ -948,32 +949,38 @@ export default function TeleconsultRoomPage() {
                     </div>
                     <div>
                       <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                        {sessionData?.participantName || 'Dr. M. Revathi'}
+                        {sessionData?.doctorProfile?.name || sessionData?.participantName || 'Attending Physician'}
                       </h4>
-                      <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--color-primary)', fontWeight: '700' }}> {t('doctor.teleconsult.consultantInterventionalCardiologist')} </p>
+                      <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--color-primary)', fontWeight: '700' }}>
+                        {sessionData?.doctorProfile?.specialty || ''}
+                      </p>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8125rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.hospital')}</span>
-                      <span style={{ fontWeight: '700', color: 'var(--color-heading)' }} lang="en">{'Kovai Medical Center & Hospital (KMCH)'}</span>
+                      <span style={{ fontWeight: '700', color: 'var(--color-heading)' }} lang="en">{sessionData?.doctorProfile?.hospitalName || sessionData?.hospitalName || '—'}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.councilRegNo')}</span>
-                      <span style={{ fontFamily: 'monospace', fontWeight: '700' }} lang="en">{'TNMC/2018/09283'}</span>
+                      <span style={{ fontFamily: 'monospace', fontWeight: '700' }} lang="en">{sessionData?.doctorProfile?.regNumber || '—'}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.degrees')}</span>
-                      <span style={{ fontWeight: '600' }} lang="en">{'MBBS, MD (Gen Med), DM (Cardiology), FACC'}</span>
+                      <span style={{ fontWeight: '600' }} lang="en">{sessionData?.doctorProfile?.qualifications || '—'}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '6px' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.clinicRoom')}</span>
-                      <span style={{ fontWeight: '700', color: 'var(--color-primary)' }}>{t('patient.dashboard.cardiologyOpdRoom', { room: '204' })}</span>
+                      <span style={{ fontWeight: '700', color: 'var(--color-primary)' }}>
+                        {sessionData?.doctorProfile?.opdRoom || sessionData?.doctorProfile?.department || '—'}
+                      </span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.status')}</span>
-                      <span className="badge badge-pill badge-neutral">{sessionData?.doctorVerificationBadge || 'Demo, not verified'}</span>
+                      <span className={`badge badge-pill ${sessionData?.doctorProfile?.verificationStatus === 'VERIFIED' ? 'badge-success' : 'badge-neutral'}`}>
+                        {sessionData?.doctorProfile?.verificationBadgeText || sessionData?.doctorVerificationBadge || 'Demo, not verified'}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1016,11 +1023,12 @@ export default function TeleconsultRoomPage() {
                           }))
                         },
                         {
-                          fullName: isDoctor ? (user?.fullName || 'Dr. M. Revathi') : 'Dr. M. Revathi',
-                          qualifications: 'MBBS, MD (Gen Med), DM (Cardiology), FACC',
-                          regNumber: 'TNMC/2018/09283',
-                          councilName: 'Tamil Nadu Medical Council',
-                          department: 'Department of Cardiology (Room 204)'
+                          fullName: doctorIdentity?.name || sessionData?.doctorProfile?.name || user?.fullName || 'Attending Physician',
+                          qualifications: doctorIdentity?.qualifications || sessionData?.doctorProfile?.qualifications || '',
+                          regNumber: doctorIdentity?.regNumber || sessionData?.doctorProfile?.regNumber || '',
+                          councilName: doctorIdentity?.councilName || sessionData?.doctorProfile?.councilName || '',
+                          department: doctorIdentity?.opdRoom || doctorIdentity?.department || sessionData?.doctorProfile?.department || '',
+                          hospitalName: doctorIdentity?.hospital?.name || doctorIdentity?.hospitalName || sessionData?.doctorProfile?.hospitalName || ''
                         }
                       );
                       setActionMsg({ type: 'success', text: 'Downloaded demonstration prescription PDF.' });

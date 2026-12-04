@@ -29,7 +29,12 @@ const doctorSchema = new mongoose.Schema(
     regNumber: {
       type: String,
       required: true,
-      default: 'TNMC/2026/00000 (Demo, not verified)'
+      default: 'DEMO-REG-0000'
+    },
+    opdRoom: {
+      type: String,
+      trim: true,
+      default: ''
     },
     councilName: {
       type: String,
@@ -83,6 +88,24 @@ const doctorSchema = new mongoose.Schema(
       default: null
     },
     verifiedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null
+    },
+    employmentConfirmedAt: {
+      type: Date,
+      default: null
+    },
+    employmentConfirmedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null
+    },
+    registrationCheckedAt: {
+      type: Date,
+      default: null
+    },
+    registrationCheckedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       default: null

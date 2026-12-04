@@ -445,93 +445,91 @@ export default function DoctorPortalPage() {
   const [notificationsList, setNotificationsList] = useState([]);
   const [credentialDocs, setCredentialDocs] = useState([]);
 
-  // ==========================================================================
-  // 8. DOCTOR PROFILE & SETTINGS (Dynamically Isolated & Synced with Backend Profile)
-  // ==========================================================================
-  const doctorStorageKey = `medibridge_doctor_settings_${user?._id || user?.id || user?.email || 'default'}`;
+  const [doctorProfileLoaded, setDoctorProfileLoaded] = useState(false);
+  const [doctorSettings, setDoctorSettings] = useState(() => ({
+    fullName: user?.fullName || '',
+    regNumber: '',
+    councilName: '',
+    councilState: '',
+    qualifications: '',
+    specialty: '',
+    subSpecialty: '',
+    designation: '',
+    hospitalName: '',
+    department: '',
+    opdRoom: '',
+    inPersonFee: '',
+    teleconsultFee: '',
+    slotDuration: '30 mins',
+    maxDailyPatients: '24',
+    officialEmail: user?.email || '',
+    deskPhone: user?.phone || '',
+    emergencyPhone: user?.phone || '',
+    smsAlerts: true,
+    whatsappLinks: true,
+    emergencyTriageAlerts: true,
+    twoFactorAuth: true,
+    experienceYears: '',
+    verificationStatus: '',
+    reviewStage: 'NONE',
+    employmentConfirmedAt: null,
+    registrationCheckedAt: null,
+    employmentStatusLabel: '',
+    registrationStatusLabel: '',
+    verificationBadgeText: '',
+    verificationHistory: []
+  }));
 
-  const [doctorSettings, setDoctorSettings] = useState(() => {
-    const storageKey = `medibridge_doctor_settings_${user?._id || user?.id || user?.email || 'default'}`;
-    const saved = localStorage.getItem(storageKey);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed.fullName) return parsed;
-      } catch (e) { }
-    }
-    const defaultName = user?.fullName || (user?.email ? (user.email.startsWith('dr.') ? `Dr. ${user.email.replace(/^dr\./i, '').split('@')[0]}` : `Dr. ${user.email.split('@')[0]}`) : 'Dr. Practitioner');
+  const applyDoctorProfile = (doc, prevState = null) => {
+    const base = prevState || doctorSettings;
     return {
-      fullName: defaultName,
-      regNumber: user?.regNumber || 'TNMC-2026-ACTIVE',
-      councilName: 'Tamil Nadu Medical Council',
-      qualifications: user?.qualifications || 'MBBS, MD',
-      specialty: user?.specialty || 'General Medicine',
-      subSpecialty: user?.subSpecialty || '',
-      hospitalName: user?.hospitalName || 'Kovai Medical Center & Hospital (KMCH)',
-      department: user?.department || `${user?.specialty || 'General Medicine'} OPD (Room 204)`,
-      inPersonFee: '500',
-      teleconsultFee: '500',
-      slotDuration: '15 mins',
-      maxDailyPatients: '25',
-      officialEmail: user?.email || 'doctor@medibridge.org',
-      deskPhone: user?.phone || '+91 98421 99887',
-      emergencyPhone: user?.phone || '+91 98421 99887',
-      smsAlerts: true,
-      whatsappLinks: true,
-      emergencyTriageAlerts: true,
-      twoFactorAuth: true,
-      experienceYears: user?.experienceYears ? `${user.experienceYears}` : '',
-      verificationStatus: 'DEMO_NOT_VERIFIED',
-      verificationBadgeText: 'Demo, not verified'
+      ...base,
+      fullName: doc.name || base.fullName || user?.fullName || '',
+      regNumber: doc.regNumber || '',
+      councilName: doc.councilName || '',
+      councilState: doc.councilState || '',
+      qualifications: doc.qualifications || '',
+      specialty: doc.specialty || '',
+      subSpecialty: doc.subSpecialty || '',
+      designation: doc.designation || '',
+      hospitalName: doc.hospital?.name || base.hospitalName || '',
+      department: doc.department || doc.specialty || '',
+      opdRoom: doc.opdRoom !== undefined ? doc.opdRoom : (base.opdRoom || ''),
+      inPersonFee: doc.consultationFee !== undefined ? String(doc.consultationFee) : base.inPersonFee,
+      teleconsultFee: doc.teleconsultFee !== undefined ? String(doc.teleconsultFee) : (doc.consultationFee !== undefined ? String(doc.consultationFee) : base.teleconsultFee),
+      officialEmail: doc.email || user?.email || base.officialEmail,
+      deskPhone: doc.phone || user?.phone || base.deskPhone,
+      experienceYears: doc.experienceYears !== undefined && doc.experienceYears !== null ? String(doc.experienceYears) : '',
+      verificationStatus: doc.verificationStatus || 'DEMO_NOT_VERIFIED',
+      reviewStage: doc.reviewStage || 'NONE',
+      employmentConfirmedAt: doc.employmentConfirmedAt || null,
+      registrationCheckedAt: doc.registrationCheckedAt || doc.verifiedAt || null,
+      employmentStatusLabel: doc.employmentStatusLabel || '',
+      registrationStatusLabel: doc.registrationStatusLabel || '',
+      verificationBadgeText: doc.verificationBadgeText || 'Demo, not verified',
+      verificationHistory: Array.isArray(doc.verificationHistory) ? doc.verificationHistory : []
     };
-  });
+  };
 
   // Dynamically load doctor profile from backend database
   useEffect(() => {
     let isMounted = true;
     const loadDoctorProfile = async () => {
-      const storageKey = `medibridge_doctor_settings_${user?._id || user?.id || user?.email || 'default'}`;
       try {
         const res = await api.get('/doctor/profile');
         if (res.data?.success && res.data?.data && isMounted) {
           const doc = res.data.data;
-          setDoctorSettings((prev) => {
-            const updated = {
-              ...prev,
-              fullName: doc.name || prev.fullName || user?.fullName || 'Doctor',
-              regNumber: doc.regNumber || prev.regNumber,
-              councilName: doc.councilName || prev.councilName || 'Tamil Nadu Medical Council',
-              councilState: doc.councilState || prev.councilState || 'Tamil Nadu',
-              qualifications: doc.qualifications || prev.qualifications || 'MBBS, MD',
-              specialty: doc.specialty || prev.specialty || 'General Medicine',
-              subSpecialty: doc.subSpecialty || prev.subSpecialty || '',
-              hospitalName: doc.hospital?.name || prev.hospitalName || 'Kovai Medical Center & Hospital (KMCH)',
-              department: doc.department || `${doc.specialty || 'OPD'} Consultation Room`,
-              inPersonFee: doc.consultationFee ? String(doc.consultationFee) : prev.inPersonFee || '500',
-              teleconsultFee: doc.teleconsultFee ? String(doc.teleconsultFee) : prev.teleconsultFee || '500',
-              officialEmail: doc.email || user?.email || prev.officialEmail,
-              deskPhone: doc.phone || user?.phone || prev.deskPhone,
-              experienceYears: doc.experienceYears ? `${doc.experienceYears}` : '',
-              verificationStatus: doc.verificationStatus || 'DEMO_NOT_VERIFIED',
-              verificationBadgeText: doc.verificationBadgeText || 'Demo, not verified'
-            };
-            localStorage.setItem(storageKey, JSON.stringify(updated));
-            return updated;
-          });
+          setDoctorSettings((prev) => applyDoctorProfile(doc, prev));
+          setDoctorProfileLoaded(true);
         }
       } catch (err) {
-        // Fallback to logged-in user in AuthContext if backend endpoint returns 404
         if (user?.fullName && isMounted) {
-          setDoctorSettings((prev) => {
-            const updated = {
-              ...prev,
-              fullName: user.fullName,
-              officialEmail: user.email || prev.officialEmail,
-              deskPhone: user.phone || prev.deskPhone
-            };
-            localStorage.setItem(storageKey, JSON.stringify(updated));
-            return updated;
-          });
+          setDoctorSettings((prev) => ({
+            ...prev,
+            fullName: user.fullName,
+            officialEmail: user.email || prev.officialEmail,
+            deskPhone: user.phone || prev.deskPhone
+          }));
         }
       }
     };
@@ -550,32 +548,40 @@ export default function DoctorPortalPage() {
   const handleSaveDoctorSettings = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     setSavingSettings(true);
-    const storageKey = `medibridge_doctor_settings_${user?._id || user?.id || user?.email || 'default'}`;
-    localStorage.setItem(storageKey, JSON.stringify(doctorSettings));
-
     try {
-      await api.patch('/doctor/profile', {
+      const res = await api.patch('/doctor/profile', {
         name: doctorSettings.fullName,
         specialty: doctorSettings.specialty,
         subSpecialty: doctorSettings.subSpecialty,
         qualifications: doctorSettings.qualifications,
         regNumber: doctorSettings.regNumber,
         department: doctorSettings.department,
+        opdRoom: doctorSettings.opdRoom,
         councilName: doctorSettings.councilName,
+        councilState: doctorSettings.councilState,
         consultationFee: Number(doctorSettings.inPersonFee) || 500
       });
-      if (updateUser) {
-        updateUser({ fullName: doctorSettings.fullName });
+      if (!res.data?.success) {
+        throw new Error(res.data?.error?.message || 'Unable to update doctor profile.');
       }
-    } catch (err) {
-      console.warn('Backend doctor profile update sync note:', err.message);
-    } finally {
-      setSavingSettings(false);
+      if (res.data?.data) {
+        setDoctorSettings((prev) => applyDoctorProfile(res.data.data, prev));
+      }
+      if (updateUser) {
+        updateUser({ fullName: res.data?.data?.name || doctorSettings.fullName });
+      }
       setMsg({
         type: 'success',
-        text: t('doctor.portal.doctorProfilePracticeSettingsAnd')
+        text: res.data?.message || t('doctor.portal.doctorProfilePracticeSettingsAnd')
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setMsg({
+        type: 'error',
+        text: err.response?.data?.error?.message || err.message || 'Failed to save doctor profile settings.'
+      });
+    } finally {
+      setSavingSettings(false);
     }
   };
 
@@ -584,6 +590,37 @@ export default function DoctorPortalPage() {
   // ==========================================================================
   const [showUploadDocModal, setShowUploadDocModal] = useState(false);
   const [docUploadType, setDocUploadType] = useState('registration_certificate');
+  const [docUploadFile, setDocUploadFile] = useState(null);
+  const [uploadingDoc, setUploadingDoc] = useState(false);
+
+  const handleUploadCredentialDocument = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!docUploadFile) {
+      setMsg({ type: 'error', text: t('doctor.portal.selectFileBeforeUpload') });
+      return;
+    }
+    setUploadingDoc(true);
+    try {
+      const formData = new FormData();
+      formData.append('type', docUploadType);
+      formData.append('file', docUploadFile);
+      const res = await api.post('/doctor/documents', formData);
+      if (!res.data?.success) {
+        throw new Error(res.data?.error?.message || 'Document upload failed.');
+      }
+      await loadDoctorClinicalData();
+      setShowUploadDocModal(false);
+      setDocUploadFile(null);
+      setMsg({ type: 'success', text: res.data?.message || t('doctor.portal.documentUploadedForHospitalCredential') });
+    } catch (err) {
+      setMsg({
+        type: 'error',
+        text: err.response?.data?.error?.message || err.message || 'Unable to upload credential document.'
+      });
+    } finally {
+      setUploadingDoc(false);
+    }
+  };
 
   const filteredNotifications = notificationsList.filter((n) => {
     if (notifFilter === 'critical') return n.type === 'CRITICAL' || n.type === 'URGENT';
@@ -649,12 +686,16 @@ export default function DoctorPortalPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
                 <h1 style={{ margin: 0, fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.welcome')} {localizeDisplayName(doctorSettings.fullName)}
                 </h1>
-                <span className={`badge badge-pill ${doctorSettings.verificationStatus === 'VERIFIED' ? 'badge-success' : 'badge-neutral'}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <span className={`badge badge-pill ${doctorSettings.verificationStatus === 'VERIFIED' ? 'badge-success' : 'badge-neutral'}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }} data-testid="doctor-verification-badge">
                   {doctorSettings.verificationBadgeText || 'Demo, not verified'}
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-muted)' }}>
-                {translateTerm(doctorSettings.specialty)} {'•'} {localizeDisplayName(doctorSettings.hospitalName)} {'•'} {translateTerm(doctorSettings.department)}
+                {[
+                  doctorSettings.specialty ? translateTerm(doctorSettings.specialty) : '',
+                  doctorSettings.hospitalName ? localizeDisplayName(doctorSettings.hospitalName) : '',
+                  doctorSettings.opdRoom || (doctorSettings.department && doctorSettings.department !== doctorSettings.specialty ? translateTerm(doctorSettings.department) : '')
+                ].filter(Boolean).join(' • ')}
               </p>
             </div>
 
@@ -880,9 +921,15 @@ export default function DoctorPortalPage() {
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.appointmentsClinicalDesk')} </h1>
-                <span className="badge badge-pill badge-primary">{t('doctor.portal.unifiedClinicalDesk')}</span>
+                <span className="badge badge-pill badge-neutral" data-testid="doctor-desk-identity">
+                  {[
+                    doctorSettings.fullName ? localizeDisplayName(doctorSettings.fullName) : '',
+                    doctorSettings.regNumber || '',
+                    doctorSettings.opdRoom || ''
+                  ].filter(Boolean).join(' • ')}
+                </span>
               </div>
               <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.integratedPatientConsultationQueueClinical')} </p>
             </div>
@@ -1723,7 +1770,7 @@ export default function DoctorPortalPage() {
               <div className="ref-step-line" />
             </div>
 
-            <div className={`ref-step ${['UNDER_REVIEW', 'VERIFIED'].includes(doctorSettings.verificationStatus) ? 'done' : 'pending'}`}>
+            <div className={`ref-step ${(Boolean(doctorSettings.employmentConfirmedAt) || ['UNDER_REVIEW', 'VERIFIED'].includes(doctorSettings.verificationStatus)) ? 'done' : 'pending'}`}>
               <div className="ref-step-circle">
                 <Check size={16} strokeWidth={2.5} />
               </div>
@@ -1736,6 +1783,33 @@ export default function DoctorPortalPage() {
                 <Check size={16} strokeWidth={2.5} />
               </div>
               <span className="ref-step-label">{t('doctor.portal.registrationStageLabel')}</span>
+            </div>
+          </div>
+
+          {/* Two-Stage Verification Summary Cards */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '18px 20px' }} data-testid="stage1-employment-card">
+              <div style={{ fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                {t('doctor.portal.stage1EmploymentLabel')}
+              </div>
+              <div style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
+                {doctorSettings.employmentStatusLabel || (doctorSettings.employmentConfirmedAt ? `Employment confirmed on ${formatDate(doctorSettings.employmentConfirmedAt, { lng: 'en' })}` : t('doctor.portal.pendingHospitalConfirmation'))}
+              </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                {doctorSettings.hospitalName ? localizeDisplayName(doctorSettings.hospitalName) : '—'}
+              </div>
+            </div>
+
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '18px 20px' }} data-testid="stage2-registration-card">
+              <div style={{ fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                {t('doctor.portal.stage2RegistrationLabel')}
+              </div>
+              <div style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
+                {doctorSettings.registrationStatusLabel || doctorSettings.verificationBadgeText || 'Demo, not verified'}
+              </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                {doctorSettings.regNumber || '—'} {doctorSettings.councilName ? `(${doctorSettings.councilName})` : ''}
+              </div>
             </div>
           </div>
 
@@ -1789,31 +1863,39 @@ export default function DoctorPortalPage() {
                         border: '1px solid var(--border)',
                         display: 'flex',
                         justifyContent: 'space-between',
-                        alignItems: 'center'
+                        alignItems: 'center',
+                        gap: '10px'
                       }}
                     >
-                      <div>
-                        <div style={{ fontWeight: '700', fontSize: '0.8125rem', color: 'var(--color-heading)' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: '700', fontSize: '0.8125rem', color: 'var(--color-heading)', wordBreak: 'break-word' }}>
                           {doc.fileName}
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>
                           {doc.type} {'•'} {doc.uploadedAt ? formatDate(doc.uploadedAt) : ''}
                         </div>
+                        {doc.sha256 && (
+                          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'monospace' }} lang="en">
+                            {`SHA-256: ${String(doc.sha256).slice(0, 24)}...`}
+                          </div>
+                        )}
                       </div>
                       <button
                         type="button"
                         onClick={async () => {
                           try {
                             const res = await api.get(`/doctor/documents/${doc.id}/download-url`);
-                            if (res.data?.data?.downloadUrl) {
-                              window.open(res.data.data.downloadUrl, '_blank', 'noopener,noreferrer');
+                            const dlUrl = res.data?.data?.downloadUrl;
+                            if (dlUrl) {
+                              const baseOrigin = (api.defaults.baseURL || '').replace(/\/api\/v1\/?$/, '');
+                              window.open(`${baseOrigin}${dlUrl}`, '_blank', 'noopener,noreferrer');
                             }
                           } catch (err) {
                             setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to download file.' });
                           }
                         }}
                         className="btn btn-sm btn-outline"
-                        style={{ fontSize: '0.75rem', padding: '4px 10px' }}
+                        style={{ fontSize: '0.75rem', padding: '4px 10px', flexShrink: 0 }}
                       > {t('doctor.portal.download')} </button>
                     </div>
                   ))
@@ -1893,9 +1975,9 @@ export default function DoctorPortalPage() {
                   {translateTerm(doctorSettings.specialty)} {doctorSettings.subSpecialty ? `(${translateTerm(doctorSettings.subSpecialty)})` : ''} {'•'} {localizeDisplayName(doctorSettings.hospitalName)}
                 </p>
                 <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginTop: '6px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  <span><strong>{t('doctor.portal.councilReg')}</strong> {doctorSettings.regNumber} ({doctorSettings.councilName})</span>
-                  <span><strong>{t('doctor.portal.qualifications')}</strong> {doctorSettings.qualifications}</span>
-                  <span><strong>{t('doctor.portal.clinic')}</strong> {doctorSettings.department}</span>
+                  <span><strong>{t('doctor.portal.councilReg')}</strong> {doctorSettings.regNumber || '—'}{doctorSettings.councilName ? ` (${doctorSettings.councilName})` : ''}</span>
+                  <span><strong>{t('doctor.portal.qualifications')}</strong> {doctorSettings.qualifications || '—'}</span>
+                  <span><strong>{t('doctor.portal.clinic')}</strong> {doctorSettings.opdRoom || doctorSettings.department || '—'}</span>
                 </div>
               </div>
             </div>
@@ -2060,9 +2142,8 @@ export default function DoctorPortalPage() {
                     <input
                       type="text"
                       value={doctorSettings.hospitalName}
-                      onChange={(e) => setDoctorSettings({ ...doctorSettings, hospitalName: e.target.value })}
-                      required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      readOnly
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FAF6F7', color: 'var(--text-muted)' }}
                     />
                   </div>
 
@@ -2070,9 +2151,9 @@ export default function DoctorPortalPage() {
                     <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.hospitalDepartmentOpdRoom')}</label>
                     <input
                       type="text"
-                      value={doctorSettings.department}
-                      onChange={(e) => setDoctorSettings({ ...doctorSettings, department: e.target.value })}
-                      required
+                      value={doctorSettings.opdRoom}
+                      onChange={(e) => setDoctorSettings({ ...doctorSettings, opdRoom: e.target.value })}
+                      placeholder={doctorSettings.department || ''}
                       style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
@@ -2175,10 +2256,10 @@ export default function DoctorPortalPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.hospitalEmergencyPagerId')}</label>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>{t('doctor.portal.hospitalDepartmentOpdRoom')}</label>
                     <input
                       type="text"
-                      defaultValue="PGR-KMCH-CARDIO-04"
+                      value={doctorSettings.opdRoom || doctorSettings.department || '—'}
                       readOnly
                       style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FAF6F7' }}
                     />
@@ -2409,12 +2490,12 @@ export default function DoctorPortalPage() {
         </Modal>
       )}
 
-      {/* MODAL: OPD CLINICAL CONSULTATION DESK (Room 204 Workstation) */}
+      {/* MODAL: OPD CLINICAL CONSULTATION DESK */}
       {activeDeskPatient && (
         <Modal
           isOpen={Boolean(activeDeskPatient)}
           onClose={() => setActiveDeskPatient(null)}
-          title={`Clinical Consultation Desk • ${activeDeskPatient.patient} (Room 204)`}
+          title={`${t('doctor.portal.appointmentsClinicalDesk')} • ${activeDeskPatient.patient}${doctorSettings.opdRoom ? ` (${doctorSettings.opdRoom})` : ''}`}
           maxWidth="840px"
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
@@ -2539,7 +2620,9 @@ export default function DoctorPortalPage() {
                   <Stethoscope size={16} style={{ color: 'var(--color-primary)' }} />
                   <span style={{ fontSize: '0.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>{t('doctor.portal.prescribedMedicationsRxPad')}</span>
                 </div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.issuedUnderDrMRevathi')}</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  {doctorSettings.fullName ? `${localizeDisplayName(doctorSettings.fullName)} (${doctorSettings.regNumber || '—'})` : ''}
+                </span>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -2851,10 +2934,13 @@ export default function DoctorPortalPage() {
       {showUploadDocModal && (
         <Modal
           isOpen={showUploadDocModal}
-          onClose={() => setShowUploadDocModal(false)}
+          onClose={() => {
+            setShowUploadDocModal(false);
+            setDocUploadFile(null);
+          }}
           title={t('doctor.portal.uploadMedicalCredentialDocument')}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <form onSubmit={handleUploadCredentialDocument} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.documentCategory')}</label>
               <select
@@ -2865,23 +2951,25 @@ export default function DoctorPortalPage() {
               >
                 <option value="registration_certificate">{t('doctor.portal.stateMedicalCouncilRegistrationCertificate')}</option>
                 <option value="degree_certificate">{t('doctor.portal.mbbsDegreeCertificate')}</option>
-                <option value="specialization_certificate">{t('doctor.portal.postgraduateSuperSpecialtyDegree')}</option>
-                <option value="hospital_privilege">{t('doctor.portal.hospitalPrivilegeClinicalFellowship')}</option>
+                <option value="other">{t('doctor.portal.otherCredentialDocument')}</option>
               </select>
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.selectPdfOrScannedCertificate')}</label>
-              <input type="file" accept=".pdf,.png,.jpg" style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '8px' }} />
+              <input
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg"
+                onChange={(e) => setDocUploadFile(e.target.files?.[0] || null)}
+                style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '8px' }}
+                required
+              />
             </div>
             <Button
-              type="button"
+              type="submit"
               variant="primary"
-              onClick={() => {
-                setShowUploadDocModal(false);
-                setMsg({ type: 'success', text: t('doctor.portal.documentUploadedForHospitalCredential') });
-              }}
-            > {t('doctor.portal.uploadCertificate')} </Button>
-          </div>
+              disabled={uploadingDoc}
+            > {uploadingDoc ? t('doctor.portal.savingSettings') : t('doctor.portal.uploadCertificate')} </Button>
+          </form>
         </Modal>
       )}
     </div>

@@ -500,5 +500,13 @@
     "theUserWillRegainNormal": "? ಬಳಕೆದಾರರು ಸಾಮಾನ್ಯ ಪೋರ್ಟಲ್ ಲಾಗಿನ್ ಅನುಮತಿಗಳನ್ನು ಮರಳಿ ಪಡೆಯುತ್ತಾರೆ.",
     "cancel": "ರದ್ದುಮಾಡಿ",
     "processing": "ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ..."
+  },
+  "doctorVerification": {
+    "queueTitle": "ವೈದ್ಯರ ನೋಂದಣಿ ಪರಿಶೀಲನಾ ಸರತಿ",
+    "queueSubtitle": "ಆಸ್ಪತ್ರೆ ದೃಢೀಕರಿಸಿದ ವೈದ್ಯರ ವೈದ್ಯಕೀಯ ಮಂಡಳಿ ನೋಂದಣಿ ಸಂಖ್ಯೆಗಳ ಹಂತ 2 ಪರಿಶೀಲನೆ.",
+    "lookupSourceLabel": "ನೋಂದಣಿ ತಪಾಸಣೆ ಮೂಲ",
+    "lookupOutcomeLabel": "ತಪಾಸಣೆ ಟಿಪ್ಪಣಿ / ಫಲಿತಾಂಶ",
+    "markRegistrationCheckedBtn": "ನೋಂದಣಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ",
+    "registrationAlreadyChecked": "ನೋಂದಣಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ"
   }
 }

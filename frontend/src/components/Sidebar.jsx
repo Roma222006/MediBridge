@@ -639,6 +639,16 @@ export default function Sidebar({ isOpen, onClose }) {
                 </li>
                 <li>
                   <Link
+                    to="/admin-console?tab=doctor-verification"
+                    className={`nav-link ${isCurrent('/admin-console', 'doctor-verification') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <UserCheck size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.doctorRegistrationQueue')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     to="/admin-console?tab=users"
                     className={`nav-link ${isCurrent('/admin-console', 'users') ? 'active' : ''}`}
                     onClick={onClose}

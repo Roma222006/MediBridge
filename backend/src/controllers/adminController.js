@@ -15,6 +15,7 @@ const { generateDoctorAvatarSvgDataUri } = require('../utils/svgGenerator');
 const { getTodayIST } = require('../utils/dateTime');
 const { mergeScheduleConfig, generateSlotsForDoctor } = require('../services/slotGenerationService');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
+const { computeTwoStageSummary } = require('../utils/doctorVerification');
 
 class AdminController {
   async getOverview(req, res, next) {
@@ -99,7 +100,7 @@ class AdminController {
         Doctor.countDocuments({
           hospitalId,
           isActive: true,
-          verificationStatus: { $in: ['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'INFO_REQUESTED'] }
+          verificationStatus: { $in: ['PROFILE_INCOMPLETE', 'DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'ADDITIONAL_INFO_REQUIRED', 'INFO_REQUESTED'] }
         }),
         Appointment.countDocuments({ hospitalId, date: todayMatch, status: { $ne: 'CANCELLED' } }),
         DoctorLeaveRequest.countDocuments({ hospitalId, status: 'SUBMITTED' }),
@@ -631,26 +632,48 @@ class AdminController {
         });
       }
 
+      const now = new Date();
       doctor.reviewStage = 'PLATFORM_STAGE';
       doctor.verificationStatus = 'UNDER_REVIEW';
+      doctor.employmentConfirmedAt = now;
+      doctor.employmentConfirmedBy = req.user._id;
       doctor.verificationHistory.push({
         stage: 'hospital',
         status: 'UNDER_REVIEW',
         reviewerId: req.user._id,
         reviewerRole: req.user.role,
-        comments: comments || 'Hospital affiliation and department confirmed by hospital administration.',
-        timestamp: new Date()
+        comments: comments || 'Hospital employment and department confirmed by hospital administration.',
+        timestamp: now
       });
 
       await doctor.save();
+      invalidatePublicSearchCache();
+
+      await AuditLog.create({
+        eventType: 'DOCTOR_EMPLOYMENT_CONFIRMED',
+        actorId: req.user._id,
+        actorRole: req.user.role,
+        hospitalId: doctor.hospitalId,
+        resourceType: 'Doctor',
+        resourceId: doctor._id.toString(),
+        action: 'CONFIRM_EMPLOYMENT',
+        status: 'EXECUTED',
+        metadata: { name: doctor.name, reviewStage: doctor.reviewStage }
+      });
+
+      const stageSummary = computeTwoStageSummary(doctor);
 
       res.json({
         success: true,
-        message: 'Hospital review stage completed. Doctor submitted to platform stage for Medical Council lookup.',
+        message: 'Hospital employment confirmed. Doctor submitted to platform stage for registration check.',
         data: {
           id: doctor._id,
           verificationStatus: doctor.verificationStatus,
           reviewStage: doctor.reviewStage,
+          employmentConfirmedAt: stageSummary.employmentConfirmedAt,
+          employmentStatusLabel: stageSummary.employmentStatusLabel,
+          registrationStatusLabel: stageSummary.registrationStatusLabel,
+          verificationBadgeText: stageSummary.verificationBadgeText,
           verificationHistory: doctor.verificationHistory
         }
       });
@@ -682,31 +705,57 @@ class AdminController {
         });
       }
 
+      const now = new Date();
       doctor.verificationStatus = 'VERIFIED';
       doctor.reviewStage = 'COMPLETED';
-      doctor.verifiedAt = new Date();
+      doctor.verifiedAt = now;
       doctor.verifiedBy = req.user._id;
+      doctor.registrationCheckedAt = now;
+      doctor.registrationCheckedBy = req.user._id;
+      if (!doctor.employmentConfirmedAt) {
+        doctor.employmentConfirmedAt = now;
+      }
       doctor.verificationHistory.push({
         stage: 'platform',
         status: 'VERIFIED',
         reviewerId: req.user._id,
         reviewerRole: 'super_admin',
-        comments: comments || 'Medical Council registration verified against official public register lookup.',
-        lookupSource: lookupSource || `${doctor.councilName || 'State Medical Council'} Public Lookup Portal`,
-        lookupOutcome: lookupOutcome || `Active registration verified under ${doctor.regNumber}`,
-        timestamp: new Date()
+        comments: comments || 'Medical Council registration checked by platform super-admin.',
+        lookupSource: lookupSource || `${doctor.councilName || 'State Medical Council'} Register`,
+        lookupOutcome: lookupOutcome || `Registration checked under ${doctor.regNumber}`,
+        timestamp: now
       });
 
       await doctor.save();
+      invalidatePublicSearchCache();
+
+      await AuditLog.create({
+        eventType: 'DOCTOR_REGISTRATION_CHECKED',
+        actorId: req.user._id,
+        actorRole: 'super_admin',
+        hospitalId: doctor.hospitalId,
+        resourceType: 'Doctor',
+        resourceId: doctor._id.toString(),
+        action: 'CHECK_REGISTRATION',
+        status: 'EXECUTED',
+        metadata: { name: doctor.name, regNumber: doctor.regNumber }
+      });
+
+      const stageSummary = computeTwoStageSummary(doctor);
 
       res.json({
         success: true,
-        message: 'Platform stage verification completed. Doctor is now verified to receive bookings and referrals.',
+        message: 'Platform stage registration check completed.',
         data: {
           id: doctor._id,
           verificationStatus: doctor.verificationStatus,
           reviewStage: doctor.reviewStage,
           verifiedAt: doctor.verifiedAt,
+          employmentConfirmedAt: stageSummary.employmentConfirmedAt,
+          registrationCheckedAt: stageSummary.registrationCheckedAt,
+          employmentStatusLabel: stageSummary.employmentStatusLabel,
+          registrationStatusLabel: stageSummary.registrationStatusLabel,
+          verificationBadgeText: stageSummary.verificationBadgeText,
           verificationHistory: doctor.verificationHistory
         }
       });
@@ -811,15 +860,26 @@ class AdminController {
         req.user.role === 'super_admin' && !req.user.hospitalId
           ? {}
           : { hospitalId: req.user.hospitalId };
+      if (req.query.stage) {
+        query.reviewStage = String(req.query.stage);
+      }
+      if (req.query.status) {
+        query.verificationStatus = String(req.query.status);
+      }
       const doctors = await Doctor.find(query)
         .populate('hospitalId', 'name licenseNumber address district')
         .sort({ name: 1 })
         .lean();
 
+      const enrichedDoctors = doctors.map((doc) => ({
+        ...doc,
+        ...computeTwoStageSummary(doc)
+      }));
+
       res.json({
         success: true,
-        count: doctors.length,
-        data: doctors
+        count: enrichedDoctors.length,
+        data: enrichedDoctors
       });
     } catch (err) {
       next(err);
@@ -882,7 +942,7 @@ class AdminController {
         specialty: String(specialty).trim(),
         department: String(department || specialty).trim(),
         qualifications: String(qualifications).trim(),
-        regNumber: regNumber ? String(regNumber).trim() : `TNMC/${new Date().getFullYear()}/${Math.floor(10000 + Math.random() * 90000)}`,
+        regNumber: regNumber ? String(regNumber).trim() : `DEMO-REG-${Math.floor(1000 + Math.random() * 9000)}`,
         consultationFee: Number(consultationFee) || 500,
         experienceYears: Number(experienceYears) || 5,
         availableDays: Array.isArray(availableDays) && availableDays.length > 0 ? availableDays : [1, 2, 3, 4, 5, 6],
@@ -942,16 +1002,40 @@ class AdminController {
         scheduleConfig
       } = req.body;
 
+      const isCoreCredentialModified =
+        (name !== undefined && String(name).trim() !== doctor.name) ||
+        (specialty !== undefined && String(specialty).trim() !== doctor.specialty) ||
+        (qualifications !== undefined && String(qualifications).trim() !== doctor.qualifications) ||
+        (regNumber !== undefined && String(regNumber).trim() !== doctor.regNumber);
+
       if (name !== undefined) doctor.name = String(name).trim();
       if (specialty !== undefined) doctor.specialty = String(specialty).trim();
       if (department !== undefined) doctor.department = String(department).trim();
       if (qualifications !== undefined) doctor.qualifications = String(qualifications).trim();
       if (regNumber !== undefined) doctor.regNumber = String(regNumber).trim();
+      if (req.body.opdRoom !== undefined) doctor.opdRoom = String(req.body.opdRoom).trim();
       if (consultationFee !== undefined) doctor.consultationFee = Number(consultationFee);
       if (experienceYears !== undefined) doctor.experienceYears = Number(experienceYears);
       if (isActive !== undefined) doctor.isActive = Boolean(isActive);
       if (Array.isArray(availableDays)) doctor.availableDays = availableDays;
       if (scheduleConfig) doctor.scheduleConfig = mergeScheduleConfig({ ...doctor.scheduleConfig, ...scheduleConfig });
+
+      if (isCoreCredentialModified && (doctor.verifiedAt || doctor.registrationCheckedAt || doctor.verificationStatus === 'VERIFIED')) {
+        doctor.verificationStatus = 'UNDER_REVIEW';
+        doctor.reviewStage = 'PLATFORM_STAGE';
+        doctor.verifiedAt = null;
+        doctor.verifiedBy = null;
+        doctor.registrationCheckedAt = null;
+        doctor.registrationCheckedBy = null;
+        doctor.verificationHistory.push({
+          stage: 'platform',
+          status: 'UNDER_REVIEW',
+          reviewerId: req.user._id,
+          reviewerRole: req.user.role,
+          comments: 'Core credentials modified by administration; Stage 2 registration check reset to pending.',
+          timestamp: new Date()
+        });
+      }
 
       await doctor.save();
 

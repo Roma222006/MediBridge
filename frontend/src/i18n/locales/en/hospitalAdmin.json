@@ -375,7 +375,11 @@
     "sendRequestToDoctor": "Send Request to Doctor",
     "areYouSureYouWant": "Are you sure you want to decline this doctor credential application? Please provide an institutional reason.",
     "eGExpiredCouncilRegistration": "e.g. Expired council registration, credential mismatch with hospital clinical guidelines...",
-    "confirmRejection": "Confirm Rejection"
+    "confirmRejection": "Confirm Rejection",
+    "stage1PendingOption": "Stage 1 Pending",
+    "stage2PendingOption": "Stage 2 Pending",
+    "confirmEmploymentAction": "Confirm Employment & Forward",
+    "employmentAlreadyConfirmed": "Employment Confirmed (At Stage 2)"
   },
   "facilityManagement": {
     "operationTheatreReadinessStatusUpdated": "Operation theatre readiness status updated.",

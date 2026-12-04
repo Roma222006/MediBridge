@@ -75,7 +75,8 @@
       "doctor": "వైద్యుడు",
       "user": "వినియోగదారు",
       "breadcrumbAria": "బ్రెడ్‌క్రంబ్",
-      "mainNavAria": "ప్రధాన నావిగేషన్"
+      "mainNavAria": "ప్రధాన నావిగేషన్",
+      "doctorRegistrationQueue": "వైద్యుల నమోదు తనిఖీ వరుస"
     },
     "header": {
       "toggleMenu": "నావిగేషన్ మెనూను మార్చండి",
@@ -922,7 +923,12 @@
       "todaySScheduleSubheading": "ధృవీకరించబడిన బుకింగ్‌లు మరియు క్లినికల్ డెస్క్ క్యూ",
       "noAppointmentsScheduledToday": "నేడు ఎటువంటి అపాయింట్‌మెంట్లు షెడ్యూల్ చేయబడలేదు.",
       "onlineTeleconsultationsLabel": "ఆన్‌లైన్ టెలికన్సల్టేషన్లు",
-      "pastConsultationsLabel": "గత సంప్రదింపులు"
+      "pastConsultationsLabel": "గత సంప్రదింపులు",
+      "selectFileBeforeUpload": "అప్‌లోడ్ చేసే ముందు దయచేసి పత్రం ఫైల్‌ను ఎంచుకోండి.",
+      "stage1EmploymentLabel": "దశ 1: ఆసుపత్రి ఉద్యోగ నిర్ధారణ",
+      "stage2RegistrationLabel": "దశ 2: వైద్య మండలి నమోదు తనిఖీ",
+      "pendingHospitalConfirmation": "ఆసుపత్రి నిర్ధారణ పెండింగ్‌లో ఉంది",
+      "otherCredentialDocument": "స్పెషాలిటీ ఫెలోషిప్ / ఇతర ధృవీకరణ పత్రం"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "శుభోదయం. మీ MediBridge టెలికన్సల్టేషన్ సెషన్‌కు స్వాగతం. మీరు నన్ను సరిగ్గా వినగలుగుతున్నారా మరియు చూడగలుగుతున్నారా?",
@@ -2213,6 +2219,14 @@
       "theUserWillRegainNormal": "? వినియోగదారు సాధారణ పోర్టల్ లాగిన్ అనుమతులను తిరిగి పొందుతారు.",
       "cancel": "రద్దు చేయండి",
       "processing": "ప్రాసెస్ అవుతోంది..."
+    },
+    "doctorVerification": {
+      "queueTitle": "వైద్యుల నమోదు తనిఖీ వరుస",
+      "queueSubtitle": "ఆసుపత్రి నిర్ధారించిన వైద్యుల మెడికల్ కౌన్సిల్ నమోదు సంఖ్యల దశ 2 సమీక్ష.",
+      "lookupSourceLabel": "రిజిస్ట్రీ తనిఖీ మూలం",
+      "lookupOutcomeLabel": "తనిఖీ గమనిక / ఫలితం",
+      "markRegistrationCheckedBtn": "నమోదు తనిఖీ చేసినట్లు గుర్తించండి",
+      "registrationAlreadyChecked": "నమోదు తనిఖీ చేయబడింది"
     }
   },
   "errors": {
@@ -2297,5 +2311,13 @@
     "hospitalFieldsRequired": "దయచేసి ఆసుపత్రి పేరు మరియు అధికారిక ఆసుపత్రి లైసెన్స్ నంబర్ రెండింటినీ అందించండి.",
     "platformKeyRequired": "సూపర్ అడ్మినిస్ట్రేటర్ ఖాతాను నమోదు చేయడానికి మాస్టర్ ప్లాట్‌ఫారమ్ యాక్టివేషన్ కీ అవసరం.",
     "platformKeyInvalid": "యాక్సెస్ నిరాకరించబడింది: నమోదు చేసిన మాస్టర్ ప్లాట్‌ఫారమ్ యాక్టివేషన్ కీ చెల్లనిది."
+  },
+  "hospitalAdmin": {
+    "doctorVerification": {
+      "stage1PendingOption": "దశ 1 పెండింగ్",
+      "stage2PendingOption": "దశ 2 పెండింగ్",
+      "confirmEmploymentAction": "ఉద్యోగాన్ని నిర్ధారించి పంపండి",
+      "employmentAlreadyConfirmed": "ఉద్యోగం నిర్ధారించబడింది (దశ 2)"
+    }
   }
 }

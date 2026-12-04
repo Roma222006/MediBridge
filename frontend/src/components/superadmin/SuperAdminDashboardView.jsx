@@ -236,7 +236,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
 
         {/* 4. Active Doctors */}
         <div
-          onClick={() => onNavigateTab && onNavigateTab('users')}
+          onClick={() => onNavigateTab && onNavigateTab('doctor-verification')}
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border, #E8E3E5)',

@@ -512,12 +512,12 @@ describe('MediBridge Doctor Module Verification Suite', () => {
       // Set doctorA to UNVERIFIED
       await Doctor.findByIdAndUpdate(doctorA._id, { verificationStatus: 'UNVERIFIED' });
 
-      const today = new Date().toISOString().split('T')[0];
+      const tomorrowDate = new Date(Date.now() + 86400000).toISOString().split('T')[0];
       const availableSlot = await Slot.create({
         hospitalId: hospitalA._id,
         serviceId: serviceA._id,
         doctorId: doctorA._id,
-        date: today,
+        date: tomorrowDate,
         startTime: '16:00',
         endTime: '16:30',
         type: 'consultation_in_person',
@@ -736,6 +736,81 @@ describe('MediBridge Doctor Module Verification Suite', () => {
       expect(confirmRes.body.data.appointment.status).toBe('CONFIRMED');
       const bookedSlot = await Slot.findById(atomicSlot._id).lean();
       expect(bookedSlot.status).toBe('BOOKED');
+    });
+
+    it('Phase 3 Gate: tracks two-stage timestamps, resets Stage 2 on specialty/regNumber edit with AuditLog, blocks self-approval, and preserves bookings', async () => {
+      const AuditLog = require('../src/models/AuditLog');
+
+      // Stage 1: Hospital Admin confirms employment
+      const stage1Res = await request(app)
+        .post(`/api/v1/admin/doctors/${doctorA._id}/verify-hospital`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ comments: 'Hospital employment verified' });
+      expect(stage1Res.status).toBe(200);
+      expect(stage1Res.body.data.reviewStage).toBe('PLATFORM_STAGE');
+      expect(stage1Res.body.data.verificationStatus).toBe('UNDER_REVIEW');
+      expect(stage1Res.body.data.employmentConfirmedAt).toBeTruthy();
+      expect(stage1Res.body.data.verificationBadgeText).toContain('Employment confirmed on');
+
+      // Stage 2: Super-Admin checks registration
+      const stage2Res = await request(app)
+        .post(`/api/v1/admin/doctors/${doctorA._id}/verify-platform`)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({ lookupSource: 'TNMC Register', lookupOutcome: 'Registration active' });
+      expect(stage2Res.status).toBe(200);
+      expect(stage2Res.body.data.verificationStatus).toBe('VERIFIED');
+      expect(stage2Res.body.data.reviewStage).toBe('COMPLETED');
+      expect(stage2Res.body.data.employmentConfirmedAt).toBeTruthy();
+      expect(stage2Res.body.data.registrationCheckedAt).toBeTruthy();
+      expect(stage2Res.body.data.verificationBadgeText).toContain('Registration checked on');
+
+      // Attempting to switch hospital tenant via body is rejected by tenantGuard (404)
+      const crossHospitalEditRes = await request(app)
+        .patch('/api/v1/doctor/profile')
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ hospitalId: hospitalB._id });
+      expect(crossHospitalEditRes.status).toBe(404);
+
+      // Doctor modifies specialty + opdRoom and attempts self-approval
+      const editRes = await request(app)
+        .patch('/api/v1/doctor/profile')
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({
+          specialty: 'Interventional Cardiology',
+          opdRoom: 'OPD-305',
+          verificationStatus: 'VERIFIED'
+        });
+      expect(editRes.status).toBe(200);
+      expect(editRes.body.data.verificationStatus).toBe('SUBMITTED');
+      expect(editRes.body.data.reviewStage).toBe('HOSPITAL_STAGE');
+      expect(editRes.body.data.verifiedAt).toBeNull();
+      expect(editRes.body.data.registrationCheckedAt).toBeNull();
+      expect(editRes.body.data.employmentConfirmedAt).toBeNull();
+      expect(editRes.body.data.opdRoom).toBe('OPD-305');
+
+      const docAfterEdit = await Doctor.findById(doctorA._id).lean();
+      expect(docAfterEdit.hospitalId.toString()).toBe(hospitalA._id.toString());
+      expect(docAfterEdit.verificationStatus).toBe('SUBMITTED');
+
+      const auditEntry = await AuditLog.findOne({
+        eventType: 'DOCTOR_CREDENTIALS_MODIFIED',
+        resourceId: doctorA._id.toString()
+      }).lean();
+      expect(auditEntry).toBeTruthy();
+
+      // Existing appointment preserved untouched
+      const existingAppt = await Appointment.findById(appointmentA._id).lean();
+      expect(existingAppt.status).toBe('CHECKED_IN');
+
+      // Super-Admin gets doctors across all hospitals with two-stage labels
+      const saDocsRes = await request(app)
+        .get('/api/v1/admin/doctors')
+        .set('Authorization', `Bearer ${superAdminToken}`);
+      expect(saDocsRes.status).toBe(200);
+      expect(saDocsRes.body.data.length).toBeGreaterThanOrEqual(2);
+      const docAFromQueue = saDocsRes.body.data.find((d) => d._id.toString() === doctorA._id.toString());
+      expect(docAFromQueue.employmentStatusLabel).toBe('Pending hospital confirmation');
+      expect(docAFromQueue.registrationStatusLabel).toBe('Pending registration check');
     });
   });
 });

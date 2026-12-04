@@ -75,7 +75,8 @@
       "doctor": "डॉक्टर",
       "user": "उपयोगकर्ता",
       "breadcrumbAria": "ब्रेडक्रंब नेविगेशन",
-      "mainNavAria": "मुख्य नेविगेशन"
+      "mainNavAria": "मुख्य नेविगेशन",
+      "doctorRegistrationQueue": "डॉक्टर पंजीकरण सत्यापन कतार"
     },
     "header": {
       "toggleMenu": "नेविगेशन मेनू टॉगल करें",
@@ -922,7 +923,12 @@
       "todaySScheduleSubheading": "पुष्ट अपॉइंटमेंट और सक्रिय क्लिनिकल डेस्क कतार",
       "noAppointmentsScheduledToday": "आज के लिए कोई अपॉइंटमेंट निर्धारित नहीं है।",
       "onlineTeleconsultationsLabel": "ऑनलाइन टेलीपरामर्श",
-      "pastConsultationsLabel": "पिछले परामर्श"
+      "pastConsultationsLabel": "पिछले परामर्श",
+      "selectFileBeforeUpload": "अपलोड करने से पहले कृपया प्रमाणपत्र दस्तावेज़ फ़ाइल चुनें।",
+      "stage1EmploymentLabel": "चरण 1: अस्पताल रोजगार पुष्टि",
+      "stage2RegistrationLabel": "चरण 2: चिकित्सा परिषद पंजीकरण जांच",
+      "pendingHospitalConfirmation": "अस्पताल पुष्टि लंबित है",
+      "otherCredentialDocument": "विशेषज्ञता फ़ेलोशिप / अन्य प्रमाणपत्र"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "सुप्रभात। आपके MediBridge टेलीपरामर्श सत्र में स्वागत है। क्या आप मुझे ठीक से सुन और देख पा रहे हैं?",
@@ -2213,6 +2219,14 @@
       "theUserWillRegainNormal": "? उपयोगकर्ता को सामान्य पोर्टल लॉगिन अनुमतियाँ पुनः प्राप्त हो जाएँगी।",
       "cancel": "रद्द करें",
       "processing": "प्रक्रिया जारी है..."
+    },
+    "doctorVerification": {
+      "queueTitle": "डॉक्टर पंजीकरण सत्यापन कतार",
+      "queueSubtitle": "अस्पताल द्वारा पुष्ट डॉक्टरों के चिकित्सा परिषद पंजीकरण नंबरों की चरण 2 प्लेटफ़ॉर्म समीक्षा।",
+      "lookupSourceLabel": "रजिस्ट्री जांच स्रोत",
+      "lookupOutcomeLabel": "जांच टिप्पणी / परिणाम",
+      "markRegistrationCheckedBtn": "पंजीकरण जांचा गया चिह्नित करें",
+      "registrationAlreadyChecked": "पंजीकरण जांचा गया"
     }
   },
   "errors": {
@@ -2297,5 +2311,13 @@
     "hospitalFieldsRequired": "कृपया अस्पताल का नाम और आधिकारिक अस्पताल लाइसेंस नंबर दोनों प्रदान करें।",
     "platformKeyRequired": "सुपर व्यवस्थापक खाता पंजीकृत करने के लिए मास्टर प्लेटफ़ॉर्म सक्रियण कुंजी आवश्यक है।",
     "platformKeyInvalid": "पहुँच अस्वीकृत: दर्ज की गई मास्टर प्लेटफ़ॉर्म सक्रियण कुंजी अमान्य है।"
+  },
+  "hospitalAdmin": {
+    "doctorVerification": {
+      "stage1PendingOption": "चरण 1 लंबित",
+      "stage2PendingOption": "चरण 2 लंबित",
+      "confirmEmploymentAction": "रोजगार पुष्टि करें और आगे भेजें",
+      "employmentAlreadyConfirmed": "रोजगार पुष्ट (चरण 2 पर)"
+    }
   }
 }

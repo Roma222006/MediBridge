@@ -200,7 +200,12 @@
     "todaySScheduleSubheading": "ధృవీకరించబడిన బుకింగ్‌లు మరియు క్లినికల్ డెస్క్ క్యూ",
     "noAppointmentsScheduledToday": "నేడు ఎటువంటి అపాయింట్‌మెంట్లు షెడ్యూల్ చేయబడలేదు.",
     "onlineTeleconsultationsLabel": "ఆన్‌లైన్ టెలికన్సల్టేషన్లు",
-    "pastConsultationsLabel": "గత సంప్రదింపులు"
+    "pastConsultationsLabel": "గత సంప్రదింపులు",
+    "selectFileBeforeUpload": "అప్‌లోడ్ చేసే ముందు దయచేసి పత్రం ఫైల్‌ను ఎంచుకోండి.",
+    "stage1EmploymentLabel": "దశ 1: ఆసుపత్రి ఉద్యోగ నిర్ధారణ",
+    "stage2RegistrationLabel": "దశ 2: వైద్య మండలి నమోదు తనిఖీ",
+    "pendingHospitalConfirmation": "ఆసుపత్రి నిర్ధారణ పెండింగ్‌లో ఉంది",
+    "otherCredentialDocument": "స్పెషాలిటీ ఫెలోషిప్ / ఇతర ధృవీకరణ పత్రం"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "శుభోదయం. మీ MediBridge టెలికన్సల్టేషన్ సెషన్‌కు స్వాగతం. మీరు నన్ను సరిగ్గా వినగలుగుతున్నారా మరియు చూడగలుగుతున్నారా?",

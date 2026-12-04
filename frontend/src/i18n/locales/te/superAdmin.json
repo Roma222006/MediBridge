@@ -500,5 +500,13 @@
     "theUserWillRegainNormal": "? వినియోగదారు సాధారణ పోర్టల్ లాగిన్ అనుమతులను తిరిగి పొందుతారు.",
     "cancel": "రద్దు చేయండి",
     "processing": "ప్రాసెస్ అవుతోంది..."
+  },
+  "doctorVerification": {
+    "queueTitle": "వైద్యుల నమోదు తనిఖీ వరుస",
+    "queueSubtitle": "ఆసుపత్రి నిర్ధారించిన వైద్యుల మెడికల్ కౌన్సిల్ నమోదు సంఖ్యల దశ 2 సమీక్ష.",
+    "lookupSourceLabel": "రిజిస్ట్రీ తనిఖీ మూలం",
+    "lookupOutcomeLabel": "తనిఖీ గమనిక / ఫలితం",
+    "markRegistrationCheckedBtn": "నమోదు తనిఖీ చేసినట్లు గుర్తించండి",
+    "registrationAlreadyChecked": "నమోదు తనిఖీ చేయబడింది"
   }
 }

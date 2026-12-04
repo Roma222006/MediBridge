@@ -240,13 +240,18 @@ export default function AdminConsolePage() {
   const [platformApprovals, setPlatformApprovals] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
 
-  const handleInspectDoctorDocs = (doctor) => {
+  const handleInspectDoctorDocs = async (doctor) => {
     setSelectedDoctor(doctor);
-    setSelectedDoctorDocs([
-      { id: 'doc-cert-1', fileName: `${doctor.name.replace(/[^a-zA-Z0-9]/g, '_')}_Registration_Certificate.pdf`, type: 'registration_certificate', sha256: '9a3f2b8c9d1e4f5a6b7c8d9e0f1a2b3c4d5e6f7a', status: doctor.verification || 'Verified' },
-      { id: 'doc-cert-2', fileName: `${doctor.name.replace(/[^a-zA-Z0-9]/g, '_')}_Specialist_Degree.pdf`, type: 'degree_certificate', sha256: '5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f', status: doctor.verification || 'Verified' }
-    ]);
+    setSelectedDoctorDocs([]);
     setShowDocModal(true);
+    try {
+      const res = await api.get(`/admin/doctors/${doctor.id}/documents`);
+      if (res.data?.success) {
+        setSelectedDoctorDocs(res.data.data || []);
+      }
+    } catch {
+      setSelectedDoctorDocs([]);
+    }
   };
 
   // Open Edit Doctor Modal
@@ -256,8 +261,8 @@ export default function AdminConsolePage() {
       name: doc.name || '',
       specialty: doc.specialty || 'Cardiology',
       department: doc.department || 'Cardiology',
-      regNumber: doc.regNumber || 'TNMC/2021/04812',
-      qualifications: doc.qualifications || 'MBBS, MD',
+      regNumber: doc.regNumber || '',
+      qualifications: doc.qualifications || '',
       verification: doc.verification || 'Pending',
       availability: doc.availability || 'Available'
     });
@@ -406,6 +411,10 @@ export default function AdminConsolePage() {
 
           {(currentTab === 'approvals' || currentTab === 'hospital-approvals') && (
             <HospitalApprovalsView onToast={setMsg} />
+          )}
+
+          {currentTab === 'doctor-verification' && (
+            <DoctorVerificationView onToast={setMsg} onDoctorUpdated={loadInitialData} />
           )}
 
           {currentTab === 'users' && (
@@ -834,10 +843,8 @@ export default function AdminConsolePage() {
           {currentTab === 'doctor-verification' && (
             <DoctorVerificationView
               onToast={setMsg}
-              onDoctorUpdated={(docName, status) => {
-                const updated = screen8Doctors.map((d) => (d.name === docName ? { ...d, verification: status } : d));
-                setScreen8Doctors(updated);
-                localStorage.setItem('medibridge_hospital_doctors', JSON.stringify(updated));
+              onDoctorUpdated={() => {
+                loadInitialData();
               }}
             />
           )}
@@ -1183,15 +1190,19 @@ export default function AdminConsolePage() {
             <div>
               <h5 style={{ margin: '0 0 10px 0', fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.uploadedCredentialDocumentsIntegrityHashes')} </h5>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {selectedDoctorDocs.map((doc) => (
-                  <div key={doc.id} style={{ padding: '10px 14px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <div style={{ fontWeight: '600', fontSize: '0.8125rem', color: 'var(--color-heading)' }}>{doc.fileName}</div>
-                      <div style={{ fontSize: '0.7rem', fontFamily: 'monospace', color: 'var(--text-muted)' }}>{t('admin.console.sha256')} {doc.sha256}</div>
+                {selectedDoctorDocs.length === 0 ? (
+                  <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{t('common.actions.noRecordsFound')}</p>
+                ) : (
+                  selectedDoctorDocs.map((doc) => (
+                    <div key={doc.id} style={{ padding: '10px 14px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div>
+                        <div style={{ fontWeight: '600', fontSize: '0.8125rem', color: 'var(--color-heading)' }}>{doc.fileName}</div>
+                        <div style={{ fontSize: '0.7rem', fontFamily: 'monospace', color: 'var(--text-muted)' }}>{t('admin.console.sha256')} {doc.sha256}</div>
+                      </div>
+                      <span className="badge badge-pill badge-neutral" style={{ fontSize: '0.7rem' }}>{doc.type}</span>
                     </div>
-                    <span className="badge badge-pill badge-success" style={{ fontSize: '0.7rem' }}>{doc.status}</span>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
 

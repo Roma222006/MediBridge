@@ -200,7 +200,12 @@
     "todaySScheduleSubheading": "ಖಚಿತಪಡಿಸಿದ ಬುಕಿಂಗ್‌ಗಳು ಮತ್ತು ಕ್ಲಿನಿಕಲ್ ಡೆಸ್ಕ್ ಸರತಿ",
     "noAppointmentsScheduledToday": "ಇಂದಿಗೆ ಯಾವುದೇ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳು ನಿಗದಿಯಾಗಿಲ್ಲ.",
     "onlineTeleconsultationsLabel": "ಆನ್‌ಲೈನ್ ಟೆಲಿಕನ್ಸಲ್ಟೇಶನ್‌ಗಳು",
-    "pastConsultationsLabel": "ಹಿಂದಿನ ಸಮಾಲೋಚನೆಗಳು"
+    "pastConsultationsLabel": "ಹಿಂದಿನ ಸಮಾಲೋಚನೆಗಳು",
+    "selectFileBeforeUpload": "ಅಪ್‌ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ದಯವಿಟ್ಟು ದಾಖಲೆ ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.",
+    "stage1EmploymentLabel": "ಹಂತ 1: ಆಸ್ಪತ್ರೆ ಉದ್ಯೋಗ ದೃಢೀಕರಣ",
+    "stage2RegistrationLabel": "ಹಂತ 2: ವೈದ್ಯಕೀಯ ಮಂಡಳಿ ನೋಂದಣಿ ತಪಾಸಣೆ",
+    "pendingHospitalConfirmation": "ಆಸ್ಪತ್ರೆಯ ದೃಢೀಕರಣ ಬಾಕಿಯಿದೆ",
+    "otherCredentialDocument": "ವಿಶೇಷ ತರಬೇತಿ / ಇತರ ಪ್ರಮಾಣಪತ್ರ"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "ಶುಭೋದಯ. ನಿಮ್ಮ MediBridge ಟೆಲಿಸಮಾಲೋಚನೆ ಸೆಷನ್‌ಗೆ ಸ್ವಾಗತ. ನಿಮಗೆ ನನ್ನ ಧ್ವನಿ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸುತ್ತಿದೆಯೇ ಮತ್ತು ವೀಡಿಯೊ ಕಾಣಿಸುತ್ತಿದೆಯೇ?",

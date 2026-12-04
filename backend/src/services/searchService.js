@@ -8,6 +8,7 @@ const AuditLog = require('../models/AuditLog');
 const { getCached, setCached, invalidatePublicSearchCache } = require('../utils/publicCache');
 const config = require('../config');
 const { isSlotBookable, getTodayIST } = require('../utils/dateTime');
+const { computeTwoStageSummary } = require('../utils/doctorVerification');
 
 function escapeRegex(str) {
   return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -598,7 +599,10 @@ class SearchService {
         }
       },
       services,
-      doctors,
+      doctors: (doctors || []).map((doc) => ({
+        ...doc,
+        ...computeTwoStageSummary(doc)
+      })),
       availabilitySummary: slotCountsByDoctor
     };
 

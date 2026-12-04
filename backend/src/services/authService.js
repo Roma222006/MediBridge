@@ -108,7 +108,7 @@ class AuthService {
       const finalDocName = rawName ? (rawName.startsWith('Dr.') ? rawName : `Dr. ${rawName}`) : `Dr. ${email.split('@')[0]}`;
       const specialty = extra.specialty || docDetails.specialization || docDetails.specialty || 'General Medicine';
       const qualifications = extra.qualifications || docDetails.qualifications || 'MBBS, MD';
-      const regNumber = extra.regNumber || docDetails.registrationNumber || docDetails.regNumber || `TNMC/${new Date().getFullYear()}/${Math.floor(10000 + Math.random() * 90000)}`;
+      const regNumber = extra.regNumber || docDetails.registrationNumber || docDetails.regNumber || `DEMO-REG-${Math.floor(1000 + Math.random() * 9000)}`;
       const department = extra.department || docDetails.department || specialty || 'General Medicine';
       const consultationFee = extra.consultationFee || docDetails.consultationFee ? Number(extra.consultationFee || docDetails.consultationFee) : 500;
 

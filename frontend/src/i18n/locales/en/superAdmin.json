@@ -500,5 +500,13 @@
     "theUserWillRegainNormal": "? The user will regain normal portal login permissions.",
     "cancel": "Cancel",
     "processing": "Processing..."
+  },
+  "doctorVerification": {
+    "queueTitle": "Doctor Registration Verification Queue",
+    "queueSubtitle": "Stage 2 platform review of medical council registration numbers for hospital-confirmed doctors.",
+    "lookupSourceLabel": "Registry Lookup Source",
+    "lookupOutcomeLabel": "Lookup Note / Outcome",
+    "markRegistrationCheckedBtn": "Mark Registration Checked",
+    "registrationAlreadyChecked": "Registration Checked"
   }
 }

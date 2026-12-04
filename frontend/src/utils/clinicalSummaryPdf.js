@@ -19,7 +19,7 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
   doc.rect(0, 0, 210, 5, 'F');
 
   // 2. HOSPITAL LETTERHEAD HEADER
-  const hospital = followup.hospitalName || 'KOVAI MEDICAL CENTER AND HOSPITAL (KMCH)';
+  const hospital = followup.hospitalName || 'Hospital Directory (demo)';
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
   doc.setTextColor(...deepPlum);
@@ -47,7 +47,7 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
   // 4. METADATA STRIP
   const folId = (followup.id || followup._id || 'FOL-8841').toUpperCase();
   const patName = activeProfile.fullName || user.fullName || 'Roma R';
-  const docName = followup.doctorName || 'Dr. K. Sundaram';
+  const docName = followup.doctorName || 'Attending Physician';
   const specialty = followup.specialty || 'Interventional Cardiology';
   const encDate = followup.date || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const encTime = followup.time || '10:30 AM';
@@ -98,7 +98,7 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(70, 65, 70);
-  doc.text('Reg No: TNMC/2014/08492 (Tamil Nadu Medical Council)', 115, 79);
+  doc.text(`Reg No: ${followup.regNumber || 'Pending registration check'}${followup.councilName ? ` (${followup.councilName})` : ''}`, 115, 79);
   doc.text(`Encounter Status: ${followup.status || 'Active Clinical Protocol'}`, 115, 84);
 
   // 7. CLINICAL FOCUS & TITLE

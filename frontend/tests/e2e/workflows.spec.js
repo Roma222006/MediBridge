@@ -1097,4 +1097,40 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('20. Doctor Phase 3 Gate: distinct logged-in doctor identities, single regNumber across tabs, and Super-Admin registration queue', async ({ page }) => {
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    await expect(page.getByTestId('doctor-verification-badge')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('h1').first()).toContainText('Dr. M. Revathi');
+
+    await page.goto('/doctor-portal?tab=desk');
+    await expect(page.getByTestId('doctor-desk-identity')).toContainText('TNMC/2016/09283');
+
+    await page.goto('/doctor-portal?tab=credentials');
+    await expect(page.getByTestId('stage1-employment-card')).toBeVisible();
+    await expect(page.getByTestId('stage2-registration-card')).toContainText('TNMC/2016/09283');
+    const revCredText = await page.locator('main, #root').first().innerText();
+    expect(revCredText).not.toContain('TNMC-123456');
+
+    await signOut(page);
+
+    // Log in as second doctor (Dr. K. Sundaram) and confirm no identity bleed
+    await signIn(page, 'dr.sundaram@medibridge.org', 'DoctorPass123!');
+    await expect(page.locator('h1').first()).toContainText('Dr. K. Sundaram', { timeout: 10_000 });
+
+    await page.goto('/doctor-portal?tab=credentials');
+    await expect(page.getByTestId('stage2-registration-card')).toContainText('TNMC/2012/04819');
+    const sunCredText = await page.locator('main, #root').first().innerText();
+    expect(sunCredText).not.toContain('TNMC/2016/09283');
+    expect(sunCredText).not.toContain('Dr. M. Revathi');
+    await signOut(page);
+
+    // Super-Admin opens Registration Verification Queue
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+    await page.goto('/admin-console?tab=doctor-verification');
+    await expect(page.getByTestId('doctor-verification-queue')).toBeVisible({ timeout: 10_000 });
+    await page.getByTestId('verification-status-filter').selectOption('All');
+    await expect(page.locator('[data-testid^="verification-row-"]').first()).toBeVisible({ timeout: 10_000 });
+    await signOut(page);
+  });
 });

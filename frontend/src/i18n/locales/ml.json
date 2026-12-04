@@ -75,7 +75,8 @@
       "doctor": "ഡോക്ടർ",
       "user": "ഉപയോക്താവ്",
       "breadcrumbAria": "ബ്രെഡ്ക്രംബ്",
-      "mainNavAria": "പ്രധാന നാവിഗേഷൻ"
+      "mainNavAria": "പ്രധാന നാവിഗേഷൻ",
+      "doctorRegistrationQueue": "ഡോക്ടർ രജിസ്ട്രേഷൻ പരിശോധന ക്യൂ"
     },
     "header": {
       "toggleMenu": "നാവിഗേഷൻ മെനു തുറക്കുക/അടയ്ക്കുക",
@@ -922,7 +923,12 @@
       "todaySScheduleSubheading": "സ്ഥിരീകരിച്ച ബുക്കിംഗുകളും ക്ലിനിക്കൽ ഡെസ്ക് ക്യൂവും",
       "noAppointmentsScheduledToday": "ഇന്ന് അപ്പോയിന്റ്മെന്റുകളൊന്നും ഷെഡ്യൂൾ ചെയ്തിട്ടില്ല.",
       "onlineTeleconsultationsLabel": "ഓൺലൈൻ ടെലികൺസൾട്ടേഷനുകൾ",
-      "pastConsultationsLabel": "മുൻ കൺസൾട്ടേഷനുകൾ"
+      "pastConsultationsLabel": "മുൻ കൺസൾട്ടേഷനുകൾ",
+      "selectFileBeforeUpload": "അപ്‌ലോഡ് ചെയ്യുന്നതിന് മുമ്പ് രേഖ ഫയൽ തിരഞ്ഞെടുക്കുക.",
+      "stage1EmploymentLabel": "ഘട്ടം 1: ആശുപത്രി തൊഴിൽ സ്ഥിരീകരണം",
+      "stage2RegistrationLabel": "ഘട്ടം 2: മെഡിക്കൽ കൗൺസിൽ രജിസ്ട്രേഷൻ പരിശോധന",
+      "pendingHospitalConfirmation": "ആശുപത്രി സ്ഥിരീകരണം തീർച്ചപ്പെടുത്തിയിട്ടില്ല",
+      "otherCredentialDocument": "സ്പെഷ്യാലിറ്റി ഫെല്ലോഷിപ്പ് / മറ്റ് സർട്ടിഫിക്കറ്റ്"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "സുപ്രഭാതം. നിങ്ങളുടെ MediBridge ടെലികൺസൾട്ടേഷൻ സെഷനിലേക്ക് സ്വാഗതം. എന്നെ വ്യക്തമായി കേൾക്കാനും കാണാനും കഴിയുന്നുണ്ടോ?",
@@ -2213,6 +2219,14 @@
       "theUserWillRegainNormal": "? ഉപയോക്താവിന് സാധാരണ പോർട്ടൽ ലോഗിൻ അനുമതികൾ തിരികെ ലഭിക്കും.",
       "cancel": "റദ്ദാക്കുക",
       "processing": "പ്രോസസ്സ് ചെയ്യുന്നു..."
+    },
+    "doctorVerification": {
+      "queueTitle": "ഡോക്ടർ രജിസ്ട്രേഷൻ പരിശോധന ക്യൂ",
+      "queueSubtitle": "ആശുപത്രി സ്ഥിരീകരിച്ച ഡോക്ടർമാരുടെ മെഡിക്കൽ കൗൺസിൽ രജിസ്ട്രേഷൻ നമ്പറുകളുടെ ഘട്ടം 2 അവലോകനം.",
+      "lookupSourceLabel": "രജിസ്ട്രി പരിശോധന ഉറവിടം",
+      "lookupOutcomeLabel": "പരിശോധനാ കുറിപ്പ് / ഫലം",
+      "markRegistrationCheckedBtn": "രജിസ്ട്രേഷൻ പരിശോധിച്ചതായി അടയാളപ്പെടുത്തുക",
+      "registrationAlreadyChecked": "രജിസ്ട്രേഷൻ പരിശോധിച്ചു"
     }
   },
   "errors": {
@@ -2297,5 +2311,13 @@
     "hospitalFieldsRequired": "ദയവായി ആശുപത്രിയുടെ പേരും ഔദ്യോഗിക ആശുപത്രി ലൈസൻസ് നമ്പറും നൽകുക.",
     "platformKeyRequired": "സൂപ്പർ അഡ്മിനിസ്ട്രേറ്റർ അക്കൗണ്ട് രജിസ്റ്റർ ചെയ്യാൻ മാസ്റ്റർ പ്ലാറ്റ്‌ഫോം ആക്ടിവേഷൻ കീ ആവശ്യമാണ്.",
     "platformKeyInvalid": "പ്രവേശനം നിരസിച്ചു: നൽകിയ മാസ്റ്റർ പ്ലാറ്റ്‌ഫോം ആക്ടിവേഷൻ കീ അസാധുവാണ്."
+  },
+  "hospitalAdmin": {
+    "doctorVerification": {
+      "stage1PendingOption": "ഘട്ടം 1 തീർച്ചപ്പെടുത്തിയിട്ടില്ല",
+      "stage2PendingOption": "ഘട്ടം 2 തീർച്ചപ്പെടുത്തിയിട്ടില്ല",
+      "confirmEmploymentAction": "തൊഴിൽ സ്ഥിരീകരിച്ച് അയയ്ക്കുക",
+      "employmentAlreadyConfirmed": "തൊഴിൽ സ്ഥിരീകരിച്ചു (ഘട്ടം 2)"
+    }
   }
 }

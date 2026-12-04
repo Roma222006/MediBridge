@@ -75,7 +75,8 @@
       "doctor": "Doctor",
       "user": "User",
       "breadcrumbAria": "Breadcrumb",
-      "mainNavAria": "Main Navigation"
+      "mainNavAria": "Main Navigation",
+      "doctorRegistrationQueue": "Doctor Registration Queue"
     },
     "header": {
       "toggleMenu": "Toggle navigation menu",
@@ -922,7 +923,12 @@
       "todaySScheduleSubheading": "Atomic confirmed bookings and active clinical desk queue",
       "noAppointmentsScheduledToday": "No appointments scheduled for today.",
       "onlineTeleconsultationsLabel": "Online Teleconsultations",
-      "pastConsultationsLabel": "Past Consultations"
+      "pastConsultationsLabel": "Past Consultations",
+      "selectFileBeforeUpload": "Please select a credential document file before uploading.",
+      "stage1EmploymentLabel": "Stage 1: Hospital Employment Check",
+      "stage2RegistrationLabel": "Stage 2: Medical Council Registration Check",
+      "pendingHospitalConfirmation": "Pending hospital confirmation",
+      "otherCredentialDocument": "Specialty Fellowship / Other Certificate"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?",
@@ -2213,6 +2219,14 @@
       "theUserWillRegainNormal": "? The user will regain normal portal login permissions.",
       "cancel": "Cancel",
       "processing": "Processing..."
+    },
+    "doctorVerification": {
+      "queueTitle": "Doctor Registration Verification Queue",
+      "queueSubtitle": "Stage 2 platform review of medical council registration numbers for hospital-confirmed doctors.",
+      "lookupSourceLabel": "Registry Lookup Source",
+      "lookupOutcomeLabel": "Lookup Note / Outcome",
+      "markRegistrationCheckedBtn": "Mark Registration Checked",
+      "registrationAlreadyChecked": "Registration Checked"
     }
   },
   "errors": {
@@ -2297,5 +2311,13 @@
     "hospitalFieldsRequired": "Please provide both the Hospital Name and the Official Hospital License Number.",
     "platformKeyRequired": "Master Platform Activation Key is required to register a Super Administrator account.",
     "platformKeyInvalid": "Access Denied: The entered Master Platform Activation Key is invalid."
+  },
+  "hospitalAdmin": {
+    "doctorVerification": {
+      "stage1PendingOption": "Stage 1 Pending",
+      "stage2PendingOption": "Stage 2 Pending",
+      "confirmEmploymentAction": "Confirm Employment & Forward",
+      "employmentAlreadyConfirmed": "Employment Confirmed (At Stage 2)"
+    }
   }
 }

@@ -375,7 +375,11 @@
     "sendRequestToDoctor": "डॉक्टर को अनुरोध भेजें",
     "areYouSureYouWant": "क्या आप वाकई इस डॉक्टर क्रेडेंशियल आवेदन को अस्वीकार करना चाहते हैं? कृपया संस्थागत कारण प्रदान करें।",
     "eGExpiredCouncilRegistration": "जैसे: समय-सीमा समाप्त परिषद पंजीकरण, अस्पताल के क्लिनिकल दिशानिर्देशों से मेल न खाने वाले क्रेडेंशियल...",
-    "confirmRejection": "अस्वीकृति की पुष्टि करें"
+    "confirmRejection": "अस्वीकृति की पुष्टि करें",
+    "stage1PendingOption": "चरण 1 लंबित",
+    "stage2PendingOption": "चरण 2 लंबित",
+    "confirmEmploymentAction": "रोजगार पुष्टि करें और आगे भेजें",
+    "employmentAlreadyConfirmed": "रोजगार पुष्ट (चरण 2 पर)"
   },
   "facilityManagement": {
     "operationTheatreReadinessStatusUpdated": "ऑपरेशन थिएटर तत्परता स्थिति अपडेट की गई।",

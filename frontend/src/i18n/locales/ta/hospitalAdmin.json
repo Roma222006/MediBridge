@@ -375,7 +375,11 @@
     "sendRequestToDoctor": "மருத்துவருக்குக் கோரிக்கையை அனுப்பு",
     "areYouSureYouWant": "இந்த மருத்துவரின் சான்றிதழ் விண்ணப்பத்தை நிராகரிக்க விரும்புகிறீர்களா? நிறுவனக் காரணத்தை வழங்கவும்.",
     "eGExpiredCouncilRegistration": "எ.கா. காலாவதியான கவுன்சில் பதிவு, மருத்துவமனை மருத்துவ வழிகாட்டுதல்களுடன் சான்றிதழ் பொருந்தாமை...",
-    "confirmRejection": "நிராகரிப்பை உறுதி செய்"
+    "confirmRejection": "நிராகரிப்பை உறுதி செய்",
+    "stage1PendingOption": "நிலை 1 நிலுவையில்",
+    "stage2PendingOption": "நிலை 2 நிலுவையில்",
+    "confirmEmploymentAction": "பணியை உறுதிப்படுத்தி அனுப்பு",
+    "employmentAlreadyConfirmed": "பணி உறுதிப்படுத்தப்பட்டது (நிலை 2)"
   },
   "facilityManagement": {
     "operationTheatreReadinessStatusUpdated": "அறுவை சிகிச்சை அரங்குத் தயார்நிலை நிலை புதுப்பிக்கப்பட்டது.",

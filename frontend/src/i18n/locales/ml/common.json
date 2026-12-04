@@ -75,7 +75,8 @@
     "user": "ഉപയോക്താവ്",
     "breadcrumbAria": "ബ്രെഡ്ക്രംബ്",
     "mainNavAria": "പ്രധാന നാവിഗേഷൻ",
-    "consentAccess": "സമ്മതവും ആക്സസും"
+    "consentAccess": "സമ്മതവും ആക്സസും",
+    "doctorRegistrationQueue": "ഡോക്ടർ രജിസ്ട്രേഷൻ പരിശോധന ക്യൂ"
   },
   "header": {
     "toggleMenu": "നാവിഗേഷൻ മെനു തുറക്കുക/അടയ്ക്കുക",

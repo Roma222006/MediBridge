@@ -75,7 +75,8 @@
     "user": "उपयोगकर्ता",
     "breadcrumbAria": "ब्रेडक्रंब नेविगेशन",
     "mainNavAria": "मुख्य नेविगेशन",
-    "consentAccess": "सहमति व एक्सेस"
+    "consentAccess": "सहमति व एक्सेस",
+    "doctorRegistrationQueue": "डॉक्टर पंजीकरण सत्यापन कतार"
   },
   "header": {
     "toggleMenu": "नेविगेशन मेनू टॉगल करें",
