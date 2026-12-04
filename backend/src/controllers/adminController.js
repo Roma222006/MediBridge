@@ -425,6 +425,7 @@ class AdminController {
       const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
       const requests = await DoctorLeaveRequest.find({ hospitalId })
         .populate('doctorId', 'name specialty regNumber')
+        .populate('coveringDoctorId', 'name specialty')
         .sort({ createdAt: -1 })
         .lean();
 
@@ -442,6 +443,7 @@ class AdminController {
     try {
       const { id } = req.params;
       const hospitalId = req.user.hospitalId;
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'] || null;
       const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
       const request = await DoctorLeaveRequest.findOne({ _id: id, hospitalId });
 
@@ -452,6 +454,19 @@ class AdminController {
         });
       }
 
+      if (
+        request.status === 'RECORDED_BY_ADMIN' &&
+        idempotencyKey &&
+        request.adminActionIdempotencyKey === idempotencyKey
+      ) {
+        return res.json({
+          success: true,
+          idempotent: true,
+          message: 'Doctor leave request already recorded (idempotent).',
+          data: { leaveRequest: request }
+        });
+      }
+
       if (request.status !== 'SUBMITTED') {
         return res.status(422).json({
           success: false,
@@ -459,6 +474,7 @@ class AdminController {
         });
       }
 
+      const coveringDoctorId = req.body?.coveringDoctorId || request.coveringDoctorId || null;
       const reassignmentService = require('../services/reassignmentService');
       const io = req.app.get('io');
       const leaveResult = await reassignmentService.recordDoctorLeave({
@@ -467,6 +483,7 @@ class AdminController {
         startDate: request.startDate,
         endDate: request.endDate,
         reason: request.reason,
+        coveringDoctorId,
         recordedBy: req.user._id,
         io
       });
@@ -475,7 +492,22 @@ class AdminController {
       request.recordedEventId = leaveResult.leave.eventId;
       request.reviewedBy = req.user._id;
       request.reviewedAt = new Date();
+      if (idempotencyKey) {
+        request.adminActionIdempotencyKey = idempotencyKey;
+      }
       await request.save();
+
+      const reqDoc = await Doctor.findById(request.doctorId).select('userId name').lean();
+      if (reqDoc?.userId) {
+        await Notification.create({
+          userId: reqDoc.userId,
+          hospitalId,
+          title: `Leave Request Approved (${request.startDate})`,
+          message: `Your leave from ${request.startDate} to ${request.endDate} was approved (${leaveResult.movedToCoverCount || 0} appointments reassigned to cover).`,
+          type: 'LEAVE_STATUS',
+          link: '/doctor-portal?tab=availability'
+        }).catch(() => {});
+      }
 
       res.json({
         success: true,

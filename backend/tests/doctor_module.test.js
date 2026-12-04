@@ -1316,5 +1316,165 @@ describe('MediBridge Doctor Module Verification Suite', () => {
       expect(audits.some((a) => a.eventType === 'REFERRAL_COMPLETED')).toBe(true);
     });
   });
+
+  describe('Doctor Phase 7 Gate (Leave Preview, Covering Validation, Transactional Slot Reassignment & Cover Queue)', () => {
+    it('should preview affected confirmed appointments, move covered appointments preserving CONFIRMED status, release/book slots atomically, and display Covering for Dr. X', async () => {
+      const OutboxEvent = require('../src/models/OutboxEvent');
+      const { addDaysToDateStr, getTodayIST } = require('../src/utils/dateTime');
+      const leaveDate = addDaysToDateStr(getTodayIST(0), 2);
+
+      // Move doctorB into same hospitalA & same Cardiology specialty with 2 free slots on leaveDate
+      await Doctor.findByIdAndUpdate(doctorA._id, { specialty: 'Cardiology', isActive: true, verificationStatus: 'VERIFIED' });
+      await Doctor.findByIdAndUpdate(doctorB._id, { hospitalId: hospitalA._id, specialty: 'Cardiology', isActive: true, verificationStatus: 'VERIFIED' });
+
+      // Doctor A has 2 confirmed appointments on leaveDate; Doctor B has only 1 free slot (tests partial move + fallback REASSIGNMENT_PENDING)
+      const docASlot1 = await Slot.create({
+        hospitalId: hospitalA._id,
+        serviceId: serviceA._id,
+        doctorId: doctorA._id,
+        date: leaveDate,
+        startTime: '09:00',
+        endTime: '09:30',
+        type: 'consultation_in_person',
+        status: 'BOOKED'
+      });
+      const docASlot2 = await Slot.create({
+        hospitalId: hospitalA._id,
+        serviceId: serviceA._id,
+        doctorId: doctorA._id,
+        date: leaveDate,
+        startTime: '09:30',
+        endTime: '10:00',
+        type: 'consultation_in_person',
+        status: 'BOOKED'
+      });
+      const docAOpenSlot = await Slot.create({
+        hospitalId: hospitalA._id,
+        serviceId: serviceA._id,
+        doctorId: doctorA._id,
+        date: leaveDate,
+        startTime: '10:00',
+        endTime: '10:30',
+        type: 'consultation_in_person',
+        status: 'AVAILABLE'
+      });
+      const docBFreeSlot = await Slot.create({
+        hospitalId: hospitalA._id,
+        serviceId: serviceA._id,
+        doctorId: doctorB._id,
+        date: leaveDate,
+        startTime: '11:00',
+        endTime: '11:30',
+        type: 'consultation_in_person',
+        status: 'AVAILABLE'
+      });
+
+      const appt1 = await Appointment.create({
+        referenceNumber: `MB-P7-${Date.now()}-1`,
+        hospitalId: hospitalA._id,
+        doctorId: doctorA._id,
+        serviceId: serviceA._id,
+        slotId: docASlot1._id,
+        patientProfileId: patientProfile._id,
+        date: leaveDate,
+        startTime: '09:00',
+        endTime: '09:30',
+        consultationFee: 750,
+        status: 'CONFIRMED'
+      });
+      await Slot.updateOne({ _id: docASlot1._id }, { $set: { bookedAppointmentId: appt1._id } });
+
+      const appt2 = await Appointment.create({
+        referenceNumber: `MB-P7-${Date.now()}-2`,
+        hospitalId: hospitalA._id,
+        doctorId: doctorA._id,
+        serviceId: serviceA._id,
+        slotId: docASlot2._id,
+        patientProfileId: patientProfile._id,
+        date: leaveDate,
+        startTime: '09:30',
+        endTime: '10:00',
+        consultationFee: 750,
+        status: 'CONFIRMED'
+      });
+      await Slot.updateOne({ _id: docASlot2._id }, { $set: { bookedAppointmentId: appt2._id } });
+
+      // 1. Preview returns affectedCount=2 and coveringCandidate doctorB (freeSlotsCount=1, hasEnoughSlots=false)
+      const previewRes = await request(app)
+        .get(`/api/v1/doctor/leave-requests/preview?startDate=${leaveDate}&endDate=${leaveDate}`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(previewRes.status).toBe(200);
+      expect(previewRes.body.data.affectedCount).toBe(2);
+      const bCand = previewRes.body.data.coveringCandidates.find((c) => c.id.toString() === doctorB._id.toString());
+      expect(bCand).toBeTruthy();
+      expect(bCand.freeSlotsCount).toBe(1);
+      expect(bCand.hasEnoughSlots).toBe(false);
+
+      // 2. Submit leave request with idempotencyKey + coveringDoctorId
+      const lvIdem = `p7-lv-${Date.now()}`;
+      const subRes = await request(app)
+        .post('/api/v1/doctor/leave-request')
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({
+          startDate: leaveDate,
+          endDate: leaveDate,
+          leaveType: 'CME Conference Leave',
+          coveringDoctorId: doctorB._id,
+          reason: 'Cardiology Symposium',
+          idempotencyKey: lvIdem
+        });
+      expect(subRes.status).toBe(201);
+      const reqId = subRes.body.data._id;
+
+      // 3. Hospital Admin approves with idempotencyKey -> moves appt1 atomically to doctorB (CONFIRMED), preserves appt2 as REASSIGNMENT_PENDING, blocks leaving doctor open slots
+      const admIdem = `p7-adm-lv-${Date.now()}`;
+      const approveRes1 = await request(app)
+        .patch(`/api/v1/admin/leave-requests/${reqId}/record`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ idempotencyKey: admIdem });
+      expect(approveRes1.status).toBe(200);
+      expect(approveRes1.body.data.leaveDetails.movedToCoverCount).toBe(1);
+
+      // Idempotent replay succeeds cleanly without error
+      const approveRes2 = await request(app)
+        .patch(`/api/v1/admin/leave-requests/${reqId}/record`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ idempotencyKey: admIdem });
+      expect(approveRes2.status).toBe(200);
+      expect(approveRes2.body.idempotent).toBe(true);
+
+      const movedAppt1 = await Appointment.findById(appt1._id).lean();
+      expect(movedAppt1.status).toBe('CONFIRMED');
+      expect(movedAppt1.doctorId.toString()).toBe(doctorB._id.toString());
+      expect(movedAppt1.coveringForDoctorId.toString()).toBe(doctorA._id.toString());
+      expect(movedAppt1.slotId.toString()).toBe(docBFreeSlot._id.toString());
+
+      const fallbackAppt2 = await Appointment.findById(appt2._id).lean();
+      expect(fallbackAppt2.status).toBe('REASSIGNMENT_PENDING');
+
+      const oldSlot1After = await Slot.findById(docASlot1._id).lean();
+      expect(oldSlot1After.status).toBe('BLOCKED_LEAVE');
+      expect(oldSlot1After.bookedAppointmentId).toBeNull();
+
+      const openSlotAfter = await Slot.findById(docAOpenSlot._id).lean();
+      expect(openSlotAfter.status).toBe('BLOCKED_LEAVE');
+
+      const coverSlotAfter = await Slot.findById(docBFreeSlot._id).lean();
+      expect(coverSlotAfter.status).toBe('BOOKED');
+      expect(coverSlotAfter.bookedAppointmentId.toString()).toBe(appt1._id.toString());
+
+      const coverOutbox = await OutboxEvent.findOne({ aggregateId: appt1._id.toString(), eventType: 'PATIENT_APPOINTMENT_COVERED' }).lean();
+      expect(coverOutbox).toBeTruthy();
+
+      // Doctor B schedule populates coveringForDoctorId.name ("Covering for Dr. X")
+      const docBSched = await request(app)
+        .get(`/api/v1/doctor/schedule?date=${leaveDate}`)
+        .set('Authorization', `Bearer ${doctorBToken}`);
+      expect(docBSched.status).toBe(200);
+      const bAppt = docBSched.body.data.appointments.find((a) => a._id.toString() === appt1._id.toString());
+      expect(bAppt).toBeTruthy();
+      expect(bAppt.coveringForDoctorId.name).toBe(doctorA.name);
+    });
+  });
 });
 

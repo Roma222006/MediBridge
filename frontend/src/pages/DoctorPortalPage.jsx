@@ -203,7 +203,39 @@ export default function DoctorPortalPage() {
   const [leaveEndDate, setLeaveEndDate] = useState(() => new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0]);
   const [coveringDoctor, setCoveringDoctor] = useState('');
   const [leaveReason, setLeaveReason] = useState('');
-  const [emergencyLeaveContact, setEmergencyLeaveContact] = useState(user?.phone || '+91 98421 99887');
+  const [emergencyLeaveContact, setEmergencyLeaveContact] = useState(user?.phone || '');
+  const [leavePreview, setLeavePreview] = useState({ affectedCount: 0, affectedAppointments: [], coveringCandidates: [] });
+  const [leavePreviewLoading, setLeavePreviewLoading] = useState(false);
+
+  const fetchLeavePreview = async (start, end) => {
+    if (!start || !end) return;
+    setLeavePreviewLoading(true);
+    try {
+      const res = await api.get('/doctor/leave-requests/preview', {
+        params: { startDate: start, endDate: end }
+      });
+      if (res.data?.success && res.data?.data) {
+        const previewData = res.data.data;
+        setLeavePreview(previewData);
+        const candidates = previewData.coveringCandidates || [];
+        setCoveringDoctor((prev) => {
+          if (prev && candidates.some((c) => String(c.id) === String(prev))) return prev;
+          const best = candidates.find((c) => c.hasEnoughSlots) || candidates[0];
+          return best ? String(best.id) : '';
+        });
+      }
+    } catch {
+      setLeavePreview({ affectedCount: 0, affectedAppointments: [], coveringCandidates: [] });
+    } finally {
+      setLeavePreviewLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (showLeaveModal) {
+      fetchLeavePreview(leaveStartDate, leaveEndDate);
+    }
+  }, [showLeaveModal, leaveStartDate, leaveEndDate]);
 
   const calculateLeaveDays = (start, end) => {
     if (!start || !end) return 1;
@@ -225,14 +257,22 @@ export default function DoctorPortalPage() {
       await api.post('/doctor/leave-request', {
         startDate: leaveStartDate,
         endDate: leaveEndDate,
-        reason: leaveReason || `${leaveType} (${durationDays} day window)`
+        leaveType,
+        coveringDoctorId: coveringDoctor || null,
+        emergencyContact: emergencyLeaveContact,
+        reason: leaveReason || `${leaveType} (${durationDays} day window)`,
+        idempotencyKey: `lv-${leaveStartDate}-${leaveEndDate}-${Date.now()}`
       });
       await loadDoctorClinicalData();
       setShowLeaveModal(false);
       setLeaveReason('');
       setMsg({
         type: 'success',
-        text: `Leave request for ${leaveStartDate} to ${leaveEndDate} (${durationDays} days) submitted to hospital administration.`
+        text: t('doctor.portal.leaveSubmittedMsg', {
+          start: leaveStartDate,
+          end: leaveEndDate,
+          days: durationDays
+        })
       });
     } catch (err) {
       setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Failed to submit leave request.' });
@@ -447,6 +487,7 @@ export default function DoctorPortalPage() {
             time: a.startTime,
             patient: a.patientProfileId?.fullName || 'Patient',
             patientAgeDisplay: [ageText, genderText].filter(Boolean).join(' / '),
+            coveringForDoctorName: a.coveringForDoctorId?.name || '',
             mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
             reason: a.followUpNotes || a.serviceId?.name || a.referenceNumber || 'Consultation',
             status:
@@ -478,11 +519,12 @@ export default function DoctorPortalPage() {
             startDate: l.startDate,
             endDate: l.endDate,
             dates: `${l.startDate} to ${l.endDate}`,
-            type: 'Leave Request',
-            duration: 'Scheduled',
+            type: l.leaveType || t('doctor.portal.leaveRequestDefaultType'),
+            duration: calculateLeaveDays(l.startDate, l.endDate),
             reason: l.reason,
             status: l.status === 'RECORDED_BY_ADMIN' ? 'APPROVED' : l.status === 'DECLINED' ? 'REJECTED' : 'PENDING',
-            coveringDoctor: 'Managed by Hospital Desk'
+            coveringDoctor: l.coveringDoctorId?.name || l.coveringDoctorName || '',
+            affectedCount: l.affectedAppointmentsCount || 0
           }))
         );
       }
@@ -1013,7 +1055,12 @@ export default function DoctorPortalPage() {
                             <tr key={apt.id} style={{ borderBottom: '1px solid var(--border)' }}>
                               <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--color-heading)' }}>{apt.time}</td>
                               <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--color-heading)' }}>
-                                {localizeDisplayName(apt.patient)}
+                                <div>{localizeDisplayName(apt.patient)}</div>
+                                {apt.coveringForDoctorName && (
+                                  <span data-testid="covering-for-badge" className="badge badge-pill badge-neutral" style={{ marginTop: '4px', fontSize: '0.7rem' }}>
+                                    {t('doctor.portal.coveringForDoctorBadge', { name: localizeDisplayName(apt.coveringForDoctorName) })}
+                                  </span>
+                                )}
                               </td>
                               <td style={{ padding: '14px 20px' }}>
                                 <span
@@ -1170,7 +1217,12 @@ export default function DoctorPortalPage() {
                             {apt.time}
                           </td>
                           <td style={{ padding: '14px 20px', fontWeight: '600', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                            {apt.patient}
+                            <div>{apt.patient}</div>
+                            {apt.coveringForDoctorName && (
+                              <span data-testid="covering-for-badge" className="badge badge-pill badge-neutral" style={{ marginTop: '4px', fontSize: '0.7rem' }}>
+                                {t('doctor.portal.coveringForDoctorBadge', { name: localizeDisplayName(apt.coveringForDoctorName) })}
+                              </span>
+                            )}
                           </td>
                           <td style={{ padding: '14px 20px' }}>
                             <span
@@ -1454,21 +1506,35 @@ export default function DoctorPortalPage() {
                     <th style={{ padding: '12px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.approvalStatus')}</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {leaveRequests.map((l) => (
-                    <tr key={l.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--color-heading)' }}>{l.dates}</td>
-                      <td style={{ padding: '14px 20px', fontWeight: '600', color: 'var(--color-primary)' }}>{l.duration || '2 Days'}</td>
-                      <td style={{ padding: '14px 20px' }}>{l.type}</td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>{l.coveringDoctor || 'Dr. K. Sundaram (Cardiology)'}</td>
-                      <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>{l.reason}</td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <span className={`badge badge-pill ${l.status === 'APPROVED' ? 'badge-success' : 'badge-warning'}`}>
-                          {l.status}
-                        </span>
+                <tbody data-testid="doctor-leave-history-tbody">
+                  {leaveRequests.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} style={{ padding: '24px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                        {t('doctor.portal.noLeaveRequestsYet')}
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    leaveRequests.map((l) => (
+                      <tr key={l.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={{ padding: '14px 20px', fontWeight: '700', color: 'var(--color-heading)' }}>{l.dates}</td>
+                        <td style={{ padding: '14px 20px', fontWeight: '600', color: 'var(--color-primary)' }}>
+                          {l.duration} {t('doctor.portal.days')}
+                        </td>
+                        <td style={{ padding: '14px 20px' }}>{l.type}</td>
+                        <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>{l.coveringDoctor ? localizeDisplayName(l.coveringDoctor) : '—'}</td>
+                        <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>{l.reason}</td>
+                        <td style={{ padding: '14px 20px' }}>
+                          <span className={`badge badge-pill ${l.status === 'APPROVED' ? 'badge-success' : l.status === 'REJECTED' ? 'badge-danger' : 'badge-warning'}`}>
+                            {l.status === 'APPROVED'
+                              ? t('doctor.portal.leaveStatusApproved')
+                              : l.status === 'REJECTED'
+                                ? t('doctor.portal.leaveStatusDeclined')
+                                : t('doctor.portal.leaveStatusPending')}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -2715,23 +2781,38 @@ export default function DoctorPortalPage() {
                 </div>
               </div>
 
-              {/* Calculated duration preview badge */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
-                <Clock size={15} style={{ color: 'var(--color-primary)' }} />
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('doctor.portal.calculatedDuration')} {calculateLeaveDays(leaveStartDate, leaveEndDate)} {t('doctor.portal.days')} </span>
+              {/* Calculated duration & live affected patient preview */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 12px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Clock size={15} style={{ color: 'var(--color-primary)' }} />
+                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('doctor.portal.calculatedDuration')} {calculateLeaveDays(leaveStartDate, leaveEndDate)} {t('doctor.portal.days')} </span>
+                </div>
+                <div data-testid="leave-affected-count" style={{ fontSize: '0.8125rem', color: 'var(--text)', fontWeight: '600' }}>
+                  {leavePreviewLoading
+                    ? t('doctor.portal.checkingAffectedBookings')
+                    : t('doctor.portal.affectedConfirmedPatientsCount', { count: leavePreview.affectedCount || 0 })}
+                </div>
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}> {t('doctor.portal.coveringRelievingPhysicianOpdHandover')} </label>
                 <select
+                  data-testid="leave-covering-doctor-select"
                   value={coveringDoctor}
                   onChange={(e) => setCoveringDoctor(e.target.value)}
                   className="form-select"
                   style={{ width: '100%', height: '42px', borderRadius: '8px' }}
                 >
-                  <option value="Dr. K. Sundaram (Consultant Cardiologist)">{'Dr. K. Sundaram ('}{translateTerm('Consultant Cardiologist')}{')'}</option>
-                  <option value="Dr. M. Revathi (Interventional Cardiology)">{'Dr. M. Revathi ('}{translateTerm('Interventional Cardiology')}{')'}</option>
-                  <option value="Dr. Prakash R (Orthopedics & Trauma)">{'Dr. Prakash R ('}{translateTerm('Orthopedics & Trauma')}{')'}</option>
+                  <option value="">{t('doctor.portal.noCoveringDoctorSelected')}</option>
+                  {(leavePreview.coveringCandidates || []).map((cand) => (
+                    <option
+                      key={cand.id}
+                      value={cand.id}
+                      disabled={(leavePreview.affectedCount || 0) > 0 && !cand.hasEnoughSlots}
+                    >
+                      {`${localizeDisplayName(cand.name)} (${cand.specialty}) — ${cand.freeSlotsCount} ${t('doctor.portal.freeSlotsSuffix')}${!cand.hasEnoughSlots && (leavePreview.affectedCount || 0) > 0 ? ` • ${t('doctor.portal.insufficientSlotsLabel')}` : ''}`}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -2760,7 +2841,7 @@ export default function DoctorPortalPage() {
                   type="text"
                   value={emergencyLeaveContact}
                   onChange={(e) => setEmergencyLeaveContact(e.target.value)}
-                  placeholder="+91 98421 99887"
+                  placeholder={t('doctor.portal.emergencyContactPlaceholder')}
                   style={{
                     width: '100%',
                     height: '42px',

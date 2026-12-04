@@ -28,6 +28,28 @@ const doctorLeaveRequestSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
+    leaveType: {
+      type: String,
+      default: 'Casual / Personal Leave',
+      trim: true
+    },
+    coveringDoctorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Doctor',
+      default: null
+    },
+    coveringDoctorName: {
+      type: String,
+      default: ''
+    },
+    emergencyContact: {
+      type: String,
+      default: ''
+    },
+    affectedAppointmentsCount: {
+      type: Number,
+      default: 0
+    },
     status: {
       type: String,
       enum: ['SUBMITTED', 'RECORDED_BY_ADMIN', 'DECLINED'],
@@ -39,6 +61,10 @@ const doctorLeaveRequestSchema = new mongoose.Schema(
       unique: true,
       sparse: true,
       index: true
+    },
+    adminActionIdempotencyKey: {
+      type: String,
+      sparse: true
     },
     adminNotes: {
       type: String,

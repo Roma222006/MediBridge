@@ -40,8 +40,8 @@ export default function LeaveManagementView({ onToast }) {
             reason: r.reason || '',
             status: r.status === 'RECORDED_BY_ADMIN' ? 'APPROVED' : r.status === 'DECLINED' ? 'REJECTED' : 'PENDING',
             rawStatus: r.status,
-            coveringDoctor: 'Auto-suggested on confirmation',
-            emergencyContact: ''
+            coveringDoctor: r.coveringDoctorId?.name || r.coveringDoctorName || 'Hospital Review',
+            emergencyContact: r.emergencyContact || ''
           }))
         );
       }
@@ -62,7 +62,9 @@ export default function LeaveManagementView({ onToast }) {
 
   const handleApprove = async (leaveId) => {
     try {
-      await api.patch(`/admin/leave-requests/${leaveId}/record`, {});
+      await api.patch(`/admin/leave-requests/${leaveId}/record`, {
+        idempotencyKey: `adm-lv-${leaveId}`
+      });
       await loadLeaveRequests();
       if (onToast) {
         onToast({

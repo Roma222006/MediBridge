@@ -1278,4 +1278,23 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('24. Doctor Phase 7 Gate: Leave Modal live affected bookings preview, real same-specialty cover list, empty state & humanized status', async ({ page }) => {
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    await page.goto('/doctor-portal?tab=availability');
+
+    await page.locator('button', { hasText: /Request Leave/i }).first().click();
+    await expect(page.getByTestId('leave-affected-count')).toBeVisible({ timeout: 10_000 });
+    const coverSelect = page.getByTestId('leave-covering-doctor-select');
+    await expect(coverSelect).toBeVisible();
+    const coverOptsText = await coverSelect.innerText();
+    expect(coverOptsText).not.toContain('Orthopedics');
+
+    // Submit leave request
+    await page.locator('[role="dialog"] textarea').fill('Phase 7 E2E Cardiology leave test');
+    await page.locator('[role="dialog"] button', { hasText: /Submit Leave Request/i }).click();
+    await expect(page.getByTestId('doctor-leave-history-tbody')).toContainText(/Pending Review/i, { timeout: 10_000 });
+
+    await signOut(page);
+  });
 });

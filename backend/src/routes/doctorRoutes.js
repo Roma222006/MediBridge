@@ -50,6 +50,9 @@ router.get('/schedule-config', (req, res, next) => doctorPortalController.getSch
 router.patch('/schedule-config', (req, res, next) => doctorPortalController.updateScheduleConfig(req, res, next));
 router.patch('/duty-status', (req, res, next) => doctorPortalController.updateDutyStatus(req, res, next));
 router.post('/generate-slots', (req, res, next) => doctorPortalController.generateMySlots(req, res, next));
+router.get('/leave-requests/preview', (req, res, next) =>
+  doctorPortalController.previewLeaveRequest(req, res, next)
+);
 router.post('/leave-request', (req, res, next) =>
   doctorPortalController.submitLeaveRequest(req, res, next)
 );

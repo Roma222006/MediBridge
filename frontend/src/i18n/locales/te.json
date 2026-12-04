@@ -989,7 +989,20 @@
       "refStatus_REJECTED": "తిరస్కరించబడింది",
       "refStatus_WITHDRAWN": "ఉపసంహరించబడింది",
       "refStatus_EXPIRED": "గడువు ముగిసింది",
-      "refStatus_TRANSFERRED": "బదిలీ చేయబడింది"
+      "refStatus_TRANSFERRED": "బదిలీ చేయబడింది",
+      "leaveSubmittedMsg": "{{start}} నుండి {{end}} వరకు ({{days}} రోజులు) సెలవు అభ్యర్థన ఆసుపత్రి పరిపాలనకు సమర్పించబడింది.",
+      "coveringForDoctorBadge": "{{name}} స్థానంలో బాధ్యత",
+      "leaveRequestDefaultType": "సెలవు అభ్యర్థన",
+      "noLeaveRequestsYet": "ఇప్పటివరకు సెలవు అభ్యర్థనలు ఏవీ సమర్పించబడలేదు.",
+      "leaveStatusApproved": "ఆమోదించబడింది",
+      "leaveStatusDeclined": "తిరస్కరించబడింది",
+      "leaveStatusPending": "సమీక్షలో ఉంది",
+      "checkingAffectedBookings": "ప్రభావితమైన నిర్ధారిత బుకింగ్‌లు తనిఖీ చేయబడుతున్నాయి...",
+      "affectedConfirmedPatientsCount": "ఈ వ్యవధిలో {{count}} నిర్ధారిత రోగి(ల)కు కవర్ అవసరం అవుతుంది.",
+      "noCoveringDoctorSelected": "ఆసుపత్రి పరిపాలన కవర్‌ను కేటాయిస్తుంది",
+      "freeSlotsSuffix": "ఖాళీ స్లాట్లు",
+      "insufficientSlotsLabel": "తగినన్ని స్లాట్లు లేవు",
+      "emergencyContactPlaceholder": "అత్యవసర సంప్రదింపు నంబర్ నమోదు చేయండి"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "శుభోదయం. మీ MediBridge టెలికన్సల్టేషన్ సెషన్‌కు స్వాగతం. మీరు నన్ను సరిగ్గా వినగలుగుతున్నారా మరియు చూడగలుగుతున్నారా?",

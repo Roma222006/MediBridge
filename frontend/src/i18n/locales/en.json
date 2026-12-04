@@ -989,7 +989,20 @@
       "refStatus_REJECTED": "Rejected",
       "refStatus_WITHDRAWN": "Withdrawn",
       "refStatus_EXPIRED": "Expired",
-      "refStatus_TRANSFERRED": "Transferred"
+      "refStatus_TRANSFERRED": "Transferred",
+      "leaveSubmittedMsg": "Leave request for {{start}} to {{end}} ({{days}} days) submitted to hospital administration.",
+      "coveringForDoctorBadge": "Covering for {{name}}",
+      "leaveRequestDefaultType": "Leave Request",
+      "noLeaveRequestsYet": "No leave requests submitted yet.",
+      "leaveStatusApproved": "Approved",
+      "leaveStatusDeclined": "Declined",
+      "leaveStatusPending": "Pending Review",
+      "checkingAffectedBookings": "Checking affected confirmed bookings...",
+      "affectedConfirmedPatientsCount": "{{count}} confirmed patient(s) will need cover during this window.",
+      "noCoveringDoctorSelected": "Hospital administration to assign cover",
+      "freeSlotsSuffix": "free slots",
+      "insufficientSlotsLabel": "Insufficient slots",
+      "emergencyContactPlaceholder": "Enter emergency contact number"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?",

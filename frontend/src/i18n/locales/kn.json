@@ -989,7 +989,20 @@
       "refStatus_REJECTED": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
       "refStatus_WITHDRAWN": "ಹಿಂಪಡೆಯಲಾಗಿದೆ",
       "refStatus_EXPIRED": "ಅವಧಿ ಮುಗಿದಿದೆ",
-      "refStatus_TRANSFERRED": "ವರ್ಗಾಯಿಸಲಾಗಿದೆ"
+      "refStatus_TRANSFERRED": "ವರ್ಗಾಯಿಸಲಾಗಿದೆ",
+      "leaveSubmittedMsg": "{{start}} ರಿಂದ {{end}} ರವರೆಗೆ ({{days}} ದಿನಗಳು) ರಜೆ ವಿನಂತಿಯನ್ನು ಆಸ್ಪತ್ರೆ ಆಡಳಿತಕ್ಕೆ ಸಲ್ಲಿಸಲಾಗಿದೆ.",
+      "coveringForDoctorBadge": "{{name}} ಪರವಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತಿದ್ದಾರೆ",
+      "leaveRequestDefaultType": "ರಜೆ ವಿನಂತಿ",
+      "noLeaveRequestsYet": "ಇನ್ನೂ ಯಾವುದೇ ರಜೆ ವಿನಂತಿಗಳನ್ನು ಸಲ್ಲಿಸಲಾಗಿಲ್ಲ.",
+      "leaveStatusApproved": "ಅನುಮೋದಿಸಲಾಗಿದೆ",
+      "leaveStatusDeclined": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
+      "leaveStatusPending": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+      "checkingAffectedBookings": "ಬಾಧಿತ ದೃಢಪಡಿಸಿದ ಬುಕಿಂಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...",
+      "affectedConfirmedPatientsCount": "ಈ ಅವಧಿಯಲ್ಲಿ {{count}} ದೃಢಪಡಿಸಿದ ರೋಗಿ(ಗಳಿಗೆ) ಕವರ್ ಅಗತ್ಯವಿರುತ್ತದೆ.",
+      "noCoveringDoctorSelected": "ಆಸ್ಪತ್ರೆ ಆಡಳಿತ ಕವರ್ ನಿಯೋಜಿಸುತ್ತದೆ",
+      "freeSlotsSuffix": "ಖಾಲಿ ಸ್ಲಾಟ್‌ಗಳು",
+      "insufficientSlotsLabel": "ಸಾಕಷ್ಟು ಸ್ಲಾಟ್‌ಗಳಿಲ್ಲ",
+      "emergencyContactPlaceholder": "ತುರ್ತು ಸಂಪರ್ಕ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "ಶುಭೋದಯ. ನಿಮ್ಮ MediBridge ಟೆಲಿಸಮಾಲೋಚನೆ ಸೆಷನ್‌ಗೆ ಸ್ವಾಗತ. ನಿಮಗೆ ನನ್ನ ಧ್ವನಿ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸುತ್ತಿದೆಯೇ ಮತ್ತು ವೀಡಿಯೊ ಕಾಣಿಸುತ್ತಿದೆಯೇ?",

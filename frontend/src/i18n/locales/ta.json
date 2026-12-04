@@ -989,7 +989,20 @@
       "refStatus_REJECTED": "நிராகரிக்கப்பட்டது",
       "refStatus_WITHDRAWN": "திரும்பப் பெறப்பட்டது",
       "refStatus_EXPIRED": "காலாவதியானது",
-      "refStatus_TRANSFERRED": "மாற்றப்பட்டது"
+      "refStatus_TRANSFERRED": "மாற்றப்பட்டது",
+      "leaveSubmittedMsg": "{{start}} முதல் {{end}} வரை ({{days}} நாட்கள்) விடுப்பு விண்ணப்பம் மருத்துவமனை நிர்வாகத்திற்கு அனுப்பப்பட்டது.",
+      "coveringForDoctorBadge": "{{name}} அவர்களுக்குப் பதிலாகப் பொறுப்பு",
+      "leaveRequestDefaultType": "விடுப்பு விண்ணப்பம்",
+      "noLeaveRequestsYet": "இதுவரை விடுப்பு விண்ணப்பங்கள் எதுவும் சமர்ப்பிக்கப்படவில்லை.",
+      "leaveStatusApproved": "அங்கீகரிக்கப்பட்டது",
+      "leaveStatusDeclined": "நிராகரிக்கப்பட்டது",
+      "leaveStatusPending": "பரிசீலனையில்",
+      "checkingAffectedBookings": "பாதிக்கப்படும் உறுதிப்படுத்தப்பட்ட முன்பதிவுகள் சரிபார்க்கப்படுகின்றன...",
+      "affectedConfirmedPatientsCount": "இந்தக் காலகட்டத்தில் {{count}} உறுதிப்படுத்தப்பட்ட நோயாளி(களுக்கு) மாற்று ஏற்பாடு தேவைப்படும்.",
+      "noCoveringDoctorSelected": "மருத்துவமனை நிர்வாகம் மாற்று மருத்துவரை நியமிக்கும்",
+      "freeSlotsSuffix": "காலி நேரங்கள்",
+      "insufficientSlotsLabel": "போதுமான நேரங்கள் இல்லை",
+      "emergencyContactPlaceholder": "அவசரத் தொடர்பு எண்ணை உள்ளிடவும்"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "காலை வணக்கம். உங்கள் MediBridge தொலைமருத்துவ ஆலோசனை அமர்வுக்கு நல்வரவு. என் குரலும் காட்சியும் தெளிவாகத் தெரிகிறதா?",

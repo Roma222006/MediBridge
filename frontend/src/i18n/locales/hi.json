@@ -989,7 +989,20 @@
       "refStatus_REJECTED": "अस्वीकृत",
       "refStatus_WITHDRAWN": "वापस लिया गया",
       "refStatus_EXPIRED": "समय समाप्त",
-      "refStatus_TRANSFERRED": "स्थानांतरित"
+      "refStatus_TRANSFERRED": "स्थानांतरित",
+      "leaveSubmittedMsg": "{{start}} से {{end}} ({{days}} दिन) के लिए अवकाश अनुरोध अस्पताल प्रशासन को भेजा गया।",
+      "coveringForDoctorBadge": "{{name}} के स्थान पर कार्यरत",
+      "leaveRequestDefaultType": "अवकाश अनुरोध",
+      "noLeaveRequestsYet": "अभी तक कोई अवकाश अनुरोध जमा नहीं किया गया है।",
+      "leaveStatusApproved": "स्वीकृत",
+      "leaveStatusDeclined": "अस्वीकृत",
+      "leaveStatusPending": "समीक्षाधीन",
+      "checkingAffectedBookings": "प्रभावित पुष्ट बुकिंग की जांच हो रही है...",
+      "affectedConfirmedPatientsCount": "इस अवधि में {{count}} पुष्ट रोगी(यों) के लिए कवर की आवश्यकता होगी।",
+      "noCoveringDoctorSelected": "कवर आवंटन अस्पताल प्रशासन द्वारा",
+      "freeSlotsSuffix": "खाली स्लॉट",
+      "insufficientSlotsLabel": "अपर्याप्त स्लॉट",
+      "emergencyContactPlaceholder": "आपातकालीन संपर्क नंबर दर्ज करें"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "सुप्रभात। आपके MediBridge टेलीपरामर्श सत्र में स्वागत है। क्या आप मुझे ठीक से सुन और देख पा रहे हैं?",

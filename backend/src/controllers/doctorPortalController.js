@@ -315,6 +315,7 @@ class DoctorPortalController {
         .populate('patientProfileId', 'fullName gender dateOfBirth phone')
         .populate('serviceId', 'name specialty price')
         .populate('slotId', 'startTime endTime type')
+        .populate('coveringForDoctorId', 'name specialty')
         .sort(sortOrder)
         .lean();
 
@@ -887,9 +888,110 @@ class DoctorPortalController {
     }
   }
 
+  async previewLeaveRequest(req, res, next) {
+    try {
+      const startDate = req.query.startDate || req.body?.startDate;
+      const endDate = req.query.endDate || req.body?.endDate || startDate;
+
+      if (!startDate || !endDate) {
+        return res.status(422).json({
+          success: false,
+          error: { code: 'VALIDATION_FAILED', message: 'startDate and endDate are required.' }
+        });
+      }
+
+      const doctor = await Doctor.findOne({ userId: req.user._id }).lean();
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+
+      const DoctorLeave = require('../models/DoctorLeave');
+      const affected = await Appointment.find({
+        hospitalId: req.user.hospitalId,
+        doctorId: doctor._id,
+        date: { $gte: startDate, $lte: endDate },
+        status: { $in: ['CONFIRMED', 'CHECKED_IN'] }
+      })
+        .select('referenceNumber date startTime status')
+        .sort({ date: 1, startTime: 1 })
+        .lean();
+
+      const peerDocs = await Doctor.find({
+        hospitalId: req.user.hospitalId,
+        specialty: doctor.specialty,
+        _id: { $ne: doctor._id },
+        isActive: true
+      })
+        .select('name specialty qualifications isOnDuty')
+        .lean();
+
+      const overlappingLeaves = await DoctorLeave.find({
+        hospitalId: req.user.hospitalId,
+        doctorId: { $in: peerDocs.map((d) => d._id) },
+        startDate: { $lte: endDate },
+        endDate: { $gte: startDate }
+      })
+        .select('doctorId')
+        .lean();
+      const onLeaveIds = new Set(overlappingLeaves.map((l) => l.doctorId.toString()));
+
+      const slotCounts = await Slot.aggregate([
+        {
+          $match: {
+            hospitalId: req.user.hospitalId,
+            doctorId: { $in: peerDocs.map((d) => d._id) },
+            date: { $gte: startDate, $lte: endDate },
+            status: 'AVAILABLE'
+          }
+        },
+        { $group: { _id: '$doctorId', freeSlotsCount: { $sum: 1 } } }
+      ]);
+      const countMap = new Map(slotCounts.map((s) => [s._id.toString(), s.freeSlotsCount]));
+
+      const coveringCandidates = peerDocs
+        .filter((d) => !onLeaveIds.has(d._id.toString()))
+        .map((d) => {
+          const freeSlotsCount = countMap.get(d._id.toString()) || 0;
+          return {
+            id: d._id,
+            name: d.name,
+            specialty: d.specialty,
+            qualifications: d.qualifications,
+            freeSlotsCount,
+            hasEnoughSlots: freeSlotsCount >= affected.length
+          };
+        });
+
+      res.json({
+        success: true,
+        data: {
+          startDate,
+          endDate,
+          affectedCount: affected.length,
+          affectedAppointments: affected,
+          coveringCandidates
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async submitLeaveRequest(req, res, next) {
     try {
-      const { startDate, endDate, reason, idempotencyKey } = req.body;
+      const {
+        startDate,
+        endDate,
+        reason,
+        leaveType,
+        coveringDoctorId,
+        emergencyContact,
+        idempotencyKey: bodyKey
+      } = req.body;
+      const idempotencyKey = bodyKey || req.headers['idempotency-key'] || null;
 
       if (!startDate || !endDate || !reason) {
         return res.status(422).json({
@@ -907,17 +1009,64 @@ class DoctorPortalController {
       }
 
       const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
+      const DoctorLeave = require('../models/DoctorLeave');
 
       if (idempotencyKey) {
         const existing = await DoctorLeaveRequest.findOne({ idempotencyKey });
         if (existing) {
           return res.status(200).json({
             success: true,
+            idempotent: true,
             message: 'Existing leave request retrieved (idempotent).',
             data: existing
           });
         }
       }
+
+      let resolvedCoverDoc = null;
+      if (coveringDoctorId) {
+        resolvedCoverDoc = await Doctor.findOne({
+          _id: coveringDoctorId,
+          hospitalId: req.user.hospitalId,
+          _id: { $ne: doctor._id },
+          isActive: true
+        }).lean();
+        if (!resolvedCoverDoc) {
+          return res.status(422).json({
+            success: false,
+            error: { code: 'VALIDATION_FAILED', message: 'Selected covering doctor does not exist in this hospital.' }
+          });
+        }
+        if (
+          doctor.specialty &&
+          resolvedCoverDoc.specialty &&
+          resolvedCoverDoc.specialty.trim().toLowerCase() !== doctor.specialty.trim().toLowerCase()
+        ) {
+          return res.status(422).json({
+            success: false,
+            error: { code: 'VALIDATION_FAILED', message: 'Covering doctor must have the same clinical specialty.' }
+          });
+        }
+        const conflict = await DoctorLeave.findOne({
+          doctorId: resolvedCoverDoc._id,
+          hospitalId: req.user.hospitalId,
+          startDate: { $lte: endDate },
+          endDate: { $gte: startDate }
+        }).lean();
+        if (conflict) {
+          return res.status(422).json({
+            success: false,
+            error: { code: 'VALIDATION_FAILED', message: 'Selected covering doctor has overlapping leave.' }
+          });
+        }
+      }
+
+      const affectedCount = await Appointment.countDocuments({
+        hospitalId: req.user.hospitalId,
+        doctorId: doctor._id,
+        date: { $gte: startDate, $lte: endDate },
+        status: { $in: ['CONFIRMED', 'CHECKED_IN'] }
+      });
 
       const leaveRequest = await DoctorLeaveRequest.create({
         doctorId: doctor._id,
@@ -925,7 +1074,12 @@ class DoctorPortalController {
         startDate,
         endDate,
         reason,
-        idempotencyKey: idempotencyKey || null,
+        leaveType: leaveType || 'Casual / Personal Leave',
+        coveringDoctorId: resolvedCoverDoc?._id || null,
+        coveringDoctorName: resolvedCoverDoc?.name || '',
+        emergencyContact: emergencyContact ? String(emergencyContact).trim() : '',
+        affectedAppointmentsCount: affectedCount,
+        idempotencyKey: idempotencyKey || undefined,
         status: 'SUBMITTED'
       });
 
@@ -937,7 +1091,11 @@ class DoctorPortalController {
         resourceType: 'DoctorLeaveRequest',
         resourceId: leaveRequest._id.toString(),
         action: 'SUBMIT_LEAVE_REQUEST',
-        status: 'EXECUTED'
+        status: 'EXECUTED',
+        metadata: {
+          coveringDoctorId: resolvedCoverDoc?._id || null,
+          affectedCount
+        }
       });
 
       const io = req.app.get('io');
@@ -947,7 +1105,8 @@ class DoctorPortalController {
           doctorId: doctor._id,
           doctorName: doctor.name,
           startDate,
-          endDate
+          endDate,
+          coveringDoctorId: resolvedCoverDoc?._id || null
         });
       }
 
@@ -973,6 +1132,7 @@ class DoctorPortalController {
 
       const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
       const requests = await DoctorLeaveRequest.find({ doctorId: doctor._id })
+        .populate('coveringDoctorId', 'name specialty')
         .sort({ createdAt: -1 })
         .lean();
 

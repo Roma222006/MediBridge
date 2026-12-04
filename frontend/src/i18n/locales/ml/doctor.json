@@ -266,7 +266,20 @@
     "refStatus_REJECTED": "നിരസിച്ചു",
     "refStatus_WITHDRAWN": "പിൻവലിച്ചു",
     "refStatus_EXPIRED": "കാലഹരണപ്പെട്ടു",
-    "refStatus_TRANSFERRED": "കൈമാറി"
+    "refStatus_TRANSFERRED": "കൈമാറി",
+    "leaveSubmittedMsg": "{{start}} മുതൽ {{end}} വരെ ({{days}} ദിവസം) അവധി അപേക്ഷ ആശുപത്രി ഭരണകൂടത്തിന് സമർപ്പിച്ചു.",
+    "coveringForDoctorBadge": "{{name}} എന്നവർക്ക് പകരമായി ചുമതല",
+    "leaveRequestDefaultType": "അവധി അപേക്ഷ",
+    "noLeaveRequestsYet": "ഇതുവരെ അവധി അപേക്ഷകളൊന്നും സമർപ്പിച്ചിട്ടില്ല.",
+    "leaveStatusApproved": "അംഗീകരിച്ചു",
+    "leaveStatusDeclined": "നിരസിച്ചു",
+    "leaveStatusPending": "പരിശോധനയിലാണ്",
+    "checkingAffectedBookings": "ബാധിക്കുന്ന സ്ഥിരീകരിച്ച ബുക്കിംഗുകൾ പരിശോധിക്കുന്നു...",
+    "affectedConfirmedPatientsCount": "ഈ കാലയളവിൽ {{count}} സ്ഥിരീകരിച്ച രോഗി(കൾ)ക്ക് പകരക്കാരനെ ആവശ്യമാണ്.",
+    "noCoveringDoctorSelected": "ആശുപത്രി ഭരണകൂടം പകരക്കാരനെ നിശ്ചയിക്കും",
+    "freeSlotsSuffix": "ലഭ്യമായ സ്ലോട്ടുകൾ",
+    "insufficientSlotsLabel": "മതിയായ സ്ലോട്ടുകളില്ല",
+    "emergencyContactPlaceholder": "അടിയന്തര ബന്ധപ്പെടാനുള്ള നമ്പർ നൽകുക"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "സുപ്രഭാതം. നിങ്ങളുടെ MediBridge ടെലികൺസൾട്ടേഷൻ സെഷനിലേക്ക് സ്വാഗതം. എന്നെ വ്യക്തമായി കേൾക്കാനും കാണാനും കഴിയുന്നുണ്ടോ?",

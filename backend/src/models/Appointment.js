@@ -96,9 +96,14 @@ const appointmentSchema = new mongoose.Schema(
       deadlineAt: Date,
       resolutionChoice: {
         type: String,
-        enum: ['SUGGESTED_DOCTOR', 'SAME_DOCTOR_NEW_DATE', 'CANCELLED', 'EMERGENCY_REDIRECT', 'NONE'],
+        enum: ['SUGGESTED_DOCTOR', 'SAME_DOCTOR_NEW_DATE', 'CANCELLED', 'EMERGENCY_REDIRECT', 'AUTO_COVER_MOVED', 'NONE'],
         default: 'NONE'
       }
+    },
+    coveringForDoctorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Doctor',
+      default: null
     },
     teleconsultSession: {
       sessionId: String,
