@@ -11,6 +11,8 @@ const PatientProfile = require('../src/models/PatientProfile');
 const Appointment = require('../src/models/Appointment');
 const AuditLog = require('../src/models/AuditLog');
 const DoctorLeave = require('../src/models/DoctorLeave');
+const FollowUp = require('../src/models/FollowUp');
+const ConsultationNote = require('../src/models/ConsultationNote');
 const Notification = require('../src/models/Notification');
 const authService = require('../src/services/authService');
 const vaultStorageService = require('../src/services/vaultStorageService');
@@ -877,5 +879,103 @@ describe('Final Round Bug Fixes, Tenant Isolation & 100-Parallel Race Verificati
       .send({ reason: 'Patient changed plan' });
     expect(cancel2.status).toBe(200);
     expect(cancel2.headers['x-cache-lookup']).toBe('HIT');
+  });
+
+  it('Phase 3: Follow-ups list contains only doctor-created FollowUp records (never all appointments), hides empty instructions/summaries until created, and enforces doctor ownership', async () => {
+    const revDate = futureDateStr(4);
+    const s = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc1._id,
+      date: revDate,
+      startTime: '10:00',
+      endTime: '10:30',
+      status: 'AVAILABLE'
+    });
+    const bookRes = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: s._id, patientProfileId: profileA._id });
+    expect(bookRes.status).toBe(201);
+    const apptId = bookRes.body.data.appointment._id;
+
+    // Booking an appointment does NOT automatically create a FollowUp record
+    const initialFuRes = await request(app)
+      .get('/api/v1/bookings/my-followups')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(initialFuRes.status).toBe(200);
+    expect(initialFuRes.body.data.length).toBe(0);
+
+    const docUser1 = await User.findById(doc1.userId);
+    const docToken1 = (await authService.generateTokens(docUser1)).accessToken;
+    const docUser2 = await User.findById(doc2.userId);
+    const docToken2 = (await authService.generateTokens(docUser2)).accessToken;
+
+    // Foreign doctor cannot attach doc1's appointmentId
+    const foreignFu = await request(app)
+      .post('/api/v1/doctor/followups')
+      .set('Authorization', `Bearer ${docToken2}`)
+      .send({
+        patientProfileId: profileA._id,
+        appointmentId: apptId,
+        title: 'Unauthorized Follow-up',
+        scheduledDate: futureDateStr(5)
+      });
+    expect(foreignFu.status).toBe(404);
+
+    // Doctor 1 creates follow-up without instructions or summary initially
+    const fu1Res = await request(app)
+      .post('/api/v1/doctor/followups')
+      .set('Authorization', `Bearer ${docToken1}`)
+      .send({
+        patientProfileId: profileA._id,
+        appointmentId: apptId,
+        title: 'Post-OPD BP Check',
+        scheduledDate: futureDateStr(5),
+        scheduledTime: '11:00',
+        mode: 'teleconsult',
+        instructions: ''
+      });
+    expect(fu1Res.status).toBe(201);
+
+    const patFuRes1 = await request(app)
+      .get('/api/v1/bookings/my-followups')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(patFuRes1.status).toBe(200);
+    expect(patFuRes1.body.data.length).toBe(1);
+    expect(patFuRes1.body.data[0].title).toBe('Post-OPD BP Check');
+    expect(patFuRes1.body.data[0].instructions).toBe('');
+    expect(patFuRes1.body.data[0].hasClinicalSummary).toBe(false);
+
+    // Foreign doctor cannot mutate doc1's follow-up
+    const foreignPatch = await request(app)
+      .patch(`/api/v1/doctor/followups/${fu1Res.body.data._id}`)
+      .set('Authorization', `Bearer ${docToken2}`)
+      .send({ status: 'COMPLETED' });
+    expect(foreignPatch.status).toBe(404);
+
+    // Final ConsultationNote on linked appointment enables hasClinicalSummary
+    await ConsultationNote.create({
+      appointmentId: apptId,
+      doctorId: doc1._id,
+      patientProfileId: profileA._id,
+      hospitalId: hospital1._id,
+      content: 'BP steady at 120/80 mmHg.',
+      isDraft: false
+    });
+    const patFuRes2 = await request(app)
+      .get('/api/v1/bookings/my-followups')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(patFuRes2.status).toBe(200);
+    expect(patFuRes2.body.data[0].hasClinicalSummary).toBe(true);
+    expect(patFuRes2.body.data[0].clinicalSummaryText).toBe('BP steady at 120/80 mmHg.');
+
+    // Doctor can add instructions & mark COMPLETED
+    const patchOk = await request(app)
+      .patch(`/api/v1/doctor/followups/${fu1Res.body.data._id}`)
+      .set('Authorization', `Bearer ${docToken1}`)
+      .send({ status: 'COMPLETED', instructions: 'Bring lipid report on next visit.' });
+    expect(patchOk.status).toBe(200);
+    expect(patchOk.body.data.status).toBe('COMPLETED');
   });
 });

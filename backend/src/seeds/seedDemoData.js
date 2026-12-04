@@ -13,6 +13,8 @@ const Service = require('../models/Service');
 const SharedResource = require('../models/SharedResource');
 const Slot = require('../models/Slot');
 const Appointment = require('../models/Appointment');
+const FollowUp = require('../models/FollowUp');
+const ConsultationNote = require('../models/ConsultationNote');
 const PatientProfile = require('../models/PatientProfile');
 const Referral = require('../models/Referral');
 const HealthRecord = require('../models/HealthRecord');
@@ -107,6 +109,8 @@ async function upsertUser(seedKey, { email, phone, passwordHash, role, hospitalI
 async function purgeDemoRecords() {
   const models = [
     Appointment,
+    FollowUp,
+    ConsultationNote,
     Slot,
     Referral,
     HealthRecord,
@@ -1516,6 +1520,57 @@ async function seedDemoData(options = {}) {
     accessGranted: true,
     clinicalPurpose: activeConsent.purpose,
     timestamp: new Date(Date.now() - 30 * 60 * 1000)
+  });
+
+  // Seed doctor-created FollowUp records (explicit single source of truth for Patient Follow-ups tab)
+  const completedNote = completedConsultAppt
+    ? await ConsultationNote.findOneAndUpdate(
+        { appointmentId: completedConsultAppt._id, doctorId: completedConsultAppt.doctorId },
+        {
+          $set: {
+            patientProfileId: completedConsultAppt.patientProfileId,
+            hospitalId: completedConsultAppt.hospitalId,
+            content: 'Resting ECG shows sinus rhythm at 72 bpm; blood pressure 122/78 mmHg. Continue regular light walks.',
+            isDraft: false,
+            savedAt: new Date(Date.now() - 3 * 86400 * 1000)
+          }
+        },
+        { upsert: true, new: true }
+      )
+    : null;
+
+  await upsertBySeedKey(FollowUp, 'fu_roma_cardio_upcoming', {
+    patientProfileId: patientsByKey.pat_roma.selfProfile._id,
+    doctorId: doctorsByKey.doc_sundaram.doc._id,
+    hospitalId: hospitalsMap.hosp_kmch._id,
+    appointmentId: null,
+    title: 'Post-Consultation Cardiology Review',
+    scheduledDate: istDateStr(3),
+    scheduledTime: '10:30',
+    mode: 'teleconsult',
+    instructions: 'Maintain a 7-day morning blood pressure log and continue prescribed medication.',
+    carePlanGoals: ['Morning BP log before follow-up', '15-minute daily brisk walk'],
+    clinicalSummary: '',
+    priority: 'HIGH_PRIORITY',
+    status: 'SCHEDULED',
+    createdByDoctorUserId: doctorsByKey.doc_sundaram.user._id
+  });
+
+  await upsertBySeedKey(FollowUp, 'fu_roma_completed_review', {
+    patientProfileId: patientsByKey.pat_roma.selfProfile._id,
+    doctorId: doctorsByKey.doc_revathi.doc._id,
+    hospitalId: hospitalsMap.hosp_kmch._id,
+    appointmentId: completedConsultAppt?._id || null,
+    title: 'Cardiology Lipid & ECG Review',
+    scheduledDate: istDateStr(-4),
+    scheduledTime: '11:00',
+    mode: 'in_person',
+    instructions: '',
+    carePlanGoals: [],
+    clinicalSummary: completedNote?.content || 'Vitals within baseline range; continue prescribed routine check.',
+    priority: 'ROUTINE',
+    status: 'COMPLETED',
+    createdByDoctorUserId: doctorsByKey.doc_revathi.user._id
   });
 
   console.log('[Seed] Seeding Notifications, Audit Logs, Role Permissions, System Settings & SuperAdmin Incidents...');

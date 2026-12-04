@@ -7,6 +7,8 @@ const Notification = require('../models/Notification');
 const PatientProfile = require('../models/PatientProfile');
 const Slot = require('../models/Slot');
 const Prescription = require('../models/Prescription');
+const FollowUp = require('../models/FollowUp');
+const ConsultationNote = require('../models/ConsultationNote');
 const vaultStorageService = require('../services/vaultStorageService');
 const notificationTemplateService = require('../services/notificationTemplateService');
 const { getTodayIST } = require('../utils/dateTime');
@@ -1005,6 +1007,166 @@ class DoctorPortalController {
         medications: Array.isArray(medications) ? medications : []
       });
       res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getFollowUps(req, res, next) {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user._id }).lean();
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+      const list = await FollowUp.find({ doctorId: doctor._id })
+        .populate('patientProfileId', 'fullName gender dateOfBirth relationship')
+        .populate('appointmentId', 'referenceNumber date startTime status')
+        .sort({ scheduledDate: 1, scheduledTime: 1 })
+        .lean();
+      res.json({ success: true, count: list.length, data: list });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async createFollowUp(req, res, next) {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user._id }).lean();
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+
+      const {
+        patientProfileId,
+        appointmentId,
+        title,
+        scheduledDate,
+        scheduledTime,
+        mode,
+        instructions,
+        carePlanGoals,
+        clinicalSummary,
+        priority
+      } = req.body;
+
+      if (!patientProfileId || !title || !scheduledDate) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'MISSING_FIELDS', message: 'patientProfileId, title, and scheduledDate are required.' }
+        });
+      }
+
+      const profile = await PatientProfile.findById(patientProfileId).lean();
+      if (!profile) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'PATIENT_NOT_FOUND', message: 'Patient profile not found.' }
+        });
+      }
+
+      let validApptId = null;
+      if (appointmentId) {
+        const appt = await Appointment.findOne({ _id: appointmentId, doctorId: doctor._id }).lean();
+        if (!appt) {
+          return res.status(404).json({
+            success: false,
+            error: { code: 'APPOINTMENT_NOT_FOUND', message: 'Linked appointment not found for this doctor.' }
+          });
+        }
+        validApptId = appt._id;
+      }
+
+      const created = await FollowUp.create({
+        patientProfileId: profile._id,
+        doctorId: doctor._id,
+        hospitalId: doctor.hospitalId,
+        appointmentId: validApptId,
+        title: String(title).trim(),
+        scheduledDate: String(scheduledDate).trim(),
+        scheduledTime: String(scheduledTime || '10:00').trim(),
+        mode: mode === 'teleconsult' ? 'teleconsult' : 'in_person',
+        instructions: String(instructions || '').trim(),
+        carePlanGoals: Array.isArray(carePlanGoals)
+          ? carePlanGoals.map((g) => String(g).trim()).filter(Boolean)
+          : [],
+        clinicalSummary: String(clinicalSummary || '').trim(),
+        priority: priority === 'HIGH_PRIORITY' ? 'HIGH_PRIORITY' : 'ROUTINE',
+        status: 'SCHEDULED',
+        createdByDoctorUserId: req.user._id
+      });
+
+      if (profile.userId) {
+        await Notification.create({
+          userId: profile.userId,
+          hospitalId: doctor.hospitalId,
+          title: `Follow-up Scheduled (${doctor.name})`,
+          message: `${created.title} on ${created.scheduledDate} at ${created.scheduledTime}.`,
+          type: 'FOLLOW_UP_CREATED',
+          link: '/patient-dashboard?tab=followups'
+        }).catch(() => {});
+      }
+
+      const io = req.app.get('io');
+      if (io) {
+        io.to(`hospital:${doctor.hospitalId}`).emit('appointment_updated', {
+          followUpId: created._id
+        });
+      }
+
+      const populated = await FollowUp.findById(created._id)
+        .populate('patientProfileId', 'fullName gender dateOfBirth relationship')
+        .populate('appointmentId', 'referenceNumber date startTime status')
+        .lean();
+
+      res.status(201).json({ success: true, data: populated });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateFollowUp(req, res, next) {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user._id }).lean();
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+
+      const existing = await FollowUp.findOne({ _id: req.params.id, doctorId: doctor._id });
+      if (!existing) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'NOT_FOUND', message: 'Follow-up record not found.' }
+        });
+      }
+
+      const { status, instructions, clinicalSummary, scheduledDate, scheduledTime } = req.body;
+      if (status && ['SCHEDULED', 'COMPLETED', 'CANCELLED'].includes(status)) {
+        existing.status = status;
+      }
+      if (instructions !== undefined) existing.instructions = String(instructions).trim();
+      if (clinicalSummary !== undefined) existing.clinicalSummary = String(clinicalSummary).trim();
+      if (scheduledDate) existing.scheduledDate = String(scheduledDate).trim();
+      if (scheduledTime) existing.scheduledTime = String(scheduledTime).trim();
+
+      await existing.save();
+
+      const io = req.app.get('io');
+      if (io) {
+        io.to(`hospital:${doctor.hospitalId}`).emit('appointment_updated', {
+          followUpId: existing._id
+        });
+      }
+
+      res.json({ success: true, data: existing });
     } catch (err) {
       next(err);
     }

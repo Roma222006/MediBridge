@@ -526,30 +526,63 @@ class SearchService {
       throw err;
     }
 
-    const [services, doctors, slotCountsByDoctor] = await Promise.all([
+    const [services, doctors, rawOpenSlots, activeLeaves] = await Promise.all([
       Service.find({ hospitalId, isActive: true }).lean(),
       Doctor.find({
         hospitalId,
         isActive: true,
         verificationStatus: { $in: ['VERIFIED', 'DEMO_NOT_VERIFIED'] }
       }).lean(),
-      Slot.aggregate([
-        {
-          $match: {
-            hospitalId: new mongoose.Types.ObjectId(hospitalId),
-            status: 'AVAILABLE',
-            date: { $gte: todayIstStr() }
-          }
-        },
-        {
-          $group: {
-            _id: { doctorId: '$doctorId', serviceId: '$serviceId' },
-            count: { $sum: 1 },
-            earliestDate: { $min: '$date' }
-          }
-        }
-      ])
+      Slot.find({
+        hospitalId: new mongoose.Types.ObjectId(hospitalId),
+        status: 'AVAILABLE',
+        date: { $gte: todayIstStr() }
+      })
+        .select('doctorId serviceId date startTime endTime')
+        .lean(),
+      DoctorLeave.find({
+        hospitalId: new mongoose.Types.ObjectId(hospitalId),
+        status: 'ACTIVE',
+        endDate: { $gte: todayIstStr() }
+      })
+        .select('doctorId startDate endDate')
+        .lean()
     ]);
+
+    const cutoffMinutes = config.bookingCutoffMinutes;
+    const nowMs = Date.now();
+    const availMap = new Map();
+    for (const s of rawOpenSlots) {
+      if (!isSlotBookable(s.date, s.startTime, cutoffMinutes, nowMs)) continue;
+      if (s.doctorId) {
+        const docIdStr = s.doctorId.toString();
+        const isDocOnLeave = activeLeaves.some(
+          (lv) =>
+            lv.doctorId &&
+            lv.doctorId.toString() === docIdStr &&
+            lv.startDate <= s.date &&
+            lv.endDate >= s.date
+        );
+        if (isDocOnLeave) continue;
+      }
+      const dKey = s.doctorId ? s.doctorId.toString() : 'null';
+      const sKey = s.serviceId ? s.serviceId.toString() : 'null';
+      const mapKey = `${dKey}:${sKey}`;
+      const existing = availMap.get(mapKey);
+      if (!existing) {
+        availMap.set(mapKey, {
+          _id: { doctorId: s.doctorId || null, serviceId: s.serviceId || null },
+          count: 1,
+          earliestDate: s.date
+        });
+      } else {
+        existing.count += 1;
+        if (s.date < existing.earliestDate) {
+          existing.earliestDate = s.date;
+        }
+      }
+    }
+    const slotCountsByDoctor = Array.from(availMap.values());
 
     const lastUpdated = hospital.bedCapacity?.general?.lastUpdated || hospital.updatedAt;
     const minutesAgo = Math.max(0, Math.floor((Date.now() - new Date(lastUpdated).getTime()) / (60 * 1000)));

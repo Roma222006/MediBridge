@@ -89,6 +89,19 @@ class BookingController {
     }
   }
 
+  async getMyFollowUps(req, res, next) {
+    try {
+      const followUps = await bookingService.getPatientFollowUps(req.user._id);
+      res.json({
+        success: true,
+        count: followUps.length,
+        data: followUps
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async cancelBooking(req, res, next) {
     try {
       const io = req.app.get('io');

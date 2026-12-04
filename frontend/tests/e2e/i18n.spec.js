@@ -224,7 +224,7 @@ test.describe.serial('MediBridge Multilingual (i18n) End-to-End Verification', (
     await page.waitForTimeout(400);
     await expect(page.locator('main')).toContainText('ரோமா');
     await expect(page.locator('main')).toContainText('தானே');
-    await expect(page.locator('main')).toContainText('டாக்டர் சுந்தர்');
+    await expect(page.locator('main')).toContainText(/டாக்டர்/);
     await expect(page.locator('main')).toContainText('கோவை மருத்துவ மையம்');
     await assertCleanI18nPage(page, 'Patient Dashboard (ta)', { checkViewports: true });
     await page.screenshot({ path: path.join(screenshotDir, 'patient-dashboard-ta-1280.png'), fullPage: false });

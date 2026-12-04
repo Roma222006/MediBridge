@@ -278,52 +278,7 @@ export default function DoctorPortalPage() {
   // ==========================================================================
   // 5. FOLLOW-UPS DEMO DATA
   // ==========================================================================
-  const [followupsList, setFollowupsList] = useState([
-    {
-      id: 'fol-1',
-      patientName: 'Anitha K',
-      age: '38 / Female',
-      title: t('doctor.portal.postAngioplastyStentRecoveryReview'),
-      date: '28 Nov 2026, 10:30 AM',
-      mode: 'Online',
-      priority: 'High Priority',
-      status: 'Scheduled',
-      notes: 'BP log monitoring (<130/80 mmHg). Review tolerance to dual antiplatelets.'
-    },
-    {
-      id: 'fol-2',
-      patientName: 'Karthik S',
-      age: '45 / Male',
-      title: t('doctor.portal.hypertensionLipidTitrationReview'),
-      date: '05 Dec 2026, 11:15 AM',
-      mode: 'In-Person',
-      priority: 'Routine',
-      status: 'Upcoming',
-      notes: 'Fasting lipid panel to be completed 24 hrs prior at KMCH Central Lab.'
-    },
-    {
-      id: 'fol-3',
-      patientName: 'Suresh V',
-      age: '52 / Male',
-      title: t('doctor.portal.k3MonthPostCabgReview'),
-      date: '12 Dec 2026, 02:00 PM',
-      mode: 'Online',
-      priority: 'Routine',
-      status: 'Scheduled',
-      notes: 'Review sternal healing and echo ejection fraction parameters.'
-    },
-    {
-      id: 'fol-4',
-      patientName: 'Meena M',
-      age: '49 / Female',
-      title: t('doctor.portal.cardiovascularRiskStratification'),
-      date: '18 Nov 2026',
-      mode: 'In-Person',
-      priority: 'Routine',
-      status: 'Completed',
-      notes: 'Full recovery score logged. Dietary compliance excellent.'
-    }
-  ]);
+  const [followupsList, setFollowupsList] = useState([]);
 
   // ==========================================================================
   // 6. REFERRALS (Loaded from MongoDB /api/v1/referrals)
@@ -341,7 +296,7 @@ export default function DoctorPortalPage() {
     try {
       const todayStr = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
       const activeSlotDate = overrideSlotDate || slotInspectDate || todayStr;
-      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes, rxRes] = await Promise.all([
+      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes, rxRes, followUpsRes] = await Promise.all([
         api.get('/doctor/schedule?tab=all').catch(() => null),
         api.get('/doctor/leave-requests').catch(() => null),
         api.get('/referrals?type=outgoing').catch(() => null),
@@ -350,8 +305,25 @@ export default function DoctorPortalPage() {
         api.get('/doctor/notifications').catch(() => null),
         api.get('/doctor/schedule-config').catch(() => null),
         api.get('/doctor/slots', { params: { date: activeSlotDate } }).catch(() => null),
-        api.get('/doctor/prescriptions').catch(() => null)
+        api.get('/doctor/prescriptions').catch(() => null),
+        api.get('/doctor/followups').catch(() => null)
       ]);
+
+      if (followUpsRes?.data?.success && Array.isArray(followUpsRes.data.data)) {
+        const realFollowUps = followUpsRes.data.data.map((f) => ({
+          id: f._id,
+          appointmentId: f.appointmentId?._id || f.appointmentId || null,
+          patientName: f.patientProfileId?.fullName || 'Patient',
+          age: f.patientProfileId?.gender ? f.patientProfileId.gender : 'Follow-up',
+          title: f.title,
+          date: `${f.scheduledDate}${f.scheduledTime ? `, ${f.scheduledTime}` : ''}`,
+          mode: f.mode === 'teleconsult' ? 'Online' : 'In-Person',
+          priority: f.priority === 'HIGH_PRIORITY' ? 'High Priority' : 'Routine',
+          status: f.status === 'COMPLETED' ? 'Completed' : f.status === 'CANCELLED' ? 'Cancelled' : 'Scheduled',
+          notes: f.instructions || ''
+        }));
+        setFollowupsList(realFollowUps);
+      }
 
       if (schedRes?.data?.success) {
         const rawAppts = Array.isArray(schedRes.data.data)
@@ -396,22 +368,6 @@ export default function DoctorPortalPage() {
               reason: a.reassignmentDetails?.reason || a.referenceNumber
             }))
         );
-        const realFollowUps = rawAppts
-          .filter((a) => a.isFollowUp)
-          .map((a) => ({
-            id: a._id,
-            patientName: a.patientProfileId?.fullName || 'Patient',
-            age: a.patientProfileId?.gender ? a.patientProfileId.gender : 'Follow-up',
-            title: `${a.serviceId?.name || 'Follow-up Consultation'} (${a.referenceNumber})`,
-            date: `${a.date}, ${a.startTime}`,
-            mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
-            priority: 'High Priority',
-            status: a.status === 'COMPLETED' ? 'Completed' : a.status === 'CANCELLED' ? 'Cancelled' : 'Scheduled',
-            notes: a.followUpNotes || a.referenceNumber
-          }));
-        if (realFollowUps.length > 0) {
-          setFollowupsList(realFollowUps);
-        }
         if (mappedAppts.length && !refPatientProfileId) {
           setRefPatientProfileId(mappedAppts[0].patientProfileId || '');
         }
@@ -1583,9 +1539,9 @@ export default function DoctorPortalPage() {
                     </span>
                   </div>
 
-                  {fol.mode === 'Online' && fol.status === 'Scheduled' && (
+                  {fol.mode === 'Online' && fol.status === 'Scheduled' && fol.appointmentId && (
                     <Link
-                      to={`/teleconsult/room/${fol.id}`}
+                      to={`/teleconsult/room/${fol.appointmentId}`}
                       className="btn btn-sm btn-primary"
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
                     >
@@ -1596,9 +1552,14 @@ export default function DoctorPortalPage() {
                   {fol.status !== 'Completed' && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setFollowupsList(followupsList.map(f => f.id === fol.id ? { ...f, status: 'Completed' } : f));
-                        setMsg({ type: 'success', text: `Marked follow-up completed for ${fol.patientName}.` });
+                      onClick={async () => {
+                        try {
+                          await api.patch(`/doctor/followups/${fol.id}`, { status: 'COMPLETED' });
+                          setFollowupsList((prev) => prev.map((f) => (f.id === fol.id ? { ...f, status: 'Completed' } : f)));
+                          setMsg({ type: 'success', text: `Marked follow-up completed for ${fol.patientName}.` });
+                        } catch (err) {
+                          setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to update follow-up status.' });
+                        }
                       }}
                       className="btn btn-sm btn-outline"
                     > {t('doctor.portal.markCompleted')} </button>

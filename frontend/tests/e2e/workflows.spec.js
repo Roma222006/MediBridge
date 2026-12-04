@@ -686,4 +686,122 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('12. Phase 3 Gate: Single source of truth Dashboard & Follow-ups (DB mutations update tiles & lists)', async ({ page }) => {
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto('/patient-dashboard?tab=dashboard');
+    await expect(page.getByTestId('kpi-upcoming-appointments')).toBeVisible({ timeout: 10_000 });
+    // Pending Request tile is removed
+    await expect(page.locator('text=Pending Request')).toHaveCount(0);
+
+    const initialUpcoming = Number((await page.getByTestId('kpi-upcoming-appointments').innerText()).trim());
+    const initialRecords = Number((await page.getByTestId('kpi-medical-records').innerText()).trim());
+    const initialFamily = Number((await page.getByTestId('kpi-family-members').innerText()).trim());
+
+    // Dashboard counts match list views (Appointments Upcoming count, Health Vault count, Family count)
+    await page.goto('/patient-dashboard?tab=appointments');
+    await expect(page.getByTestId('appointments-filter-upcoming')).toContainText(`(${initialUpcoming})`);
+    await page.goto('/patient-dashboard?tab=vault');
+    await expect(page.locator('h1, h2', { hasText: `Private Health Vault (${initialRecords})` }).first()).toBeVisible({ timeout: 10_000 });
+    await page.goto('/patient-dashboard?tab=family');
+    await expect(page.locator('h1, h2', { hasText: `Family Dependents & Healthcare Profiles (${initialFamily})` }).first()).toBeVisible({ timeout: 10_000 });
+
+    // Mutate DB: upload 1 new record into active profile
+    const upFormSuccess = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const profRes = await fetch('/api/v1/patient-profiles', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json());
+      const profileId = profRes.data[0]._id;
+      const fd = new FormData();
+      fd.append('patientProfileId', profileId);
+      fd.append('title', 'Phase 3 DB Sync Record');
+      fd.append('category', 'lab_report');
+      fd.append('file', new Blob(['%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF'], { type: 'application/pdf' }), 'sync.pdf');
+      const res = await fetch('/api/v1/vault/upload', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd
+      });
+      return res.ok;
+    });
+    expect(upFormSuccess).toBe(true);
+
+    // Mutate DB: Admin creates 1 future slot and Roma books it
+    await signOut(page);
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+    const futureDate = new Date(Date.now() + 8 * 86400 * 1000).toISOString().split('T')[0];
+    const newSlotId = await page.evaluate(async ({ serviceId, doctorId, date }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const res = await fetch('/api/v1/admin/slots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ serviceId, doctorId, date, startTime: '17:30', endTime: '18:00', type: 'consultation_in_person' })
+      }).then((r) => r.json());
+      return res.data?._id;
+    }, { serviceId: cardServiceId, doctorId: drRevathiId, date: futureDate });
+    await signOut(page);
+
+    // Doctor creates 1 real FollowUp record via API
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    const docFuCreated = await page.evaluate(async ({ date }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const sched = await fetch('/api/v1/doctor/schedule?tab=all', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json());
+      const appts = sched.data?.appointments || sched.data || [];
+      const romaAppt = appts.find((a) => String(a.patientProfileId?.fullName || '').includes('Roma')) || appts[0];
+      const profileId = romaAppt?.patientProfileId?._id || romaAppt?.patientProfileId;
+      if (!profileId) return false;
+      const fuRes = await fetch('/api/v1/doctor/followups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          patientProfileId: profileId,
+          title: 'Phase 3 Doctor-Created Echo Review',
+          scheduledDate: date,
+          scheduledTime: '11:30',
+          mode: 'in_person',
+          instructions: 'Fast for 4 hours prior to echocardiogram.'
+        })
+      });
+      return fuRes.ok;
+    }, { date: futureDate });
+    expect(docFuCreated).toBe(true);
+    await signOut(page);
+
+    // Log back in as Roma -> book newSlotId, then verify Dashboard, Vault, Appointments, and Follow-ups all reflect exact DB changes
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    const bookedOk = await page.evaluate(async ({ sId }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const profRes = await fetch('/api/v1/patient-profiles', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json());
+      const res = await fetch('/api/v1/bookings/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ slotId: sId, patientProfileId: profRes.data[0]._id })
+      });
+      return res.ok;
+    }, { sId: newSlotId });
+    expect(bookedOk).toBe(true);
+
+    await page.goto('/patient-dashboard?tab=dashboard');
+    await expect(page.getByTestId('kpi-upcoming-appointments')).toHaveText(String(initialUpcoming + 1), { timeout: 10_000 });
+    await expect(page.getByTestId('kpi-medical-records')).toHaveText(String(initialRecords + 1), { timeout: 10_000 });
+
+    await page.goto('/patient-dashboard?tab=appointments');
+    await expect(page.getByTestId('appointments-filter-upcoming')).toContainText(`(${initialUpcoming + 1})`);
+
+    await page.goto('/patient-dashboard?tab=vault');
+    await expect(page.locator('main').locator('text=Phase 3 DB Sync Record').first()).toBeVisible({ timeout: 10_000 });
+
+    // Verify Follow-ups tab renders doctor-created FollowUp, hides summary button when absent, and shows seeded instructions rule cleanly
+    await page.goto('/patient-dashboard?tab=followups');
+    await expect(page.locator('main').locator('text=Phase 3 Doctor-Created Echo Review').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('main').locator('text=Fast for 4 hours prior to echocardiogram.').first()).toBeVisible();
+    await expect(page.locator('text=Physician Instructions: MB-')).toHaveCount(0);
+    // Upcoming follow-up without summary hides Download Clinical Summary, while completed review with summary shows it
+    const upcomingFuCard = page.locator('[data-testid^="followup-card-"]', { hasText: 'Post-Consultation Cardiology Review' }).first();
+    await expect(upcomingFuCard.getByTestId('download-clinical-summary-btn')).toHaveCount(0);
+    const completedFuCard = page.locator('[data-testid^="followup-card-"]', { hasText: 'Cardiology Lipid & ECG Review' }).first();
+    await expect(completedFuCard.getByTestId('download-clinical-summary-btn')).toBeVisible();
+    await expect(completedFuCard.getByTestId('followup-instructions')).toHaveCount(0);
+
+    await signOut(page);
+  });
 });

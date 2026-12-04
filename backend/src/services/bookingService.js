@@ -4,6 +4,8 @@ const Appointment = require('../models/Appointment');
 const PatientProfile = require('../models/PatientProfile');
 const Service = require('../models/Service');
 const Doctor = require('../models/Doctor');
+const FollowUp = require('../models/FollowUp');
+const ConsultationNote = require('../models/ConsultationNote');
 const OutboxEvent = require('../models/OutboxEvent');
 const AuditLog = require('../models/AuditLog');
 const User = require('../models/User');
@@ -562,6 +564,57 @@ class BookingService {
       .populate('patientProfileId', 'fullName relationship')
       .sort({ createdAt: -1, date: -1, startTime: -1 })
       .lean();
+  }
+
+  async getPatientFollowUps(userId) {
+    const profiles = await PatientProfile.find({ userId }).select('_id');
+    const profileIds = profiles.map((p) => p._id);
+    if (profileIds.length === 0) return [];
+
+    const followUps = await FollowUp.find({ patientProfileId: { $in: profileIds } })
+      .populate('doctorId', 'name specialty qualifications')
+      .populate('hospitalId', 'name address phone')
+      .populate('patientProfileId', 'fullName relationship')
+      .populate('appointmentId', 'referenceNumber date startTime type status')
+      .sort({ scheduledDate: 1, scheduledTime: 1 })
+      .lean();
+
+    const linkedApptIds = followUps
+      .map((f) => f.appointmentId?._id || f.appointmentId)
+      .filter(Boolean);
+
+    const notesByApptId = new Map();
+    if (linkedApptIds.length > 0) {
+      const notes = await ConsultationNote.find({
+        appointmentId: { $in: linkedApptIds },
+        isDraft: false
+      })
+        .select('appointmentId content savedAt')
+        .lean();
+      for (const n of notes) {
+        if (n.content && n.content.trim()) {
+          notesByApptId.set(String(n.appointmentId), n.content.trim());
+        }
+      }
+    }
+
+    return followUps.map((fu) => {
+      const apptRef = fu.appointmentId?.referenceNumber || null;
+      const linkedApptId = fu.appointmentId?._id || fu.appointmentId || null;
+      const noteSummary = linkedApptId ? notesByApptId.get(String(linkedApptId)) : '';
+      const rawInstructions = fu.instructions ? String(fu.instructions).trim() : '';
+      const safeInstructions =
+        rawInstructions && rawInstructions !== apptRef ? rawInstructions : '';
+      const summaryText =
+        (fu.clinicalSummary ? String(fu.clinicalSummary).trim() : '') || noteSummary || '';
+
+      return {
+        ...fu,
+        instructions: safeInstructions,
+        clinicalSummaryText: summaryText,
+        hasClinicalSummary: Boolean(summaryText)
+      };
+    });
   }
 
   async _assertAppointmentAccess(appointment, { userId, userRole, hospitalId }) {

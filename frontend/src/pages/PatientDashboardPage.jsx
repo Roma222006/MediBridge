@@ -66,7 +66,8 @@ import {
   isSlotBookableClient,
   canJoinVideoSession,
   isFutureVideoSession,
-  classifyAppointmentBucket
+  classifyAppointmentBucket,
+  parseSlotStartTimestampMs
 } from '../utils/slotTime';
 
 // ============================================================================
@@ -324,7 +325,8 @@ export default function PatientDashboardPage() {
   const [vaultSearch, setVaultSearch] = useState('');
   const [viewingRecord, setViewingRecord] = useState(null);
 
-  // Follow-ups States (computed dynamically from real appointments)
+  // Follow-ups & Dashboard loading states (strict single source of truth)
+  const [loadingDashboard, setLoadingDashboard] = useState(true);
   const [followupFilter, setFollowupFilter] = useState('all');
   const [appointmentsFilter, setAppointmentsFilter] = useState('upcoming');
   const [cancellingApptId, setCancellingApptId] = useState(null);
@@ -437,6 +439,10 @@ export default function PatientDashboardPage() {
   }, [user, activeProfile, userKey]);
 
   useEffect(() => {
+    setLoadingDashboard(true);
+  }, [user?._id, activeProfile?._id]);
+
+  useEffect(() => {
     if (user) {
       loadData();
     }
@@ -461,76 +467,67 @@ export default function PatientDashboardPage() {
 
   const loadData = async () => {
     try {
-      // 1. My Bookings
-      const apptRes = await api.get('/bookings/my-bookings');
-      if (apptRes.data?.success) {
-        const appts = apptRes.data.data || [];
-        setAppointments(appts);
-        const derivedFollowups = appts
-          .filter((a) => ['CONFIRMED', 'COMPLETED', 'CHECKED_IN'].includes(a.status))
-          .sort((a, b) => Number(Boolean(b.isFollowUp)) - Number(Boolean(a.isFollowUp)))
-          .slice(0, 12)
-          .map((a) => {
-            const specialtyName = a.doctorId?.specialty || a.serviceId?.specialty || 'General Consultation';
-            const modeValue = a.type === 'consultation_tele' || a.type === 'TELECONSULT' || a.slotId?.type === 'teleconsult'
-              ? 'teleconsult'
-              : 'in_person';
-            return {
-              _id: `fu-${a._id}`,
-              id: a._id,
-              appointmentId: a._id,
-              hospitalId: a.hospitalId?._id || a.hospitalId || null,
-              doctorId: a.doctorId?._id || a.doctorId || null,
-              serviceId: a.serviceId?._id || a.serviceId || null,
-              patientProfileId: a.patientProfileId?._id || a.patientProfileId || null,
-              teleconsultId: a._id,
-              referenceNumber: a.referenceNumber,
-              isFollowUp: Boolean(a.isFollowUp),
-              title: a.isFollowUp ? `${t('patient.dashboard.followUpBadge')}: ${translateTerm(specialtyName)}` : `${translateTerm(specialtyName)} (${a.referenceNumber})`,
-              patientName: a.patientProfileId?.fullName || activeProfile?.fullName || user?.fullName || 'Self',
-              doctorName: a.doctorId?.name || 'Consulting Specialist',
-              hospitalName: a.hospitalId?.name || 'MediBridge Network Hospital',
-              specialty: specialtyName,
-              date: a.date || a.slotId?.date || '',
-              time: a.startTime || a.slotId?.startTime || '',
-              mode: modeValue,
-              status: a.status === 'COMPLETED' ? 'Completed' : 'Upcoming',
-              instructions: a.followUpNotes || a.notes || a.referenceNumber || '',
-              carePlanGoals: [],
-              notes: a.referenceNumber
-            };
-          });
-        setFollowupsList(derivedFollowups);
+      let targetProfileId = activeProfile?._id || profiles?.[0]?._id;
+      if (!targetProfileId && user?.role === 'patient' && fetchPatientProfiles) {
+        const fetchedProfiles = await fetchPatientProfiles().catch(() => null);
+        targetProfileId =
+          fetchedProfiles?.find((p) => p.isDefault)?._id || fetchedProfiles?.[0]?._id;
       }
 
-      // 2. Pending Reassignments
-      const reassRes = await api.get('/reassignments/pending');
-      if (reassRes.data?.success) setPendingReassignments(reassRes.data.data || []);
+      const [apptRes, followUpsRes, reassRes, refRes, vaultRes, consentRes, logRes] = await Promise.all([
+        api.get('/bookings/my-bookings').catch(() => null),
+        api.get('/bookings/my-followups').catch(() => null),
+        api.get('/reassignments/pending').catch(() => null),
+        api.get('/referrals/my-referrals').catch(() => null),
+        targetProfileId ? api.get(`/vault/records?patientProfileId=${targetProfileId}`).catch(() => null) : Promise.resolve(null),
+        targetProfileId ? api.get(`/vault/consents?patientProfileId=${targetProfileId}`).catch(() => null) : Promise.resolve(null),
+        targetProfileId ? api.get(`/vault/access-logs?patientProfileId=${targetProfileId}`).catch(() => null) : Promise.resolve(null)
+      ]);
 
-      // 3. Vault records, Consents & Access Logs (only when an active DB profile is resolved)
-      const targetProfileId = activeProfile?._id || profiles?.[0]?._id;
-      if (targetProfileId) {
-        const [vaultRes, consentRes, logRes] = await Promise.all([
-          api.get(`/vault/records?patientProfileId=${targetProfileId}`).catch(() => null),
-          api.get(`/vault/consents?patientProfileId=${targetProfileId}`).catch(() => null),
-          api.get(`/vault/access-logs?patientProfileId=${targetProfileId}`).catch(() => null)
-        ]);
-        if (vaultRes?.data?.success) {
-          setVaultRecords(vaultRes.data.data || []);
-        }
-        if (consentRes?.data?.success) setConsents(consentRes.data.data || []);
-        if (logRes?.data?.success) setAccessLogs(logRes.data.data || []);
+      if (apptRes?.data?.success) {
+        setAppointments(apptRes.data.data || []);
       }
 
-      // 6. My Referrals
-      try {
-        const refRes = await api.get('/referrals/my-referrals');
-        if (refRes.data?.success) setReferrals(refRes.data.data || []);
-      } catch (e) {
-        // Fallback
+      if (followUpsRes?.data?.success) {
+        const mappedFollowUps = (followUpsRes.data.data || []).map((f) => ({
+          _id: f._id,
+          id: f._id,
+          appointmentId: f.appointmentId?._id || f.appointmentId || null,
+          hospitalId: f.hospitalId?._id || f.hospitalId || null,
+          doctorId: f.doctorId?._id || f.doctorId || null,
+          patientProfileId: f.patientProfileId?._id || f.patientProfileId || null,
+          referenceNumber: f.appointmentId?.referenceNumber || null,
+          title: f.title,
+          patientName: f.patientProfileId?.fullName || activeProfile?.fullName || user?.fullName || 'Self',
+          doctorName: f.doctorId?.name || t('patient.dashboard.attendingPhysician'),
+          hospitalName: f.hospitalId?.name || 'MediBridge Network Hospital',
+          specialty: f.doctorId?.specialty || 'General',
+          date: f.scheduledDate || '',
+          time: f.scheduledTime || '',
+          mode: f.mode === 'teleconsult' ? 'teleconsult' : 'in_person',
+          priority: f.priority || 'ROUTINE',
+          status: f.status === 'COMPLETED' ? 'Completed' : f.status === 'CANCELLED' ? 'Cancelled' : 'Upcoming',
+          rawStatus: f.status,
+          instructions:
+            f.instructions && f.instructions !== f.appointmentId?.referenceNumber
+              ? String(f.instructions).trim()
+              : '',
+          carePlanGoals: Array.isArray(f.carePlanGoals) ? f.carePlanGoals : [],
+          clinicalSummaryText: f.clinicalSummaryText || f.clinicalSummary || '',
+          hasClinicalSummary: Boolean(f.hasClinicalSummary || f.clinicalSummaryText || f.clinicalSummary)
+        }));
+        setFollowupsList(mappedFollowUps);
       }
+
+      if (reassRes?.data?.success) setPendingReassignments(reassRes.data.data || []);
+      if (vaultRes?.data?.success) setVaultRecords(vaultRes.data.data || []);
+      if (consentRes?.data?.success) setConsents(consentRes.data.data || []);
+      if (logRes?.data?.success) setAccessLogs(logRes.data.data || []);
+      if (refRes?.data?.success) setReferrals(refRes.data.data || []);
     } catch (err) {
       console.error('[PatientDashboard] Error loading data:', err.message);
+    } finally {
+      setLoadingDashboard(false);
     }
   };
 
@@ -816,10 +813,10 @@ export default function PatientDashboardPage() {
   const handleOpenScheduleFollowUp = async () => {
     setFollowUpError('');
     setFollowUpNotes('');
+    setSelectedParentApptId('');
     setShowScheduleFollowUpModal(true);
     const eligible = appointments.filter((a) => ['CONFIRMED', 'COMPLETED', 'CHECKED_IN'].includes(a.status));
     if (eligible.length === 0) {
-      setSelectedParentApptId('');
       setHospitalDoctorsForFollowUp([]);
       setFollowUpSlots([]);
       setSelectedFollowUpSlot(null);
@@ -829,6 +826,16 @@ export default function PatientDashboardPage() {
     setSelectedParentApptId(firstParent._id);
     await loadDoctorsAndInitialSlotsForParent(firstParent);
   };
+
+  useEffect(() => {
+    if (!showScheduleFollowUpModal || selectedParentApptId) return;
+    const eligible = appointments.filter((a) => ['CONFIRMED', 'COMPLETED', 'CHECKED_IN'].includes(a.status));
+    if (eligible.length > 0) {
+      const firstParent = eligible[0];
+      setSelectedParentApptId(firstParent._id);
+      loadDoctorsAndInitialSlotsForParent(firstParent);
+    }
+  }, [showScheduleFollowUpModal, appointments, selectedParentApptId]);
 
   const handleParentApptChange = async (nextParentId) => {
     setSelectedParentApptId(nextParentId);
@@ -1201,6 +1208,31 @@ export default function PatientDashboardPage() {
     return true;
   });
 
+  const upcomingAppointmentsList = appointments.filter(
+    (a) => classifyAppointmentBucket(a) === 'upcoming'
+  );
+  const nextAppointment =
+    [...upcomingAppointmentsList].sort((a, b) => {
+      const tA = parseSlotStartTimestampMs(
+        a.date || a.slotId?.date,
+        a.startTime || a.slotId?.startTime
+      );
+      const tB = parseSlotStartTimestampMs(
+        b.date || b.slotId?.date,
+        b.startTime || b.slotId?.startTime
+      );
+      return (Number.isFinite(tA) ? tA : Infinity) - (Number.isFinite(tB) ? tB : Infinity);
+    })[0] || null;
+
+  const upcomingFollowupsList = followupsList.filter((f) => f.status === 'Upcoming');
+  const completedFollowupsList = followupsList.filter((f) => f.status === 'Completed');
+  const nextScheduledFollowUp =
+    [...upcomingFollowupsList].sort((a, b) => {
+      const tA = parseSlotStartTimestampMs(a.date, a.time || '00:00');
+      const tB = parseSlotStartTimestampMs(b.date, b.time || '00:00');
+      return (Number.isFinite(tA) ? tA : Infinity) - (Number.isFinite(tB) ? tB : Infinity);
+    })[0] || null;
+
   const currentActiveMember = familyMembers.find(m => m._id === activeFamilyId) || familyMembers[0];
 
   return (
@@ -1316,17 +1348,18 @@ export default function PatientDashboardPage() {
             </div>
           </div>
 
-          {/* 4 Summary Stat Cards Row (Exact Match to Screen 2) */}
+          {/* 3 Summary Stat Cards Row (Single Source of Truth: Queries + Loading Skeleton) */}
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
               gap: '16px'
             }}
           >
-            {/* Card 1: Upcoming Appointments */}
+            {/* Card 1: Upcoming Appointments (same selector as Appointments page) */}
             <div
               className="card"
+              data-testid="kpi-card-upcoming"
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
@@ -1336,9 +1369,13 @@ export default function PatientDashboardPage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {appointments.filter((a) => ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION'].includes(a.status)).length}
-                </span>
+                {loadingDashboard ? (
+                  <span data-testid="kpi-skeleton-upcoming" style={{ display: 'inline-block', width: '48px', height: '30px', borderRadius: '8px', backgroundColor: '#F3ECEE' }} />
+                ) : (
+                  <span data-testid="kpi-upcoming-appointments" style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                    {upcomingAppointmentsList.length}
+                  </span>
+                )}
                 <div
                   style={{
                     width: '40px',
@@ -1357,9 +1394,10 @@ export default function PatientDashboardPage() {
               <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('patient.dashboard.upcomingAppointments')} </div>
             </div>
 
-            {/* Card 2: Pending Request */}
+            {/* Card 2: Medical Records (same query as Health Vault; skeleton prevents 0 -> N flash) */}
             <div
               className="card"
+              data-testid="kpi-card-records"
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
@@ -1369,42 +1407,13 @@ export default function PatientDashboardPage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {pendingReassignments.length}
-                </span>
-                <div
-                  style={{
-                    width: '40px',
-                    height: '40px',
-                    borderRadius: '12px',
-                    backgroundColor: '#FEF3C7',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#B77A32'
-                  }}
-                >
-                  <Hourglass size={18} strokeWidth={1.75} />
-                </div>
-              </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('patient.dashboard.pendingRequest')} </div>
-            </div>
-
-            {/* Card 3: Medical Records */}
-            <div
-              className="card"
-              style={{
-                backgroundColor: '#FFFFFF',
-                border: '1px solid var(--border)',
-                borderRadius: '18px',
-                padding: '22px 26px',
-                boxShadow: 'var(--shadow-card)'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {allVaultRecords.length}
-                </span>
+                {loadingDashboard ? (
+                  <span data-testid="kpi-skeleton-records" style={{ display: 'inline-block', width: '48px', height: '30px', borderRadius: '8px', backgroundColor: '#F3ECEE' }} />
+                ) : (
+                  <span data-testid="kpi-medical-records" style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                    {allVaultRecords.length}
+                  </span>
+                )}
                 <div
                   style={{
                     width: '40px',
@@ -1423,9 +1432,10 @@ export default function PatientDashboardPage() {
               <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('patient.dashboard.medicalRecords')} </div>
             </div>
 
-            {/* Card 4: Family Members */}
+            {/* Card 3: Family Members */}
             <div
               className="card"
+              data-testid="kpi-card-family"
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
@@ -1435,9 +1445,13 @@ export default function PatientDashboardPage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                  {familyMembers.length}
-                </span>
+                {loadingDashboard ? (
+                  <span data-testid="kpi-skeleton-family" style={{ display: 'inline-block', width: '48px', height: '30px', borderRadius: '8px', backgroundColor: '#F3ECEE' }} />
+                ) : (
+                  <span data-testid="kpi-family-members" style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                    {familyMembers.length}
+                  </span>
+                )}
                 <div
                   style={{
                     width: '40px',
@@ -1468,6 +1482,7 @@ export default function PatientDashboardPage() {
             {/* Left Card: Next Appointment */}
             <div
               className="card"
+              data-testid="next-appointment-card"
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
@@ -1485,6 +1500,13 @@ export default function PatientDashboardPage() {
                 }}
               > {t('patient.dashboard.nextAppointment')} </h3>
 
+              {loadingDashboard ? (
+                <div data-testid="next-appointment-skeleton" style={{ padding: '18px 20px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '14px', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ width: '55%', height: '18px', borderRadius: '6px', backgroundColor: '#EADFE2' }} />
+                  <div style={{ width: '40%', height: '14px', borderRadius: '6px', backgroundColor: '#EADFE2' }} />
+                  <div style={{ width: '65%', height: '14px', borderRadius: '6px', backgroundColor: '#EADFE2' }} />
+                </div>
+              ) : nextAppointment ? (
               <div
                 style={{
                   display: 'flex',
@@ -1513,20 +1535,34 @@ export default function PatientDashboardPage() {
                 </div>
 
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--color-heading)' }}>
-                    {localizeDisplayName('Dr. Sundar M')}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                    <div style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--color-heading)' }}>
+                      {localizeDisplayName(nextAppointment.doctorId?.name || t('patient.dashboard.attendingPhysician'))}
+                    </div>
+                    <StatusBadge status={nextAppointment.status} />
                   </div>
-                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}> {t('patient.dashboard.cardiologistInterventionalCardiology')} </div>
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    {translateTerm(nextAppointment.doctorId?.specialty || nextAppointment.serviceId?.specialty || 'General')}
+                  </div>
                   <div style={{ fontSize: '0.8125rem', color: 'var(--color-heading)', fontWeight: '600', marginTop: '6px' }}>
-                    {formatDateTime('2026-11-24T10:30:00+05:30')}
+                    {(nextAppointment.date || nextAppointment.slotId?.date)} {t('patient.dashboard.at')} {(nextAppointment.startTime || nextAppointment.slotId?.startTime)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    {localizeDisplayName('Kovai Medical Center & Hospital (KMCH)')}
+                    {localizeDisplayName(nextAppointment.hospitalId?.name || 'MediBridge Network Hospital')}
                   </div>
-                  <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
+                  <div style={{ marginTop: '12px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {canJoinVideoSession(nextAppointment) && (
+                      <Link
+                        to={`/teleconsult/room/${nextAppointment._id}`}
+                        className="btn btn-sm btn-primary"
+                        style={{ padding: '6px 14px', fontSize: '0.75rem', borderRadius: '8px', textDecoration: 'none' }}
+                      >
+                        {t('patient.dashboard.joinVideo')}
+                      </Link>
+                    )}
                     <Link
-                      to="/teleconsult/room/demo-appt-1"
-                      className="btn btn-sm btn-primary"
+                      to="/patient-dashboard?tab=appointments"
+                      className="btn btn-sm btn-outline"
                       style={{
                         padding: '6px 14px',
                         fontSize: '0.75rem',
@@ -1537,6 +1573,23 @@ export default function PatientDashboardPage() {
                   </div>
                 </div>
               </div>
+              ) : (
+                <div data-testid="next-appointment-empty" style={{ padding: '18px 20px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '14px', border: '1px solid var(--border)' }}>
+                  <div style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
+                    {t('patient.dashboard.noNextAppointmentTitle')}
+                  </div>
+                  <p style={{ margin: '4px 0 12px 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                    {t('patient.dashboard.noNextAppointmentDesc')}
+                  </p>
+                  <Link
+                    to={buildBookingUrl({ action: 'book' })}
+                    className="btn btn-sm btn-primary"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    {t('patient.dashboard.bookAppointment')}
+                  </Link>
+                </div>
+              )}
             </div>
 
             {/* Right Card: Quick Actions */}
@@ -2133,8 +2186,8 @@ export default function PatientDashboardPage() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.doctorFollowUpsCarePlans')} </h1>
-                <span className="badge badge-pill badge-primary">
-                  {followupsList.filter(f => f.status === 'Upcoming').length} {t('patient.dashboard.active')} </span>
+                <span className="badge badge-pill badge-primary" data-testid="followups-active-badge">
+                  {upcomingFollowupsList.length} {t('patient.dashboard.active')} </span>
               </div>
               <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.scheduledClinicalReviewsPostOp')} </p>
             </div>
@@ -2150,35 +2203,45 @@ export default function PatientDashboardPage() {
             </button>
           </div>
 
-          {/* Metric Summary Cards */}
+          {/* Metric Summary Cards (100% computed from real FollowUp records) */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.activeFollowUps')}</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
-                {followupsList.filter(f => f.status === 'Upcoming').length} {t('patient.dashboard.scheduled')} </div>
+              <div data-testid="followup-tile-scheduled" style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
+                {upcomingFollowupsList.length} {t('patient.dashboard.scheduled')} </div>
               <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>{t('patient.dashboard.postProcedureReviews')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.completedMilestones')}</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
-                {followupsList.filter(f => f.status === 'Completed').length} {t('patient.dashboard.completed')} </div>
+              <div data-testid="followup-tile-completed" style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
+                {completedFollowupsList.length} {t('patient.dashboard.completed')} </div>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.completedConsultationsCount')}</span>
             </div>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+            <div className="card" data-testid="followup-tile-next-review" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.nextScheduledReview')}</span>
-              <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '6px' }}>
-                {formatDateTime('2026-11-28T10:30:00+05:30')}
-              </div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }} lang="en">{'Dr. Sundar M'} ({translateTerm('Teleconsultation')})</span>
+              {nextScheduledFollowUp ? (
+                <>
+                  <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '6px' }}>
+                    {nextScheduledFollowUp.date} {nextScheduledFollowUp.time ? `• ${nextScheduledFollowUp.time}` : ''}
+                  </div>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>
+                    {localizeDisplayName(nextScheduledFollowUp.doctorName)} ({nextScheduledFollowUp.mode === 'teleconsult' ? translateTerm('Teleconsultation') : t('patient.dashboard.inPersonVisit')})
+                  </span>
+                </>
+              ) : (
+                <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: 'var(--text-muted)', marginTop: '8px' }}>
+                  {t('patient.dashboard.noScheduledReview')}
+                </div>
+              )}
             </div>
           </div>
 
           {/* Filter Pills */}
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {[
-              { id: 'all', label: `All Follow-ups (${followupsList.length})` },
-              { id: 'upcoming', label: `Upcoming (${followupsList.filter(f => f.status === 'Upcoming').length})` },
-              { id: 'completed', label: `Completed (${followupsList.filter(f => f.status === 'Completed').length})` }
+              { id: 'all', label: t('patient.dashboard.allFollowUpsCount', { count: followupsList.length }) },
+              { id: 'upcoming', label: t('patient.dashboard.upcomingFollowUpsCount', { count: upcomingFollowupsList.length }) },
+              { id: 'completed', label: t('patient.dashboard.completedFollowUpsCount', { count: completedFollowupsList.length }) }
             ].map(p => (
               <button
                 key={p.id}
@@ -2203,9 +2266,30 @@ export default function PatientDashboardPage() {
 
           {/* Follow-up Cards List */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {filteredFollowups.map((fol) => (
+            {filteredFollowups.length === 0 ? (
+              <div
+                data-testid="followups-empty-state"
+                className="card"
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid var(--border)',
+                  borderRadius: '16px',
+                  padding: '32px 24px',
+                  textAlign: 'center'
+                }}
+              >
+                <div style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--color-heading)' }}>
+                  {t('patient.dashboard.noFollowUpsTitle')}
+                </div>
+                <p style={{ margin: '6px auto 0', maxWidth: '460px', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                  {t('patient.dashboard.noFollowUpsDesc')}
+                </p>
+              </div>
+            ) : (
+            filteredFollowups.map((fol) => (
               <div
                 key={fol.id}
+                data-testid={`followup-card-${fol.id}`}
                 className="card"
                 style={{
                   backgroundColor: '#FFFFFF',
@@ -2236,14 +2320,16 @@ export default function PatientDashboardPage() {
                       <Stethoscope size={24} />
                     </div>
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                         <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                           {fol.titleKey ? t(fol.titleKey) : fol.title}
                         </h3>
                         <span
                           className={`badge badge-pill ${fol.status === 'Completed' ? 'badge-success' : 'badge-primary'}`}
                         >
-                          {fol.status}
+                          {t(`common.status.${fol.rawStatus || (fol.status === 'Completed' ? 'COMPLETED' : 'SCHEDULED')}`, {
+                            defaultValue: fol.status
+                          })}
                         </span>
                         {fol.priority === 'HIGH_PRIORITY' && (
                           <span className="badge badge-pill badge-danger">{t('patient.dashboard.highPriority')}</span>
@@ -2260,7 +2346,7 @@ export default function PatientDashboardPage() {
 
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                      {fol.date} {'•'} {fol.time}
+                      {fol.date} {fol.time ? `• ${fol.time}` : ''}
                     </div>
                     <span
                       style={{
@@ -2279,19 +2365,22 @@ export default function PatientDashboardPage() {
                   </div>
                 </div>
 
-                {/* Instructions Box */}
-                <div
-                  style={{
-                    backgroundColor: 'var(--color-pale-rose)',
-                    borderRadius: '12px',
-                    padding: '14px 18px',
-                    fontSize: '0.8125rem',
-                    color: 'var(--color-heading)'
-                  }}
-                >
-                  <span style={{ fontWeight: '700', color: 'var(--color-primary)' }}>{t('patient.dashboard.physicianInstructions')} </span>
-                  {fol.instructions}
-                </div>
+                {/* Instructions Box (strictly shown only if real physician instructions exist) */}
+                {Boolean(fol.instructions && fol.instructions.trim()) && (
+                  <div
+                    data-testid="followup-instructions"
+                    style={{
+                      backgroundColor: 'var(--color-pale-rose)',
+                      borderRadius: '12px',
+                      padding: '14px 18px',
+                      fontSize: '0.8125rem',
+                      color: 'var(--color-heading)'
+                    }}
+                  >
+                    <span style={{ fontWeight: '700', color: 'var(--color-primary)' }}>{t('patient.dashboard.physicianInstructions')} </span>
+                    {fol.instructions}
+                  </div>
+                )}
 
                 {/* Care Plan Goals */}
                 {Array.isArray(fol.carePlanGoals) && fol.carePlanGoals.length > 0 && (
@@ -2318,10 +2407,11 @@ export default function PatientDashboardPage() {
                 )}
 
                 {/* Card Actions */}
+                {(Boolean(fol.hasClinicalSummary) || (fol.appointmentId && fol.status === 'Upcoming')) && (
                 <div style={{ borderTop: '1px solid var(--border)', paddingTop: '14px', display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
-                  {fol.mode === 'teleconsult' && fol.status === 'Upcoming' && (
+                  {fol.mode === 'teleconsult' && fol.status === 'Upcoming' && fol.appointmentId && canJoinVideoSession({ _id: fol.appointmentId, type: 'consultation_tele', status: 'CONFIRMED', date: fol.date, startTime: fol.time, referenceNumber: fol.referenceNumber }) && (
                     <Link
-                      to={`/teleconsult/room/${fol.teleconsultId || 'followup-sundar-cardio'}`}
+                      to={`/teleconsult/room/${fol.appointmentId}`}
                       className="btn btn-sm btn-primary"
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
                     >
@@ -2329,31 +2419,23 @@ export default function PatientDashboardPage() {
                       <span>{t('patient.dashboard.joinTeleconsultRoom')}</span>
                     </Link>
                   )}
-                  {fol.mode === 'in_person' && fol.status === 'Upcoming' && (
+
+                  {/* Download Clinical Summary Button (strictly shown only if a summary record exists) */}
+                  {Boolean(fol.hasClinicalSummary) && (
                     <button
                       type="button"
-                      onClick={() => setMsg({ type: 'success', text: `Token #OPD-204 active for ${fol.doctorName}. Arrive 15 minutes before ${fol.time}.` })}
-                      className="btn btn-sm btn-primary"
+                      data-testid="download-clinical-summary-btn"
+                      onClick={() => handleDownloadClinicalSummary({ ...fol, notes: fol.clinicalSummaryText || fol.instructions })}
+                      className="btn btn-sm btn-outline"
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                     >
-                      <FileCheck size={14} />
-                      <span>{t('patient.dashboard.viewHospitalRouteToken')}</span>
+                      <Download size={14} />
+                      <span>{t('patient.dashboard.downloadClinicalSummary')}</span>
                     </button>
                   )}
 
-                  {/* Download Clinical Summary Button (Functional jsPDF Generator) */}
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadClinicalSummary(fol)}
-                    className="btn btn-sm btn-outline"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                  >
-                    <Download size={14} />
-                    <span>{t('patient.dashboard.downloadClinicalSummary')}</span>
-                  </button>
-
-                  {/* Reschedule Slot Button (Functional Modal Opener) */}
-                  {fol.status === 'Upcoming' && (
+                  {/* Reschedule Slot Button (only when linked to an active appointment) */}
+                  {fol.status === 'Upcoming' && fol.appointmentId && (
                     <button
                       type="button"
                       onClick={() => handleOpenReschedule(fol)}
@@ -2365,8 +2447,9 @@ export default function PatientDashboardPage() {
                     </button>
                   )}
                 </div>
+                )}
               </div>
-            ))}
+            )))}
           </div>
         </div>
       )}

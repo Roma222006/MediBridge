@@ -41,8 +41,8 @@
 
 ## Frontend Build & Dev Server Status
 
-- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `7.10 s`; `test:claims`: `0` banned claims across `181` files; `i18n:check`: `2394/2394` keys across all 6 locales; `lint:i18n`: `0` errors).
-- **Branch**: `fix-patient-portal` (Phase 2 verified).
+- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `5.64 s`; `test:claims`: `0` banned claims across `181` files; `i18n:check`: `2403/2403` keys across all 6 locales; `lint:i18n`: `0` errors).
+- **Branch**: `fix-patient-portal` (Phase 3 verified).
 
 ---
 
@@ -53,7 +53,7 @@
 | **Phase 0: Audit** | **Done** | `docs/PATIENT_FIX_AUDIT.md` completed with grep inventory across code & 6 locales. |
 | **Phase 1: Remove False Claims** | **Done** | `npm --prefix frontend run test:claims` (`0` violations across `180` source & 6-locale files), `i18n:check` (`2378/2378` keys), `lint:i18n` (`0` errors), Jest (`12/12`, `85/85`), Playwright E2E (`14/14` passed). Removed `DPDP`/`ABDM`/`ABHA`/`NABH`/`statutory`/`Directorate`/`Verified Doctor`/`Zero server dependency`/`immutable` claims, hardcoded `"94% Compliance"`, `"Full recovery recorded"`, `"HD Video"`, and ABHA UI fields; added `"Demo, not verified"` badge alongside doctor `regNumber`; computed Vault storage & active consents from real records. |
 | **Phase 2: Booking & Appointments** | **Done** | Backend Jest (`12/12` suites, `86/86` tests including `SLOT_IN_PAST` 30-min cutoff, doctor schedule-window/day-of-week/mode checks, Discover `nextAvailableSlot` sync, idempotent cancel/reschedule, & 100-parallel concurrency race); Playwright E2E (`15/15` passed across `i18n.spec.js` & `workflows.spec.js`); DB `seed:integrity` (`passed: true`, `errorCount: 0`); `11` patient routes `0` console errors; `test:claims` (`0`), `i18n:check` (`2394/2394`), `lint:i18n` (`0`). |
-| **Phase 3: Dashboard & Follow-ups** | **Partial** | Pending Phase 3 (`Next Appointment` query wiring, skeleton state, doctor-only follow-ups, real instructions/summary gating). |
+| **Phase 3: Dashboard & Follow-ups** | **Done** | Backend `FollowUp` model (`GET /bookings/my-followups`, `GET/POST/PATCH /doctor/followups`), Jest (`12/12` suites, `87/87` tests), Playwright E2E (`16/16` passed including Phase 3 DB-mutation sync test across Dashboard KPI tiles, Next Appointment, Vault, Appointments & Follow-ups), DB `seed:integrity` (`passed: true`, `errorCount: 0`), `11` patient routes `0` console errors, `test:claims` (`0`), `i18n:check` (`2403/2403`), `lint:i18n` (`0`). Removed `Pending Request` tile and mock datasets, added profile-resolved skeleton loading (`loadingDashboard`), computed `Next Appointment` & `Next Scheduled Review` from real queries, gated instructions & Clinical Summary downloads cleanly. |
 | **Phase 4: Health Vault Integrity** | **Partial** | Pending Phase 4 (remove clinical findings sentence, download SHA-256 verification + distinct demo file digests). |
 | **Phase 5: Consent & Access Log UI** | **Partial** | Backend routes/models exist; Consent & Access navigation tab & UI pending Phase 5. |
 | **Phase 6: Emergency Offline & Age** | **Partial** | SW & offline bundle exist; 5s timeout, retry UI, relative age formatting (`formatRelativeTime`) & stale banner pending Phase 6. |
