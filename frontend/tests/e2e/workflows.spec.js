@@ -939,4 +939,40 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(page.getByTestId('access-history-table')).toContainText('Consent Revoked');
     await signOut(page);
   });
+
+  test('15. Phase 6 Gate: Emergency timeout/Retry UI, stale capacity banner with relative age, 112/108 distinction & offline cache', async ({ browser, page, context }) => {
+    // 1. Clean fresh context with empty cache & SW bypassed -> network failure shows Retry UI cleanly instead of infinite loading
+    const failCtx = await browser.newContext({ serviceWorkers: 'block' });
+    const failPage = await failCtx.newPage();
+    await failPage.route('**/api/v1/emergency/**', (route) => route.abort('failed'));
+    await failPage.goto('/emergency');
+
+    await expect(failPage.getByTestId('emergency-error-card')).toBeVisible({ timeout: 10_000 });
+    await failPage.unroute('**/api/v1/emergency/**');
+
+    // Retry loads real hospital telemetry cleanly
+    await failPage.getByTestId('emergency-retry-btn').click();
+    await expect(failPage.locator('[data-testid^="emergency-hospital-card-"]').first()).toBeVisible({ timeout: 12_000 });
+    await failCtx.close();
+
+    // 2. Verify Pollachi seeded stale facility shows Stale Warning Banner & formatted relative hours (never raw "215 min")
+    await page.goto('/emergency');
+    await page.locator('main select.form-select').selectOption('Pollachi');
+    await expect(page.getByTestId('emergency-stale-banner')).toBeVisible({ timeout: 10_000 });
+    const pollachiCard = page.locator('[data-testid^="emergency-hospital-card-"]', { hasText: 'Pollachi' }).first();
+    await expect(pollachiCard).toBeVisible();
+    await expect(pollachiCard.getByTestId('stale-capacity-badge')).toBeVisible();
+    await expect(pollachiCard.getByTestId('hospital-capacity-age')).toContainText(/hour|hr/i);
+    await expect(pollachiCard.getByTestId('hospital-capacity-age')).not.toContainText('215 min');
+    await expect(pollachiCard.getByTestId('call-casualty-link')).toContainText('+914259223344');
+
+    // 3. Offline mode uses cached snapshot cleanly without hanging
+    await page.locator('main select.form-select').selectOption('');
+    await expect(page.locator('[data-testid^="emergency-hospital-card-"]').first()).toBeVisible({ timeout: 10_000 });
+    await context.setOffline(true);
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+    await expect(page.getByTestId('emergency-offline-banner')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('[data-testid^="emergency-hospital-card-"]').first()).toBeVisible();
+    await context.setOffline(false);
+  });
 });

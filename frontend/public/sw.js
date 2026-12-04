@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medibridge-emergency-v3';
+const CACHE_NAME = 'medibridge-emergency-v4';
 const OFFLINE_URLS = [
   '/',
   '/emergency',
@@ -10,25 +10,22 @@ const OFFLINE_URLS = [
   '/locales/hi/emergency.json',
   '/locales/te/emergency.json',
   '/locales/kn/emergency.json',
-  '/locales/ml/emergency.json',
-  '/fonts/inter-400-latin.woff2',
-  '/fonts/manrope-700-latin.woff2',
-  '/fonts/noto-sans-tamil-tamil-400-normal.woff2',
-  '/fonts/noto-sans-tamil-tamil-700-normal.woff2',
-  '/fonts/noto-sans-devanagari-devanagari-400-normal.woff2',
-  '/fonts/noto-sans-devanagari-devanagari-700-normal.woff2',
-  '/fonts/noto-sans-telugu-telugu-400-normal.woff2',
-  '/fonts/noto-sans-telugu-telugu-700-normal.woff2',
-  '/fonts/noto-sans-kannada-kannada-400-normal.woff2',
-  '/fonts/noto-sans-kannada-kannada-700-normal.woff2',
-  '/fonts/noto-sans-malayalam-malayalam-400-normal.woff2',
-  '/fonts/noto-sans-malayalam-malayalam-700-normal.woff2'
+  '/locales/ml/emergency.json'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(OFFLINE_URLS).catch(() => {});
+      return Promise.allSettled(
+        OFFLINE_URLS.map((url) =>
+          fetch(url)
+            .then((res) => {
+              if (res && res.ok) return cache.put(url, res);
+              return null;
+            })
+            .catch(() => null)
+        )
+      );
     })
   );
   self.skipWaiting();
@@ -40,6 +37,7 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         keys.map((key) => {
           if (key !== CACHE_NAME) return caches.delete(key);
+          return null;
         })
       );
     })
@@ -47,13 +45,30 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+async function fetchWithTimeout(request, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 self.addEventListener('fetch', (event) => {
-  if (event.request.url.includes('/api/v1/emergency')) {
+  if (event.request.method !== 'GET') return;
+
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.includes('/api/v1/emergency')) {
     event.respondWith(
-      fetch(event.request)
+      fetchWithTimeout(event.request, 5000)
         .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          if (response && response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
           return response;
         })
         .catch(() => {
@@ -66,14 +81,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (url.pathname.startsWith('/api/')) return;
+
   event.respondWith(
-    fetch(event.request).catch(() => {
-      return caches.match(event.request).then((res) => {
-        if (res) return res;
-        if (event.request.mode === 'navigate') {
-          return caches.match('/emergency');
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
-      });
-    })
+        return response;
+      })
+      .catch(() => {
+        return caches.match(event.request).then((res) => {
+          if (res) return res;
+          if (event.request.mode === 'navigate') {
+            return caches.match('/emergency').then((em) => em || caches.match('/'));
+          }
+          return undefined;
+        });
+      })
   );
 });

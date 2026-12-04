@@ -1,6 +1,45 @@
 const Hospital = require('../models/Hospital');
 
 class EmergencyController {
+  _formatEmergencyHospital(h, distanceMeters = undefined) {
+    const genLastUpdated = h.bedCapacity?.general?.lastUpdated || h.updatedAt || new Date();
+    const icuLastUpdated = h.bedCapacity?.icu?.lastUpdated || h.updatedAt || new Date();
+    const genUpdatedIso = new Date(genLastUpdated).toISOString();
+    const icuUpdatedIso = new Date(icuLastUpdated).toISOString();
+    const oldestTs = Math.min(new Date(genUpdatedIso).getTime(), new Date(icuUpdatedIso).getTime());
+    const genMinutesAgo = Math.max(0, Math.floor((Date.now() - new Date(genUpdatedIso).getTime()) / 60000));
+    const icuMinutesAgo = Math.max(0, Math.floor((Date.now() - new Date(icuUpdatedIso).getTime()) / 60000));
+    const maxMinutesAgo = Math.max(genMinutesAgo, icuMinutesAgo);
+    const isStale = maxMinutesAgo > 120;
+
+    return {
+      id: h._id,
+      _id: h._id,
+      name: h.name,
+      type: h.type,
+      address: h.address,
+      phone: h.phone || null,
+      emergencyPhone: h.emergencyPhone || h.phone || null,
+      distanceKm: distanceMeters !== undefined ? parseFloat((distanceMeters / 1000).toFixed(1)) : null,
+      bedCapacity: {
+        general: {
+          ...h.bedCapacity?.general,
+          lastUpdated: genUpdatedIso,
+          minutesAgo: genMinutesAgo
+        },
+        icu: {
+          ...h.bedCapacity?.icu,
+          lastUpdated: icuUpdatedIso,
+          minutesAgo: icuMinutesAgo
+        },
+        lastUpdated: new Date(oldestTs).toISOString(),
+        minutesAgo: maxMinutesAgo,
+        disclaimer: 'Reported capacity. Confirm directly with casualty triage.',
+        isStale
+      }
+    };
+  }
+
   async getNearestHospitals(req, res, next) {
     try {
       const { lat, lng, district } = req.query;
@@ -56,38 +95,13 @@ class EmergencyController {
         hospitals = await Hospital.find(query).limit(10).lean();
       }
 
-      const results = hospitals.map((h) => {
-        const genLastUpdated = h.bedCapacity?.general?.lastUpdated || h.updatedAt;
-        const icuLastUpdated = h.bedCapacity?.icu?.lastUpdated || h.updatedAt;
-        const genMinutesAgo = Math.floor((Date.now() - new Date(genLastUpdated).getTime()) / 60000);
-        const icuMinutesAgo = Math.floor((Date.now() - new Date(icuLastUpdated).getTime()) / 60000);
-
-        return {
-          id: h._id,
-          name: h.name,
-          type: h.type,
-          address: h.address,
-          phone: h.phone,
-          emergencyPhone: h.emergencyPhone || '108',
-          distanceKm: h.distanceMeters !== undefined ? parseFloat((h.distanceMeters / 1000).toFixed(1)) : null,
-          bedCapacity: {
-            general: {
-              ...h.bedCapacity.general,
-              minutesAgo: genMinutesAgo
-            },
-            icu: {
-              ...h.bedCapacity.icu,
-              minutesAgo: icuMinutesAgo
-            },
-            disclaimer: `Reported capacity as of ${Math.max(genMinutesAgo, icuMinutesAgo)} min ago. Confirm directly with casualty triage.`,
-            isStale: genMinutesAgo > 120 || icuMinutesAgo > 120
-          }
-        };
-      });
+      const results = hospitals.map((h) => this._formatEmergencyHospital(h, h.distanceMeters));
 
       res.json({
         success: true,
         count: results.length,
+        emergencyDial: '112',
+        ambulanceDial: '108',
         data: results
       });
     } catch (err) {
@@ -101,7 +115,7 @@ class EmergencyController {
         emergencyAvailable: true,
         isVerified: true
       })
-        .select('name phone emergencyPhone address bedCapacity location type')
+        .select('name phone emergencyPhone address bedCapacity location type updatedAt')
         .limit(20)
         .lean();
 
@@ -109,7 +123,9 @@ class EmergencyController {
         success: true,
         generatedAt: new Date().toISOString(),
         emergencyDial: '108',
-        centers: emergencyCenters
+        unifiedEmergencyDial: '112',
+        ambulanceDial: '108',
+        centers: emergencyCenters.map((c) => this._formatEmergencyHospital(c))
       });
     } catch (err) {
       next(err);

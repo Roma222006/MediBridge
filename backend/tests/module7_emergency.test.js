@@ -70,6 +70,34 @@ describe('Module 7: Emergency Mode (Zero-Auth, Offline-Ready, 108 Emergency Dial
 
     expect(res.status).toBe(200);
     expect(res.body.emergencyDial).toBe('108');
+    expect(res.body.unifiedEmergencyDial).toBe('112');
     expect(res.body.centers.length).toBe(2);
+    expect(res.body.centers[0].bedCapacity.lastUpdated).toBeTruthy();
+    const salem = res.body.centers.find((c) => c.name.includes('Salem'));
+    expect(salem.bedCapacity.isStale).toBe(true);
+  });
+
+  it('uses actual hospital phone instead of impersonating 108 when emergencyPhone is omitted, and omits raw minute counts in disclaimer', async () => {
+    await Hospital.create({
+      name: 'Tiruppur Real Phone Trauma Unit',
+      licenseNumber: 'LIC-EMERG-03',
+      type: 'private',
+      location: { type: 'Point', coordinates: [77.34, 11.1] },
+      address: { city: 'Tiruppur', district: 'Tiruppur', pincode: '641601' },
+      phone: '+914212224444',
+      emergencyAvailable: true,
+      bedCapacity: {
+        general: { total: 30, available: 8, lastUpdated: new Date(Date.now() - 3633 * 60000) },
+        icu: { total: 6, available: 2, lastUpdated: new Date(Date.now() - 3633 * 60000) }
+      }
+    });
+
+    const res = await request(app).get('/api/v1/emergency/nearest?district=Tiruppur');
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBe(1);
+    expect(res.body.data[0].emergencyPhone).toBe('+914212224444');
+    expect(res.body.data[0].bedCapacity.isStale).toBe(true);
+    expect(res.body.data[0].bedCapacity.disclaimer).not.toContain('3633 min');
+    expect(res.body.data[0].bedCapacity.lastUpdated).toBeTruthy();
   });
 });

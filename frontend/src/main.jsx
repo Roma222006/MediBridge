@@ -15,6 +15,9 @@ function readCachedUser() {
 
 async function bootstrap() {
   if (typeof window !== 'undefined') {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
     await preloadNamespacesForRoute(
       window.location.pathname,
       readCachedUser(),

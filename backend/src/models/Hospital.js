@@ -46,7 +46,7 @@ const hospitalSchema = new mongoose.Schema(
     },
     emergencyPhone: {
       type: String,
-      default: '108'
+      default: null
     },
     email: {
       type: String,

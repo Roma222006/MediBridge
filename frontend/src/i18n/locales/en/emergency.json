@@ -24,5 +24,13 @@
   "openCount": "{{count}} Open",
   "reportedCapacityLabel": "Reported Capacity:",
   "defaultDisclaimer": "Self-reported by facility. Confirm availability with casualty upon arrival.",
-  "cachedUpdated": "Cached facility snapshot updated {{ago}}"
+  "cachedUpdated": "Cached facility snapshot updated {{ago}}",
+  "dialAmbulanceBtn": "Dial Ambulance 108",
+  "staleCapacityBadge": "Older Data (>2h)",
+  "staleCapacityNote": "Older report — confirm directly with hospital",
+  "staleCapacityBanner": "One or more hospitals have not updated reported bed capacity in over 2 hours. Always call casualty to confirm current availability.",
+  "capacityUpdatedAge": "Reported {{ago}}. Confirm with casualty upon arrival.",
+  "loadErrorTitle": "Unable to load emergency hospital directory",
+  "loadErrorDesc": "Network request timed out after 5 seconds and no saved offline snapshot was found. Dial 112 / 108 or tap Retry.",
+  "retryBtn": "Retry Now"
 }

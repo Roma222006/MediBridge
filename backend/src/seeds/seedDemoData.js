@@ -618,7 +618,7 @@ async function seedDemoData(options = {}) {
       location: { type: 'Point', coordinates: h.coords },
       address: { ...h.address, country: h.address.country || 'India' },
       phone: h.phone,
-      emergencyPhone: '108',
+      emergencyPhone: h.emergencyPhone || h.phone || null,
       email: h.email,
       schemesSupported: h.schemesSupported,
       bedCapacity: {
