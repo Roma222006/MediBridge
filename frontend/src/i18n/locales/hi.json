@@ -76,7 +76,8 @@
       "user": "उपयोगकर्ता",
       "breadcrumbAria": "ब्रेडक्रंब नेविगेशन",
       "mainNavAria": "मुख्य नेविगेशन",
-      "doctorRegistrationQueue": "डॉक्टर पंजीकरण सत्यापन कतार"
+      "doctorRegistrationQueue": "डॉक्टर पंजीकरण सत्यापन कतार",
+      "sharedWithMe": "मेरे साथ साझा"
     },
     "header": {
       "toggleMenu": "नेविगेशन मेनू टॉगल करें",
@@ -1002,7 +1003,27 @@
       "noCoveringDoctorSelected": "कवर आवंटन अस्पताल प्रशासन द्वारा",
       "freeSlotsSuffix": "खाली स्लॉट",
       "insufficientSlotsLabel": "अपर्याप्त स्लॉट",
-      "emergencyContactPlaceholder": "आपातकालीन संपर्क नंबर दर्ज करें"
+      "emergencyContactPlaceholder": "आपातकालीन संपर्क नंबर दर्ज करें",
+      "sharedWithMeTitle": "मेरे साथ साझा",
+      "sharedWithMeSubtitle": "रोगी हेल्थ वॉल्ट सहमति और एक्सेस इतिहास।",
+      "refreshGrants": "रीफ्रेश करें",
+      "consentPurposeLabel": "उद्देश्य",
+      "consentScopeLabel": "दायरा",
+      "expiresAtLabel": "समाप्ति",
+      "noSharedConsentsYet": "अभी तक आपके साथ कोई हेल्थ वॉल्ट रिकॉर्ड साझा नहीं किया गया है।",
+      "selectedRecordsScope": "{{count}} चयनित रिकॉर्ड",
+      "allRecordsScope": "सभी साझा रिकॉर्ड",
+      "consentActiveLabel": "सक्रिय",
+      "consentRevokedLabel": "रद्द",
+      "consentExpiredLabel": "समाप्त",
+      "openSharedVaultBtn": "वॉल्ट खोलें",
+      "sharedVaultRecordsHeader": "साझा हेल्थ वॉल्ट — {{name}}",
+      "accessLogHistoryTitle": "एक्सेस लॉग इतिहास",
+      "outcomeLabel": "परिणाम",
+      "purposeNotesLabel": "उद्देश्य / नोट",
+      "noAccessEventsYet": "अभी तक कोई एक्सेस घटना दर्ज नहीं की गई है।",
+      "accessAllowedLabel": "अनुमत",
+      "accessDeniedLabel": "अस्वीकृत"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "सुप्रभात। आपके MediBridge टेलीपरामर्श सत्र में स्वागत है। क्या आप मुझे ठीक से सुन और देख पा रहे हैं?",

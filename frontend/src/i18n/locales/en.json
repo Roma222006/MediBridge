@@ -76,7 +76,8 @@
       "user": "User",
       "breadcrumbAria": "Breadcrumb",
       "mainNavAria": "Main Navigation",
-      "doctorRegistrationQueue": "Doctor Registration Queue"
+      "doctorRegistrationQueue": "Doctor Registration Queue",
+      "sharedWithMe": "Shared with me"
     },
     "header": {
       "toggleMenu": "Toggle navigation menu",
@@ -1002,7 +1003,27 @@
       "noCoveringDoctorSelected": "Hospital administration to assign cover",
       "freeSlotsSuffix": "free slots",
       "insufficientSlotsLabel": "Insufficient slots",
-      "emergencyContactPlaceholder": "Enter emergency contact number"
+      "emergencyContactPlaceholder": "Enter emergency contact number",
+      "sharedWithMeTitle": "Shared with me",
+      "sharedWithMeSubtitle": "Patient Health Vault consent grants and append-only access history.",
+      "refreshGrants": "Refresh",
+      "consentPurposeLabel": "Purpose",
+      "consentScopeLabel": "Scope",
+      "expiresAtLabel": "Expires",
+      "noSharedConsentsYet": "No patient Health Vault grants shared with you yet.",
+      "selectedRecordsScope": "{{count}} selected record(s)",
+      "allRecordsScope": "All shared records",
+      "consentActiveLabel": "Active",
+      "consentRevokedLabel": "Revoked",
+      "consentExpiredLabel": "Expired",
+      "openSharedVaultBtn": "Open Vault",
+      "sharedVaultRecordsHeader": "Shared Health Vault — {{name}}",
+      "accessLogHistoryTitle": "Access Log History",
+      "outcomeLabel": "Outcome",
+      "purposeNotesLabel": "Purpose / Note",
+      "noAccessEventsYet": "No vault access events recorded yet.",
+      "accessAllowedLabel": "Allowed",
+      "accessDeniedLabel": "Denied"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?",

@@ -76,7 +76,8 @@
     "breadcrumbAria": "ಬ್ರೆಡ್‌ಕ್ರಂಬ್",
     "mainNavAria": "ಮುಖ್ಯ ನ್ಯಾವಿಗೇಷನ್",
     "consentAccess": "ಸಮ್ಮತಿ & ಪ್ರವೇಶ",
-    "doctorRegistrationQueue": "ವೈದ್ಯರ ನೋಂದಣಿ ಪರಿಶೀಲನಾ ಸರತಿ"
+    "doctorRegistrationQueue": "ವೈದ್ಯರ ನೋಂದಣಿ ಪರಿಶೀಲನಾ ಸರತಿ",
+    "sharedWithMe": "ನನ್ನೊಂದಿಗೆ ಹಂಚಲಾದವು"
   },
   "header": {
     "toggleMenu": "ನ್ಯಾವಿಗೇಷನ್ ಮೆನು ಟಾಗಲ್ ಮಾಡಿ",

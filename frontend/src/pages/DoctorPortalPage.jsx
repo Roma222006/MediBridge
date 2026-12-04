@@ -409,6 +409,38 @@ export default function DoctorPortalPage() {
   const [refPriority, setRefPriority] = useState('ROUTINE');
   const [refClinicalSummary, setRefClinicalSummary] = useState('');
   const [refActionLoadingId, setRefActionLoadingId] = useState(null);
+  const [sharedConsents, setSharedConsents] = useState([]);
+  const [sharedAccessLogs, setSharedAccessLogs] = useState([]);
+  const [activeConsentInspect, setActiveConsentInspect] = useState(null);
+  const [sharedVaultRecords, setSharedVaultRecords] = useState([]);
+  const [sharedVaultError, setSharedVaultError] = useState('');
+  const [sharedVaultLoading, setSharedVaultLoading] = useState(false);
+
+  const handleInspectSharedVault = async (consentItem) => {
+    setActiveConsentInspect(consentItem);
+    setSharedVaultRecords([]);
+    setSharedVaultError('');
+    setSharedVaultLoading(true);
+    try {
+      const res = await api.get(`/vault/records?patientProfileId=${consentItem.patientProfileId}`);
+      const payloadData = res.data?.data;
+      setSharedVaultRecords(Array.isArray(payloadData) ? payloadData : (payloadData?.records || []));
+      const refreshConsents = await api.get('/doctor/consents').catch(() => null);
+      if (refreshConsents?.data?.success && refreshConsents.data.data) {
+        setSharedConsents(refreshConsents.data.data.consents || []);
+        setSharedAccessLogs(refreshConsents.data.data.accessLogs || []);
+      }
+    } catch (err) {
+      setSharedVaultError(err.response?.data?.error?.message || t('doctor.portal.consentRequiredForVault'));
+      const refreshConsents = await api.get('/doctor/consents').catch(() => null);
+      if (refreshConsents?.data?.success && refreshConsents.data.data) {
+        setSharedConsents(refreshConsents.data.data.consents || []);
+        setSharedAccessLogs(refreshConsents.data.data.accessLogs || []);
+      }
+    } finally {
+      setSharedVaultLoading(false);
+    }
+  };
 
   const handleReferralTransition = async (refItem, endpointAction, payload = {}) => {
     setRefActionLoadingId(refItem.id);
@@ -436,7 +468,7 @@ export default function DoctorPortalPage() {
     try {
       const todayStr = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
       const activeSlotDate = overrideSlotDate || slotInspectDate || todayStr;
-      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes, rxRes, followUpsRes, docsRes] = await Promise.all([
+      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes, rxRes, followUpsRes, docsRes, consentsRes] = await Promise.all([
         api.get('/doctor/schedule?tab=all').catch(() => null),
         api.get('/doctor/leave-requests').catch(() => null),
         api.get('/referrals?type=outgoing').catch(() => null),
@@ -447,8 +479,13 @@ export default function DoctorPortalPage() {
         api.get('/doctor/slots', { params: { date: activeSlotDate } }).catch(() => null),
         api.get('/doctor/prescriptions').catch(() => null),
         api.get('/doctor/followups').catch(() => null),
-        api.get('/doctor/documents').catch(() => null)
+        api.get('/doctor/documents').catch(() => null),
+        api.get('/doctor/consents').catch(() => null)
       ]);
+      if (consentsRes?.data?.success && consentsRes.data.data) {
+        setSharedConsents(consentsRes.data.data.consents || []);
+        setSharedAccessLogs(consentsRes.data.data.accessLogs || []);
+      }
       if (docsRes?.data?.success && Array.isArray(docsRes.data.data)) {
         setCredentialDocs(docsRes.data.data);
       }
@@ -2074,6 +2111,254 @@ export default function DoctorPortalPage() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================
+          7B. SHARED WITH ME (CONSENT GRANTS & APPEND-ONLY ACCESS LOGS)
+          ================================================================ */}
+      {currentTab === 'shared-records' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div
+            className="card"
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid var(--border)',
+              borderRadius: '8px',
+              padding: '24px 28px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '16px'
+            }}
+          >
+            <div>
+              <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                {t('doctor.portal.sharedWithMeTitle')} ({sharedConsents.length})
+              </h1>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                {t('doctor.portal.sharedWithMeSubtitle')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={loadDoctorClinicalData}
+              className="btn btn-sm btn-outline"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <RefreshCw size={14} />
+              <span>{t('doctor.portal.refreshGrants')}</span>
+            </button>
+          </div>
+
+          <div
+            className="card"
+            style={{
+              padding: 0,
+              overflow: 'hidden',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid var(--border)',
+              borderRadius: '8px'
+            }}
+          >
+            <div className="table-container">
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }} data-testid="doctor-shared-consents-table">
+                <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
+                  <tr>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.consentPurposeLabel')}</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.consentScopeLabel')}</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.expiresAtLabel')}</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.status')}</th>
+                    <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.action')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sharedConsents.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} style={{ padding: '24px 18px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                        {t('doctor.portal.noSharedConsentsYet')}
+                      </td>
+                    </tr>
+                  ) : (
+                    sharedConsents.map((c) => (
+                      <tr key={c._id} data-testid={`shared-consent-row-${c.patientProfileId}`} style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={{ padding: '14px 18px', fontWeight: '700', color: 'var(--color-heading)' }}>
+                          {localizeDisplayName(c.patientName)}
+                        </td>
+                        <td style={{ padding: '14px 18px', fontSize: '0.8125rem' }}>{c.purpose}</td>
+                        <td style={{ padding: '14px 18px', fontSize: '0.8125rem' }}>
+                          {c.scope === 'SELECTED_RECORDS'
+                            ? t('doctor.portal.selectedRecordsScope', { count: c.allowedRecordCount })
+                            : t('doctor.portal.allRecordsScope')}
+                        </td>
+                        <td style={{ padding: '14px 18px', fontSize: '0.8125rem' }}>
+                          {c.expiresAt ? `${formatDate(c.expiresAt)} ${formatTime(c.expiresAt)}` : '—'}
+                        </td>
+                        <td style={{ padding: '14px 18px' }}>
+                          <span className={`badge badge-pill ${c.effectiveStatus === 'ACTIVE' ? 'badge-success' : c.effectiveStatus === 'REVOKED' ? 'badge-danger' : 'badge-neutral'}`}>
+                            {c.effectiveStatus === 'ACTIVE'
+                              ? t('doctor.portal.consentActiveLabel')
+                              : c.effectiveStatus === 'REVOKED'
+                                ? t('doctor.portal.consentRevokedLabel')
+                                : t('doctor.portal.consentExpiredLabel')}
+                          </span>
+                        </td>
+                        <td style={{ padding: '14px 18px' }}>
+                          <button
+                            type="button"
+                            data-testid={`open-shared-vault-btn-${c.patientProfileId}`}
+                            onClick={() => handleInspectSharedVault(c)}
+                            className="btn btn-sm btn-outline"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                          >
+                            <Eye size={13} />
+                            <span>{t('doctor.portal.openSharedVaultBtn')}</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {activeConsentInspect && (
+            <div
+              className="card"
+              data-testid="shared-vault-records-panel"
+              style={{
+                backgroundColor: '#FFFFFF',
+                border: '1px solid var(--border)',
+                borderRadius: '8px',
+                padding: '20px 24px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                  {t('doctor.portal.sharedVaultRecordsHeader', { name: localizeDisplayName(activeConsentInspect.patientName) })}
+                </h3>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline"
+                  onClick={() => setActiveConsentInspect(null)}
+                >
+                  {t('doctor.portal.closeDesk')}
+                </button>
+              </div>
+              {sharedVaultLoading ? (
+                <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>{t('doctor.portal.loadingVaultRecords')}</p>
+              ) : sharedVaultError ? (
+                <div
+                  data-testid="shared-vault-denied-banner"
+                  style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#FFF5F5', border: '1px solid #FECACA', color: '#991B1B', fontSize: '0.875rem', fontWeight: '600' }}
+                >
+                  {sharedVaultError}
+                </div>
+              ) : sharedVaultRecords.length === 0 ? (
+                <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>{t('doctor.portal.noVaultRecordsUploaded')}</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {sharedVaultRecords.map((rec) => (
+                    <div
+                      key={rec._id}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '10px 14px',
+                        backgroundColor: '#FAF6F7',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border)'
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: '700', color: 'var(--color-heading)', fontSize: '0.875rem' }}>{rec.title || rec.fileName}</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                          {rec.category} {'•'} {rec.recordDate ? formatDate(rec.recordDate) : ''}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-primary"
+                        onClick={async () => {
+                          try {
+                            const dlRes = await api.get(`/vault/records/${rec._id}/download-url`);
+                            const url = dlRes.data?.data?.downloadUrl;
+                            if (url) window.open(url, '_blank', 'noopener,noreferrer');
+                          } catch (dlErr) {
+                            setSharedVaultError(dlErr.response?.data?.error?.message || t('doctor.portal.consentRequiredForVault'));
+                          }
+                        }}
+                      >
+                        {t('doctor.portal.viewRecord')}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Append-only access history */}
+          <div
+            className="card"
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid var(--border)',
+              borderRadius: '8px',
+              padding: '20px 24px'
+            }}
+          >
+            <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+              {t('doctor.portal.accessLogHistoryTitle')}
+            </h3>
+            <div className="table-container">
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }} data-testid="doctor-shared-access-logs">
+                <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
+                  <tr>
+                    <th style={{ padding: '10px 14px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.time')}</th>
+                    <th style={{ padding: '10px 14px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.patient')}</th>
+                    <th style={{ padding: '10px 14px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.action')}</th>
+                    <th style={{ padding: '10px 14px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.outcomeLabel')}</th>
+                    <th style={{ padding: '10px 14px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('doctor.portal.purposeNotesLabel')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sharedAccessLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8125rem' }}>
+                        {t('doctor.portal.noAccessEventsYet')}
+                      </td>
+                    </tr>
+                  ) : (
+                    sharedAccessLogs.map((log) => (
+                      <tr key={log._id} style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={{ padding: '10px 14px', fontSize: '0.8125rem' }}>
+                          {log.timestamp ? `${formatDate(log.timestamp)} ${formatTime(log.timestamp)}` : '—'}
+                        </td>
+                        <td style={{ padding: '10px 14px', fontWeight: '600', fontSize: '0.8125rem' }}>{localizeDisplayName(log.patientName)}</td>
+                        <td style={{ padding: '10px 14px', fontFamily: 'monospace', fontSize: '0.75rem' }}>{log.action}</td>
+                        <td style={{ padding: '10px 14px' }}>
+                          <span className={`badge badge-pill ${log.accessGranted ? 'badge-success' : 'badge-danger'}`}>
+                            {log.accessGranted ? t('doctor.portal.accessAllowedLabel') : t('doctor.portal.accessDeniedLabel')}
+                          </span>
+                        </td>
+                        <td style={{ padding: '10px 14px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                          {log.denialReason || log.clinicalPurpose || '—'}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

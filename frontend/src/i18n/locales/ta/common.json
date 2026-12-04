@@ -76,7 +76,8 @@
     "breadcrumbAria": "வழிகாட்டிப் பாதை",
     "mainNavAria": "முதன்மை வழிசெலுத்தல்",
     "consentAccess": "ஒப்புதல் & அணுகல்",
-    "doctorRegistrationQueue": "மருத்துவர் பதிவு சரிபார்ப்பு வரிசை"
+    "doctorRegistrationQueue": "மருத்துவர் பதிவு சரிபார்ப்பு வரிசை",
+    "sharedWithMe": "என்னுடன் பகிரப்பட்டது"
   },
   "header": {
     "toggleMenu": "வழிசெலுத்தல் மெனுவை மாற்றுக",

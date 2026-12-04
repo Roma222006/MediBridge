@@ -1476,5 +1476,68 @@ describe('MediBridge Doctor Module Verification Suite', () => {
       expect(bAppt.coveringForDoctorId.name).toBe(doctorA.name);
     });
   });
+
+  describe('Doctor Phase 8 Gate (Shared With Me Consents Endpoint, Access Log Sanitization & Cross-Role Isolation)', () => {
+    it('should list doctor-granted active/revoked/expired consents & access logs without medical content, and deny patient/admin roles (403)', async () => {
+      // Admin & Patient blocked from GET /doctor/consents (403)
+      const adminDenied = await request(app)
+        .get('/api/v1/doctor/consents')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(adminDenied.status).toBe(403);
+
+      const patDenied = await request(app)
+        .get('/api/v1/doctor/consents')
+        .set('Authorization', `Bearer ${patientToken}`);
+      expect(patDenied.status).toBe(403);
+
+      // Patient grants consent to Doctor A
+      const grantRes = await request(app)
+        .post('/api/v1/vault/consent')
+        .set('Authorization', `Bearer ${patientToken}`)
+        .set('Idempotency-Key', `p8-shared-${Date.now()}`)
+        .send({
+          patientProfileId: patientProfile._id.toString(),
+          doctorId: doctorA._id.toString(),
+          purpose: 'Cardiology specialist consultation',
+          durationHours: 24
+        });
+      expect(grantRes.status).toBe(201);
+      const grantId = grantRes.body.data._id;
+
+      // Doctor A reads Vault records (allowed -> logged)
+      const vaultRes = await request(app)
+        .get(`/api/v1/vault/records?patientProfileId=${patientProfile._id}`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(vaultRes.status).toBe(200);
+
+      // Patient revokes -> Doctor A tries again -> denied & logged
+      await request(app)
+        .patch(`/api/v1/vault/consent/${grantId}/revoke`)
+        .set('Authorization', `Bearer ${patientToken}`)
+        .send({ reason: 'Review complete' });
+
+      const vaultRevoked = await request(app)
+        .get(`/api/v1/vault/records?patientProfileId=${patientProfile._id}`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(vaultRevoked.status).toBe(403);
+
+      // Doctor A checks GET /doctor/consents -> sees revoked grant & both allowed/denied access logs; Doctor B sees zero for Doctor A's patient
+      const docAConsents = await request(app)
+        .get('/api/v1/doctor/consents')
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(docAConsents.status).toBe(200);
+      expect(docAConsents.body.data.consents.length).toBeGreaterThanOrEqual(1);
+      expect(docAConsents.body.data.consents[0].effectiveStatus).toBe('REVOKED');
+      expect(docAConsents.body.data.consents[0].fileDataBase64).toBeUndefined();
+      expect(docAConsents.body.data.accessLogs.some((l) => l.accessGranted === true)).toBe(true);
+      expect(docAConsents.body.data.accessLogs.some((l) => l.accessGranted === false)).toBe(true);
+
+      const docBConsents = await request(app)
+        .get('/api/v1/doctor/consents')
+        .set('Authorization', `Bearer ${doctorBToken}`);
+      expect(docBConsents.status).toBe(200);
+      expect(docBConsents.body.data.consents.length).toBe(0);
+    });
+  });
 });
 

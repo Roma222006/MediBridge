@@ -277,6 +277,17 @@ export default function Sidebar({ isOpen, onClose }) {
                 </li>
                 <li>
                   <Link
+                    to="/doctor-portal?tab=shared-records"
+                    data-testid="nav-doctor-shared-records"
+                    className={`nav-link ${isCurrent('/doctor-portal', 'shared-records') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <FolderLock size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.sharedWithMe')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     to="/doctor-portal?tab=notifications"
                     className={`nav-link ${isCurrent('/doctor-portal', 'notifications') ? 'active' : ''}`}
                     onClick={onClose}

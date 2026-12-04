@@ -1895,6 +1895,82 @@ class DoctorPortalController {
       next(err);
     }
   }
+
+  async getSharedConsents(req, res, next) {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user._id }).lean();
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+
+      const ConsentArtifact = require('../models/ConsentArtifact');
+      const PatientAccessLog = require('../models/PatientAccessLog');
+
+      const grants = await ConsentArtifact.find({ grantedToDoctorId: doctor._id })
+        .populate('patientProfileId', 'fullName gender dateOfBirth relationship')
+        .sort({ createdAt: -1 })
+        .lean();
+
+      const now = new Date();
+      const consentSummaries = grants.map((g) => {
+        const effectiveStatus =
+          g.status === 'ACTIVE' && new Date(g.expiresAt) <= now ? 'EXPIRED' : g.status;
+        const allowedCount = Array.isArray(g.allowedRecordIds) ? g.allowedRecordIds.length : 0;
+        return {
+          _id: g._id,
+          patientProfileId: g.patientProfileId?._id || g.patientProfileId,
+          patientName: g.patientProfileId?.fullName || 'Patient',
+          relationship: g.patientProfileId?.relationship || 'self',
+          purpose: g.purpose,
+          scope: allowedCount > 0 ? 'SELECTED_RECORDS' : 'ALL_RECORDS',
+          allowedRecordCount: allowedCount,
+          effectiveStatus,
+          status: g.status,
+          expiresAt: g.expiresAt,
+          revokedAt: g.revokedAt || null,
+          revocationReason: g.revocationReason || null,
+          createdAt: g.createdAt
+        };
+      });
+
+      const patientProfileIds = [...new Set(consentSummaries.map((c) => String(c.patientProfileId)).filter(Boolean))];
+      const logs = patientProfileIds.length > 0
+        ? await PatientAccessLog.find({
+            actorId: req.user._id,
+            patientProfileId: { $in: patientProfileIds }
+          })
+            .populate('patientProfileId', 'fullName')
+            .sort({ timestamp: -1 })
+            .limit(100)
+            .lean()
+        : [];
+
+      const sanitizedLogs = logs.map((l) => ({
+        _id: l._id,
+        consentArtifactId: l.consentArtifactId || null,
+        patientProfileId: l.patientProfileId?._id || l.patientProfileId,
+        patientName: l.patientProfileId?.fullName || 'Patient',
+        action: l.action,
+        accessGranted: Boolean(l.accessGranted),
+        clinicalPurpose: l.clinicalPurpose || null,
+        denialReason: l.denialReason || null,
+        timestamp: l.timestamp || l.createdAt
+      }));
+
+      res.json({
+        success: true,
+        data: {
+          consents: consentSummaries,
+          accessLogs: sanitizedLogs
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 module.exports = new DoctorPortalController();

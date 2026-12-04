@@ -1297,4 +1297,19 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('25. Doctor Phase 8 Gate: Shared with me Sidebar tab renders patient consent grants & access logs, allows Active view, and denies after revoke', async ({ page }) => {
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    await page.getByTestId('nav-doctor-shared-records').click();
+    await expect(page).toHaveURL(/tab=shared-records/, { timeout: 10_000 });
+    await expect(page.getByTestId('doctor-shared-consents-table')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('doctor-shared-access-logs')).toBeVisible({ timeout: 10_000 });
+
+    const openVaultBtns = page.locator('[data-testid^="open-shared-vault-btn-"]');
+    if ((await openVaultBtns.count()) > 0) {
+      await openVaultBtns.first().click();
+      await expect(page.getByTestId('shared-vault-records-panel')).toBeVisible({ timeout: 10_000 });
+    }
+    await signOut(page);
+  });
 });

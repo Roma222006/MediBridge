@@ -76,7 +76,8 @@
       "user": "వినియోగదారు",
       "breadcrumbAria": "బ్రెడ్‌క్రంబ్",
       "mainNavAria": "ప్రధాన నావిగేషన్",
-      "doctorRegistrationQueue": "వైద్యుల నమోదు తనిఖీ వరుస"
+      "doctorRegistrationQueue": "వైద్యుల నమోదు తనిఖీ వరుస",
+      "sharedWithMe": "నాతో పంచుకున్నవి"
     },
     "header": {
       "toggleMenu": "నావిగేషన్ మెనూను మార్చండి",
@@ -1002,7 +1003,27 @@
       "noCoveringDoctorSelected": "ఆసుపత్రి పరిపాలన కవర్‌ను కేటాయిస్తుంది",
       "freeSlotsSuffix": "ఖాళీ స్లాట్లు",
       "insufficientSlotsLabel": "తగినన్ని స్లాట్లు లేవు",
-      "emergencyContactPlaceholder": "అత్యవసర సంప్రదింపు నంబర్ నమోదు చేయండి"
+      "emergencyContactPlaceholder": "అత్యవసర సంప్రదింపు నంబర్ నమోదు చేయండి",
+      "sharedWithMeTitle": "నాతో పంచుకున్నవి",
+      "sharedWithMeSubtitle": "రోగి హెల్త్ వాల్ట్ సమ్మతి మంజూరులు మరియు యాక్సెస్ చరిత్ర.",
+      "refreshGrants": "రిఫ్రెష్",
+      "consentPurposeLabel": "ఉద్దేశ్యం",
+      "consentScopeLabel": "పరిధి",
+      "expiresAtLabel": "గడువు",
+      "noSharedConsentsYet": "ఇప్పటివరకు మీతో ఏ హెల్త్ వాల్ట్ రికార్డులు పంచుకోబడలేదు.",
+      "selectedRecordsScope": "{{count}} ఎంచుకున్న రికార్డ్(లు)",
+      "allRecordsScope": "అన్ని పంచుకున్న రికార్డులు",
+      "consentActiveLabel": "క్రియాశీల",
+      "consentRevokedLabel": "రద్దు చేయబడింది",
+      "consentExpiredLabel": "గడువు ముగిసింది",
+      "openSharedVaultBtn": "వాల్ట్ తెరవండి",
+      "sharedVaultRecordsHeader": "పంచుకున్న హెల్త్ వాల్ట్ — {{name}}",
+      "accessLogHistoryTitle": "యాక్సెస్ లాగ్ చరిత్ర",
+      "outcomeLabel": "ఫలితం",
+      "purposeNotesLabel": "ఉద్దేశ్యం / గమనిక",
+      "noAccessEventsYet": "ఇప్పటివరకు యాక్సెస్ సంఘటనలు నమోదు కాలేదు.",
+      "accessAllowedLabel": "అనుమతించబడింది",
+      "accessDeniedLabel": "నిరాకరించబడింది"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "శుభోదయం. మీ MediBridge టెలికన్సల్టేషన్ సెషన్‌కు స్వాగతం. మీరు నన్ను సరిగ్గా వినగలుగుతున్నారా మరియు చూడగలుగుతున్నారా?",

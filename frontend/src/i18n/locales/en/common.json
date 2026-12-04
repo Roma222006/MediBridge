@@ -76,7 +76,8 @@
     "breadcrumbAria": "Breadcrumb",
     "mainNavAria": "Main Navigation",
     "consentAccess": "Consent & Access",
-    "doctorRegistrationQueue": "Doctor Registration Queue"
+    "doctorRegistrationQueue": "Doctor Registration Queue",
+    "sharedWithMe": "Shared with me"
   },
   "header": {
     "toggleMenu": "Toggle navigation menu",

@@ -85,5 +85,6 @@ router.post('/prescriptions', (req, res, next) => doctorPortalController.createP
 router.get('/followups', (req, res, next) => doctorPortalController.getFollowUps(req, res, next));
 router.post('/followups', (req, res, next) => doctorPortalController.createFollowUp(req, res, next));
 router.patch('/followups/:id', (req, res, next) => doctorPortalController.updateFollowUp(req, res, next));
+router.get('/consents', (req, res, next) => doctorPortalController.getSharedConsents(req, res, next));
 
 module.exports = router;
