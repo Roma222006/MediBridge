@@ -86,6 +86,12 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
       const errData = err.response?.data?.error;
       if (errData?.code === 'SLOT_TAKEN') {
         setError(t('patient.booking.slotTaken'));
+      } else if (errData?.code === 'SLOT_IN_PAST') {
+        setError(t('errors.SLOT_IN_PAST', { defaultValue: errData.message }));
+      } else if (errData?.code === 'OUTSIDE_AVAILABILITY_WINDOW') {
+        setError(t('errors.OUTSIDE_AVAILABILITY_WINDOW', { defaultValue: errData.message }));
+      } else if (errData?.code === 'CONSULT_MODE_UNAVAILABLE') {
+        setError(t('errors.CONSULT_MODE_UNAVAILABLE', { defaultValue: errData.message }));
       } else if (errData?.code === 'PATIENT_SCHEDULE_CONFLICT') {
         setError(errData.message || t('patient.booking.scheduleConflict'));
       } else {

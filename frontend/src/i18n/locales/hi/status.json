@@ -58,5 +58,7 @@
   "IN_TRANSIT": "मार्ग में",
   "ABUNDANT": "प्रचुर",
   "ADEQUATE": "पर्याप्त",
-  "WAITING_LOUNGE": "प्रतीक्षा कक्ष"
+  "WAITING_LOUNGE": "प्रतीक्षा कक्ष",
+  "RESERVED": "आरक्षित",
+  "NO_SHOW": "अनुपस्थित"
 }

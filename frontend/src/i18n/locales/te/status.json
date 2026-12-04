@@ -58,5 +58,7 @@
   "IN_TRANSIT": "ప్రయాణంలో ఉంది",
   "ABUNDANT": "పుష్కలంగా",
   "ADEQUATE": "తగినంతగా",
-  "WAITING_LOUNGE": "వేచి ఉండే లాంజ్"
+  "WAITING_LOUNGE": "వేచి ఉండే లాంజ్",
+  "RESERVED": "రిజర్వ్ చేయబడింది",
+  "NO_SHOW": "హాజరు కాలేదు"
 }

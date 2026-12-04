@@ -62,6 +62,12 @@ import i18n from '../i18n/config';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatDate, formatDateTime, formatNumber } from '../utils/formatters';
 import { getEnabledLanguagesForPortal, normalizeLanguageCode } from '../i18n/languageConfig';
+import {
+  isSlotBookableClient,
+  canJoinVideoSession,
+  isFutureVideoSession,
+  classifyAppointmentBucket
+} from '../utils/slotTime';
 
 // ============================================================================
 // COMPREHENSIVE CLINICAL DEMO DATASETS (For realistic patient experience)
@@ -320,6 +326,9 @@ export default function PatientDashboardPage() {
 
   // Follow-ups States (computed dynamically from real appointments)
   const [followupFilter, setFollowupFilter] = useState('all');
+  const [appointmentsFilter, setAppointmentsFilter] = useState('upcoming');
+  const [cancellingApptId, setCancellingApptId] = useState(null);
+  const [resolvingReassignId, setResolvingReassignId] = useState(null);
   const [followupsList, setFollowupsList] = useState([]);
 
   // Reschedule Follow-up Modal State
@@ -629,11 +638,15 @@ export default function PatientDashboardPage() {
   };
 
   const handleCancelAppointment = async (appt) => {
-    if (!appt?._id) return;
+    if (!appt?._id || cancellingApptId === appt._id) return;
+    setCancellingApptId(appt._id);
+    const idempotencyKey = `cancel_${appt._id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     try {
-      await api.post(`/bookings/${appt._id}/cancel`, {
-        reason: 'Patient cancellation via Patient Portal'
-      });
+      await api.post(
+        `/bookings/${appt._id}/cancel`,
+        { reason: 'Patient cancellation via Patient Portal' },
+        { headers: { 'Idempotency-Key': idempotencyKey } }
+      );
       await loadData();
       setMsg({
         type: 'success',
@@ -646,8 +659,42 @@ export default function PatientDashboardPage() {
       const apiErr = err.response?.data?.error;
       setMsg({
         type: 'error',
-        text: apiErr?.message || err.message || t('patient.booking.bookingFailed')
+        text: apiErr?.code ? t(`errors.${apiErr.code}`, { defaultValue: apiErr.message }) : (apiErr?.message || err.message || t('patient.booking.bookingFailed'))
       });
+    } finally {
+      setCancellingApptId(null);
+    }
+  };
+
+  const handleResolveReassignment = async (appt, choice, replacementSlotId = null) => {
+    if (!appt?._id || resolvingReassignId === appt._id) return;
+    setResolvingReassignId(appt._id);
+    const idempotencyKey = `reassign_${appt._id}_${choice}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    try {
+      await api.post(
+        `/reassignments/resolve/${appt._id}`,
+        { choice, replacementSlotId },
+        { headers: { 'Idempotency-Key': idempotencyKey } }
+      );
+      await loadData();
+      setMsg({
+        type: 'success',
+        text:
+          choice === 'SUGGESTED_DOCTOR'
+            ? t('patient.dashboard.reassignmentKeptSuccess')
+            : t('patient.dashboard.appointmentCancelledSuccess', {
+                ref: appt.referenceNumber || '',
+                defaultValue: `Appointment ${appt.referenceNumber || ''} cancelled and slot released.`
+              })
+      });
+    } catch (err) {
+      const apiErr = err.response?.data?.error;
+      setMsg({
+        type: 'error',
+        text: apiErr?.code ? t(`errors.${apiErr.code}`, { defaultValue: apiErr.message }) : (apiErr?.message || err.message || t('patient.booking.bookingFailed'))
+      });
+    } finally {
+      setResolvingReassignId(null);
     }
   };
 
@@ -661,7 +708,9 @@ export default function PatientDashboardPage() {
       const res = await api.get('/search/slots', {
         params: { hospitalId, doctorId: doctorId || undefined, date }
       });
-      const available = (res.data?.data || []).filter((s) => s.status === 'AVAILABLE');
+      const available = (res.data?.data || []).filter(
+        (s) => s.status === 'AVAILABLE' && isSlotBookableClient(s)
+      );
       onLoaded(available);
     } catch {
       onLoaded([]);
@@ -933,52 +982,40 @@ export default function PatientDashboardPage() {
     e.preventDefault();
     if (!reschedulingFollowup) return;
     setRescheduleError('');
+
+    if (!reschedulingFollowup.appointmentId || !selectedRescheduleSlotId) {
+      setRescheduleError(t('patient.dashboard.noSlotsForDate'));
+      return;
+    }
+
     setSavingReschedule(true);
+    const idempotencyKey = `resched_${reschedulingFollowup.appointmentId}_${selectedRescheduleSlotId}_${Date.now()}`;
 
     try {
-      if (reschedulingFollowup.appointmentId && selectedRescheduleSlotId) {
-        await api.post(`/bookings/${reschedulingFollowup.appointmentId}/reschedule`, {
+      await api.post(
+        `/bookings/${reschedulingFollowup.appointmentId}/reschedule`,
+        {
           newSlotId: selectedRescheduleSlotId,
           reason: rescheduleReason
-        });
-        await loadData();
-        const chosenDate = rescheduleDate;
-        const chosenTime = rescheduleTime;
-        const docName = reschedulingFollowup.doctorName;
-        setReschedulingFollowup(null);
-        setMsg({
-          type: 'success',
-          text: `Slot successfully rescheduled with ${docName} to ${chosenDate} at ${chosenTime}.`
-        });
-        return;
-      }
-
-      if (reschedulingFollowup.appointmentId && rescheduleSlots.length === 0) {
-        setRescheduleError(t('patient.dashboard.noSlotsForDate'));
-        return;
-      }
-
-      setFollowupsList((prev) =>
-        prev.map((f) =>
-          f.id === reschedulingFollowup.id
-            ? {
-                ...f,
-                date: formatDate(rescheduleDate),
-                time: rescheduleTime,
-                mode: rescheduleMode,
-                status: 'Upcoming'
-              }
-            : f
-        )
+        },
+        { headers: { 'Idempotency-Key': idempotencyKey } }
       );
+      await loadData();
+      const chosenDate = rescheduleDate;
+      const chosenTime = rescheduleTime;
+      const docName = reschedulingFollowup.doctorName;
       setReschedulingFollowup(null);
       setMsg({
         type: 'success',
-        text: `Slot successfully rescheduled with ${reschedulingFollowup.doctorName} to ${rescheduleDate} at ${rescheduleTime}.`
+        text: `Slot successfully rescheduled with ${docName} to ${chosenDate} at ${chosenTime}.`
       });
     } catch (err) {
       const apiErr = err.response?.data?.error;
-      setRescheduleError(apiErr?.message || err.message || t('patient.booking.bookingFailed'));
+      setRescheduleError(
+        apiErr?.code
+          ? t(`errors.${apiErr.code}`, { defaultValue: apiErr.message })
+          : apiErr?.message || err.message || t('patient.booking.bookingFailed')
+      );
     } finally {
       setSavingReschedule(false);
     }
@@ -1600,9 +1637,21 @@ export default function PatientDashboardPage() {
       )}
 
       {/* ========================================================
-          SUB-TAB: APPOINTMENTS VIEW
+          SUB-TAB: APPOINTMENTS VIEW (Split Upcoming / Past / Cancelled)
           ======================================================== */}
-      {activeTab === 'appointments' && (
+      {activeTab === 'appointments' && (() => {
+        const upcomingAppointments = appointments.filter((a) => classifyAppointmentBucket(a) === 'upcoming');
+        const pastAppointments = appointments.filter((a) => classifyAppointmentBucket(a) === 'past');
+        const cancelledAppointments = appointments.filter((a) => classifyAppointmentBucket(a) === 'cancelled');
+        const pendingByApptId = new Map((pendingReassignments || []).map((r) => [String(r._id), r]));
+        const visibleAppointments =
+          appointmentsFilter === 'past'
+            ? pastAppointments
+            : appointmentsFilter === 'cancelled'
+              ? cancelledAppointments
+              : upcomingAppointments;
+
+        return (
         <div
           className="card"
           style={{
@@ -1616,11 +1665,33 @@ export default function PatientDashboardPage() {
         >
           <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.myScheduledConsultations')}{appointments.length})
+              <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.myScheduledConsultations')}{upcomingAppointments.length})
               </h2>
               <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.activeBookingsHospitalVisitsAnd')} </p>
             </div>
             <Link to={buildBookingUrl({ action: 'book' })} data-testid="book-new-appointment-btn" className="btn btn-sm btn-primary" style={{ textDecoration: 'none' }}> {t('patient.dashboard.bookNewAppointment')} </Link>
+          </div>
+
+          <div style={{ padding: '12px 24px', borderBottom: '1px solid var(--border)', backgroundColor: 'var(--color-pale-rose)', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {[
+              { id: 'upcoming', label: `${t('patient.dashboard.tabUpcoming')} (${upcomingAppointments.length})` },
+              { id: 'past', label: `${t('patient.dashboard.tabPast')} (${pastAppointments.length})` },
+              { id: 'cancelled', label: `${t('patient.dashboard.tabCancelled')} (${cancelledAppointments.length})` }
+            ].map((tabItem) => {
+              const isSel = appointmentsFilter === tabItem.id;
+              return (
+                <button
+                  key={tabItem.id}
+                  type="button"
+                  data-testid={`appointments-filter-${tabItem.id}`}
+                  onClick={() => setAppointmentsFilter(tabItem.id)}
+                  className={isSel ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline'}
+                  style={{ fontSize: '0.78rem', fontWeight: '700' }}
+                >
+                  {tabItem.label}
+                </button>
+              );
+            })}
           </div>
 
           <div className="table-container">
@@ -1636,7 +1707,7 @@ export default function PatientDashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {appointments.length === 0 ? (
+                {visibleAppointments.length === 0 ? (
                   <tr>
                     <td colSpan={6} style={{ padding: '36px 20px', textAlign: 'center' }}>
                       <div style={{ fontWeight: '800', color: 'var(--color-heading)', fontSize: '1rem' }}>
@@ -1645,19 +1716,30 @@ export default function PatientDashboardPage() {
                       <p style={{ margin: '6px auto 16px', maxWidth: '460px', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                         {t('patient.dashboard.noAppointmentsDesc')}
                       </p>
-                      <Link
-                        to={buildBookingUrl({ action: 'book' })}
-                        className="btn btn-sm btn-primary"
-                        style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                      >
-                        <CalendarPlus size={14} />
-                        <span>{t('patient.dashboard.bookNewAppointment')}</span>
-                      </Link>
+                      {appointmentsFilter === 'upcoming' && (
+                        <Link
+                          to={buildBookingUrl({ action: 'book' })}
+                          className="btn btn-sm btn-primary"
+                          style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                        >
+                          <CalendarPlus size={14} />
+                          <span>{t('patient.dashboard.bookNewAppointment')}</span>
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ) : (
-                  appointments.map((appt) => (
-                    <tr key={appt._id} style={{ borderBottom: '1px solid var(--border)' }}>
+                  visibleAppointments.map((appt) => {
+                    const enrichedReassign = pendingByApptId.get(String(appt._id)) || appt;
+                    const reassignInfo = enrichedReassign?.reassignmentDetails || appt.reassignmentDetails || {};
+                    const suggestedDoc = reassignInfo?.suggestedDoctorId;
+                    const suggestedSlot = reassignInfo?.suggestedSlotId;
+                    const suggestedSlotId = suggestedSlot?._id || suggestedSlot || null;
+                    const showJoinVideo = canJoinVideoSession(appt);
+                    const showVideoFuture = isFutureVideoSession(appt);
+
+                    return (
+                    <tr key={appt._id} data-testid={`appointment-row-${appt.referenceNumber || appt._id}`} style={{ borderBottom: '1px solid var(--border)' }}>
                       <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
                         <div>{appt.referenceNumber}</div>
                         {appt.isFollowUp && (
@@ -1683,10 +1765,23 @@ export default function PatientDashboardPage() {
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <StatusBadge status={appt.status} />
+                        {appt.status === 'REASSIGNMENT_PENDING' && (
+                          <div style={{ marginTop: '8px', padding: '8px 10px', borderRadius: '8px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', fontSize: '0.75rem', color: '#92400E', maxWidth: '280px', lineHeight: 1.4 }}>
+                            <div>{t('patient.dashboard.reassignmentLeaveNotice')}</div>
+                            {suggestedDoc?.name && (
+                              <div style={{ marginTop: '4px', fontWeight: '700' }}>
+                                {t('patient.dashboard.suggestedCoveringDoctor', {
+                                  doctor: localizeDisplayName(suggestedDoc.name),
+                                  time: suggestedSlot?.startTime || appt.startTime
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
-                          {(appt.type === 'consultation_tele' || appt.slotId?.type?.includes('teleconsult')) && (appt.status === 'CONFIRMED' || appt.status === 'IN_CONSULTATION') ? (
+                          {showJoinVideo && (
                             <Link
                               to={`/teleconsult/room/${appt._id}`}
                               className="btn btn-sm btn-primary"
@@ -1695,20 +1790,61 @@ export default function PatientDashboardPage() {
                               <Video size={13} />
                               <span>{t('patient.dashboard.joinVideo')}</span>
                             </Link>
-                          ) : (
-                            <Link
-                              to={buildBookingUrl({
-                                hospitalId: appt.hospitalId?._id || appt.hospitalId,
-                                doctorId: appt.doctorId?._id || appt.doctorId,
-                                action: 'book'
-                              })}
-                              className="btn btn-sm btn-outline"
-                              style={{ textDecoration: 'none', fontSize: '0.75rem' }}
-                            >
-                              {t('patient.dashboard.bookConsultationAction')}
-                            </Link>
                           )}
-                          {['RESERVED', 'CONFIRMED', 'CHECKED_IN', 'REASSIGNMENT_PENDING'].includes(appt.status) && (
+                          {showVideoFuture && (
+                            <span
+                              data-testid="video-future-badge"
+                              className="badge badge-neutral"
+                              style={{ fontSize: '0.72rem', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                            >
+                              <Video size={12} />
+                              <span>{t('patient.dashboard.videoFutureBadge')}</span>
+                            </span>
+                          )}
+                          {appt.status === 'REASSIGNMENT_PENDING' && (
+                            <>
+                              {suggestedSlotId && (
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-primary"
+                                  disabled={resolvingReassignId === appt._id}
+                                  style={{ fontSize: '0.75rem' }}
+                                  onClick={() => handleResolveReassignment(appt, 'SUGGESTED_DOCTOR', suggestedSlotId)}
+                                >
+                                  {t('patient.dashboard.keepCoveringDoctor')}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline"
+                                style={{ fontSize: '0.75rem' }}
+                                onClick={() => handleOpenReschedule({
+                                  id: appt._id,
+                                  appointmentId: appt._id,
+                                  hospitalId: appt.hospitalId?._id || appt.hospitalId,
+                                  doctorId: appt.doctorId?._id || appt.doctorId,
+                                  doctorName: appt.doctorId?.name || t('patient.dashboard.attendingPhysician'),
+                                  specialty: appt.doctorId?.specialty || 'General',
+                                  date: appt.date || appt.slotId?.date,
+                                  time: appt.startTime || appt.slotId?.startTime,
+                                  mode: appt.type === 'consultation_tele' ? 'teleconsult' : 'in_person',
+                                  title: appt.referenceNumber
+                                })}
+                              >
+                                {t('patient.dashboard.chooseAnotherSlot')}
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline"
+                                disabled={cancellingApptId === appt._id}
+                                style={{ fontSize: '0.75rem', color: 'var(--color-danger)', borderColor: 'var(--color-danger)' }}
+                                onClick={() => handleCancelAppointment(appt)}
+                              >
+                                {t('common.actions.cancel')}
+                              </button>
+                            </>
+                          )}
+                          {['RESERVED', 'CONFIRMED', 'CHECKED_IN'].includes(appt.status) && (
                             <>
                               <button
                                 type="button"
@@ -1732,6 +1868,7 @@ export default function PatientDashboardPage() {
                               <button
                                 type="button"
                                 className="btn btn-sm btn-outline"
+                                disabled={cancellingApptId === appt._id}
                                 style={{ fontSize: '0.75rem', color: 'var(--color-danger)', borderColor: 'var(--color-danger)' }}
                                 onClick={() => handleCancelAppointment(appt)}
                               >
@@ -1742,13 +1879,15 @@ export default function PatientDashboardPage() {
                         </div>
                       </td>
                     </tr>
-                  ))
+                    );
+                  })
                 )}
               </tbody>
             </table>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* ========================================================
           SUB-TAB: HEALTH VAULT VIEW (Rich Clinical Demo Data)
@@ -3708,7 +3847,7 @@ export default function PatientDashboardPage() {
               > {t('patient.dashboard.cancel')} </button>
               <button
                 type="submit"
-                disabled={savingReschedule}
+                disabled={savingReschedule || !selectedRescheduleSlotId}
                 className="btn btn-primary"
               >
                 {savingReschedule ? t('patient.dashboard.confirmingReschedule') : t('patient.dashboard.confirmReschedule')}

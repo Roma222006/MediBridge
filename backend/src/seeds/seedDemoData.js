@@ -834,7 +834,20 @@ async function seedDemoData(options = {}) {
         unavailableDates: []
       }
     ];
-    const docScheduleConfig = schedulePresets[i % schedulePresets.length];
+    const docScheduleConfig =
+      d.key === 'doc_revathi'
+        ? {
+            slotDurationMinutes: 30,
+            maxDailyCapacity: 20,
+            sessions: {
+              morning: { enabled: true, start: '09:00', end: '12:00' },
+              afternoon: { enabled: true, start: '12:00', end: '16:00' },
+              evening: { enabled: true, start: '16:00', end: '20:00' }
+            },
+            breaks: [{ start: '13:00', end: '14:00' }],
+            unavailableDates: []
+          }
+        : schedulePresets[i % schedulePresets.length];
 
     const docRecord = await upsertBySeedKey(Doctor, d.key, {
       userId: userDoc._id,

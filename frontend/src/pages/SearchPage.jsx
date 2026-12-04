@@ -20,6 +20,7 @@ import {
 import { localizeDisplayName, translateTerm } from '../i18n/terms';
 import { formatRelativeTime } from '../utils/formatters';
 import { buildBookingUrl } from '../utils/appointmentNavigation';
+import { isSlotBookableClient } from '../utils/slotTime';
 
 const CITY_TO_STATE = {
   Coimbatore: 'Tamil Nadu',
@@ -233,7 +234,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
               {t('patient.search.icuOpen', { count: h.bedCapacity?.icu?.available || 0 })}
             </span>
 
-            {h.nextAvailableSlot ? (
+            {h.nextAvailableSlot && isSlotBookableClient(h.nextAvailableSlot) ? (
               <span
                 style={{
                   fontSize: '0.72rem',

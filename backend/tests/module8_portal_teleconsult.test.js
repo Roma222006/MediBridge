@@ -9,6 +9,10 @@ const Appointment = require('../src/models/Appointment');
 const PatientProfile = require('../src/models/PatientProfile');
 const User = require('../src/models/User');
 const authService = require('../src/services/authService');
+const { addDaysToDateStr, getTodayIST } = require('../src/utils/dateTime');
+
+const TELE_DATE = addDaysToDateStr(getTodayIST(0), 3);
+const TELE_REF = `MB-${TELE_DATE.replace(/-/g, '')}-NEUR`;
 
 let hospital, doctor, doctorToken, patientToken, patientProfile, adminToken, teleconsultAppt, unrelatedPatientToken;
 
@@ -64,7 +68,8 @@ beforeEach(async () => {
     specialty: 'Neurology',
     qualifications: 'MD, DM (Neuro)',
     regNumber: 'TNMC/2026/88888 (Demo, not verified)',
-    consultationFee: 900
+    consultationFee: 900,
+    availableDays: [0, 1, 2, 3, 4, 5, 6]
   });
 
   // Patient
@@ -109,7 +114,7 @@ beforeEach(async () => {
     hospitalId: hospital._id,
     doctorId: doctor._id,
     serviceId: service._id,
-    date: '2026-11-25',
+    date: TELE_DATE,
     startTime: '10:00',
     endTime: '10:30',
     type: 'consultation_tele',
@@ -117,13 +122,13 @@ beforeEach(async () => {
   });
 
   teleconsultAppt = await Appointment.create({
-    referenceNumber: 'MB-20261125-NEUR',
+    referenceNumber: TELE_REF,
     hospitalId: hospital._id,
     doctorId: doctor._id,
     serviceId: service._id,
     slotId: slot._id,
     patientProfileId: patientProfile._id,
-    date: '2026-11-25',
+    date: TELE_DATE,
     startTime: '10:00',
     endTime: '10:30',
     type: 'consultation_tele',
@@ -146,13 +151,13 @@ describe('Module 8: Admin Dashboard, Doctor Portal & Teleconsult Entry Point', (
 
   it('should return doctor schedule for today', async () => {
     const res = await request(app)
-      .get('/api/v1/doctor/schedule?date=2026-11-25')
+      .get(`/api/v1/doctor/schedule?date=${TELE_DATE}`)
       .set('Authorization', `Bearer ${doctorToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.count).toBe(1);
-    expect(res.body.data.appointments[0].referenceNumber).toBe('MB-20261125-NEUR');
+    expect(res.body.data.appointments[0].referenceNumber).toBe(TELE_REF);
   });
 
   it('should block unauthorized user from joining teleconsult session (403 JOIN_UNAUTHORIZED)', async () => {

@@ -23,6 +23,7 @@ module.exports = {
     windowMs: 15 * 60 * 1000,
     max: 200
   },
+  bookingCutoffMinutes: parseInt(process.env.BOOKING_CUTOFF_MINUTES || '30', 10),
   lockout: {
     maxAttempts: 5,
     lockTimeMs: 15 * 60 * 1000

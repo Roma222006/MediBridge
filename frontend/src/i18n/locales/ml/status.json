@@ -58,5 +58,7 @@
   "IN_TRANSIT": "യാത്രാമധ്യേ",
   "ABUNDANT": "സമൃദ്ധമാണ്",
   "ADEQUATE": "മതിയായതാണ്",
-  "WAITING_LOUNGE": "കാത്തിരിപ്പ് മുറി"
+  "WAITING_LOUNGE": "കാത്തിരിപ്പ് മുറി",
+  "RESERVED": "റിസർവ് ചെയ്തു",
+  "NO_SHOW": "ഹാജരായില്ല"
 }

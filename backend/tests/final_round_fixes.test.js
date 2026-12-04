@@ -14,9 +14,16 @@ const DoctorLeave = require('../src/models/DoctorLeave');
 const Notification = require('../src/models/Notification');
 const authService = require('../src/services/authService');
 const vaultStorageService = require('../src/services/vaultStorageService');
+const { getTodayIST, addDaysToDateStr, getDateDayOfWeek, minutesToTime } = require('../src/utils/dateTime');
 
 function futureDateStr(days = 2) {
-  return new Date(Date.now() + days * 86400 * 1000).toISOString().split('T')[0];
+  let candidate = addDaysToDateStr(getTodayIST(0), Math.max(1, days));
+  let guard = 0;
+  while (getDateDayOfWeek(candidate) === 0 && guard < 7) {
+    candidate = addDaysToDateStr(candidate, 1);
+    guard += 1;
+  }
+  return candidate;
 }
 
 beforeAll(async () => {
@@ -317,7 +324,11 @@ describe('Final Round Bug Fixes, Tenant Isolation & 100-Parallel Race Verificati
 
   it('Multi-Session Schedules, Non-Overlapping Same-Day Bookings, Doctor & Midnight Conflict Guards, Cancel & Notifications', async () => {
     const testDate = futureDateStr(6);
-    const nextDate = futureDateStr(7);
+    const nextDate = addDaysToDateStr(testDate, 1);
+    const nextDow = getDateDayOfWeek(nextDate);
+    if (nextDow === 0) {
+      await Doctor.updateMany({ _id: { $in: [doc1._id, doc2._id] } }, { $addToSet: { availableDays: 0 } });
+    }
 
     // 1. Admin generates multi-session slots (Morning / Afternoon / Evening) for doc1
     const genRes = await request(app)
@@ -404,6 +415,16 @@ describe('Final Round Bug Fixes, Tenant Isolation & 100-Parallel Race Verificati
     expect(docOverlapRes.body.error.code).toBe('DOCTOR_SCHEDULE_CONFLICT');
 
     // 5. Midnight-crossing conflict detection (23:45-00:15 overlaps 00:05-00:35 next day)
+    await Doctor.findByIdAndUpdate(doc2._id, {
+      $set: {
+        'scheduleConfig.sessions.evening': { enabled: true, start: '23:00', end: '01:00' }
+      }
+    });
+    await Doctor.findByIdAndUpdate(doc1._id, {
+      $set: {
+        'scheduleConfig.sessions.morning': { enabled: true, start: '00:00', end: '11:00' }
+      }
+    });
     const lateSlot = await Slot.create({
       hospitalId: hospital1._id,
       serviceId: srv1._id,
@@ -631,5 +652,230 @@ describe('Final Round Bug Fixes, Tenant Isolation & 100-Parallel Race Verificati
       .set('Authorization', `Bearer ${admin1Token}`);
     expect(wsGetRes.status).toBe(200);
     expect(wsGetRes.body.data[0].name).toBe('Pulmonology Persisted');
+  });
+
+  it('Phase 2: Rejects past & within-cutoff slots (SLOT_IN_PAST), validates doctor window/day-of-week/mode, syncs Discover nextAvailableSlot & enforces idempotent cancel/reschedule', async () => {
+    const { v4: uuidv4 } = require('uuid');
+    const pastDate = addDaysToDateStr(getTodayIST(0), -2);
+    const pastSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc1._id,
+      date: pastDate,
+      startTime: '10:00',
+      endTime: '10:30',
+      status: 'AVAILABLE'
+    });
+
+    const pastHoldRes = await request(app)
+      .post('/api/v1/bookings/hold')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: pastSlot._id, patientProfileId: profileA._id });
+    expect(pastHoldRes.status).toBe(400);
+    expect(pastHoldRes.body.error.code).toBe('SLOT_IN_PAST');
+
+    const pastConfirmRes = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: pastSlot._id, patientProfileId: profileA._id });
+    expect(pastConfirmRes.status).toBe(400);
+    expect(pastConfirmRes.body.error.code).toBe('SLOT_IN_PAST');
+
+    // Slot starting inside the default 30-minute cutoff window today
+    const nowIst = new Date(Date.now() + 5.5 * 3600 * 1000);
+    const nowMins = nowIst.getUTCHours() * 60 + nowIst.getUTCMinutes();
+    const soonStartMins = (nowMins + 10) % 1440;
+    const soonEndMins = (nowMins + 40) % 1440;
+    const soonDate = nowMins + 10 >= 1440 ? addDaysToDateStr(getTodayIST(0), 1) : getTodayIST(0);
+    const cutoffDoc = await Doctor.create({
+      userId: doc1.userId,
+      hospitalId: hospital1._id,
+      name: 'Dr. Cutoff Test',
+      specialty: 'Cardiology',
+      qualifications: 'MBBS, MD',
+      consultationFee: 500,
+      regNumber: 'TNMC-CUTOFF-1',
+      verificationStatus: 'VERIFIED',
+      availableDays: [0, 1, 2, 3, 4, 5, 6],
+      scheduleConfig: {
+        sessions: {
+          morning: { enabled: true, start: '00:00', end: '23:59' },
+          afternoon: { enabled: false, start: '12:00', end: '16:00' },
+          evening: { enabled: false, start: '16:00', end: '18:00' }
+        },
+        breaks: []
+      },
+      isActive: true
+    });
+    const cutoffSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: cutoffDoc._id,
+      date: soonDate,
+      startTime: minutesToTime(soonStartMins),
+      endTime: minutesToTime(soonEndMins),
+      status: 'AVAILABLE'
+    });
+    const cutoffConfirm = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: cutoffSlot._id, patientProfileId: profileA._id });
+    expect(cutoffConfirm.status).toBe(400);
+    expect(cutoffConfirm.body.error.code).toBe('SLOT_IN_PAST');
+
+    // Future slot AFTER cutoff appears as nextAvailableSlot while within-cutoff slot does not
+    const futureValidDate = futureDateStr(4);
+    const futureSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: cutoffDoc._id,
+      date: futureValidDate,
+      startTime: '10:00',
+      endTime: '10:30',
+      status: 'AVAILABLE'
+    });
+
+    const searchRes = await request(app).get('/api/v1/search?query=KMCH');
+    expect(searchRes.status).toBe(200);
+    const kmchResult = searchRes.body.data.find((h) => String(h.id) === String(hospital1._id));
+    expect(kmchResult).toBeDefined();
+    expect(kmchResult.nextAvailableSlot).toBeTruthy();
+    expect(String(kmchResult.nextAvailableSlot._id)).not.toBe(String(pastSlot._id));
+    expect(String(kmchResult.nextAvailableSlot._id)).not.toBe(String(cutoffSlot._id));
+
+    // Availability window + day-of-week + teleconsult-disabled rejection
+    const restrictedDoc = await Doctor.create({
+      userId: doc2.userId,
+      hospitalId: hospital1._id,
+      name: 'Dr. Restricted Window',
+      specialty: 'Cardiology',
+      qualifications: 'MBBS, MD',
+      consultationFee: 600,
+      regNumber: 'TNMC-REST-1',
+      verificationStatus: 'VERIFIED',
+      availableDays: [1, 2, 3, 4, 5], // Mon-Fri only
+      teleconsultAvailable: false,
+      consultModes: { inPerson: true, teleconsult: false },
+      scheduleConfig: {
+        sessions: {
+          morning: { enabled: true, start: '09:00', end: '12:00' },
+          afternoon: { enabled: false, start: '12:00', end: '16:00' },
+          evening: { enabled: false, start: '16:00', end: '18:00' }
+        },
+        breaks: [{ start: '10:30', end: '11:00' }]
+      },
+      isActive: true
+    });
+
+    let nextSunday = addDaysToDateStr(getTodayIST(0), 1);
+    while (getDateDayOfWeek(nextSunday) !== 0) {
+      nextSunday = addDaysToDateStr(nextSunday, 1);
+    }
+    const sundaySlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: restrictedDoc._id,
+      date: nextSunday,
+      startTime: '09:30',
+      endTime: '10:00',
+      status: 'AVAILABLE'
+    });
+    const sundayReject = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: sundaySlot._id, patientProfileId: profileA._id });
+    expect(sundayReject.status).toBe(400);
+    expect(sundayReject.body.error.code).toBe('OUTSIDE_AVAILABILITY_WINDOW');
+
+    let nextWeekday = futureDateStr(2);
+    while ([0, 6].includes(getDateDayOfWeek(nextWeekday))) {
+      nextWeekday = addDaysToDateStr(nextWeekday, 1);
+    }
+    const outOfHoursSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: restrictedDoc._id,
+      date: nextWeekday,
+      startTime: '19:00',
+      endTime: '19:30',
+      status: 'AVAILABLE'
+    });
+    const outOfHoursReject = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: outOfHoursSlot._id, patientProfileId: profileA._id });
+    expect(outOfHoursReject.status).toBe(400);
+    expect(outOfHoursReject.body.error.code).toBe('OUTSIDE_AVAILABILITY_WINDOW');
+
+    const disabledTeleSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: restrictedDoc._id,
+      date: nextWeekday,
+      startTime: '09:30',
+      endTime: '10:00',
+      type: 'consultation_tele',
+      status: 'AVAILABLE'
+    });
+    const teleReject = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: disabledTeleSlot._id, patientProfileId: profileA._id, consultationMode: 'teleconsult' });
+    expect(teleReject.status).toBe(400);
+    expect(teleReject.body.error.code).toBe('CONSULT_MODE_UNAVAILABLE');
+
+    // Idempotent reschedule and idempotent cancel
+    const slotMove = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: cutoffDoc._id,
+      date: futureValidDate,
+      startTime: '11:00',
+      endTime: '11:30',
+      status: 'AVAILABLE'
+    });
+    const validBk = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: futureSlot._id, patientProfileId: profileA._id });
+    expect(validBk.status).toBe(201);
+    const bkId = validBk.body.data.appointment._id;
+
+    const pastReschedReject = await request(app)
+      .post(`/api/v1/bookings/${bkId}/reschedule`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ newSlotId: pastSlot._id });
+    expect(pastReschedReject.status).toBe(400);
+    expect(pastReschedReject.body.error.code).toBe('SLOT_IN_PAST');
+
+    const reschedKey = uuidv4();
+    const resched1 = await request(app)
+      .post(`/api/v1/bookings/${bkId}/reschedule`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .set('Idempotency-Key', reschedKey)
+      .send({ newSlotId: slotMove._id });
+    expect(resched1.status).toBe(200);
+    const resched2 = await request(app)
+      .post(`/api/v1/bookings/${bkId}/reschedule`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .set('Idempotency-Key', reschedKey)
+      .send({ newSlotId: slotMove._id });
+    expect(resched2.status).toBe(200);
+    expect(resched2.headers['x-cache-lookup']).toBe('HIT');
+
+    const cancelKey = uuidv4();
+    const cancel1 = await request(app)
+      .post(`/api/v1/bookings/${bkId}/cancel`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .set('Idempotency-Key', cancelKey)
+      .send({ reason: 'Patient changed plan' });
+    expect(cancel1.status).toBe(200);
+    const cancel2 = await request(app)
+      .post(`/api/v1/bookings/${bkId}/cancel`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .set('Idempotency-Key', cancelKey)
+      .send({ reason: 'Patient changed plan' });
+    expect(cancel2.status).toBe(200);
+    expect(cancel2.headers['x-cache-lookup']).toBe('HIT');
   });
 });

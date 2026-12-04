@@ -3,6 +3,7 @@ import { useParams, useLocation, useSearchParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatRelativeTime } from '../utils/formatters';
+import { isSlotBookableClient } from '../utils/slotTime';
 import { api } from '../services/api';
 import { socket } from '../services/socket';
 import {
@@ -635,16 +636,20 @@ export default function HospitalDetailsPage() {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '10px' }}>
                           {band.items.map((slot) => {
                             const slotKey = slot._id || slot.id;
-                            const isAvail = slot.status === 'AVAILABLE';
+                            const isTimeBookable = isSlotBookableClient(slot);
+                            const isAvail = slot.status === 'AVAILABLE' && isTimeBookable;
+                            const isPastCutoff = slot.status === 'AVAILABLE' && !isTimeBookable;
                             const isSelected = Boolean(activeBookingSlot && (activeBookingSlot._id || activeBookingSlot.id) === slotKey);
                             const isBooked = slot.status === 'BOOKED' || slot.status === 'HOLD';
                             const statusLabel = isSelected
                               ? t('patient.hospitalDetails.selectedBadge')
                               : isAvail
                                 ? t('patient.hospitalDetails.available')
-                                : isBooked
-                                  ? t('patient.hospitalDetails.bookedBadge')
-                                  : t('patient.hospitalDetails.unavailableBadge');
+                                : isPastCutoff
+                                  ? t('patient.hospitalDetails.cutoffPassedBadge')
+                                  : isBooked
+                                    ? t('patient.hospitalDetails.bookedBadge')
+                                    : t('patient.hospitalDetails.unavailableBadge');
                             const badgeBg = isSelected
                               ? '#FCE7F3'
                               : isAvail

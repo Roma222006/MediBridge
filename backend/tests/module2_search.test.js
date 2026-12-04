@@ -7,6 +7,9 @@ const Service = require('../src/models/Service');
 const Slot = require('../src/models/Slot');
 const User = require('../src/models/User');
 
+const { addDaysToDateStr, getTodayIST } = require('../src/utils/dateTime');
+const TEST_DATE = addDaysToDateStr(getTodayIST(0), 2);
+
 let hospitalA, hospitalB, hospitalC, adminAToken, adminBToken;
 
 beforeAll(async () => {
@@ -100,7 +103,7 @@ beforeEach(async () => {
   await Slot.create({
     hospitalId: hospitalA._id,
     serviceId: (await Service.findOne({ hospitalId: hospitalA._id, specialty: 'Cardiology' }))._id,
-    date: '2026-11-20',
+    date: TEST_DATE,
     startTime: '10:00',
     endTime: '10:30',
     status: 'AVAILABLE'
@@ -179,7 +182,7 @@ describe('Module 2: Availability Engine and Geospatial Search', () => {
 
   it('should fetch available slots for a hospital and date', async () => {
     const res = await request(app)
-      .get(`/api/v1/search/slots?hospitalId=${hospitalA._id}&date=2026-11-20`);
+      .get(`/api/v1/search/slots?hospitalId=${hospitalA._id}&date=${TEST_DATE}`);
 
     expect(res.status).toBe(200);
     expect(res.body.data.length).toBe(1);

@@ -20,6 +20,7 @@ import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../services/api';
 import { socket } from '../../services/socket';
+import { isSlotBookableClient } from '../../utils/slotTime';
 
 function getISTTodayDateStr() {
   return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
@@ -121,7 +122,9 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           status: 'AVAILABLE'
         }
       });
-      const slots = (res.data?.data || []).filter((s) => s.status === 'AVAILABLE');
+      const slots = (res.data?.data || []).filter(
+        (s) => s.status === 'AVAILABLE' && isSlotBookableClient(s)
+      );
       setAvailableRescheduleSlots(slots);
       if (slots[0]) {
         setSelectedNewSlotId(slots[0]._id);
@@ -214,10 +217,14 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     setSavingReschedule(true);
     setRescheduleError('');
     try {
-      await api.post(`/bookings/${selectedApt.id}/reschedule`, {
-        newSlotId: selectedNewSlotId,
-        reason: 'Rescheduled via Hospital Operations Console'
-      });
+      await api.post(
+        `/bookings/${selectedApt.id}/reschedule`,
+        {
+          newSlotId: selectedNewSlotId,
+          reason: 'Rescheduled via Hospital Operations Console'
+        },
+        { headers: { 'Idempotency-Key': `admin_resched_${selectedApt.id}_${selectedNewSlotId}_${Date.now()}` } }
+      );
       await loadAppointments();
       setShowRescheduleModal(false);
       if (onToast) {

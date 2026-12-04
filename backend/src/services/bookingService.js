@@ -10,8 +10,15 @@ const User = require('../models/User');
 const DoctorLeave = require('../models/DoctorLeave');
 const Notification = require('../models/Notification');
 const notificationTemplateService = require('./notificationTemplateService');
+const config = require('../config');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
-const { addDaysToDateStr, intervalsOverlap, datedIntervalsOverlap } = require('../utils/dateTime');
+const {
+  addDaysToDateStr,
+  intervalsOverlap,
+  datedIntervalsOverlap,
+  isSlotBookable,
+  validateSlotAgainstDoctorSchedule
+} = require('../utils/dateTime');
 
 function generateReferenceNumber(dateStr) {
   const cleanDate = (dateStr || new Date().toISOString().split('T')[0]).replace(/-/g, '');
@@ -86,6 +93,15 @@ class BookingService {
       throw err;
     }
 
+    if (!isSlotBookable(candidateSlot.date, candidateSlot.startTime, config.bookingCutoffMinutes)) {
+      const err = new Error(
+        `This slot cannot be booked because it is in the past or within the ${config.bookingCutoffMinutes}-minute booking cutoff.`
+      );
+      err.code = 'SLOT_IN_PAST';
+      err.statusCode = 400;
+      throw err;
+    }
+
     if (candidateSlot.doctorId) {
       const doctor = await Doctor.findById(candidateSlot.doctorId);
       if (doctor) {
@@ -95,6 +111,13 @@ class BookingService {
           const err = new Error('Doctor must be verified to accept appointments.');
           err.code = 'DOCTOR_NOT_VERIFIED';
           err.statusCode = 403;
+          throw err;
+        }
+        const scheduleCheck = validateSlotAgainstDoctorSchedule({ doctor, slot: candidateSlot });
+        if (!scheduleCheck.valid) {
+          const err = new Error(scheduleCheck.message);
+          err.code = scheduleCheck.code;
+          err.statusCode = scheduleCheck.statusCode || 400;
           throw err;
         }
       }
@@ -213,6 +236,20 @@ class BookingService {
       throw err;
     }
 
+    if (!isSlotBookable(existingSlot.date, existingSlot.startTime, config.bookingCutoffMinutes)) {
+      if (isValidHoldForPatient) {
+        await Slot.findByIdAndUpdate(slotId, {
+          $set: { status: 'AVAILABLE', heldByPatientId: null, holdExpiresAt: null }
+        });
+      }
+      const err = new Error(
+        `This slot cannot be booked because it is in the past or within the ${config.bookingCutoffMinutes}-minute booking cutoff.`
+      );
+      err.code = 'SLOT_IN_PAST';
+      err.statusCode = 400;
+      throw err;
+    }
+
     // Check for patient & doctor schedule overlap (across adjacent dates for midnight-crossing support)
     const conflict = await this._findScheduleConflicts({
       patientProfileId,
@@ -253,6 +290,22 @@ class BookingService {
           const err = new Error('Doctor must be verified to receive new bookings.');
           err.code = 'DOCTOR_NOT_VERIFIED';
           err.statusCode = 403;
+          throw err;
+        }
+        const scheduleCheck = validateSlotAgainstDoctorSchedule({
+          doctor,
+          slot: existingSlot,
+          consultationMode
+        });
+        if (!scheduleCheck.valid) {
+          if (isValidHoldForPatient) {
+            await Slot.findByIdAndUpdate(slotId, {
+              $set: { status: 'AVAILABLE', heldByPatientId: null, holdExpiresAt: null }
+            });
+          }
+          const err = new Error(scheduleCheck.message);
+          err.code = scheduleCheck.code;
+          err.statusCode = scheduleCheck.statusCode || 400;
           throw err;
         }
         if (fee === 0) fee = doctor.consultationFee;
@@ -669,8 +722,31 @@ class BookingService {
       throw err;
     }
 
-    // Enforce patient + doctor overlap checks BEFORE reserving the new slot so existing booking & new slot stay untouched on conflict
+    if (!isSlotBookable(previewNewSlot.date, previewNewSlot.startTime, config.bookingCutoffMinutes)) {
+      const err = new Error(
+        `Replacement slot cannot be booked because it is in the past or within the ${config.bookingCutoffMinutes}-minute booking cutoff.`
+      );
+      err.code = 'SLOT_IN_PAST';
+      err.statusCode = 400;
+      throw err;
+    }
+
     const targetDoctorId = previewNewSlot.doctorId || appointment.doctorId;
+    if (previewNewSlot.doctorId) {
+      const targetDoc = await Doctor.findById(previewNewSlot.doctorId).lean();
+      if (targetDoc) {
+        const scheduleCheck = validateSlotAgainstDoctorSchedule({
+          doctor: targetDoc,
+          slot: previewNewSlot
+        });
+        if (!scheduleCheck.valid) {
+          const err = new Error(scheduleCheck.message);
+          err.code = scheduleCheck.code;
+          err.statusCode = scheduleCheck.statusCode || 400;
+          throw err;
+        }
+      }
+    }
     const conflict = await this._findScheduleConflicts({
       patientProfileId: appointment.patientProfileId,
       doctorId: targetDoctorId,

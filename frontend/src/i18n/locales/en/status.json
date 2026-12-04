@@ -58,5 +58,7 @@
   "IN_TRANSIT": "In Transit",
   "ABUNDANT": "Abundant",
   "ADEQUATE": "Adequate",
-  "WAITING_LOUNGE": "Waiting Lounge"
+  "WAITING_LOUNGE": "Waiting Lounge",
+  "RESERVED": "Reserved",
+  "NO_SHOW": "No Show"
 }

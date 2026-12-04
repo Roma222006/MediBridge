@@ -613,4 +613,77 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(page.locator(`text=${uniqueDept}`).first()).toBeVisible({ timeout: 12_000 });
     await signOut(page);
   });
+
+  test('11. Phase 2: Appointments Upcoming/Past/Cancelled split, humanized statuses, Video: Future gate & no Book Consultation on existing rows', async ({ page }) => {
+    // 1. Admin creates a future teleconsult slot (7 days out) and a past slot (2 days ago) for Dr. Revathi
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+    const futureDate = new Date(Date.now() + 7 * 86400 * 1000).toISOString().split('T')[0];
+    const pastDate = new Date(Date.now() - 2 * 86400 * 1000).toISOString().split('T')[0];
+    const slotIds = await page.evaluate(async ({ serviceId, doctorId, futureDate: fd, pastDate: pd }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+      const fRes = await fetch('/api/v1/admin/slots', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ serviceId, doctorId, date: fd, startTime: '17:00', endTime: '17:30', type: 'consultation_tele' })
+      }).then((r) => r.json());
+      const pRes = await fetch('/api/v1/admin/slots', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ serviceId, doctorId, date: pd, startTime: '10:00', endTime: '10:30', type: 'consultation_in_person' })
+      }).then((r) => r.json());
+      return { futureTeleSlotId: fRes.data?._id, pastSlotId: pRes.data?._id };
+    }, { serviceId: cardServiceId, doctorId: drRevathiId, futureDate, pastDate });
+    expect(slotIds.futureTeleSlotId).toBeTruthy();
+    expect(slotIds.pastSlotId).toBeTruthy();
+    await signOut(page);
+
+    // 2. Patient (Roma) verifies past slot is rejected with 400 SLOT_IN_PAST, then books the future teleconsult slot
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    const apiChecks = await page.evaluate(async ({ fId, pId }) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const profRes = await fetch('/api/v1/patient-profiles', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json());
+      const profileId = profRes.data[0]._id;
+      const pastBook = await fetch('/api/v1/bookings/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ slotId: pId, patientProfileId: profileId })
+      });
+      const pastBody = await pastBook.json();
+      const teleBook = await fetch('/api/v1/bookings/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ slotId: fId, patientProfileId: profileId, consultationMode: 'teleconsult' })
+      });
+      const teleBody = await teleBook.json();
+      return {
+        pastStatus: pastBook.status,
+        pastCode: pastBody?.error?.code,
+        teleStatus: teleBook.status,
+        teleRef: teleBody?.data?.referenceNumber
+      };
+    }, { fId: slotIds.futureTeleSlotId, pId: slotIds.pastSlotId });
+
+    expect(apiChecks.pastStatus).toBe(400);
+    expect(apiChecks.pastCode).toBe('SLOT_IN_PAST');
+    expect(apiChecks.teleStatus).toBe(201);
+
+    // 3. Visit Patient Dashboard -> Appointments tab and verify Phase 2 UI guarantees
+    await page.goto('/patient-dashboard?tab=appointments');
+    await expect(page.getByTestId('appointments-filter-upcoming')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('appointments-filter-past')).toBeVisible();
+    await expect(page.getByTestId('appointments-filter-cancelled')).toBeVisible();
+
+    const row = page.getByTestId(`appointment-row-${apiChecks.teleRef}`);
+    await expect(row).toBeVisible({ timeout: 10_000 });
+    // Existing rows never show "Book Consultation" button
+    await expect(row.locator('text=Book Consultation')).toHaveCount(0);
+    // Future teleconsult >10 min away shows "Video: Future" badge and NOT active "Join Video"
+    await expect(row.getByTestId('video-future-badge')).toBeVisible();
+    await expect(row.locator('text=Join Video')).toHaveCount(0);
+    // Humanized status label instead of raw enum CONFIRMED
+    await expect(row.locator('text=Confirmed')).toBeVisible();
+
+    await signOut(page);
+  });
 });

@@ -70,5 +70,9 @@
   "HTTP_409": "This record was modified concurrently or conflicts with existing state (HTTP 409).",
   "HTTP_422": "Submitted data could not be processed (HTTP 422). Please check your entries.",
   "HTTP_429": "Too many requests (HTTP 429). Please wait before trying again.",
-  "HTTP_503": "Service temporarily unavailable (HTTP 503). Cached emergency views remain active."
+  "HTTP_503": "Service temporarily unavailable (HTTP 503). Cached emergency views remain active.",
+  "SLOT_IN_PAST": "This slot cannot be booked because its start time has passed or is within the minimum booking cutoff window.",
+  "OUTSIDE_AVAILABILITY_WINDOW": "This slot is outside the doctor's configured availability window or day of week.",
+  "CONSULT_MODE_UNAVAILABLE": "The selected consultation mode is not offered by this doctor.",
+  "DOCTOR_INACTIVE": "Selected doctor is currently inactive."
 }

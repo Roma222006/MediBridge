@@ -9,6 +9,11 @@ const Appointment = require('../src/models/Appointment');
 const PatientProfile = require('../src/models/PatientProfile');
 const OutboxEvent = require('../src/models/OutboxEvent');
 const bookingService = require('../src/services/bookingService');
+const { addDaysToDateStr, getTodayIST } = require('../src/utils/dateTime');
+
+const D1 = addDaysToDateStr(getTodayIST(0), 2);
+const D2 = addDaysToDateStr(getTodayIST(0), 3);
+const D1_COMPACT = D1.replace(/-/g, '');
 
 let hospital, service, user1Token, user1Profile, user2Token, user2Profile;
 
@@ -68,7 +73,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
     const slot = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-21',
+      date: D1,
       startTime: '09:00',
       endTime: '09:30',
       status: 'AVAILABLE'
@@ -97,7 +102,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
     const slot = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-21',
+      date: D1,
       startTime: '10:00',
       endTime: '10:30',
       status: 'AVAILABLE'
@@ -116,7 +121,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
 
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.referenceNumber).toMatch(/^MB-20261121-[A-Z0-9]{4}$/);
+    expect(res.body.data.referenceNumber).toMatch(new RegExp(`^MB-${D1_COMPACT}-[A-Z0-9]{4}$`));
 
     // Verify slot updated to BOOKED
     const updatedSlot = await Slot.findById(slot._id);
@@ -134,7 +139,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
     const slot = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-21',
+      date: D1,
       startTime: '11:00',
       endTime: '11:30',
       status: 'AVAILABLE'
@@ -173,7 +178,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
     const slot1 = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-21',
+      date: D1,
       startTime: '14:00',
       endTime: '14:30',
       status: 'AVAILABLE'
@@ -183,7 +188,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
     const slot2 = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-21',
+      date: D1,
       startTime: '14:15',
       endTime: '14:45',
       status: 'AVAILABLE'
@@ -209,7 +214,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
     const slot = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-21',
+      date: D1,
       startTime: '15:00',
       endTime: '15:30',
       status: 'AVAILABLE'
@@ -240,7 +245,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
     const slot1 = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-21',
+      date: D1,
       startTime: '16:00',
       endTime: '16:30',
       status: 'AVAILABLE'
@@ -257,7 +262,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
     const takenSlot = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-22',
+      date: D2,
       startTime: '16:00',
       endTime: '16:30',
       status: 'BOOKED'
@@ -282,7 +287,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
     const slot = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-21',
+      date: D1,
       startTime: '17:00',
       endTime: '17:30',
       status: 'AVAILABLE'
@@ -317,7 +322,7 @@ describe('Module 3: Atomic Booking, Concurrency, State Machine & Idempotency', (
     const expiredSlot = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-21',
+      date: D1,
       startTime: '18:00',
       endTime: '18:30',
       status: 'HOLD',

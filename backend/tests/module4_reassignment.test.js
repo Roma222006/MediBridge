@@ -9,6 +9,10 @@ const Appointment = require('../src/models/Appointment');
 const PatientProfile = require('../src/models/PatientProfile');
 const User = require('../src/models/User');
 const authService = require('../src/services/authService');
+const { addDaysToDateStr, getTodayIST } = require('../src/utils/dateTime');
+
+const REASSIGN_DATE = addDaysToDateStr(getTodayIST(0), 3);
+const REASSIGN_COMPACT = REASSIGN_DATE.replace(/-/g, '');
 
 let hospital, doctorA, doctorB, service, adminToken, patientToken, patientProfile;
 
@@ -69,7 +73,8 @@ beforeEach(async () => {
     specialty: 'Cardiology',
     qualifications: 'MD, DM (Cardio)',
     regNumber: 'TNMC/2026/10291 (Demo, not verified)',
-    consultationFee: 750
+    consultationFee: 750,
+    availableDays: [0, 1, 2, 3, 4, 5, 6]
   });
 
   // Doctor B (Peer Cardiologist - Suggested Alternative)
@@ -80,7 +85,8 @@ beforeEach(async () => {
     specialty: 'Cardiology',
     qualifications: 'MD, DNB (Cardio)',
     regNumber: 'TNMC/2026/10482 (Demo, not verified)',
-    consultationFee: 750
+    consultationFee: 750,
+    availableDays: [0, 1, 2, 3, 4, 5, 6]
   });
 
   service = await Service.create({
@@ -100,20 +106,20 @@ describe('Module 4: Doctor Leave and Reassignment Engine', () => {
       hospitalId: hospital._id,
       doctorId: doctorA._id,
       serviceId: service._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '10:00',
       endTime: '10:30',
       status: 'BOOKED'
     });
 
     const appointment = await Appointment.create({
-      referenceNumber: 'MB-20261124-T1A1',
+      referenceNumber: `MB-${REASSIGN_COMPACT}-T1A1`,
       hospitalId: hospital._id,
       doctorId: doctorA._id,
       serviceId: service._id,
       slotId: slotA._id,
       patientProfileId: patientProfile._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '10:00',
       endTime: '10:30',
       consultationFee: 750,
@@ -125,7 +131,7 @@ describe('Module 4: Doctor Leave and Reassignment Engine', () => {
       hospitalId: hospital._id,
       doctorId: doctorB._id,
       serviceId: service._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '11:00',
       endTime: '11:30',
       status: 'AVAILABLE'
@@ -137,8 +143,8 @@ describe('Module 4: Doctor Leave and Reassignment Engine', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
         doctorId: doctorA._id,
-        startDate: '2026-11-24',
-        endDate: '2026-11-24',
+        startDate: REASSIGN_DATE,
+        endDate: REASSIGN_DATE,
         reason: 'Family medical emergency'
       });
 
@@ -161,7 +167,7 @@ describe('Module 4: Doctor Leave and Reassignment Engine', () => {
       hospitalId: hospital._id,
       doctorId: doctorA._id,
       serviceId: service._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '14:00',
       endTime: '14:30',
       status: 'BLOCKED_LEAVE'
@@ -171,20 +177,20 @@ describe('Module 4: Doctor Leave and Reassignment Engine', () => {
       hospitalId: hospital._id,
       doctorId: doctorB._id,
       serviceId: service._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '14:30',
       endTime: '15:00',
       status: 'AVAILABLE'
     });
 
     const appointment = await Appointment.create({
-      referenceNumber: 'MB-20261124-OPT1',
+      referenceNumber: `MB-${REASSIGN_COMPACT}-OPT1`,
       hospitalId: hospital._id,
       doctorId: doctorA._id,
       serviceId: service._id,
       slotId: slotA._id,
       patientProfileId: patientProfile._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '14:00',
       endTime: '14:30',
       consultationFee: 750,
@@ -225,7 +231,7 @@ describe('Module 4: Doctor Leave and Reassignment Engine', () => {
       hospitalId: hospital._id,
       doctorId: doctorA._id,
       serviceId: service._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '15:00',
       endTime: '15:30',
       status: 'BLOCKED_LEAVE'
@@ -235,20 +241,20 @@ describe('Module 4: Doctor Leave and Reassignment Engine', () => {
       hospitalId: hospital._id,
       doctorId: doctorB._id,
       serviceId: service._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '15:30',
       endTime: '16:00',
       status: 'BOOKED'
     });
 
     const appointment = await Appointment.create({
-      referenceNumber: 'MB-20261124-ROLL',
+      referenceNumber: `MB-${REASSIGN_COMPACT}-ROLL`,
       hospitalId: hospital._id,
       doctorId: doctorA._id,
       serviceId: service._id,
       slotId: slotA._id,
       patientProfileId: patientProfile._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '15:00',
       endTime: '15:30',
       consultationFee: 750,
@@ -277,20 +283,20 @@ describe('Module 4: Doctor Leave and Reassignment Engine', () => {
       hospitalId: hospital._id,
       doctorId: doctorA._id,
       serviceId: service._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '16:00',
       endTime: '16:30',
       status: 'BLOCKED_LEAVE'
     });
 
     const appointment = await Appointment.create({
-      referenceNumber: 'MB-20261124-EMERG',
+      referenceNumber: `MB-${REASSIGN_COMPACT}-EMERG`,
       hospitalId: hospital._id,
       doctorId: doctorA._id,
       serviceId: service._id,
       slotId: slotA._id,
       patientProfileId: patientProfile._id,
-      date: '2026-11-24',
+      date: REASSIGN_DATE,
       startTime: '16:00',
       endTime: '16:30',
       consultationFee: 750,

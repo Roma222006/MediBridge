@@ -6,13 +6,15 @@ const Slot = require('../models/Slot');
 const DoctorLeave = require('../models/DoctorLeave');
 const AuditLog = require('../models/AuditLog');
 const { getCached, setCached, invalidatePublicSearchCache } = require('../utils/publicCache');
+const config = require('../config');
+const { isSlotBookable, getTodayIST } = require('../utils/dateTime');
 
 function escapeRegex(str) {
   return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function todayIstStr() {
-  return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
+  return getTodayIST(0);
 }
 
 class SearchService {
@@ -342,23 +344,31 @@ class SearchService {
       slotMatchStage.serviceId = { $in: matchingServiceIds };
     }
 
-    // Single aggregation returning strictly 1 earliest slot + count per hospital (eliminates over-fetch!)
-    const nextSlotsAgg = await Slot.aggregate([
-      { $match: slotMatchStage },
-      { $sort: { date: 1, startTime: 1 } },
-      {
-        $group: {
-          _id: '$hospitalId',
-          nextSlot: { $first: { _id: '$_id', date: '$date', startTime: '$startTime', type: '$type' } },
-          availableSlotsCount: { $sum: 1 }
-        }
-      }
-    ]);
+    const candidateSlots = await Slot.find(slotMatchStage)
+      .select('_id hospitalId date startTime type')
+      .sort({ date: 1, startTime: 1 })
+      .lean();
 
+    const cutoffMinutes = config.bookingCutoffMinutes;
+    const nowMs = Date.now();
     const servicesByHospital = new Map();
     const doctorsByHospital = new Map();
     const nextSlotByHospital = new Map();
     const specsByHospital = new Map();
+
+    for (const s of candidateSlots) {
+      if (!isSlotBookable(s.date, s.startTime, cutoffMinutes, nowMs)) continue;
+      const hIdStr = s.hospitalId.toString();
+      const existing = nextSlotByHospital.get(hIdStr);
+      if (!existing) {
+        nextSlotByHospital.set(hIdStr, {
+          nextSlot: { _id: s._id, date: s.date, startTime: s.startTime, type: s.type },
+          availableSlotsCount: 1
+        });
+      } else {
+        existing.availableSlotsCount += 1;
+      }
+    }
 
     allServicesForBadges.forEach((s) => {
       const hId = s.hospitalId.toString();
@@ -377,15 +387,6 @@ class SearchService {
       if (!doctorsByHospital.has(hId)) doctorsByHospital.set(hId, []);
       doctorsByHospital.get(hId).push(d);
     });
-
-    nextSlotsAgg.forEach((entry) => {
-      nextSlotByHospital.set(entry._id.toString(), {
-        nextSlot: entry.nextSlot,
-        availableSlotsCount: entry.availableSlotsCount
-      });
-    });
-
-    const nowMs = Date.now();
     const results = [];
 
     for (const hospital of hospitals) {
@@ -607,11 +608,28 @@ class SearchService {
     if (serviceId && mongoose.Types.ObjectId.isValid(serviceId)) filter.serviceId = serviceId;
     if (doctorId && mongoose.Types.ObjectId.isValid(doctorId)) filter.doctorId = doctorId;
 
-    return Slot.find(filter)
+    const slots = await Slot.find(filter)
       .populate('doctorId', 'name specialty qualifications regNumber consultationFee verificationStatus')
       .populate('serviceId', 'name specialty price category slotDurationMinutes')
       .sort({ startTime: 1 })
       .lean();
+
+    const cutoffMinutes = config.bookingCutoffMinutes;
+    const nowMs = Date.now();
+    if (!includeAll) {
+      return slots
+        .filter((s) => isSlotBookable(s.date, s.startTime, cutoffMinutes, nowMs))
+        .map((s) => ({ ...s, isBookable: true }));
+    }
+
+    return slots.map((s) => {
+      const bookableTime = isSlotBookable(s.date, s.startTime, cutoffMinutes, nowMs);
+      return {
+        ...s,
+        isBookable: s.status === 'AVAILABLE' && bookableTime,
+        cutoffBlocked: s.status === 'AVAILABLE' && !bookableTime
+      };
+    });
   }
 
   async updateBedCapacity(hospitalId, { general, icu, version }, actorUser, io) {

@@ -4,6 +4,7 @@ const reassignmentController = require('../controllers/reassignmentController');
 const authMiddleware = require('../middlewares/authMiddleware');
 const rbacMiddleware = require('../middlewares/rbacMiddleware');
 const tenantGuard = require('../middlewares/tenantGuard');
+const idempotencyMiddleware = require('../middlewares/idempotencyMiddleware');
 
 router.use(authMiddleware);
 
@@ -16,7 +17,7 @@ router.post(
 );
 
 // Resolve reassignment (Patient)
-router.post('/resolve/:id', (req, res, next) =>
+router.post('/resolve/:id', idempotencyMiddleware, (req, res, next) =>
   reassignmentController.resolveReassignment(req, res, next)
 );
 

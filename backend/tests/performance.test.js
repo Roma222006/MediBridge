@@ -7,6 +7,9 @@ const Slot = require('../src/models/Slot');
 const PatientProfile = require('../src/models/PatientProfile');
 const User = require('../src/models/User');
 const authService = require('../src/services/authService');
+const { addDaysToDateStr, getTodayIST } = require('../src/utils/dateTime');
+
+const PERF_DATE = addDaysToDateStr(getTodayIST(0), 3);
 
 beforeAll(async () => {
   await setupTestDB();
@@ -125,7 +128,7 @@ describe('MediBridge Performance & Concurrency Benchmark (Real Measured Metrics)
     const singleSlot = await Slot.create({
       hospitalId: hospital._id,
       serviceId: service._id,
-      date: '2026-11-26',
+      date: PERF_DATE,
       startTime: '10:00',
       endTime: '10:30',
       status: 'AVAILABLE'
