@@ -360,7 +360,12 @@
     "noRecentPlatformActivitiesRecorded": "ಯಾವುದೇ ಇತ್ತೀಚಿನ ವೇದಿಕೆ ಚಟುವಟಿಕೆಗಳು ದಾಖಲಾಗಿಲ್ಲ.",
     "actor": "ಕರ್ತವ್ಯನಿರ್ವಹಿಸಿದವರು:",
     "requiresPlatformReview": "ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿದೆ",
-    "liveAppendOnlyAuditRecord": "ಸೇರಿಸುವ-ಮಾತ್ರ ಆಡಿಟ್ ದಾಖಲೆ"
+    "liveAppendOnlyAuditRecord": "ಸೇರಿಸುವ-ಮಾತ್ರ ಆಡಿಟ್ ದಾಖಲೆ",
+    "awaitingEmploymentLabel": "ಉದ್ಯೋಗ ದೃಢೀಕರಣ ಬಾಕಿ",
+    "openReferralsShort": "ತೆರೆದ ರೆಫರಲ್‌ಗಳು",
+    "staleReportsLabel": "ಹಳೆಯ ಹಾಸಿಗೆ ವರದಿಗಳು",
+    "suspendedUsersLabel": "ಅಮಾನತುಗೊಂಡ ಬಳಕೆದಾರರು",
+    "outboxPendingLabel": "ಔಟ್‌ಬಾಕ್ಸ್ ಬಾಕಿ"
   },
   "superAdminNotification": {
     "platformNotifications": "ವೇದಿಕೆ ಅಧಿಸೂಚನೆಗಳು",
@@ -405,7 +410,24 @@
     "totalDispatched": "ಒಟ್ಟು ರವಾನಿಸಲಾದ",
     "accepted": "ಅಂಗೀಕರಿಸಲಾಗಿದೆ",
     "inTransitTriage": "ಸಾಗಣೆಯಲ್ಲಿ / ಟ್ರಯಾಜ್",
-    "transfersCompletedWithDestinationHospital": "ಗಮ್ಯಸ್ಥಾನ ಆಸ್ಪತ್ರೆ ದಾಖಲಾತಿಯೊಂದಿಗೆ ಪೂರ್ಣಗೊಂಡ ವರ್ಗಾವಣೆಗಳು:"
+    "transfersCompletedWithDestinationHospital": "ಗಮ್ಯಸ್ಥಾನ ಆಸ್ಪತ್ರೆ ದಾಖಲಾತಿಯೊಂದಿಗೆ ಪೂರ್ಣಗೊಂಡ ವರ್ಗಾವಣೆಗಳು:",
+    "allTimeLabel": "ಒಟ್ಟು",
+    "inPeriodLabel": "ಈ ಅವಧಿಯಲ್ಲಿ",
+    "allTimeOption": "ಎಲ್ಲಾ ಸಮಯ",
+    "submittedLabel": "ಸಲ್ಲಿಸಿದ / ನೋಂದಾಯಿತ",
+    "completedLabel": "ಪೂರ್ಣಗೊಂಡಿದೆ",
+    "cancelledLabel": "ರದ್ದುಗೊಂಡಿದೆ",
+    "inPersonLabel": "ನೇರ ಭೇಟಿ",
+    "teleconsultLabel": "ಟೆಲಿಕನ್ಸಲ್ಟ್",
+    "cancellationFormulaLabel": "ಸೂತ್ರ",
+    "acceptedOrLaterLabel": "ಅಂಗೀಕರಿಸಿದ ಅಥವಾ ನಂತರದ ಹಂತ",
+    "completedReferralsLabel": "ಪೂರ್ಣಗೊಂಡ ರೆಫರಲ್‌ಗಳು",
+    "openReferralsLabel": "ತೆರೆದ ರೆಫರಲ್‌ಗಳು",
+    "practitionerStagesTitle": "ವೈದ್ಯರ ಪರಿಶೀಲನೆ ಹಂತಗಳು",
+    "totalPractitionersLabel": "ಒಟ್ಟು ವೈದ್ಯರು",
+    "regCheckedStageLabel": "ನೋಂದಣಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+    "awaitingRegCheckStageLabel": "ಉದ್ಯೋಗ ದೃಢೀಕೃತ (ಪರಿಶೀಲನೆ ಬಾಕಿ)",
+    "awaitingEmpStageLabel": "ಉದ್ಯೋಗ ದೃಢೀಕರಣ ಬಾಕಿ"
   },
   "superAdminSearch": {
     "searchHospitalsDoctorsUsersDepartments": "ಆಸ್ಪತ್ರೆಗಳು, ವೈದ್ಯರು, ಬಳಕೆದಾರರನ್ನು ಹುಡುಕಿ...",

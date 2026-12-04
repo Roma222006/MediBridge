@@ -360,7 +360,12 @@
     "noRecentPlatformActivitiesRecorded": "சமீபத்திய தள நடவடிக்கைகள் எதுவும் பதிவாகவில்லை.",
     "actor": "செயல்நபர்:",
     "requiresPlatformReview": "மதிப்பாய்வுக்கு காத்திருக்கிறது",
-    "liveAppendOnlyAuditRecord": "சேர்ப்பு-மட்டும் தணிக்கை பதிவு"
+    "liveAppendOnlyAuditRecord": "சேர்ப்பு-மட்டும் தணிக்கை பதிவு",
+    "awaitingEmploymentLabel": "பணி ஒப்புதல் நிலுவை",
+    "openReferralsShort": "திறந்த பரிந்துரைகள்",
+    "staleReportsLabel": "பഴைய படுக்கை அறிக்கைகள்",
+    "suspendedUsersLabel": "இடைநிறுத்தப்பட்ட பயனர்கள்",
+    "outboxPendingLabel": "வரிசை நிலுவை"
   },
   "superAdminNotification": {
     "platformNotifications": "தள அறிவிப்புகள்",
@@ -405,7 +410,24 @@
     "totalDispatched": "மொத்தம் அனுப்பப்பட்டது",
     "accepted": "ஏற்றுக்கொள்ளப்பட்டது",
     "inTransitTriage": "பயணத்தில் / வகைப்படுத்தலில்",
-    "transfersCompletedWithDestinationHospital": "சேரும் மருத்துவமனை அனுமதியுடன் நிறைவடைந்த இடமாற்றங்கள்:"
+    "transfersCompletedWithDestinationHospital": "சேரும் மருத்துவமனை அனுமதியுடன் நிறைவடைந்த இடமாற்றங்கள்:",
+    "allTimeLabel": "மொத்தம்",
+    "inPeriodLabel": "இந்தக் காலத்தில்",
+    "allTimeOption": "அனைத்து காலம்",
+    "submittedLabel": "சமர்ப்பிக்கப்பட்டவை",
+    "completedLabel": "நிறைவடைந்தவை",
+    "cancelledLabel": "ரத்து செய்யப்பட்டவை",
+    "inPersonLabel": "நேரடி",
+    "teleconsultLabel": "தொலைமருத்துவம்",
+    "cancellationFormulaLabel": "சூத்திரம்",
+    "acceptedOrLaterLabel": "ஏற்கப்பட்டது / பிந்தைய நிலை",
+    "completedReferralsLabel": "நிறைவடைந்த பரிந்துரைகள்",
+    "openReferralsLabel": "திறந்த பரிந்துரைகள்",
+    "practitionerStagesTitle": "மருத்துவர் சரிபார்ப்பு நிலைகள்",
+    "totalPractitionersLabel": "மொத்த மருத்துவர்கள்",
+    "regCheckedStageLabel": "பதிவு சரிபார்க்கப்பட்டது",
+    "awaitingRegCheckStageLabel": "பணி உறுதி (பதிவு சோதனை நிலுவை)",
+    "awaitingEmpStageLabel": "பணி உறுதிப்படுத்தல் நிலுவை"
   },
   "superAdminSearch": {
     "searchHospitalsDoctorsUsersDepartments": "மருத்துவமனைகள், மருத்துவர்கள், பயனர்களைத் தேடுங்கள்...",

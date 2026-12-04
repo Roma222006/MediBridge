@@ -1344,4 +1344,34 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('27. Super-Admin Phase 2 Gate: Reports period selector updates UI & API, Dashboard parity, and Emergency header hidden', async ({ page }) => {
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+    await expect(page).toHaveURL(/\/admin-console/);
+
+    // Emergency 112 header button hidden for Super Admin
+    await expect(page.locator('.header-emergency-btn')).toHaveCount(0);
+
+    await page.goto('/admin-console?tab=platform');
+    await expect(page.getByText(/API, database and worker status/i)).toBeVisible();
+    await expect(page.getByText(/Suspended users/i)).toBeVisible();
+    await expect(page.getByText(/Facilities Suspended/i)).toBeVisible();
+
+    await page.goto('/admin-console?tab=reports');
+    const periodSelect = page.getByTestId('reports-period-select');
+    await expect(periodSelect).toBeVisible();
+
+    const waitAll = page.waitForResponse((r) => r.url().includes('/super-admin/reports') && r.url().includes('period=all') && r.status() === 200);
+    await periodSelect.selectOption('all');
+    const allJson = await (await waitAll).json();
+    expect(allJson.data.period).toBe('all');
+    expect(allJson.data.appointments.inPeriod.inPerson + allJson.data.appointments.inPeriod.teleconsult).toBeGreaterThan(0);
+
+    const wait7d = page.waitForResponse((r) => r.url().includes('/super-admin/reports') && r.url().includes('period=7d') && r.status() === 200);
+    await periodSelect.selectOption('7d');
+    const res7dJson = await (await wait7d).json();
+    expect(res7dJson.data.period).toBe('7d');
+
+    await signOut(page);
+  });
 });

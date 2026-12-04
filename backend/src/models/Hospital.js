@@ -103,6 +103,11 @@ const hospitalSchema = new mongoose.Schema(
       default: 'APPROVED',
       index: true
     },
+    approvedAt: {
+      type: Date,
+      default: null,
+      index: true
+    },
     accountStatus: {
       type: String,
       enum: ['ACTIVE', 'INACTIVE', 'SUSPENDED'],

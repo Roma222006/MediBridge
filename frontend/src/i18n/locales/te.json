@@ -2188,7 +2188,12 @@
       "noRecentPlatformActivitiesRecorded": "ఇటీవలి వేదిక కార్యకలాపాలు ఏవీ నమోదు కాలేదు.",
       "actor": "కర్త:",
       "requiresPlatformReview": "సమీక్ష కోసం వేచి ఉంది",
-      "liveAppendOnlyAuditRecord": "అపెండ్-ఓన్లీ ఆడిట్ రికార్డ్"
+      "liveAppendOnlyAuditRecord": "అపెండ్-ఓన్లీ ఆడిట్ రికార్డ్",
+      "awaitingEmploymentLabel": "ఉద్యోగ నిర్ధారణ పెండింగ్",
+      "openReferralsShort": "తెరిచిన రిఫరల్స్",
+      "staleReportsLabel": "పాత బెడ్ నివేదికలు",
+      "suspendedUsersLabel": "సస్పెండ్ చేసిన వినియోగదారులు",
+      "outboxPendingLabel": "అవుట్‌బాక్స్ పెండింగ్"
     },
     "superAdminNotification": {
       "platformNotifications": "వేదిక నోటిఫికేషన్లు",
@@ -2233,7 +2238,24 @@
       "totalDispatched": "మొత్తం పంపబడినవి",
       "accepted": "ఆమోదించబడింది",
       "inTransitTriage": "రవాణాలో / ట్రయాజ్",
-      "transfersCompletedWithDestinationHospital": "గమ్యస్థాన ఆసుపత్రి ప్రవేశంతో పూర్తయిన బదిలీలు:"
+      "transfersCompletedWithDestinationHospital": "గమ్యస్థాన ఆసుపత్రి ప్రవేశంతో పూర్తయిన బదిలీలు:",
+      "allTimeLabel": "మొత్తం",
+      "inPeriodLabel": "ఈ కాలంలో",
+      "allTimeOption": "అన్ని కాలాలు",
+      "submittedLabel": "సమర్పించినవి",
+      "completedLabel": "పూర్తయినవి",
+      "cancelledLabel": "రద్దు చేయబడినవి",
+      "inPersonLabel": "నేరుగా",
+      "teleconsultLabel": "టెలికన్సల్ట్",
+      "cancellationFormulaLabel": "సూత్రం",
+      "acceptedOrLaterLabel": "ఆమోదించబడినవి / ఆపై దశ",
+      "completedReferralsLabel": "పూర్తయిన రిఫరల్స్",
+      "openReferralsLabel": "తెరిచిన రిఫరల్స్",
+      "practitionerStagesTitle": "వైద్యుల ధృవీకరణ దశలు",
+      "totalPractitionersLabel": "మొత్తం వైద్యులు",
+      "regCheckedStageLabel": "నమోదు తనిఖీ పూర్తయింది",
+      "awaitingRegCheckStageLabel": "ఉద్యోగం నిర్ధారించబడింది (తనిఖీ పెండింగ్)",
+      "awaitingEmpStageLabel": "ఉద్యోగ నిర్ధారణ పెండింగ్"
     },
     "superAdminSearch": {
       "searchHospitalsDoctorsUsersDepartments": "ఆసుపత్రులు, వైద్యులు, వినియోగదారులను శోధించండి...",

@@ -59,15 +59,20 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
     activeUsers: 0,
     suspendedUsers: 0,
     activeDoctors: 0,
-    verifiedDoctors: 0,
-    pendingDoctorVerifications: 0,
+    registrationCheckedDoctors: 0,
+    awaitingRegistrationCheckDoctors: 0,
+    awaitingEmploymentConfirmationDoctors: 0,
     totalAppointments: 0,
     confirmedAppointments: 0,
+    openReferrals: 0,
     totalGenBeds: 0,
     availGenBeds: 0,
     totalIcuBeds: 0,
-    availIcuBeds: 0
+    availIcuBeds: 0,
+    staleHospitalsCount: 0,
+    staleThresholdMinutes: 120
   };
+  const compStatus = data?.componentStatus || {};
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -268,8 +273,11 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           <div style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', lineHeight: '1.1' }}>
             {metrics.activeDoctors}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}>
-            {metrics.verifiedDoctors} {t('superAdmin.superAdminDashboard.verified')} {metrics.pendingDoctorVerifications} {t('superAdmin.superAdminDashboard.inReview')} </div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}>
+            {metrics.registrationCheckedDoctors ?? 0} {t('superAdmin.superAdminDashboard.verified')}{' '}
+            {metrics.awaitingRegistrationCheckDoctors ?? 0} {t('superAdmin.superAdminDashboard.inReview')} {'•'}{' '}
+            {metrics.awaitingEmploymentConfirmationDoctors ?? 0} {t('superAdmin.superAdminDashboard.awaitingEmploymentLabel')}
+          </div>
         </div>
 
         {/* 5. Total Appointments */}
@@ -302,10 +310,11 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
             {metrics.totalAppointments}
           </div>
           <div style={{ fontSize: '0.75rem', color: '#477B67', marginTop: '6px', fontWeight: '600' }}>
-            {metrics.confirmedAppointments} {t('superAdmin.superAdminDashboard.confirmedHandled')} </div>
+            {metrics.confirmedAppointments} {t('superAdmin.superAdminDashboard.confirmedHandled')} {'•'} {metrics.openReferrals ?? 0} {t('superAdmin.superAdminDashboard.openReferralsShort')}
+          </div>
         </div>
 
-        {/* 6. Live Bed Availability (State Network) */}
+        {/* 6. Live Bed Availability (Active Approved Hospitals Only) */}
         <div
           style={{
             backgroundColor: '#FFFFFF',
@@ -334,19 +343,22 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', lineHeight: '1.2' }}>
             {metrics.availGenBeds} / {metrics.totalGenBeds}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.superAdminDashboard.generalAvailable')} <strong style={{ color: '#B83245' }}>{metrics.availIcuBeds} / {metrics.totalIcuBeds} {t('superAdmin.superAdminDashboard.icu')}</strong>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}>
+            {t('superAdmin.superAdminDashboard.generalAvailable')} <strong style={{ color: '#B83245' }}>{metrics.availIcuBeds} / {metrics.totalIcuBeds} {t('superAdmin.superAdminDashboard.icu')}</strong>
+            {' • '}
+            <strong style={{ color: (metrics.staleHospitalsCount || 0) > 0 ? '#B77A32' : '#15803D' }}>
+              {metrics.staleHospitalsCount ?? 0} {t('superAdmin.superAdminDashboard.staleReportsLabel')}
+            </strong>
           </div>
         </div>
 
-        {/* 7. Suspended / Inactive Accounts */}
+        {/* 7. Suspended Users & Hospitals (Split Tiles) */}
         <div
-          onClick={() => onNavigateTab && onNavigateTab('users')}
           style={{
             backgroundColor: '#FFFFFF',
-            border: metrics.suspendedUsers > 0 ? '1px solid #FECACA' : '1px solid var(--border, #E8E3E5)',
+            border: (metrics.suspendedUsers > 0 || metrics.suspendedHospitals > 0) ? '1px solid #FECACA' : '1px solid var(--border, #E8E3E5)',
             borderRadius: '8px',
-            padding: '20px',
-            cursor: 'pointer'
+            padding: '20px'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
@@ -366,11 +378,38 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
               <AlertTriangle size={20} />
             </div>
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: '800', color: '#B83245', lineHeight: '1.1' }}>
-            {metrics.suspendedUsers}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <button
+              type="button"
+              onClick={() => onNavigateTab && onNavigateTab('users')}
+              style={{
+                padding: '8px 10px',
+                borderRadius: '6px',
+                border: '1px solid var(--border, #E8E3E5)',
+                backgroundColor: '#FAF6F7',
+                textAlign: 'left',
+                cursor: 'pointer'
+              }}
+            >
+              <div style={{ fontSize: '1.375rem', fontWeight: '800', color: '#B83245', lineHeight: '1.1' }}>{metrics.suspendedUsers}</div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '2px' }}>{t('superAdmin.superAdminDashboard.suspendedUsersLabel')}</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateTab && onNavigateTab('hospitals')}
+              style={{
+                padding: '8px 10px',
+                borderRadius: '6px',
+                border: '1px solid var(--border, #E8E3E5)',
+                backgroundColor: '#FAF6F7',
+                textAlign: 'left',
+                cursor: 'pointer'
+              }}
+            >
+              <div style={{ fontSize: '1.375rem', fontWeight: '800', color: '#B83245', lineHeight: '1.1' }}>{metrics.suspendedHospitals}</div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '2px' }}>{t('superAdmin.superAdminDashboard.facilitiesSuspended')}</div>
+            </button>
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}>
-            {metrics.suspendedHospitals} {t('superAdmin.superAdminDashboard.facilitiesSuspended')} </div>
         </div>
 
         {/* 8. Platform System Health */}
@@ -391,18 +430,24 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
                 width: '36px',
                 height: '36px',
                 borderRadius: '8px',
-                backgroundColor: '#DCFCE7',
+                backgroundColor: compStatus.database === 'OPERATIONAL' ? '#DCFCE7' : '#FEE2E2',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#15803D'
+                color: compStatus.database === 'OPERATIONAL' ? '#15803D' : '#B83245'
               }}
             >
               <Server size={20} />
             </div>
           </div>
-          <div style={{ fontSize: '1.375rem', fontWeight: '800', color: '#477B67', lineHeight: '1.2' }}> {t('superAdmin.superAdminDashboard.operational')} </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}> {t('superAdmin.superAdminDashboard.apiDbWorkerStatus')} </div>
+          <div style={{ fontSize: '1.375rem', fontWeight: '800', color: compStatus.database === 'OPERATIONAL' ? '#477B67' : '#B83245', lineHeight: '1.2' }}>
+            {compStatus.database === 'OPERATIONAL' ? t('superAdmin.superAdminDashboard.operational') : t('superAdmin.platformMonitoring.degraded')}
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}>
+            {t('superAdmin.superAdminDashboard.apiDbWorkerStatus')} ({compStatus.dbPingMs ?? 0}{' '}
+            {t('superAdmin.platformMonitoring.ms')} {'•'} {compStatus.pendingOutboxCount ?? 0}{' '}
+            {t('superAdmin.superAdminDashboard.outboxPendingLabel')})
+          </div>
         </div>
       </div>
 
@@ -552,7 +597,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
                         <span style={{ fontWeight: '500', color: 'var(--text-muted, #702B59)' }}> {'•'} {act.hospitalId.name}</span>
                       )}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.actor')} {act.actorId?.email || act.actorRole || 'system'} {'•'} {formatTime(act.timestamp)}
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.actor')} {act.actorRole || 'system'} {'•'} {formatTime(act.timestamp)}
                     </div>
                   </div>
                 </div>

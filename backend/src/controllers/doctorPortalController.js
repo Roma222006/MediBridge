@@ -1648,7 +1648,7 @@ class DoctorPortalController {
       const isValidRxCode = typeof rxNumber === 'string' && /^RX-/i.test(rxNumber.trim());
       const code = isValidRxCode
         ? rxNumber.trim()
-        : `RX-${cleanDate.replace(/-/g, '').slice(0, 6)}-${Math.floor(1000 + Math.random() * 9000)}`;
+        : `RX-${cleanDate.replace(/-/g, '').slice(0, 6)}-${require('crypto').randomBytes(3).toString('hex').toUpperCase()}`;
 
       let computedAge = patientAge ? String(patientAge).trim() : '';
       if (!computedAge && resolvedProfile?.dateOfBirth) {

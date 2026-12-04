@@ -360,7 +360,12 @@
     "noRecentPlatformActivitiesRecorded": "हाल की कोई प्लेटफ़ॉर्म गतिविधि दर्ज नहीं की गई।",
     "actor": "कर्ता:",
     "requiresPlatformReview": "समीक्षा की प्रतीक्षा में",
-    "liveAppendOnlyAuditRecord": "केवल-जोड़ने योग्य ऑडिट रिकॉर्ड"
+    "liveAppendOnlyAuditRecord": "केवल-जोड़ने योग्य ऑडिट रिकॉर्ड",
+    "awaitingEmploymentLabel": "नियुक्ति प्रतीक्षित",
+    "openReferralsShort": "खुले रेफ़रल",
+    "staleReportsLabel": "पुरानी बेड रिपोर्ट",
+    "suspendedUsersLabel": "निलंबित उपयोगकर्ता",
+    "outboxPendingLabel": "कतार लंबित"
   },
   "superAdminNotification": {
     "platformNotifications": "प्लेटफ़ॉर्म सूचनाएँ",
@@ -405,7 +410,24 @@
     "totalDispatched": "कुल भेजे गए",
     "accepted": "स्वीकृत",
     "inTransitTriage": "पारगमन / ट्रायज में",
-    "transfersCompletedWithDestinationHospital": "गंतव्य अस्पताल में भर्ती के साथ पूर्ण स्थानांतरण:"
+    "transfersCompletedWithDestinationHospital": "गंतव्य अस्पताल में भर्ती के साथ पूर्ण स्थानांतरण:",
+    "allTimeLabel": "कुल मिलाकर",
+    "inPeriodLabel": "इस अवधि में",
+    "allTimeOption": "सभी समय",
+    "submittedLabel": "प्रस्तुत / पंजीकृत",
+    "completedLabel": "पूर्ण",
+    "cancelledLabel": "रद्द",
+    "inPersonLabel": "व्यक्तिगत",
+    "teleconsultLabel": "टेलीकंसल्ट",
+    "cancellationFormulaLabel": "सूत्र",
+    "acceptedOrLaterLabel": "स्वीकृत या बाद की स्थिति",
+    "completedReferralsLabel": "पूर्ण रेफ़रल",
+    "openReferralsLabel": "खुले रेफ़रल",
+    "practitionerStagesTitle": "चिकित्सक सत्यापन चरण",
+    "totalPractitionersLabel": "कुल चिकित्सक",
+    "regCheckedStageLabel": "पंजीकरण जांचा गया",
+    "awaitingRegCheckStageLabel": "नियुक्ति पुष्ट (जांच लंबित)",
+    "awaitingEmpStageLabel": "नियुक्ति पुष्टि लंबित"
   },
   "superAdminSearch": {
     "searchHospitalsDoctorsUsersDepartments": "अस्पताल, डॉक्टर, उपयोगकर्ता खोजें...",

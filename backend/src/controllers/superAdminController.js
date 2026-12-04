@@ -13,6 +13,7 @@ const PlatformIncident = require('../models/PlatformIncident');
 const SystemSetting = require('../models/SystemSetting');
 const RolePermission = require('../models/RolePermission');
 const notificationTemplateService = require('../services/notificationTemplateService');
+const platformMetricsService = require('../services/platformMetricsService');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
 const { getTodayIST } = require('../utils/dateTime');
 
@@ -22,143 +23,10 @@ class SuperAdminController {
   // =========================================================================
   async getOverview(req, res, next) {
     try {
-      // 1. Hospital counts
-      const [
-        totalHospitals,
-        approvedHospitals,
-        pendingApprovals,
-        rejectedApplications,
-        suspendedHospitals
-      ] = await Promise.all([
-        Hospital.countDocuments({}),
-        Hospital.countDocuments({ approvalStatus: 'APPROVED' }),
-        Hospital.countDocuments({ approvalStatus: { $in: ['PENDING', 'UNDER_REVIEW', 'ADDITIONAL_INFO_REQUIRED'] } }),
-        Hospital.countDocuments({ approvalStatus: 'REJECTED' }),
-        Hospital.countDocuments({ accountStatus: 'SUSPENDED' })
-      ]);
-
-      // 2. User counts
-      const [
-        totalUsers,
-        totalPatients,
-        totalDoctors,
-        totalHospitalAdmins,
-        totalSuperAdmins,
-        activeUsers,
-        suspendedUsers
-      ] = await Promise.all([
-        User.countDocuments({}),
-        User.countDocuments({ role: 'patient' }),
-        User.countDocuments({ role: 'doctor' }),
-        User.countDocuments({ role: 'hospital_admin' }),
-        User.countDocuments({ role: 'super_admin' }),
-        User.countDocuments({ accountStatus: 'ACTIVE', isActive: true }),
-        User.countDocuments({ $or: [{ accountStatus: 'SUSPENDED' }, { isActive: false }] })
-      ]);
-
-      // 3. Doctor counts
-      const [verifiedDoctors, pendingDoctorVerifications] = await Promise.all([
-        Doctor.countDocuments({ verificationStatus: 'VERIFIED' }),
-        Doctor.countDocuments({ verificationStatus: { $in: ['SUBMITTED', 'UNDER_REVIEW', 'DEMO_NOT_VERIFIED'] } })
-      ]);
-
-      // 4. Appointment counts
-      const todayIST = getTodayIST(0);
-      const [totalAppointments, todayAppointments, confirmedAppointments, completedAppointments, cancelledAppointments] = await Promise.all([
-        Appointment.countDocuments({}),
-        Appointment.countDocuments({
-          date: todayIST,
-          status: { $ne: 'CANCELLED' }
-        }),
-        Appointment.countDocuments({ status: 'CONFIRMED' }),
-        Appointment.countDocuments({ status: 'COMPLETED' }),
-        Appointment.countDocuments({ status: 'CANCELLED' })
-      ]);
-
-      // 5. Live bed capacities
-      const hospitals = await Hospital.find({ approvalStatus: 'APPROVED' }).lean();
-      let totalGenBeds = 0;
-      let availGenBeds = 0;
-      let totalIcuBeds = 0;
-      let availIcuBeds = 0;
-      hospitals.forEach((h) => {
-        totalGenBeds += h.bedCapacity?.general?.total || 0;
-        availGenBeds += h.bedCapacity?.general?.available || 0;
-        totalIcuBeds += h.bedCapacity?.icu?.total || 0;
-        availIcuBeds += h.bedCapacity?.icu?.available || 0;
-      });
-
-      // 6. Recent Platform Activity
-      const recentActivity = await AuditLog.find({})
-        .sort({ timestamp: -1 })
-        .limit(10)
-        .populate('actorId', 'email role')
-        .populate('hospitalId', 'name')
-        .lean();
-
-      // 7. Critical / Pending Action Items
-      const pendingHospitalList = await Hospital.find({
-        approvalStatus: { $in: ['PENDING', 'UNDER_REVIEW', 'ADDITIONAL_INFO_REQUIRED'] }
-      })
-        .sort({ createdAt: -1 })
-        .limit(5)
-        .lean();
-
-      const openIncidents = await PlatformIncident.find({
-        status: { $in: ['OPEN', 'INVESTIGATING'] }
-      })
-        .sort({ severity: 1, firstDetectedAt: -1 })
-        .limit(5)
-        .lean();
-
-      // 8. Service Health summary check
-      const dbConnected = mongoose.connection.readyState === 1;
-
+      const overview = await platformMetricsService.getDashboardOverview();
       res.json({
         success: true,
-        data: {
-          metrics: {
-            totalHospitals,
-            approvedHospitals,
-            pendingApprovals,
-            rejectedApplications,
-            suspendedHospitals,
-            totalUsers,
-            totalPatients,
-            totalDoctors,
-            totalHospitalAdmins,
-            totalSuperAdmins,
-            activeUsers,
-            suspendedUsers,
-            activeDoctors: totalDoctors,
-            verifiedDoctors,
-            pendingDoctorVerifications,
-            totalAppointments,
-            todayAppointments,
-            confirmedAppointments,
-            completedAppointments,
-            cancelledAppointments,
-            totalGenBeds,
-            availGenBeds,
-            totalIcuBeds,
-            availIcuBeds
-          },
-          serviceHealth: {
-            database: dbConnected ? 'OPERATIONAL' : 'UNAVAILABLE',
-            api: 'OPERATIONAL',
-            auth: 'OPERATIONAL',
-            discovery: 'OPERATIONAL',
-            appointment: 'OPERATIONAL',
-            referral: 'OPERATIONAL',
-            notification: 'OPERATIONAL',
-            storage: 'OPERATIONAL'
-          },
-          recentActivity,
-          pendingActions: {
-            hospitals: pendingHospitalList,
-            incidents: openIncidents
-          }
-        }
+        data: overview
       });
     } catch (err) {
       next(err);
@@ -565,6 +433,7 @@ class SuperAdminController {
 
       if (decision === 'APPROVE') {
         hospital.approvalStatus = 'APPROVED';
+        hospital.approvedAt = hospital.approvedAt || new Date();
         hospital.isVerified = true;
         hospital.accountStatus = 'ACTIVE';
         hospital.rejectionReason = null;
@@ -1442,129 +1311,66 @@ class SuperAdminController {
   // =========================================================================
   async getReports(req, res, next) {
     try {
-      const { range = '30d' } = req.query;
-
-      let daysBack = 30;
-      if (range === '7d') daysBack = 7;
-      if (range === '90d') daysBack = 90;
-      if (range === '365d') daysBack = 365;
-
-      const dateLimit = new Date();
-      dateLimit.setDate(dateLimit.getDate() - daysBack);
-
-      // Hospital metrics
-      const [
-        totalHospitals,
-        approvedHospitals,
-        pendingHospitals,
-        rejectedHospitals,
-        suspendedHospitals
-      ] = await Promise.all([
-        Hospital.countDocuments({}),
-        Hospital.countDocuments({ approvalStatus: 'APPROVED' }),
-        Hospital.countDocuments({ approvalStatus: { $in: ['PENDING', 'UNDER_REVIEW', 'ADDITIONAL_INFO_REQUIRED'] } }),
-        Hospital.countDocuments({ approvalStatus: 'REJECTED' }),
-        Hospital.countDocuments({ accountStatus: 'SUSPENDED' })
-      ]);
-
-      // User metrics
-      const [
-        totalUsers,
-        patientCount,
-        doctorCount,
-        adminCount,
-        activeUserCount,
-        suspendedUserCount
-      ] = await Promise.all([
-        User.countDocuments({}),
-        User.countDocuments({ role: 'patient' }),
-        User.countDocuments({ role: 'doctor' }),
-        User.countDocuments({ role: 'hospital_admin' }),
-        User.countDocuments({ accountStatus: 'ACTIVE', isActive: true }),
-        User.countDocuments({ accountStatus: 'SUSPENDED' })
-      ]);
-
-      // Appointment breakdown
-      const [
-        totalAppts,
-        confirmedAppts,
-        completedAppts,
-        cancelledAppts,
-        inPersonAppts,
-        teleconsultAppts
-      ] = await Promise.all([
-        Appointment.countDocuments({ createdAt: { $gte: dateLimit } }),
-        Appointment.countDocuments({ createdAt: { $gte: dateLimit }, status: 'CONFIRMED' }),
-        Appointment.countDocuments({ createdAt: { $gte: dateLimit }, status: 'COMPLETED' }),
-        Appointment.countDocuments({ createdAt: { $gte: dateLimit }, status: 'CANCELLED' }),
-        Appointment.countDocuments({ createdAt: { $gte: dateLimit }, mode: 'in_person' }),
-        Appointment.countDocuments({ createdAt: { $gte: dateLimit }, mode: 'online' })
-      ]);
-
-      // Doctor verification metrics
-      const [totalDoctors, verifiedDoctors, pendingDoctors, rejectedDoctors] = await Promise.all([
-        Doctor.countDocuments({}),
-        Doctor.countDocuments({ verificationStatus: 'VERIFIED' }),
-        Doctor.countDocuments({ verificationStatus: { $in: ['SUBMITTED', 'UNDER_REVIEW', 'DEMO_NOT_VERIFIED'] } }),
-        Doctor.countDocuments({ verificationStatus: 'REJECTED' })
-      ]);
-
-      // Referral metrics
-      const [totalReferrals, pendingReferrals, acceptedReferrals, completedReferrals] = await Promise.all([
-        Referral.countDocuments({ createdAt: { $gte: dateLimit } }),
-        Referral.countDocuments({ createdAt: { $gte: dateLimit }, status: 'PENDING' }),
-        Referral.countDocuments({ createdAt: { $gte: dateLimit }, status: 'ACCEPTED' }),
-        Referral.countDocuments({ createdAt: { $gte: dateLimit }, status: 'COMPLETED' })
-      ]);
-
-      // Hospital distribution breakdown
-      const hospitalDistribution = await Hospital.aggregate([
-        { $group: { _id: '$type', count: { $sum: 1 } } }
-      ]);
-
+      const requestedPeriod = req.query.period || req.query.range || '30d';
+      const report = await platformMetricsService.getPlatformReport(requestedPeriod);
       res.json({
         success: true,
-        data: {
-          period: `${daysBack} days`,
-          generatedAt: new Date(),
-          hospitals: {
-            total: totalHospitals,
-            approved: approvedHospitals,
-            pending: pendingHospitals,
-            rejected: rejectedHospitals,
-            suspended: suspendedHospitals,
-            distribution: hospitalDistribution
-          },
-          users: {
-            total: totalUsers,
-            patients: patientCount,
-            doctors: doctorCount,
-            hospitalAdmins: adminCount,
-            active: activeUserCount,
-            suspended: suspendedUserCount
-          },
-          appointments: {
-            total: totalAppts,
-            confirmed: confirmedAppts,
-            completed: completedAppts,
-            cancelled: cancelledAppts,
-            inPerson: inPersonAppts,
-            teleconsult: teleconsultAppts
-          },
-          doctors: {
-            total: totalDoctors,
-            verified: verifiedDoctors,
-            pending: pendingDoctors,
-            rejected: rejectedDoctors
-          },
-          referrals: {
-            total: totalReferrals,
-            pending: pendingReferrals,
-            accepted: acceptedReferrals,
-            completed: completedReferrals
-          }
-        }
+        data: report
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async exportReportsCsv(req, res, next) {
+    try {
+      const requestedPeriod = req.query.period || req.query.range || '30d';
+      const report = await platformMetricsService.getPlatformReport(requestedPeriod);
+
+      const rows = [
+        ['Category', 'Metric', 'All Time', `In Period (${report.period})`],
+        ['Hospitals', 'Submitted / Registered', report.hospitals.allTime.total, report.hospitals.inPeriod.submitted],
+        ['Hospitals', 'Approved', report.hospitals.allTime.approved, report.hospitals.inPeriod.approved],
+        ['Hospitals', 'Pending / Under Review', report.hospitals.allTime.pending, '-'],
+        ['Hospitals', 'Suspended', report.hospitals.allTime.suspended, '-'],
+        ['Users', 'Total Users', report.users.allTime.total, report.users.inPeriod.total],
+        ['Users', 'Patients', report.users.allTime.patients, report.users.inPeriod.patients],
+        ['Users', 'Doctors', report.users.allTime.doctors, report.users.inPeriod.doctors],
+        ['Users', 'Hospital Admins', report.users.allTime.hospitalAdmins, report.users.inPeriod.hospitalAdmins],
+        ['Practitioners', 'Registration Checked', report.practitioners.allTime.registrationChecked, report.practitioners.inPeriod.registrationChecked],
+        ['Practitioners', 'Awaiting Registration Check', report.practitioners.allTime.awaitingRegistrationCheck, '-'],
+        ['Practitioners', 'Awaiting Employment Confirmation', report.practitioners.allTime.awaitingEmploymentConfirmation, '-'],
+        ['Consultations', 'Past Total (Completed + Cancelled)', report.appointments.allTime.pastTotal, report.appointments.inPeriod.pastTotal],
+        ['Consultations', 'Completed', report.appointments.allTime.completed, report.appointments.inPeriod.completed],
+        ['Consultations', 'Cancelled', report.appointments.allTime.cancelled, report.appointments.inPeriod.cancelled],
+        ['Consultations', 'Cancellation Rate (%)', report.appointments.allTime.cancellationRatePercent, report.appointments.inPeriod.cancellationRatePercent],
+        ['Consultations', 'In-Person', report.appointments.allTime.inPerson, report.appointments.inPeriod.inPerson],
+        ['Consultations', 'Teleconsult', report.appointments.allTime.teleconsult, report.appointments.inPeriod.teleconsult],
+        ['Referrals', 'Dispatched', report.referrals.allTime.dispatched, report.referrals.inPeriod.dispatched],
+        ['Referrals', 'Accepted or Later', report.referrals.allTime.acceptedOrLater, report.referrals.inPeriod.acceptedOrLater],
+        ['Referrals', 'Completed', report.referrals.allTime.completed, report.referrals.inPeriod.completed]
+      ];
+
+      let csv = 'MediBridge Platform Aggregate Report (No PII)\n';
+      csv += `Generated At,${report.generatedAt}\n`;
+      csv += `Period,${report.period}\n`;
+      csv += `Cancellation Rate Formula,"${report.appointments.cancellationRateDefinition}"\n\n`;
+      csv += rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+
+      await AuditLog.create({
+        eventType: 'REPORT_EXPORTED',
+        actorId: req.user._id,
+        actorRole: req.user.role,
+        resourceType: 'PlatformReport',
+        resourceId: report.period,
+        action: 'EXPORT_PLATFORM_REPORT_CSV',
+        status: 'ALLOWED',
+        metadata: { period: report.period, includesPii: false }
+      });
+
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename=medibridge_platform_report_${report.period}.csv`);
+      res.send(csv);
     } catch (err) {
       next(err);
     }

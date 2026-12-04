@@ -360,7 +360,12 @@
     "noRecentPlatformActivitiesRecorded": "സമീപകാല പ്ലാറ്റ്‌ഫോം പ്രവർത്തനങ്ങളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
     "actor": "ആക്ടർ:",
     "requiresPlatformReview": "അവലോകനത്തിനായി കാത്തിരിക്കുന്നു",
-    "liveAppendOnlyAuditRecord": "കൂട്ടിച്ചേർക്കൽ-മാത്രം ഓഡിറ്റ് രേഖ"
+    "liveAppendOnlyAuditRecord": "കൂട്ടിച്ചേർക്കൽ-മാത്രം ഓഡിറ്റ് രേഖ",
+    "awaitingEmploymentLabel": "തൊഴിൽ സ്ഥിരീകരണം ബാക്കി",
+    "openReferralsShort": "തുറന്ന റഫറലുകൾ",
+    "staleReportsLabel": "പഴയ കിടക്ക റിപ്പോർട്ടുകൾ",
+    "suspendedUsersLabel": "സസ്പെൻഡ് ചെയ്ത ഉപയോക്താക്കൾ",
+    "outboxPendingLabel": "ക്യൂ ബാക്കി"
   },
   "superAdminNotification": {
     "platformNotifications": "പ്ലാറ്റ്‌ഫോം അറിയിപ്പുകൾ",
@@ -405,7 +410,24 @@
     "totalDispatched": "ആകെ അയച്ചത്",
     "accepted": "സ്വീകരിച്ചു",
     "inTransitTriage": "യാത്രയിൽ / ട്രയാജ്",
-    "transfersCompletedWithDestinationHospital": "ലക്ഷ്യസ്ഥാന ആശുപത്രി പ്രവേശനത്തോടെ പൂർത്തിയാക്കിയ കൈമാറ്റങ്ങൾ:"
+    "transfersCompletedWithDestinationHospital": "ലക്ഷ്യസ്ഥാന ആശുപത്രി പ്രവേശനത്തോടെ പൂർത്തിയാക്കിയ കൈമാറ്റങ്ങൾ:",
+    "allTimeLabel": "മൊത്തം",
+    "inPeriodLabel": "ഈ കാലയളവിൽ",
+    "allTimeOption": "എല്ലാ കാലയളവും",
+    "submittedLabel": "സമർപ്പിച്ചവ",
+    "completedLabel": "പൂർത്തിയായത്",
+    "cancelledLabel": "റദ്ദാക്കിയത്",
+    "inPersonLabel": "നേരിട്ട്",
+    "teleconsultLabel": "ടെലികൺസൾട്ട്",
+    "cancellationFormulaLabel": "സൂത്രവാക്യം",
+    "acceptedOrLaterLabel": "അംഗീകരിച്ചത് / തുടർന്നുള്ളവ",
+    "completedReferralsLabel": "പൂർത്തിയായ റഫറലുകൾ",
+    "openReferralsLabel": "തുറന്ന റഫറലുകൾ",
+    "practitionerStagesTitle": "ഡോക്ടർ പരിശോധനാ ഘട്ടങ്ങൾ",
+    "totalPractitionersLabel": "ആകെ ഡോക്ടർമാർ",
+    "regCheckedStageLabel": "രജിസ്ട്രേഷൻ പരിശോധിച്ചു",
+    "awaitingRegCheckStageLabel": "തൊഴിൽ സ്ഥിരീകരിച്ചു (പരിശോധന ബാക്കി)",
+    "awaitingEmpStageLabel": "തൊഴിൽ സ്ഥിരീകരണം ബാക്കി"
   },
   "superAdminSearch": {
     "searchHospitalsDoctorsUsersDepartments": "ആശുപത്രികൾ, ഡോക്ടർമാർ, ഉപയോക്താക്കൾ എന്നിവ തിരയുക...",

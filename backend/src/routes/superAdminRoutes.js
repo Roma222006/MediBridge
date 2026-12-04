@@ -42,6 +42,7 @@ router.get('/audit-logs/export', (req, res, next) => superAdminController.export
 
 // 8. Platform Reports & Aggregates
 router.get('/reports', (req, res, next) => superAdminController.getReports(req, res, next));
+router.get('/reports/export', (req, res, next) => superAdminController.exportReportsCsv(req, res, next));
 
 // 9. System Settings & Governance
 router.get('/settings', (req, res, next) => superAdminController.getSystemSettings(req, res, next));

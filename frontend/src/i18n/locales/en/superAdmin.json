@@ -360,7 +360,12 @@
     "noRecentPlatformActivitiesRecorded": "No recent platform activities recorded.",
     "actor": "Actor:",
     "requiresPlatformReview": "Awaiting review",
-    "liveAppendOnlyAuditRecord": "Append-only audit record"
+    "liveAppendOnlyAuditRecord": "Append-only audit record",
+    "awaitingEmploymentLabel": "Awaiting emp.",
+    "openReferralsShort": "Open referrals",
+    "staleReportsLabel": "stale bed reports",
+    "suspendedUsersLabel": "Suspended users",
+    "outboxPendingLabel": "outbox queued"
   },
   "superAdminNotification": {
     "platformNotifications": "Platform Notifications",
@@ -405,7 +410,24 @@
     "totalDispatched": "Total Dispatched",
     "accepted": "Accepted",
     "inTransitTriage": "In Transit / Triage",
-    "transfersCompletedWithDestinationHospital": "Transfers completed with destination hospital admission:"
+    "transfersCompletedWithDestinationHospital": "Transfers completed with destination hospital admission:",
+    "allTimeLabel": "All time",
+    "inPeriodLabel": "In this period",
+    "allTimeOption": "All Time",
+    "submittedLabel": "Submitted / Registered",
+    "completedLabel": "Completed",
+    "cancelledLabel": "Cancelled",
+    "inPersonLabel": "In-Person",
+    "teleconsultLabel": "Teleconsult",
+    "cancellationFormulaLabel": "Formula",
+    "acceptedOrLaterLabel": "Accepted or later",
+    "completedReferralsLabel": "Completed referrals",
+    "openReferralsLabel": "Open referrals",
+    "practitionerStagesTitle": "Practitioner Verification Stages",
+    "totalPractitionersLabel": "Total Practitioners",
+    "regCheckedStageLabel": "Registration Checked",
+    "awaitingRegCheckStageLabel": "Employment Confirmed (Awaiting Check)",
+    "awaitingEmpStageLabel": "Awaiting Employment Confirmation"
   },
   "superAdminSearch": {
     "searchHospitalsDoctorsUsersDepartments": "Search hospitals, doctors, users...",
