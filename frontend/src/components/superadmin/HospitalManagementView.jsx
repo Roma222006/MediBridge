@@ -742,10 +742,10 @@ export default function HospitalManagementView({ onToast }) {
 
                 {/* 4. Submitted Documents */}
                 <div>
-                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalManagement.submittedRegulatoryDocuments')}{selectedHospital.documents?.length || 0})
+                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalManagement.submittedApplicationDocuments')}{selectedHospital.documents?.length || 0})
                   </h3>
                   {(!selectedHospital.documents || selectedHospital.documents.length === 0) ? (
-                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.noRegulatoryDocumentsUploaded')}</div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.noApplicationDocumentsUploaded')}</div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       {selectedHospital.documents.map((doc, idx) => (
@@ -757,8 +757,8 @@ export default function HospitalManagementView({ onToast }) {
                               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{doc.docType} {t('superAdmin.hospitalManagement.uploaded')} {formatDate(doc.uploadedAt)}</div>
                             </div>
                           </div>
-                          <span style={{ fontSize: '0.75rem', fontWeight: '700', padding: '2px 8px', borderRadius: '4px', backgroundColor: doc.status === 'VERIFIED' ? '#DCFCE7' : '#FEF3C7', color: doc.status === 'VERIFIED' ? '#15803D' : '#B77A32' }}>
-                            {doc.status}
+                          <span style={{ fontSize: '0.75rem', fontWeight: '700', padding: '2px 8px', borderRadius: '4px', backgroundColor: '#FAF6F7', color: 'var(--color-heading, #702B59)', border: '1px solid var(--border, #E8E3E5)' }}>
+                            {t('superAdmin.hospitalManagement.documentReceivedDemo')}
                           </span>
                         </div>
                       ))}
@@ -826,7 +826,7 @@ export default function HospitalManagementView({ onToast }) {
               {targetStatus === 'SUSPENDED' ? (
                 <div style={{ marginBottom: '16px' }}>
                   <p style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', lineHeight: '1.5', margin: '0 0 12px 0' }}> {t('superAdmin.hospitalManagement.suspendingThisHospitalAccountWill')} </p>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '6px' }}> {t('superAdmin.hospitalManagement.mandatoryOperationalRegulatoryReason')} </label>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '6px' }}> {t('superAdmin.hospitalManagement.mandatoryOperationalReason')} </label>
                   <textarea
                     rows={3}
                     value={statusReason}

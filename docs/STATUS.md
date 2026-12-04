@@ -84,6 +84,16 @@
 
 ---
 
+## Super-Admin Portal Remediation Status (Branch: `fix-super-admin`)
+
+| Phase | Status | Verification Evidence |
+| :--- | :--- | :--- |
+| **Phase 0: Audit** | **Done** | [SUPERADMIN_FIX_AUDIT.md](file:///c:/Users/romar/Downloads/medibridge/docs/SUPERADMIN_FIX_AUDIT.md) completed answering mandatory items a)–g) and Phases 1–11 gap matrix (`16/16` Jest suites, `107/107` tests). |
+| **Phase 1: Remove False Claims** | **Done** | Extended [check-claims.js](file:///c:/Users/romar/Downloads/medibridge/frontend/scripts/check-claims.js) to fail on `regulatory`, `State-wide`, `Statewide`, `microservice`, `officially` alongside existing terms (`0` violations across `181` source & 6-locale files); replaced false claims across Super-Admin UI components, [Header.jsx](file:///c:/Users/romar/Downloads/medibridge/frontend/src/components/Header.jsx) (removed Emergency `112` button for `super_admin` & `hospital_admin`), [RoleAccessGate.jsx](file:///c:/Users/romar/Downloads/medibridge/frontend/src/components/RoleAccessGate.jsx), [RegisterPage.jsx](file:///c:/Users/romar/Downloads/medibridge/frontend/src/pages/RegisterPage.jsx), [superAdminController.js](file:///c:/Users/romar/Downloads/medibridge/backend/src/controllers/superAdminController.js) (removed `platform_name`, `tn.gov.in`, DPDP/STUN/TURN/regulatory text), and all 6 locales (`2601/2601` keys, `0` missing refs); verified via Jest (`16/16`, `107/107`), Playwright E2E (`30/30`), `seed:integrity` (`errorCount: 0`), `10` Super-Admin tabs `0` console errors (`emergencyHeaderBtnCount: 0`), `lint:i18n` (`0`), `test:i18n` (passed), Vite build (`7.35 s`). |
+| **Phases 2–10 & Demo World** | **In Progress** | Implementing Phases 2–10 sequentially with test, DB & console gates per phase. |
+
+---
+
 ## Final Round Enhancement Status Matrix (2026-12-03)
 
 | Item | Classification | Measured Evidence & Notes |

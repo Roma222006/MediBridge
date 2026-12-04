@@ -83,7 +83,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
               color: 'var(--color-heading, #702B59)'
             }}
           > {t('superAdmin.superAdminDashboard.platformOverview')} </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.stateWideHealthcareNetworkAdministration')} </p>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.platformAdministrationSubtitle')} </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -402,7 +402,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
             </div>
           </div>
           <div style={{ fontSize: '1.375rem', fontWeight: '800', color: '#477B67', lineHeight: '1.2' }}> {t('superAdmin.superAdminDashboard.operational')} </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}> {t('superAdmin.superAdminDashboard.k9MicroservicesLiveVerified')} </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}> {t('superAdmin.superAdminDashboard.apiDbWorkerStatus')} </div>
         </div>
       </div>
 
@@ -421,7 +421,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
             <div>
               <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminDashboard.pendingHospitalApplications')}{data?.pendingActions?.hospitals?.length || 0})
               </h2>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.newInstitutionalRegistrationsAwaitingRegulatory')} </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.awaitingApplicationReview')} </span>
             </div>
             <button
               type="button"

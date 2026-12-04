@@ -128,15 +128,17 @@ export default function Header({ onMenuClick }) {
           </div>
         )}
 
-        {/* Rapid Emergency 112 Action */}
-        <Link
-          to="/emergency"
-          className="btn btn-sm btn-danger header-emergency-btn"
-          title={t('common.nav.emergency112')}
-        >
-          <PhoneCall size={13} strokeWidth={1.9} aria-hidden="true" style={{ flexShrink: 0 }} />
-          <span>{t('common.nav.emergency112')}</span>
-        </Link>
+        {/* Rapid Emergency 112 Action (Patient / Doctor / Guest only) */}
+        {(!user || (user.role !== 'super_admin' && user.role !== 'hospital_admin')) && (
+          <Link
+            to="/emergency"
+            className="btn btn-sm btn-danger header-emergency-btn"
+            title={t('common.nav.emergency112')}
+          >
+            <PhoneCall size={13} strokeWidth={1.9} aria-hidden="true" style={{ flexShrink: 0 }} />
+            <span>{t('common.nav.emergency112')}</span>
+          </Link>
+        )}
 
         {/* Notification Bell */}
         {user && (

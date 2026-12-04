@@ -87,7 +87,7 @@ export default function SystemSettingsView({ onToast }) {
     }
   };
 
-  const currentCategorySettings = settings.filter((s) => s.category === activeCategory);
+  const currentCategorySettings = settings.filter((s) => s.category === activeCategory && s.key !== 'platform_name');
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -103,7 +103,7 @@ export default function SystemSettingsView({ onToast }) {
               color: 'var(--color-heading, #702B59)'
             }}
           > {t('superAdmin.systemSettings.systemSettingsPlatformGovernance')} </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.systemSettings.statewidePlatformConfigurationAuthenticationSecurity')} </p>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.systemSettings.platformConfigurationSubtitle')} </p>
         </div>
 
         <button

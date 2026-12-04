@@ -29,7 +29,7 @@ const ROLES = [
   { id: 'patient', label: 'Patient', icon: UserRound, desc: 'Personal & family health records' },
   { id: 'doctor', label: 'Doctor', icon: Stethoscope, desc: 'OPD, clinical desk & teleconsult' },
   { id: 'hospital_admin', label: 'Hospital Admin', icon: Building2, desc: 'Facility, bed & doctor operations' },
-  { id: 'super_admin', label: 'Super Admin', icon: ShieldCheck, desc: 'State-wide governance & approvals' }
+  { id: 'super_admin', label: 'Super Admin', icon: ShieldCheck, desc: 'Platform administration & approvals' }
 ];
 
 const SPECIALTY_OPTIONS = [

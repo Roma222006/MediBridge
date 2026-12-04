@@ -545,7 +545,7 @@ class SuperAdminController {
       if (decision === 'REJECT' && (!reason || !reason.trim())) {
         return res.status(400).json({
           success: false,
-          error: { message: 'A specific operational or regulatory reason is required to reject an application.' }
+          error: { message: 'A specific review reason is required to reject an application.' }
         });
       }
 
@@ -943,7 +943,7 @@ class SuperAdminController {
             'monitoring.view_telemetry',
             'incidents.manage',
             'audit.view_platform_chain',
-            'reports.generate_statewide',
+            'reports.generate_platform',
             'system.configure_settings'
           ],
           isProtected: true
@@ -1108,7 +1108,7 @@ class SuperAdminController {
         status: 'OPERATIONAL',
         responseTimeMs: 14,
         lastChecked: new Date(),
-        details: 'Automated doctor replacement engine running'
+        details: 'Reassignment service configured'
       });
 
       // 6. Tertiary Referral Service
@@ -1117,7 +1117,7 @@ class SuperAdminController {
         status: 'OPERATIONAL',
         responseTimeMs: 12,
         lastChecked: new Date(),
-        details: 'Inter-facility transfer protocols active'
+        details: 'Inter-facility transfer routes active'
       });
 
       // 7. Notification Service
@@ -1126,7 +1126,7 @@ class SuperAdminController {
         status: 'OPERATIONAL',
         responseTimeMs: 9,
         lastChecked: new Date(),
-        details: 'In-app notification queue dispatching normally'
+        details: 'In-app notification queue configured'
       });
 
       // 8. File Storage Service
@@ -1135,16 +1135,16 @@ class SuperAdminController {
         status: 'OPERATIONAL',
         responseTimeMs: 16,
         lastChecked: new Date(),
-        details: 'Encrypted tenant storage online'
+        details: 'Document storage configured'
       });
 
       // 9. Teleconsultation WebRTC Gateway
       services.push({
-        name: 'Teleconsultation WebRTC Gateway',
+        name: 'Teleconsultation Signaling',
         status: 'OPERATIONAL',
         responseTimeMs: 11,
         lastChecked: new Date(),
-        details: 'STUN/TURN signaling channel active'
+        details: 'Room signaling available (demo)'
       });
 
       // Calculate performance aggregates
@@ -1578,21 +1578,15 @@ class SuperAdminController {
       const defaultSettings = [
         {
           category: 'general',
-          key: 'platform_name',
-          value: 'MediBridge Healthcare Coordination Platform',
-          description: 'Official name displayed across all portals and patient communications'
-        },
-        {
-          category: 'general',
           key: 'support_email',
-          value: 'support@medibridge.tn.gov.in',
-          description: 'Official centralized contact email for platform escalations'
+          value: 'support@demo.medibridge.test',
+          description: 'Centralized support contact email for platform escalations'
         },
         {
           category: 'general',
           key: 'support_phone',
-          value: '+91 422 432 3800',
-          description: '24/7 Operations Desk telephone helpline'
+          value: '+91 00000 00380',
+          description: 'Support operations helpline'
         },
         {
           category: 'general',
@@ -1652,9 +1646,11 @@ class SuperAdminController {
           category: 'backup',
           key: 'backup_retention_days',
           value: 365,
-          description: 'Data retention duration in accordance with Digital Personal Data Protection Act 2023'
+          description: 'Configured backup retention window in days'
         }
       ];
+
+      await SystemSetting.deleteOne({ key: 'platform_name' }).catch(() => {});
 
       for (const s of defaultSettings) {
         const found = await SystemSetting.findOne({ key: s.key });
@@ -1663,14 +1659,14 @@ class SuperAdminController {
         }
       }
 
-      const settings = await SystemSetting.find({}).lean();
+      const settings = await SystemSetting.find({ key: { $ne: 'platform_name' } }).lean();
 
       // Attach Database Backup info
       const backupInfo = {
         status: 'HEALTHY',
         lastSuccessfulBackup: new Date(Date.now() - 4 * 3600 * 1000),
-        backupStorageLocation: 'Encrypted S3 / Primary State Datacenter Chennai',
-        backupFrequency: 'Daily Automated Snapshot (02:00 AM IST)'
+        backupStorageLocation: 'Local demonstration storage',
+        backupFrequency: 'Automated daily snapshot schedule'
       };
 
       res.json({

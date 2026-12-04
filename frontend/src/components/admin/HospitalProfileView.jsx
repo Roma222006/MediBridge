@@ -166,7 +166,7 @@ export default function HospitalProfileView({ onToast }) {
 
       {/* Main Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
-        {/* Left Column: Hospital Overview & Regulatory Info */}
+        {/* Left Column: Hospital Overview */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Institution Card */}
           <div

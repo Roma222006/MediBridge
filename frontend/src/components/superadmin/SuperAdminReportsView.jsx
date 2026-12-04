@@ -45,7 +45,7 @@ export default function SuperAdminReportsView({ onToast }) {
   const handleExportCsv = () => {
     if (!reportData) return;
 
-    let csv = `MediBridge Statewide Platform Healthcare Report\n`;
+    let csv = `MediBridge Platform Report\n`;
     csv += `Generated At,${new Date().toISOString()}\n`;
     csv += `Reporting Period,${reportData.period}\n\n`;
 
@@ -95,7 +95,7 @@ export default function SuperAdminReportsView({ onToast }) {
               fontWeight: '800',
               color: 'var(--color-heading, #702B59)'
             }}
-          > {t('superAdmin.superAdminReports.statewidePlatformReportsAnalytics')} </h1>
+          > {t('superAdmin.superAdminReports.platformReportsAnalytics')} </h1>
           <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminReports.comprehensiveInstitutionalOnboardingTrendsAppointment')} </p>
         </div>
 
@@ -158,7 +158,7 @@ export default function SuperAdminReportsView({ onToast }) {
             <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', padding: '24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
                 <Building2 size={20} style={{ color: 'var(--color-primary, #B83D83)' }} />
-                <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminReports.hospitalOnboardingAccreditation')} </h2>
+                <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminReports.hospitalOnboarding')} </h2>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>

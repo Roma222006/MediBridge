@@ -239,7 +239,7 @@ export default function ReportsAnalyticsView({ onToast }) {
         ))}
       </div>
 
-      {/* Regulatory Compliance & Audit Seal */}
+      {/* Audit Export Summary Notice */}
       <div
         className="card"
         style={{

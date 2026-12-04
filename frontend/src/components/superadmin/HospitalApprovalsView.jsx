@@ -217,7 +217,7 @@ export default function HospitalApprovalsView({ onToast }) {
             cursor: 'pointer'
           }}
         >
-          <div style={{ fontSize: '0.75rem', color: '#1E40AF', fontWeight: '700' }}>{t('superAdmin.hospitalApprovals.underVerification')}</div>
+          <div style={{ fontSize: '0.75rem', color: '#1E40AF', fontWeight: '700' }}>{t('superAdmin.hospitalApprovals.underReviewStatus')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#1E40AF', marginTop: '4px' }}>
             {counts.underReview}
           </div>
@@ -377,7 +377,17 @@ export default function HospitalApprovalsView({ onToast }) {
                               : '#B77A32'
                         }}
                       >
-                        {app.approvalStatus ? app.approvalStatus.replace(/_/g, ' ') : t('superAdmin.hospitalApprovals.pending')}
+                        {app.approvalStatus === 'UNDER_REVIEW'
+                          ? t('superAdmin.hospitalApprovals.underReviewStatus')
+                          : app.approvalStatus === 'PENDING'
+                            ? t('superAdmin.hospitalApprovals.pendingReview')
+                            : app.approvalStatus === 'APPROVED'
+                              ? t('superAdmin.hospitalApprovals.approved')
+                              : app.approvalStatus === 'REJECTED'
+                                ? t('superAdmin.hospitalApprovals.rejected')
+                                : app.approvalStatus === 'ADDITIONAL_INFO_REQUIRED'
+                                  ? t('superAdmin.hospitalApprovals.infoRequired')
+                                  : t('superAdmin.hospitalApprovals.pending')}
                       </span>
                     </td>
                     <td style={{ padding: '14px 16px', textAlign: 'right' }}>
@@ -469,10 +479,10 @@ export default function HospitalApprovalsView({ onToast }) {
 
             {/* Submitted Documents Inspection */}
             <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalApprovals.submittedRegulatoryDocuments')}{selectedApp.documents?.length || 0})
+              <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalApprovals.submittedApplicationDocuments')}{selectedApp.documents?.length || 0})
               </h3>
               {(!selectedApp.documents || selectedApp.documents.length === 0) ? (
-                <div style={{ padding: '16px', backgroundColor: '#FFFBEB', borderRadius: '8px', color: '#92400E', fontSize: '0.8125rem' }}> {t('superAdmin.hospitalApprovals.noUploadedRegulatoryFilesAttached')} </div>
+                <div style={{ padding: '16px', backgroundColor: '#FFFBEB', borderRadius: '8px', color: '#92400E', fontSize: '0.8125rem' }}> {t('superAdmin.hospitalApprovals.noUploadedApplicationFilesAttached')} </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {selectedApp.documents.map((doc, idx) => (
@@ -507,11 +517,12 @@ export default function HospitalApprovalsView({ onToast }) {
                             borderRadius: '4px',
                             fontSize: '0.75rem',
                             fontWeight: '700',
-                            backgroundColor: doc.status === 'VERIFIED' ? '#DCFCE7' : '#FEF3C7',
-                            color: doc.status === 'VERIFIED' ? '#15803D' : '#B77A32'
+                            backgroundColor: '#FAF6F7',
+                            color: 'var(--color-heading, #702B59)',
+                            border: '1px solid var(--border, #E8E3E5)'
                           }}
                         >
-                          {doc.status}
+                          {t('superAdmin.hospitalApprovals.documentReceivedDemo')}
                         </span>
                         <a
                           href={doc.url}
@@ -519,7 +530,7 @@ export default function HospitalApprovalsView({ onToast }) {
                           rel="noreferrer"
                           onClick={(e) => {
                             e.preventDefault();
-                            alert(`Inspecting document: ${doc.title} (Verified tamper-evident cryptographic hash attached)`);
+                            onToast?.(`${doc.title} (${t('superAdmin.hospitalApprovals.documentReceivedDemo')})`);
                           }}
                           style={{
                             display: 'inline-flex',
@@ -547,7 +558,7 @@ export default function HospitalApprovalsView({ onToast }) {
 
             {/* Decision Submission Form */}
             <form onSubmit={handleSubmitDecision} style={{ borderTop: '1px solid var(--border, #E8E3E5)', paddingTop: '20px' }}>
-              <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalApprovals.regulatoryDecisionAction')} </h3>
+              <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.hospitalApprovals.applicationDecisionAction')} </h3>
 
               {/* Decision Radio Selector */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '16px' }}>
@@ -581,7 +592,7 @@ export default function HospitalApprovalsView({ onToast }) {
               {/* Dynamic Notes Field Based on Decision */}
               {decisionType === 'REJECT' && (
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: '#B83245', marginBottom: '6px' }}> {t('superAdmin.hospitalApprovals.mandatoryRegulatoryRejectionReason')} </label>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', color: '#B83245', marginBottom: '6px' }}> {t('superAdmin.hospitalApprovals.mandatoryApplicationRejectionReason')} </label>
                   <textarea
                     rows={3}
                     value={decisionReason}

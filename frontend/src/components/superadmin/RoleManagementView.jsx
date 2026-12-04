@@ -62,10 +62,10 @@ const PERMISSION_CATALOG = [
   { id: 'hospitals.approve_reject', labelKey: 'superAdmin.roleManagement.approveRejectHospitalEmpanelments', role: 'super_admin' },
   { id: 'users.manage_all', labelKey: 'superAdmin.roleManagement.manageAllPlatformAccountsSessions', role: 'super_admin' },
   { id: 'roles.manage_matrix', labelKey: 'superAdmin.roleManagement.configureRolePermissionMatrix', role: 'super_admin' },
-  { id: 'monitoring.view_telemetry', labelKey: 'superAdmin.roleManagement.inspectLiveMicroserviceHealthLatency', role: 'super_admin' },
+  { id: 'monitoring.view_telemetry', labelKey: 'superAdmin.roleManagement.inspectComponentHealthStatus', role: 'super_admin' },
   { id: 'incidents.manage', labelKey: 'superAdmin.roleManagement.openTriageResolveOperationalIncidents', role: 'super_admin' },
   { id: 'audit.view_platform_chain', labelKey: 'superAdmin.roleManagement.inspectPlatformAuditTrail', role: 'super_admin' },
-  { id: 'reports.generate_statewide', labelKey: 'superAdmin.roleManagement.generateStatewideHealthcareReportsCsv', role: 'super_admin' },
+  { id: 'reports.generate_platform', labelKey: 'superAdmin.roleManagement.generatePlatformReportsCsv', role: 'super_admin' },
   { id: 'system.configure_settings', labelKey: 'superAdmin.roleManagement.configureGovernanceSecurityPolicies', role: 'super_admin' }
 ];
 

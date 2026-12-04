@@ -72,16 +72,16 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
         };
       case 'super_admin':
         return {
-          title: 'Super-Admin Platform Governance',
+          title: 'Super-Admin Platform Administration',
           roleName: 'Super Administrator',
-          badge: 'Statewide Platform Governance (Restricted)',
+          badge: 'Platform Administration (Restricted)',
           icon: <ShieldCheck size={28} style={{ color: 'var(--color-primary)' }} />,
           description:
-            'Access is restricted to State Platform Overseers and Super-Administrators. This console manages multi-hospital network registry, State Medical Council practitioner verification, and statewide audit trails.',
+            'Access is restricted to Super-Administrators. This console manages hospital applications, account suspensions, stage-2 practitioner registration checks, and platform audit logs.',
           quickOptions: [
             {
               name: 'Super Administrator',
-              title: 'Statewide Healthcare Coordination & Council Verification',
+              title: 'Platform Administration & Registration Queue',
               email: 'superadmin@medibridge.org',
               pass: 'SuperAdmin123!'
             }

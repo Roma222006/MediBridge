@@ -180,7 +180,7 @@ export default function PlatformMonitoringView({ onToast }) {
               color: 'var(--color-heading, #702B59)'
             }}
           > {t('superAdmin.platformMonitoring.platformHealthOperationsMonitoring')} </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.realTimeMicroserviceAvailabilityConnection')} </p>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.componentStatusChecksSubtitle')} </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -269,7 +269,7 @@ export default function PlatformMonitoringView({ onToast }) {
         </div>
       </div>
 
-      {/* Microservices Health Table */}
+      {/* Platform Component Checks Table */}
       <div
         style={{
           backgroundColor: '#FFFFFF',
@@ -280,7 +280,7 @@ export default function PlatformMonitoringView({ onToast }) {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.platformMonitoring.microservicesAvailabilityHealthChecks')} </h2>
+            <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.platformMonitoring.componentChecksTitle')} </h2>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.actualLiveEndpointProbesConducted')} {formatTime(lastCheckTime, { includeSeconds: true })}
             </div>
           </div>
@@ -299,7 +299,7 @@ export default function PlatformMonitoringView({ onToast }) {
             <tbody>
               {(!telemetry?.services || telemetry.services.length === 0) ? (
                 <tr>
-                  <td colSpan={4} style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.pollingMicroserviceTelemetry')} </td>
+                  <td colSpan={4} style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.platformMonitoring.checkingComponentStatus')} </td>
                 </tr>
               ) : (
                 telemetry.services.map((svc, idx) => {
