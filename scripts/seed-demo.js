@@ -13,7 +13,7 @@ const mongoose = require(require.resolve('mongoose', { paths: [BACKEND_DIR, __di
 const config = require(path.join(BACKEND_DIR, 'src/config'));
 const { connectDB, disconnectDB } = require(path.join(BACKEND_DIR, 'src/config/database'));
 const { assertDemoDatabaseSafe } = require(path.join(BACKEND_DIR, 'src/utils/demoGuard'));
-const { getTodayIST, timeToMinutes, minutesToTime, intervalsOverlap } = require(path.join(BACKEND_DIR, 'src/utils/dateTime'));
+const { getTodayIST, addDaysToDateStr, timeToMinutes, minutesToTime, intervalsOverlap } = require(path.join(BACKEND_DIR, 'src/utils/dateTime'));
 const { generateHospitalLogoSvgDataUri, generateDoctorAvatarSvgDataUri } = require(path.join(BACKEND_DIR, 'src/utils/svgGenerator'));
 
 const User = require(path.join(BACKEND_DIR, 'src/models/User'));
@@ -31,6 +31,7 @@ const AuditLog = require(path.join(BACKEND_DIR, 'src/models/AuditLog'));
 const OutboxEvent = require(path.join(BACKEND_DIR, 'src/models/OutboxEvent'));
 const CredentialDocument = require(path.join(BACKEND_DIR, 'src/models/CredentialDocument'));
 const RolePermission = require(path.join(BACKEND_DIR, 'src/models/RolePermission'));
+const SystemSetting = require(path.join(BACKEND_DIR, 'src/models/SystemSetting'));
 
 const bookingService = require(path.join(BACKEND_DIR, 'src/services/bookingService'));
 const referralService = require(path.join(BACKEND_DIR, 'src/services/referralService'));
@@ -148,7 +149,11 @@ async function seedDemo(options = {}) {
     );
   }
 
-  // 1. Hospitals H1, H2, H3 (all strictly fictional)
+  // 1. Hospitals H1..H8 (all strictly fictional, spanning APPROVED/ACTIVE, APPROVED/SUSPENDED, PENDING, UNDER_REVIEW, REJECTED + H3 3h-stale beds)
+  const daysAgoDate = (days) => new Date(Date.now() - days * 86400 * 1000);
+  const threeHoursAgo = new Date(Date.now() - 180 * 60 * 1000);
+  const freshBedTime = new Date(Date.now() - 5 * 60 * 1000);
+
   const h1 = await Hospital.create({
     seedKey: 'demo_v1_h1_riverside',
     seedBatch: SEED_BATCH,
@@ -173,14 +178,15 @@ async function seedDemo(options = {}) {
     departments: ['Cardiology', 'Neurology', 'General Medicine'],
     facilities: ['Emergency Desk', 'Cardiology OPD', 'Neurology OPD'],
     bedCapacity: {
-      general: { total: 40, occupied: 18, reserved: 2, available: 20, lastUpdated: new Date() },
-      icu: { total: 10, occupied: 4, reserved: 0, available: 6, lastUpdated: new Date() }
+      general: { total: 40, occupied: 18, reserved: 2, available: 20, lastUpdated: freshBedTime },
+      icu: { total: 10, occupied: 4, reserved: 0, available: 6, lastUpdated: freshBedTime }
     },
     logoSvg: generateHospitalLogoSvgDataUri('Riverside Care Hospital', 'Coimbatore', '#0f766e'),
     emergencyAvailable: true,
     isVerified: true,
     approvalStatus: 'APPROVED',
-    accountStatus: 'ACTIVE'
+    accountStatus: 'ACTIVE',
+    approvedAt: daysAgoDate(104)
   });
 
   const h2 = await Hospital.create({
@@ -204,17 +210,18 @@ async function seedDemo(options = {}) {
     emergencyPhone: '+91-422-0002099',
     email: 'contact.h2@medibridge.example',
     schemesSupported: ['none', 'private_star'],
-    departments: ['Cardiology', 'General Medicine'],
+    departments: ['Cardiology', 'Neurology', 'General Medicine'],
     facilities: ['Cardiology OPD', 'Telemetry Ward'],
     bedCapacity: {
-      general: { total: 30, occupied: 10, reserved: 0, available: 20, lastUpdated: new Date() },
-      icu: { total: 8, occupied: 2, reserved: 0, available: 6, lastUpdated: new Date() }
+      general: { total: 30, occupied: 10, reserved: 0, available: 20, lastUpdated: freshBedTime },
+      icu: { total: 8, occupied: 2, reserved: 0, available: 6, lastUpdated: freshBedTime }
     },
     logoSvg: generateHospitalLogoSvgDataUri('Lakeview Care Hospital', 'Coimbatore', '#1d4ed8'),
     emergencyAvailable: true,
     isVerified: true,
     approvalStatus: 'APPROVED',
-    accountStatus: 'ACTIVE'
+    accountStatus: 'ACTIVE',
+    approvedAt: daysAgoDate(97)
   });
 
   const h3 = await Hospital.create({
@@ -238,18 +245,204 @@ async function seedDemo(options = {}) {
     emergencyPhone: '+91-425-0003099',
     email: 'contact.h3@medibridge.example',
     schemesSupported: ['none', 'cmchis', 'pmjay'],
-    departments: ['General Medicine', 'Emergency'],
+    departments: ['General Medicine', 'Cardiology', 'Emergency'],
     facilities: ['Rural Triage Desk', 'Teleconsult Hub'],
     bedCapacity: {
-      general: { total: 60, occupied: 32, reserved: 0, available: 28, lastUpdated: new Date() },
-      icu: { total: 6, occupied: 2, reserved: 0, available: 4, lastUpdated: new Date() }
+      general: { total: 60, occupied: 32, reserved: 0, available: 28, lastUpdated: threeHoursAgo },
+      icu: { total: 6, occupied: 2, reserved: 0, available: 4, lastUpdated: threeHoursAgo }
     },
     logoSvg: generateHospitalLogoSvgDataUri('Greenfield District Hospital', 'Pollachi', '#15803d'),
     emergencyAvailable: true,
     isVerified: true,
     approvalStatus: 'APPROVED',
+    accountStatus: 'ACTIVE',
+    approvedAt: daysAgoDate(70)
+  });
+
+  const h4 = await Hospital.create({
+    seedKey: 'demo_v1_h4_valley',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    name: 'Valley Medical Center',
+    licenseNumber: 'DEMO-LIC-H4-0004',
+    type: 'private',
+    location: { type: 'Point', coordinates: [76.9688, 11.0045] },
+    address: {
+      street: '45 Race Course Extension',
+      area: 'Race Course',
+      city: 'Coimbatore',
+      district: 'Coimbatore',
+      state: 'Tamil Nadu',
+      country: 'India',
+      pincode: '641018'
+    },
+    phone: '+91-422-0004004',
+    emergencyPhone: '+91-422-0004099',
+    email: 'contact.h4@medibridge.example',
+    schemesSupported: ['none', 'cmchis', 'private_star'],
+    departments: ['Cardiology', 'Orthopedics', 'General Medicine'],
+    facilities: ['Diagnostic Lab', 'Surgical Ward'],
+    bedCapacity: {
+      general: { total: 36, occupied: 16, reserved: 0, available: 20, lastUpdated: freshBedTime },
+      icu: { total: 8, occupied: 3, reserved: 0, available: 5, lastUpdated: freshBedTime }
+    },
+    logoSvg: generateHospitalLogoSvgDataUri('Valley Medical Center', 'Coimbatore', '#7c3aed'),
+    emergencyAvailable: true,
+    isVerified: true,
+    approvalStatus: 'APPROVED',
+    accountStatus: 'ACTIVE',
+    approvedAt: daysAgoDate(44)
+  });
+
+  const h5 = await Hospital.create({
+    seedKey: 'demo_v1_h5_hilltop_suspended',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    name: 'Hilltop Multispecialty Clinic',
+    licenseNumber: 'DEMO-LIC-H5-0005',
+    type: 'private',
+    location: { type: 'Point', coordinates: [77.7172, 11.341] },
+    address: {
+      street: '88 Perundurai Highway',
+      area: 'Thindal',
+      city: 'Erode',
+      district: 'Erode',
+      state: 'Tamil Nadu',
+      country: 'India',
+      pincode: '638012'
+    },
+    phone: '+91-424-0005005',
+    emergencyPhone: '+91-424-0005099',
+    email: 'contact.h5@medibridge.example',
+    schemesSupported: ['none'],
+    departments: ['General Medicine'],
+    facilities: ['OPD Consultation'],
+    bedCapacity: {
+      general: { total: 20, occupied: 5, reserved: 0, available: 15, lastUpdated: freshBedTime },
+      icu: { total: 4, occupied: 1, reserved: 0, available: 3, lastUpdated: freshBedTime }
+    },
+    logoSvg: generateHospitalLogoSvgDataUri('Hilltop Multispecialty Clinic', 'Erode', '#dc2626'),
+    emergencyAvailable: true,
+    isVerified: true,
+    approvalStatus: 'APPROVED',
+    accountStatus: 'SUSPENDED',
+    suspensionReason: 'Temporary synthetic administrative audit hold',
+    approvedAt: daysAgoDate(16)
+  });
+
+  const h6 = await Hospital.create({
+    seedKey: 'demo_v1_h6_harborview_pending',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    name: 'Harborview Care Hospital',
+    licenseNumber: 'DEMO-LIC-H6-0006',
+    type: 'tertiary',
+    location: { type: 'Point', coordinates: [76.2673, 9.9312] },
+    address: {
+      street: '12 Marine Drive Lane',
+      area: 'Ernakulam',
+      city: 'Kochi',
+      district: 'Ernakulam',
+      state: 'Kerala',
+      country: 'India',
+      pincode: '682031'
+    },
+    phone: '+91-484-0006006',
+    emergencyPhone: '+91-484-0006099',
+    email: 'contact.h6@medibridge.example',
+    schemesSupported: ['none', 'pmjay'],
+    departments: ['General Medicine', 'Pediatrics'],
+    facilities: ['Charity OPD'],
+    bedCapacity: {
+      general: { total: 0, occupied: 0, reserved: 0, available: 0, lastUpdated: null },
+      icu: { total: 0, occupied: 0, reserved: 0, available: 0, lastUpdated: null }
+    },
+    logoSvg: generateHospitalLogoSvgDataUri('Harborview Care Hospital', 'Kochi', '#d97706'),
+    emergencyAvailable: false,
+    isVerified: false,
+    approvalStatus: 'PENDING',
     accountStatus: 'ACTIVE'
   });
+
+  const h7 = await Hospital.create({
+    seedKey: 'demo_v1_h7_breeze_review',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    name: 'Breeze Coastal Clinic',
+    licenseNumber: 'DEMO-LIC-H7-0007',
+    type: 'private',
+    location: { type: 'Point', coordinates: [77.3411, 11.1085] },
+    address: {
+      street: '77 Textile Park Road',
+      area: 'Avinashi Road',
+      city: 'Tiruppur',
+      district: 'Tiruppur',
+      state: 'Tamil Nadu',
+      country: 'India',
+      pincode: '641602'
+    },
+    phone: '+91-421-0007007',
+    emergencyPhone: '+91-421-0007099',
+    email: 'contact.h7@medibridge.example',
+    schemesSupported: ['none'],
+    departments: ['General Medicine'],
+    facilities: ['Primary Care Desk'],
+    bedCapacity: {
+      general: { total: 0, occupied: 0, reserved: 0, available: 0, lastUpdated: null },
+      icu: { total: 0, occupied: 0, reserved: 0, available: 0, lastUpdated: null }
+    },
+    logoSvg: generateHospitalLogoSvgDataUri('Breeze Coastal Clinic', 'Tiruppur', '#0284c7'),
+    emergencyAvailable: false,
+    isVerified: false,
+    approvalStatus: 'UNDER_REVIEW',
+    accountStatus: 'ACTIVE'
+  });
+
+  const h8 = await Hospital.create({
+    seedKey: 'demo_v1_h8_deccan_rejected',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    name: 'Deccan Heritage Trust Hospital',
+    licenseNumber: 'DEMO-LIC-H8-0008',
+    type: 'phc',
+    location: { type: 'Point', coordinates: [78.146, 11.6643] },
+    address: {
+      street: '5 Steel Plant Road',
+      area: 'Fairlands',
+      city: 'Salem',
+      district: 'Salem',
+      state: 'Tamil Nadu',
+      country: 'India',
+      pincode: '636016'
+    },
+    phone: '+91-427-0008008',
+    emergencyPhone: '+91-427-0008099',
+    email: 'contact.h8@medibridge.example',
+    schemesSupported: ['none'],
+    departments: ['General Medicine'],
+    facilities: ['OPD Consultation'],
+    bedCapacity: {
+      general: { total: 0, occupied: 0, reserved: 0, available: 0, lastUpdated: null },
+      icu: { total: 0, occupied: 0, reserved: 0, available: 0, lastUpdated: null }
+    },
+    logoSvg: generateHospitalLogoSvgDataUri('Deccan Heritage Trust Hospital', 'Salem', '#64748b'),
+    emergencyAvailable: false,
+    isVerified: false,
+    approvalStatus: 'REJECTED',
+    rejectionReason: 'Incomplete medical facility license submission (Synthetic Demo)',
+    accountStatus: 'ACTIVE'
+  });
+
+  await Promise.all([
+    Hospital.collection.updateOne({ _id: h1._id }, { $set: { createdAt: daysAgoDate(105), approvedAt: daysAgoDate(104) } }),
+    Hospital.collection.updateOne({ _id: h2._id }, { $set: { createdAt: daysAgoDate(98), approvedAt: daysAgoDate(97) } }),
+    Hospital.collection.updateOne({ _id: h3._id }, { $set: { createdAt: daysAgoDate(72), approvedAt: daysAgoDate(70) } }),
+    Hospital.collection.updateOne({ _id: h4._id }, { $set: { createdAt: daysAgoDate(45), approvedAt: daysAgoDate(44) } }),
+    Hospital.collection.updateOne({ _id: h5._id }, { $set: { createdAt: daysAgoDate(18), approvedAt: daysAgoDate(16) } }),
+    Hospital.collection.updateOne({ _id: h6._id }, { $set: { createdAt: daysAgoDate(6) } }),
+    Hospital.collection.updateOne({ _id: h7._id }, { $set: { createdAt: daysAgoDate(3) } }),
+    Hospital.collection.updateOne({ _id: h8._id }, { $set: { createdAt: daysAgoDate(60) } })
+  ]);
 
   // 2. Super Admin + Hospital Admins
   const superAdmin = await User.create({
@@ -308,6 +501,28 @@ async function seedDemo(options = {}) {
     isEmailVerified: true
   });
 
+  const adminH4 = await User.create({
+    seedKey: 'demo_v1_user_admin_h4',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    email: 'admin.h4@medibridge.example',
+    phone: '+91-9000000401',
+    password: passwords.admin,
+    role: 'hospital_admin',
+    hospitalId: h4._id,
+    accountStatus: 'ACTIVE',
+    isActive: true,
+    isEmailVerified: true
+  });
+
+  await Promise.all([
+    User.collection.updateOne({ _id: superAdmin._id }, { $set: { createdAt: daysAgoDate(115) } }),
+    User.collection.updateOne({ _id: adminH1._id }, { $set: { createdAt: daysAgoDate(105) } }),
+    User.collection.updateOne({ _id: adminH2._id }, { $set: { createdAt: daysAgoDate(98) } }),
+    User.collection.updateOne({ _id: adminH3._id }, { $set: { createdAt: daysAgoDate(72) } }),
+    User.collection.updateOne({ _id: adminH4._id }, { $set: { createdAt: daysAgoDate(45) } })
+  ]);
+
   // 3. Consultation Services
   const svcH1Cardio = await Service.create({
     seedKey: 'demo_v1_svc_h1_cardio',
@@ -354,7 +569,7 @@ async function seedDemo(options = {}) {
     isActive: true
   });
 
-  await Service.create({
+  const svcH3GenMed = await Service.create({
     seedKey: 'demo_v1_svc_h3_genmed',
     seedBatch: SEED_BATCH,
     isDemo: true,
@@ -369,7 +584,22 @@ async function seedDemo(options = {}) {
     isActive: true
   });
 
-  // 4. Doctors (5 fictional clinicians with DEMO-REG-0001..0005)
+  const svcH4Cardio = await Service.create({
+    seedKey: 'demo_v1_svc_h4_cardio',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    hospitalId: h4._id,
+    name: 'Cardiology Consultation',
+    code: 'DEMO-CARDIO-H4',
+    category: 'consultation',
+    specialty: 'Cardiology',
+    price: 550,
+    operatingDays: [0, 1, 2, 3, 4, 5, 6],
+    slotDurationMinutes: 30,
+    isActive: true
+  });
+
+  // 4. Doctors (12 fictional clinicians with DEMO-REG-0001..0012 across verification stages & cohorts)
   const fullDayWindowConfig = {
     slotDurationMinutes: 30,
     maxDailyCapacity: 24,
@@ -396,7 +626,10 @@ async function seedDemo(options = {}) {
     verificationStatus,
     reviewStage,
     employmentConfirmedBy,
-    consultationFee
+    registrationCheckedAt = null,
+    registrationCheckedBy = null,
+    consultationFee,
+    createdDaysAgo = 5
   }) {
     const user = await User.create({
       seedKey: `${seedKey}_user`,
@@ -431,10 +664,10 @@ async function seedDemo(options = {}) {
       consultModes: { inPerson: true, teleconsult: true },
       verificationStatus,
       reviewStage,
-      employmentConfirmedAt: employmentConfirmedBy ? new Date() : null,
+      employmentConfirmedAt: employmentConfirmedBy ? daysAgoDate(createdDaysAgo) : null,
       employmentConfirmedBy: employmentConfirmedBy || null,
-      registrationCheckedAt: null,
-      registrationCheckedBy: null,
+      registrationCheckedAt: registrationCheckedAt || null,
+      registrationCheckedBy: registrationCheckedBy || null,
       experienceYears: 8,
       consultationFee,
       availableDays: [0, 1, 2, 3, 4, 5, 6],
@@ -445,6 +678,15 @@ async function seedDemo(options = {}) {
       isActive: true,
       isOnDuty: true
     });
+
+    const createdAt = daysAgoDate(createdDaysAgo);
+    await Promise.all([
+      User.collection.updateOne({ _id: user._id }, { $set: { createdAt } }),
+      Doctor.collection.updateOne(
+        { _id: doctor._id },
+        { $set: { createdAt, ...(registrationCheckedAt ? { registrationCheckedAt } : {}) } }
+      )
+    ]);
 
     return { user, doctor };
   }
@@ -551,11 +793,204 @@ async function seedDemo(options = {}) {
     verificationStatus: 'DEMO_NOT_VERIFIED',
     reviewStage: 'NONE',
     employmentConfirmedBy: adminH3._id,
-    consultationFee: 150
+    consultationFee: 150,
+    createdDaysAgo: 70
   });
 
-  // 5. Patients A (self + 1 family member), B, C, plus filler accounts for Tomorrow/Day+2 & H2 isolation
-  async function createPatientAccount({ seedKey, email, phone, fullName, dob, gender, bloodGroup = 'O+' }) {
+  const drVikram = await createDoctorAccount({
+    seedKey: 'demo_v1_doc_vikram',
+    email: 'dr.vikram@medibridge.example',
+    phone: '+91-9000004001',
+    hospitalId: h4._id,
+    name: 'Dr. Vikramaditya Rao',
+    specialty: 'Cardiology',
+    department: 'Cardiology',
+    qualifications: 'MBBS, MD, DM (Cardiology)',
+    regNumber: 'DEMO-REG-0006',
+    opdRoom: 'H4-OPD-1',
+    verificationStatus: 'VERIFIED',
+    reviewStage: 'COMPLETED',
+    employmentConfirmedBy: adminH4._id,
+    registrationCheckedAt: daysAgoDate(100),
+    registrationCheckedBy: superAdmin._id,
+    consultationFee: 550,
+    createdDaysAgo: 102
+  });
+
+  const drNithya = await createDoctorAccount({
+    seedKey: 'demo_v1_doc_nithya',
+    email: 'dr.nithya@medibridge.example',
+    phone: '+91-9000001004',
+    hospitalId: h1._id,
+    name: 'Dr. Nithya Prakash',
+    specialty: 'General Medicine',
+    department: 'General Medicine',
+    qualifications: 'MBBS, MD (General Medicine)',
+    regNumber: 'DEMO-REG-0007',
+    opdRoom: 'OPD-105',
+    verificationStatus: 'VERIFIED',
+    reviewStage: 'COMPLETED',
+    employmentConfirmedBy: adminH1._id,
+    registrationCheckedAt: daysAgoDate(50),
+    registrationCheckedBy: superAdmin._id,
+    consultationFee: 450,
+    createdDaysAgo: 52
+  });
+
+  const drHari = await createDoctorAccount({
+    seedKey: 'demo_v1_doc_hari',
+    email: 'dr.hari@medibridge.example',
+    phone: '+91-9000002002',
+    hospitalId: h2._id,
+    name: 'Dr. Harishankar Iyer',
+    specialty: 'Neurology',
+    department: 'Neurology',
+    qualifications: 'MBBS, MD, DM (Neurology)',
+    regNumber: 'DEMO-REG-0008',
+    opdRoom: 'H2-OPD-2',
+    verificationStatus: 'VERIFIED',
+    reviewStage: 'COMPLETED',
+    employmentConfirmedBy: adminH2._id,
+    registrationCheckedAt: daysAgoDate(10),
+    registrationCheckedBy: superAdmin._id,
+    consultationFee: 700,
+    createdDaysAgo: 11
+  });
+
+  const drPriya = await createDoctorAccount({
+    seedKey: 'demo_v1_doc_priya',
+    email: 'dr.priya@medibridge.example',
+    phone: '+91-9000003002',
+    hospitalId: h3._id,
+    name: 'Dr. Priya Madhavan',
+    specialty: 'Cardiology',
+    department: 'Cardiology',
+    qualifications: 'MBBS, MD (Cardiology)',
+    regNumber: 'DEMO-REG-0009',
+    opdRoom: 'RURAL-2',
+    verificationStatus: 'UNDER_REVIEW',
+    reviewStage: 'PLATFORM_STAGE',
+    employmentConfirmedBy: adminH3._id,
+    consultationFee: 300,
+    createdDaysAgo: 15
+  });
+  const priyaCertBuf = buildSyntheticPdfBuffer('Dr. Priya Madhavan Registration Sample');
+  await CredentialDocument.create({
+    seedKey: 'demo_v1_cred_priya',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    hospitalId: h3._id,
+    doctorId: drPriya.doctor._id,
+    type: 'registration_certificate',
+    fileName: 'demo-registration-priya.pdf',
+    fileSize: priyaCertBuf.length,
+    mimeType: 'application/pdf',
+    storageKey: `demo-${crypto.randomUUID()}.pdf`,
+    sha256: crypto.createHash('sha256').update(priyaCertBuf).digest('hex'),
+    version: 1,
+    isCurrent: true,
+    uploadedBy: drPriya.user._id,
+    fileDataBase64: priyaCertBuf.toString('base64')
+  });
+
+  const drRohan = await createDoctorAccount({
+    seedKey: 'demo_v1_doc_rohan',
+    email: 'dr.rohan@medibridge.example',
+    phone: '+91-9000004002',
+    hospitalId: h4._id,
+    name: 'Dr. Rohan Deshmukh',
+    specialty: 'Orthopedics',
+    department: 'Orthopedics',
+    qualifications: 'MBBS, MS (Orthopedics)',
+    regNumber: 'DEMO-REG-0010',
+    opdRoom: 'H4-OPD-2',
+    verificationStatus: 'UNDER_REVIEW',
+    reviewStage: 'PLATFORM_STAGE',
+    employmentConfirmedBy: adminH4._id,
+    consultationFee: 600,
+    createdDaysAgo: 9
+  });
+  const rohanCertBuf = buildSyntheticPdfBuffer('Dr. Rohan Deshmukh Registration Sample');
+  await CredentialDocument.create({
+    seedKey: 'demo_v1_cred_rohan',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    hospitalId: h4._id,
+    doctorId: drRohan.doctor._id,
+    type: 'registration_certificate',
+    fileName: 'demo-registration-rohan.pdf',
+    fileSize: rohanCertBuf.length,
+    mimeType: 'application/pdf',
+    storageKey: `demo-${crypto.randomUUID()}.pdf`,
+    sha256: crypto.createHash('sha256').update(rohanCertBuf).digest('hex'),
+    version: 1,
+    isCurrent: true,
+    uploadedBy: drRohan.user._id,
+    fileDataBase64: rohanCertBuf.toString('base64')
+  });
+
+  const drShalini = await createDoctorAccount({
+    seedKey: 'demo_v1_doc_shalini',
+    email: 'dr.shalini@medibridge.example',
+    phone: '+91-9000004003',
+    hospitalId: h4._id,
+    name: 'Dr. Shalini Nair',
+    specialty: 'General Medicine',
+    department: 'General Medicine',
+    qualifications: 'MBBS, MD',
+    regNumber: 'DEMO-REG-0011',
+    opdRoom: 'H4-OPD-3',
+    verificationStatus: 'SUBMITTED',
+    reviewStage: 'HOSPITAL_STAGE',
+    employmentConfirmedBy: null,
+    consultationFee: 450,
+    createdDaysAgo: 4
+  });
+
+  const drManojDoc = await createDoctorAccount({
+    seedKey: 'demo_v1_doc_manoj',
+    email: 'dr.manoj@medibridge.example',
+    phone: '+91-9000002003',
+    hospitalId: h2._id,
+    name: 'Dr. Manoj Verma',
+    specialty: 'General Medicine',
+    department: 'General Medicine',
+    qualifications: 'MBBS, MD',
+    regNumber: 'DEMO-REG-0012',
+    opdRoom: 'H2-OPD-3',
+    verificationStatus: 'SUBMITTED',
+    reviewStage: 'HOSPITAL_STAGE',
+    employmentConfirmedBy: null,
+    consultationFee: 500,
+    createdDaysAgo: 2
+  });
+
+  // Backdate Meera/Karthik/Lavanya/Arun createdAt cohorts so 30d/90d/all doctor creation trends stay accurate
+  await Promise.all([
+    User.collection.updateOne({ _id: drMeera.user._id }, { $set: { createdAt: daysAgoDate(104) } }),
+    Doctor.collection.updateOne({ _id: drMeera.doctor._id }, { $set: { createdAt: daysAgoDate(104) } }),
+    User.collection.updateOne({ _id: drKarthik.user._id }, { $set: { createdAt: daysAgoDate(103) } }),
+    Doctor.collection.updateOne({ _id: drKarthik.doctor._id }, { $set: { createdAt: daysAgoDate(103) } }),
+    User.collection.updateOne({ _id: drArun.user._id }, { $set: { createdAt: daysAgoDate(97) } }),
+    Doctor.collection.updateOne({ _id: drArun.doctor._id }, { $set: { createdAt: daysAgoDate(97) } }),
+    User.collection.updateOne({ _id: drLavanya.user._id }, { $set: { createdAt: daysAgoDate(12) } }),
+    Doctor.collection.updateOne({ _id: drLavanya.doctor._id }, { $set: { createdAt: daysAgoDate(12) } })
+  ]);
+
+  // 5. 9 Patient Users (patA..patE, patH2, patF, patG, patSuspended -> 26 total Users across all 4 roles)
+  async function createPatientAccount({
+    seedKey,
+    email,
+    phone,
+    fullName,
+    dob,
+    gender,
+    bloodGroup = 'O+',
+    createdDaysAgo = 5,
+    accountStatus = 'ACTIVE',
+    suspensionReason = null
+  }) {
+    const isActive = accountStatus === 'ACTIVE';
     const user = await User.create({
       seedKey: `${seedKey}_user`,
       seedBatch: SEED_BATCH,
@@ -564,8 +999,9 @@ async function seedDemo(options = {}) {
       phone,
       password: passwords.patient,
       role: 'patient',
-      accountStatus: 'ACTIVE',
-      isActive: true,
+      accountStatus,
+      suspensionReason,
+      isActive,
       isEmailVerified: true
     });
     const profile = await PatientProfile.create({
@@ -581,6 +1017,7 @@ async function seedDemo(options = {}) {
       relationship: 'self',
       isDefault: true
     });
+    await User.collection.updateOne({ _id: user._id }, { $set: { createdAt: daysAgoDate(createdDaysAgo) } });
     return { user, profile };
   }
 
@@ -591,7 +1028,8 @@ async function seedDemo(options = {}) {
     fullName: 'Ananya Krishnan',
     dob: '1994-05-12T00:00:00.000Z',
     gender: 'female',
-    bloodGroup: 'B+'
+    bloodGroup: 'B+',
+    createdDaysAgo: 100
   });
   const patAFamily = await PatientProfile.create({
     seedKey: 'demo_v1_pat_a_family',
@@ -654,8 +1092,51 @@ async function seedDemo(options = {}) {
     fullName: 'Manoj Menon',
     dob: '1978-09-10T00:00:00.000Z',
     gender: 'male',
-    bloodGroup: 'O-'
+    bloodGroup: 'O-',
+    createdDaysAgo: 19
   });
+
+  const patF = await createPatientAccount({
+    seedKey: 'demo_v1_pat_f',
+    email: 'patient.f@medibridge.example',
+    phone: '+91-9000005007',
+    fullName: 'Lakshmi Narayanan',
+    dob: '1986-04-17T00:00:00.000Z',
+    gender: 'female',
+    bloodGroup: 'B+',
+    createdDaysAgo: 8
+  });
+
+  const patG = await createPatientAccount({
+    seedKey: 'demo_v1_pat_g',
+    email: 'patient.g@medibridge.example',
+    phone: '+91-9000005008',
+    fullName: 'Prakash Rajendran',
+    dob: '1975-12-03T00:00:00.000Z',
+    gender: 'male',
+    bloodGroup: 'AB-',
+    createdDaysAgo: 5
+  });
+
+  const patSuspended = await createPatientAccount({
+    seedKey: 'demo_v1_pat_suspended',
+    email: 'patient.suspended@medibridge.example',
+    phone: '+91-9000005009',
+    fullName: 'Sathya Balaji',
+    dob: '1992-01-25T00:00:00.000Z',
+    gender: 'female',
+    bloodGroup: 'O+',
+    createdDaysAgo: 4,
+    accountStatus: 'SUSPENDED',
+    suspensionReason: 'Duplicate synthetic demo account'
+  });
+
+  await Promise.all([
+    User.collection.updateOne({ _id: patB.user._id }, { $set: { createdAt: daysAgoDate(96) } }),
+    User.collection.updateOne({ _id: patC.user._id }, { $set: { createdAt: daysAgoDate(68) } }),
+    User.collection.updateOne({ _id: patD.user._id }, { $set: { createdAt: daysAgoDate(42) } }),
+    User.collection.updateOne({ _id: patE.user._id }, { $set: { createdAt: daysAgoDate(22) } })
+  ]);
 
   // 6. Moment: Today's queue (3 appointments at now+1h, now+3h [teleconsult], now+5h) — clinical notes empty
   const q1Win = computeRelativeISTWindow(1, 30);
@@ -875,6 +1356,166 @@ async function seedDemo(options = {}) {
     Notification.updateMany({ relatedEntityId: h2Referral._id }, { $set: { isDemo: true, seedBatch: SEED_BATCH } })
   ]);
 
+  // 12. Historical Past Appointments (56 across -100d, -50d, -10d cohorts -> 30d/90d/all report divergence)
+  const todayStr = getTodayIST(0);
+  const pastCohorts = [
+    { daysAgo: 100, completed: 14, cancelled: 4 },
+    { daysAgo: 50, completed: 15, cancelled: 3 },
+    { daysAgo: 10, completed: 18, cancelled: 2 }
+  ];
+  const histDoctorsAndServices = [
+    { hospitalId: h4._id, doctorId: drVikram.doctor._id, serviceId: svcH4Cardio._id, fee: 550 },
+    { hospitalId: h3._id, doctorId: drSenthil.doctor._id, serviceId: svcH3GenMed._id, fee: 150 },
+    { hospitalId: h2._id, doctorId: drHari.doctor._id, serviceId: svcH2Cardio._id, fee: 700 }
+  ];
+  const histProfiles = [patD.profile, patE.profile, patF.profile, patG.profile];
+  let histSeq = 1;
+  for (const cohort of pastCohorts) {
+    const cohortDateStr = addDaysToDateStr(todayStr, -cohort.daysAgo);
+    const cohortCreatedAt = daysAgoDate(cohort.daysAgo);
+    const totalInCohort = cohort.completed + cohort.cancelled;
+    for (let i = 0; i < totalInCohort; i++) {
+      const isCancelled = i >= cohort.completed;
+      const status = isCancelled ? 'CANCELLED' : 'COMPLETED';
+      const isTele = i % 3 === 2;
+      const type = isTele ? 'consultation_tele' : 'consultation_in_person';
+      const target = histDoctorsAndServices[i % histDoctorsAndServices.length];
+      const patProf = histProfiles[i % histProfiles.length];
+      const slotHour = 8 + Math.floor(i / 2);
+      const slotMin = (i % 2) * 30;
+      const startTime = `${String(slotHour).padStart(2, '0')}:${String(slotMin).padStart(2, '0')}`;
+      const endTotalMin = slotHour * 60 + slotMin + 25;
+      const endTime = `${String(Math.floor(endTotalMin / 60)).padStart(2, '0')}:${String(endTotalMin % 60).padStart(2, '0')}`;
+
+      const slot = await Slot.create({
+        seedKey: `demo_v1_hist_slot_${histSeq}`,
+        seedBatch: SEED_BATCH,
+        isDemo: true,
+        hospitalId: target.hospitalId,
+        serviceId: target.serviceId,
+        doctorId: target.doctorId,
+        date: cohortDateStr,
+        startTime,
+        endTime,
+        type,
+        status: isCancelled ? 'AVAILABLE' : 'BOOKED'
+      });
+
+      const appt = await Appointment.create({
+        seedKey: `demo_v1_hist_appt_${histSeq}`,
+        seedBatch: SEED_BATCH,
+        isDemo: true,
+        referenceNumber: `MB-HIST-${String(histSeq).padStart(3, '0')}`,
+        hospitalId: target.hospitalId,
+        patientProfileId: patProf._id,
+        doctorId: target.doctorId,
+        serviceId: target.serviceId,
+        slotId: slot._id,
+        date: cohortDateStr,
+        startTime,
+        endTime,
+        type,
+        consultationFee: target.fee,
+        status,
+        completedAt: isCancelled ? null : cohortCreatedAt,
+        cancelledAt: isCancelled ? cohortCreatedAt : null,
+        cancelReason: isCancelled ? 'Patient rescheduled (Synthetic Demo)' : null
+      });
+      await Appointment.collection.updateOne(
+        { _id: appt._id },
+        { $set: { createdAt: cohortCreatedAt, updatedAt: cohortCreatedAt } }
+      );
+      histSeq += 1;
+    }
+  }
+
+  // 13. 10 Backdated Referrals (total 12 with h1Referral & h2Referral)
+  const backdatedReferralSpecs = [
+    { idx: 1, daysAgo: 100, status: 'COMPLETED', targetHospital: h1._id },
+    { idx: 2, daysAgo: 100, status: 'COMPLETED', targetHospital: h4._id },
+    { idx: 3, daysAgo: 100, status: 'ARRIVED', targetHospital: h2._id },
+    { idx: 4, daysAgo: 100, status: 'REJECTED', targetHospital: h4._id },
+    { idx: 5, daysAgo: 50, status: 'COMPLETED', targetHospital: h1._id },
+    { idx: 6, daysAgo: 50, status: 'COMPLETED', targetHospital: h4._id },
+    { idx: 7, daysAgo: 50, status: 'ACCEPTED', targetHospital: h2._id },
+    { idx: 8, daysAgo: 50, status: 'ACCEPTED', targetHospital: h1._id },
+    { idx: 9, daysAgo: 10, status: 'COMPLETED', targetHospital: h4._id },
+    { idx: 10, daysAgo: 10, status: 'ACCEPTED', targetHospital: h1._id }
+  ];
+  for (const rSpec of backdatedReferralSpecs) {
+    const sentAt = daysAgoDate(rSpec.daysAgo);
+    const refDoc = await Referral.create({
+      seedKey: `demo_v1_hist_ref_${rSpec.idx}`,
+      seedBatch: SEED_BATCH,
+      isDemo: true,
+      referralNumber: `MB-DEMO-REF-${String(rSpec.idx).padStart(3, '0')}`,
+      patientProfileId: histProfiles[rSpec.idx % histProfiles.length]._id,
+      referringHospitalId: h3._id,
+      referringDoctorId: drSenthil.doctor._id,
+      receivingHospitalId: rSpec.targetHospital,
+      targetSpecialty: 'Cardiology',
+      priority: rSpec.idx % 2 === 0 ? 'URGENT' : 'ROUTINE',
+      clinicalSummary: `${SYNTHETIC_FILE_TEXT} — Historical coordinator referral sample #${rSpec.idx}.`,
+      status: rSpec.status,
+      dedupeKey: `${SEED_BATCH}_hist_ref_${rSpec.idx}_${Date.now()}`,
+      responseDeadlineAt: new Date(sentAt.getTime() + 4 * 3600 * 1000),
+      journeyMetrics: { sentAt }
+    });
+    await Referral.collection.updateOne(
+      { _id: refDoc._id },
+      { $set: { createdAt: sentAt, updatedAt: sentAt, 'journeyMetrics.sentAt': sentAt } }
+    );
+  }
+
+  // 14. Operational System Settings (real behavioral keys only)
+  await SystemSetting.deleteMany({
+    key: { $in: ['DEMO_BANNER_ENABLED', 'SLOT_HOLD_TTL_SECONDS', 'BED_STALE_THRESHOLD_MINUTES', 'platform_name', 'maintenance_mode', 'enable_email_alerts'] }
+  }).catch(() => {});
+  const demoSettings = [
+    { key: 'bed_stale_threshold_minutes', value: 120, category: 'general', description: 'Bed capacity staleness warning threshold (minutes) applied dynamically across Emergency Search, Hospital Search, and Platform Health.' },
+    { key: 'booking_cutoff_minutes', value: 30, category: 'general', description: 'Minimum lead time in minutes before OPD slot start time after which new bookings and reschedules close.' },
+    { key: 'support_email', value: 'support@medibridge.example', category: 'general', description: 'Centralized support escalation email displayed for platform operations.' },
+    { key: 'support_phone', value: '+91 00000 00380', category: 'general', description: 'Support operations helpline number.' }
+  ];
+  for (const s of demoSettings) {
+    await SystemSetting.findOneAndUpdate({ key: s.key }, { $set: s }, { upsert: true, new: true });
+  }
+
+  // 15. Backdated AuditLog Entries (~40 across cohorts, outcomes & roles)
+  const auditDocs = [];
+  const auditTemplates = [
+    { eventType: 'HOSPITAL_APPROVED', actorId: superAdmin._id, actorRole: 'super_admin', hospitalId: h1._id, resourceType: 'Hospital', action: 'APPROVE_HOSPITAL', status: 'ALLOWED' },
+    { eventType: 'HOSPITAL_SUSPENDED', actorId: superAdmin._id, actorRole: 'super_admin', hospitalId: h5._id, resourceType: 'Hospital', action: 'SUSPEND_HOSPITAL', status: 'ALLOWED' },
+    { eventType: 'DOCTOR_REGISTRATION_CHECKED', actorId: superAdmin._id, actorRole: 'super_admin', hospitalId: h4._id, resourceType: 'Doctor', action: 'REGISTRATION_CHECK', status: 'ALLOWED' },
+    { eventType: 'BED_CAPACITY_UPDATED', actorId: adminH1._id, actorRole: 'hospital_admin', hospitalId: h1._id, resourceType: 'Hospital', action: 'UPDATE_BEDS', status: 'ALLOWED' },
+    { eventType: 'APPOINTMENT_CONFIRMED', actorId: patD.user._id, actorRole: 'patient', hospitalId: h4._id, resourceType: 'Appointment', action: 'BOOK_SLOT', status: 'ALLOWED' },
+    { eventType: 'REFERRAL_CREATED', actorId: drSenthil.user._id, actorRole: 'doctor', hospitalId: h3._id, resourceType: 'Referral', action: 'CREATE_REFERRAL', status: 'ALLOWED' },
+    { eventType: 'LOGIN_FAILED', actorId: null, actorRole: 'guest', hospitalId: null, resourceType: 'User', action: 'LOGIN', status: 'DENIED' },
+    { eventType: 'CONSENT_DENIED', actorId: drMeera.user._id, actorRole: 'doctor', hospitalId: h1._id, resourceType: 'ConsentArtifact', action: 'READ_VAULT', status: 'DENIED' }
+  ];
+  for (let i = 0; i < 40; i++) {
+    const tpl = auditTemplates[i % auditTemplates.length];
+    const daysOffset = i < 12 ? 100 : i < 24 ? 50 : i < 36 ? 10 : 1;
+    const ts = daysAgoDate(daysOffset);
+    auditDocs.push({
+      seedKey: `demo_v1_audit_${i + 1}`,
+      seedBatch: SEED_BATCH,
+      isDemo: true,
+      eventType: tpl.eventType,
+      actorId: tpl.actorId,
+      actorRole: tpl.actorRole,
+      hospitalId: tpl.hospitalId,
+      resourceType: tpl.resourceType,
+      resourceId: `demo-res-${i + 1}`,
+      action: tpl.action,
+      status: tpl.status,
+      reason: tpl.status === 'DENIED' ? 'Access check denied (Synthetic Demo)' : null,
+      timestamp: ts,
+      metadata: { cohortDaysAgo: daysOffset, synthetic: true }
+    });
+  }
+  await AuditLog.collection.insertMany(auditDocs);
+
   await AuditLog.create({
     seedKey: 'demo_v1_audit_seed_complete',
     seedBatch: SEED_BATCH,
@@ -885,7 +1526,7 @@ async function seedDemo(options = {}) {
     hospitalId: h1._id,
     resourceType: 'System',
     action: 'SEED_DEMO_V1',
-    status: 'EXECUTED',
+    status: 'ALLOWED',
     metadata: { seedBatch: SEED_BATCH, dbName }
   });
 

@@ -90,10 +90,16 @@ describe('Demo Seed & Reset Gate (Part 1 Panel Demo Scenarios)', () => {
     ]);
 
     expect(hospitals.map((h) => h.name).sort()).toEqual([
+      'Breeze Coastal Clinic',
+      'Deccan Heritage Trust Hospital',
       'Greenfield District Hospital',
+      'Harborview Care Hospital',
+      'Hilltop Multispecialty Clinic',
       'Lakeview Care Hospital',
-      'Riverside Care Hospital'
+      'Riverside Care Hospital',
+      'Valley Medical Center'
     ]);
+    expect(doctors).toHaveLength(12);
     expect(hospitals.every((h) => h.isDemo === true && h.seedBatch === 'demo-v1')).toBe(true);
     expect(doctors.every((d) => /^DEMO-REG-\d{4}$/.test(d.regNumber) && d.isDemo && d.seedBatch === 'demo-v1')).toBe(
       true
@@ -311,5 +317,57 @@ describe('Demo Seed & Reset Gate (Part 1 Panel Demo Scenarios)', () => {
       .set('Authorization', `Bearer ${tokenMeera}`)
       .send({ idempotencyKey: 'cross-tenant-ref' });
     expect(h1DocOnH2Ref.status).toBe(404);
+  });
+
+  test('4. Unified demo-v1 Super-Admin world: 8 hospitals, 26 users, 12 doctors, 56 past appointments, 12 referrals, 30d/90d/all divergence, H3 stale incident & H5 exclusion', async () => {
+    await resetDemo({ mongoUri: 'mongodb://127.0.0.1:27017/medibridge_test' });
+
+    const loginAs = async (email, password) => {
+      const res = await request(app).post('/api/v1/auth/login').send({ email, password });
+      expect(res.status).toBe(200);
+      return res.body.data.tokens.accessToken;
+    };
+    const tokenSuper = await loginAs('superadmin.demo@medibridge.example', 'DemoSuperPass123!');
+
+    const [rep30, rep90, repAll, stage2Queue, monitorRes, searchRes] = await Promise.all([
+      request(app).get('/api/v1/super-admin/reports?period=30d').set('Authorization', `Bearer ${tokenSuper}`),
+      request(app).get('/api/v1/super-admin/reports?period=90d').set('Authorization', `Bearer ${tokenSuper}`),
+      request(app).get('/api/v1/super-admin/reports?period=all').set('Authorization', `Bearer ${tokenSuper}`),
+      request(app).get('/api/v1/super-admin/doctors/registration-checks').set('Authorization', `Bearer ${tokenSuper}`),
+      request(app).get('/api/v1/super-admin/monitoring').set('Authorization', `Bearer ${tokenSuper}`),
+      request(app).get('/api/v1/search?district=Erode')
+    ]);
+
+    expect(rep30.status).toBe(200);
+    expect(rep90.status).toBe(200);
+    expect(repAll.status).toBe(200);
+
+    const all = repAll.body.data;
+    expect(all.hospitals.allTime.total).toBe(8);
+    expect(all.users.allTime.total).toBe(26);
+    expect(all.practitioners.allTime.total).toBe(12);
+    expect(all.appointments.allTime.pastTotal).toBe(56);
+    expect(all.referrals.allTime.dispatched).toBe(12);
+
+    // Distinct 30d vs 90d vs all divergence
+    expect(rep30.body.data.appointments.inPeriod.pastTotal).toBe(20);
+    expect(rep90.body.data.appointments.inPeriod.pastTotal).toBe(38);
+    expect(all.appointments.inPeriod.pastTotal).toBe(56);
+    expect(rep30.body.data.hospitals.inPeriod.submitted).toBe(3);
+    expect(rep90.body.data.hospitals.inPeriod.submitted).toBe(6);
+    expect(all.hospitals.inPeriod.submitted).toBe(8);
+
+    // Stage-2 Doctor Registration Checks queue
+    expect(stage2Queue.status).toBe(200);
+    expect(stage2Queue.body.data.doctors.length).toBeGreaterThanOrEqual(3);
+    expect(stage2Queue.body.data.doctors.some((d) => d.regNumber === 'DEMO-REG-0003')).toBe(true);
+
+    // H3 3h-stale bed detection triggers DEGRADED monitoring status
+    expect(monitorRes.status).toBe(200);
+    expect(monitorRes.body.data.metrics.staleHospitalsCount).toBeGreaterThanOrEqual(1);
+
+    // H5 SUSPENDED clinic excluded from public Erode search
+    expect(searchRes.status).toBe(200);
+    expect(searchRes.body.data.some((h) => h.name === 'Hilltop Multispecialty Clinic')).toBe(false);
   });
 });
