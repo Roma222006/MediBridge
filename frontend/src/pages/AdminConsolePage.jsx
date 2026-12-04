@@ -47,7 +47,6 @@ import {
 
 // Modular Hospital Admin Subcomponents
 import HospitalProfileView from '../components/admin/HospitalProfileView';
-import DoctorVerificationView from '../components/admin/DoctorVerificationView';
 import DoctorAvailabilityView from '../components/admin/DoctorAvailabilityView';
 import LeaveManagementView from '../components/admin/LeaveManagementView';
 import DepartmentManagementView from '../components/admin/DepartmentManagementView';
@@ -104,16 +103,14 @@ export default function AdminConsolePage() {
   // Doctor Credentialing & Verification
   const [doctorsList, setDoctorsList] = useState([]);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
-  const [selectedDoctorDocs, setSelectedDoctorDocs] = useState([]);
   const [showDocModal, setShowDocModal] = useState(false);
 
-  // Add Doctor Modal
+  // Add Doctor Modal (no regNumber/qualifications for hospital admin per D-02)
   const [showAddDoctorModal, setShowAddDoctorModal] = useState(false);
   const [newDoctorForm, setNewDoctorForm] = useState({
     name: '',
+    email: '',
     specialty: 'Cardiology',
-    regNumber: '',
-    qualifications: '',
     department: 'Cardiology'
   });
 
@@ -129,9 +126,6 @@ export default function AdminConsolePage() {
     name: '',
     specialty: 'Cardiology',
     department: 'Cardiology',
-    regNumber: '',
-    qualifications: '',
-    verification: 'Pending',
     availability: 'Available'
   });
 
@@ -142,6 +136,8 @@ export default function AdminConsolePage() {
   const [dynamicMetrics, setDynamicMetrics] = useState({
     totalDoctors: 0,
     verifiedDoctors: 0,
+    employmentConfirmedDoctors: 0,
+    awaitingEmploymentDoctors: 0,
     todayAppointments: 0,
     pendingRequests: 0,
     genAvailable: 0,
@@ -172,7 +168,9 @@ export default function AdminConsolePage() {
         setIcuAvail(icu.available || 0);
         setDynamicMetrics({
           totalDoctors: d.metrics?.totalDoctors || 0,
-          verifiedDoctors: d.metrics?.verifiedDoctors || 0,
+          verifiedDoctors: d.metrics?.doctorStages?.registrationChecked ?? d.metrics?.verifiedDoctors ?? 0,
+          employmentConfirmedDoctors: d.metrics?.doctorStages?.employmentConfirmed ?? 0,
+          awaitingEmploymentDoctors: d.metrics?.doctorStages?.awaitingEmployment ?? d.metrics?.pendingDoctorVerifications ?? 0,
           todayAppointments: d.metrics?.todayAppointments || 0,
           pendingRequests: d.metrics?.pendingRequests || 0,
           genAvailable: gen.available || 0,
@@ -206,10 +204,18 @@ export default function AdminConsolePage() {
               name: doc.name,
               specialty: doc.specialty,
               department: doc.department || doc.specialty,
-              regNumber: doc.regNumber || 'N/A',
-              qualifications: doc.qualifications || 'MBBS, MD',
-              verification: doc.verificationStatus === 'VERIFIED' ? 'Verified' : doc.verificationStatus === 'REJECTED' ? 'Rejected' : 'Pending',
+              stage: doc.stage || 'AWAITING_EMPLOYMENT',
               verificationStatus: doc.verificationStatus,
+              employmentStatusLabel: doc.employmentStatusLabel || 'Pending hospital confirmation',
+              registrationStatusLabel: doc.registrationStatusLabel || 'Pending registration check',
+              verificationBadgeText:
+                doc.stage === 'REGISTRATION_CHECKED'
+                  ? doc.verificationBadgeText
+                  : doc.stage === 'EMPLOYMENT_CONFIRMED'
+                    ? 'Employment confirmed • Registration check: awaiting super-admin'
+                    : doc.verificationStatus === 'DEMO_NOT_VERIFIED'
+                      ? 'Demo, not verified'
+                      : 'Awaiting employment confirmation',
               availability: doc.isActive === false ? 'Unavailable' : 'Available',
               isActive: doc.isActive !== false,
               scheduleConfig: doc.scheduleConfig
@@ -246,17 +252,29 @@ export default function AdminConsolePage() {
   const [platformApprovals, setPlatformApprovals] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
 
-  const handleInspectDoctorDocs = async (doctor) => {
+  const handleInspectDoctorDocs = (doctor) => {
     setSelectedDoctor(doctor);
-    setSelectedDoctorDocs([]);
     setShowDocModal(true);
+  };
+
+  const handleConfirmEmployment = async (doctor) => {
     try {
-      const res = await api.get(`/admin/doctors/${doctor.id}/documents`);
-      if (res.data?.success) {
-        setSelectedDoctorDocs(res.data.data || []);
-      }
-    } catch {
-      setSelectedDoctorDocs([]);
+      const idempotencyKey = `emp_confirm_${doctor.id}`;
+      await api.post(
+        `/admin/doctors/${doctor.id}/verify-hospital`,
+        { idempotencyKey },
+        { headers: { 'Idempotency-Key': idempotencyKey } }
+      );
+      await loadInitialData();
+      setMsg({
+        type: 'success',
+        text: `Employment confirmed for ${doctor.name}. Submitted for super-admin registration check.`
+      });
+    } catch (err) {
+      setMsg({
+        type: 'error',
+        text: err.response?.data?.error?.message || 'Failed to confirm employment.'
+      });
     }
   };
 
@@ -267,9 +285,6 @@ export default function AdminConsolePage() {
       name: doc.name || '',
       specialty: doc.specialty || 'Cardiology',
       department: doc.department || 'Cardiology',
-      regNumber: doc.regNumber || '',
-      qualifications: doc.qualifications || '',
-      verification: doc.verification || 'Pending',
       availability: doc.availability || 'Available'
     });
     setShowEditDoctorModal(true);
@@ -308,8 +323,6 @@ export default function AdminConsolePage() {
         name: editDoctorForm.name.trim(),
         specialty: editDoctorForm.specialty,
         department: editDoctorForm.department,
-        regNumber: editDoctorForm.regNumber,
-        qualifications: editDoctorForm.qualifications,
         isActive: editDoctorForm.availability === 'Available'
       });
 
@@ -330,10 +343,9 @@ export default function AdminConsolePage() {
     try {
       const res = await api.post('/admin/doctors', {
         name: newDoctorForm.name.trim(),
+        email: newDoctorForm.email?.trim() || undefined,
         specialty: newDoctorForm.specialty,
-        department: newDoctorForm.department || newDoctorForm.specialty,
-        regNumber: newDoctorForm.regNumber || undefined,
-        qualifications: newDoctorForm.qualifications || 'MBBS, MD'
+        department: newDoctorForm.department || newDoctorForm.specialty
       });
       const createdDoctor = res.data?.data;
       if (createdDoctor?._id) {
@@ -347,8 +359,8 @@ export default function AdminConsolePage() {
 
       await loadInitialData();
       setShowAddDoctorModal(false);
-      setNewDoctorForm({ name: '', specialty: 'Cardiology', regNumber: '', qualifications: '', department: 'Cardiology' });
-      setMsg({ type: 'success', text: `Doctor ${newDoctorForm.name.trim()} created in MongoDB with initial multi-session OPD slots.` });
+      setNewDoctorForm({ name: '', email: '', specialty: 'Cardiology', department: 'Cardiology' });
+      setMsg({ type: 'success', text: `Doctor ${newDoctorForm.name.trim()} added cleanly.` });
     } catch (err) {
       setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Failed to create doctor.' });
     }
@@ -356,7 +368,7 @@ export default function AdminConsolePage() {
 
   const handleReviewHospitalApproval = (appr) => {
     setPlatformApprovals((prev) => prev.filter((item) => item.id !== appr.id));
-    setMsg({ type: 'success', text: `${appr.name} empanelled and approved for MediBridge state network.` });
+    setMsg({ type: 'success', text: `${appr.name} empanelled and approved for MediBridge.` });
   };
 
   // Filtered list of doctors for Screen 8
@@ -366,7 +378,7 @@ export default function AdminConsolePage() {
       doc.name.toLowerCase().includes(doctorSearchQuery.toLowerCase()) ||
       doc.specialty.toLowerCase().includes(doctorSearchQuery.toLowerCase());
     const matchesDept = doctorDeptFilter === 'All' || doc.department === doctorDeptFilter;
-    const matchesStatus = doctorStatusFilter === 'All' || doc.verification === doctorStatusFilter;
+    const matchesStatus = doctorStatusFilter === 'All' || doc.stage === doctorStatusFilter;
     return matchesSearch && matchesDept && matchesStatus;
   });
 
@@ -443,10 +455,6 @@ export default function AdminConsolePage() {
 
           {currentTab === 'doctor-verification' && user?.role === 'super_admin' && (
             <DoctorRegistrationChecksView onToast={setMsg} />
-          )}
-
-          {currentTab === 'doctor-verification' && user?.role !== 'super_admin' && (
-            <DoctorVerificationView onToast={setMsg} onDoctorUpdated={loadInitialData} />
           )}
 
           {currentTab === 'users' && (
@@ -618,6 +626,9 @@ export default function AdminConsolePage() {
               <div className="ref-metric-info">
                 <span className="ref-metric-value">{dynamicMetrics.verifiedDoctors}</span>
                 <span className="ref-metric-label">{t('admin.console.approvedDoctors')}</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                  {`${dynamicMetrics.verifiedDoctors} / ${dynamicMetrics.employmentConfirmedDoctors} / ${dynamicMetrics.awaitingEmploymentDoctors}`}
+                </span>
               </div>
             </div>
 
@@ -805,9 +816,9 @@ export default function AdminConsolePage() {
           {currentTab === 'profile' && <HospitalProfileView onToast={setMsg} />}
 
           {/* ================================================================
-          MODULE 2: DOCTOR MANAGEMENT (Screen 8 from Reference Image)
+          MODULE 2: DOCTOR MANAGEMENT + STAGE 1 EMPLOYMENT CONFIRMATION (D-02)
           ================================================================ */}
-          {currentTab === 'doctors' && (
+          {(currentTab === 'doctors' || currentTab === 'doctor-verification') && (
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
@@ -864,8 +875,9 @@ export default function AdminConsolePage() {
                   style={{ padding: '9px 16px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
                 >
                   <option value="All">{t('admin.console.allStatus')}</option>
-                  <option value="Verified">{t('admin.console.verified')}</option>
-                  <option value="Pending">{t('admin.console.pending')}</option>
+                  <option value="REGISTRATION_CHECKED">{t('admin.console.approvedDoctors')}</option>
+                  <option value="EMPLOYMENT_CONFIRMED">{t('admin.console.employmentConfirmedFilter')}</option>
+                  <option value="AWAITING_EMPLOYMENT">{t('admin.console.awaitingEmploymentFilter')}</option>
                 </select>
               </div>
 
@@ -892,8 +904,30 @@ export default function AdminConsolePage() {
                             {doc.specialty}
                           </td>
                           <td style={{ padding: '14px 20px' }}>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: doc.verification === 'Verified' ? '#DCFCE7' : '#FEF3C7', color: doc.verification === 'Verified' ? '#15803D' : '#B77A32' }}>
-                              {doc.verification === 'Verified' ? <Check size={13} strokeWidth={2.5} /> : '●'} {doc.verification}
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '3px 10px',
+                                borderRadius: '6px',
+                                fontSize: '0.75rem',
+                                fontWeight: '700',
+                                backgroundColor:
+                                  doc.stage === 'REGISTRATION_CHECKED'
+                                    ? '#DCFCE7'
+                                    : doc.stage === 'EMPLOYMENT_CONFIRMED'
+                                      ? '#EFF6FF'
+                                      : '#FEF3C7',
+                                color:
+                                  doc.stage === 'REGISTRATION_CHECKED'
+                                    ? '#15803D'
+                                    : doc.stage === 'EMPLOYMENT_CONFIRMED'
+                                      ? '#1D4ED8'
+                                      : '#B77A32'
+                              }}
+                            >
+                              {doc.stage === 'REGISTRATION_CHECKED' ? <Check size={13} strokeWidth={2.5} /> : '●'} {doc.verificationBadgeText}
                             </span>
                           </td>
                           <td style={{ padding: '14px 20px' }}>
@@ -902,7 +936,22 @@ export default function AdminConsolePage() {
                             </span>
                           </td>
                           <td style={{ padding: '14px 20px' }}>
-                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                              {doc.stage === 'AWAITING_EMPLOYMENT' && (
+                                <button
+                                  type="button"
+                                  data-testid={`confirm-employment-${doc.id}`}
+                                  className="btn-action-view"
+                                  style={{
+                                    borderColor: 'var(--color-primary)',
+                                    color: '#FFFFFF',
+                                    backgroundColor: 'var(--color-primary)'
+                                  }}
+                                  onClick={() => handleConfirmEmployment(doc)}
+                                >
+                                  {t('admin.console.confirmEmployment')}
+                                </button>
+                              )}
                               <button className="btn-action-view" onClick={() => handleInspectDoctorDocs(doc)}> {t('admin.console.view')} </button>
                               <button
                                 className="btn-action-view"
@@ -924,17 +973,7 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          {/* ================================================================
-          MODULE 3: DOCTOR CREDENTIAL VERIFICATION
-          ================================================================ */}
-          {currentTab === 'doctor-verification' && (
-            <DoctorVerificationView
-              onToast={setMsg}
-              onDoctorUpdated={() => {
-                loadInitialData();
-              }}
-            />
-          )}
+          {/* Module 3: doctor-verification folded into Doctor Management above for hospital_admin */}
 
           {/* ================================================================
           MODULE 4: DOCTOR AVAILABILITY & SLOTS
@@ -1082,6 +1121,16 @@ export default function AdminConsolePage() {
               />
             </div>
 
+            <div style={{ marginBottom: '14px' }}>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.doctorAccountEmailOptional')}</label>
+              <Input
+                type="email"
+                placeholder="dr.name@demo.medibridge.test"
+                value={newDoctorForm.email}
+                onChange={(e) => setNewDoctorForm({ ...newDoctorForm, email: e.target.value })}
+              />
+            </div>
+
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
               <div>
                 <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.specialty')}</label>
@@ -1111,30 +1160,6 @@ export default function AdminConsolePage() {
                   <option value="General Medicine">{t('admin.console.generalMedicine')}</option>
                   <option value="Pediatrics">{t('admin.console.pediatrics')}</option>
                 </select>
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.councilReg')}</label>
-                <Input
-                  type="text"
-                  placeholder={t('admin.console.eGTnmc987654')}
-                  value={newDoctorForm.regNumber}
-                  onChange={(e) => setNewDoctorForm({ ...newDoctorForm, regNumber: e.target.value })}
-                  required
-                />
-              </div>
-
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.qualifications')}</label>
-                <Input
-                  type="text"
-                  placeholder={t('admin.console.eGMbbsMdDm')}
-                  value={newDoctorForm.qualifications}
-                  onChange={(e) => setNewDoctorForm({ ...newDoctorForm, qualifications: e.target.value })}
-                  required
-                />
               </div>
             </div>
 
@@ -1199,55 +1224,17 @@ export default function AdminConsolePage() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.councilReg')}</label>
-                <Input
-                  type="text"
-                  placeholder={t('admin.console.eGTnmc201812345')}
-                  value={editDoctorForm.regNumber}
-                  onChange={(e) => setEditDoctorForm({ ...editDoctorForm, regNumber: e.target.value })}
-                  required
-                />
-              </div>
-
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.qualifications')}</label>
-                <Input
-                  type="text"
-                  placeholder={t('admin.console.eGMbbsMdDm')}
-                  value={editDoctorForm.qualifications}
-                  onChange={(e) => setEditDoctorForm({ ...editDoctorForm, qualifications: e.target.value })}
-                  required
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '18px' }}>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.verificationStatus')}</label>
-                <select
-                  value={editDoctorForm.verification}
-                  onChange={(e) => setEditDoctorForm({ ...editDoctorForm, verification: e.target.value })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FFFFFF' }}
-                >
-                  <option value="Verified">{t('admin.console.verified')}</option>
-                  <option value="Pending">{t('admin.console.pending')}</option>
-                </select>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.availabilityStatus')}</label>
-                <select
-                  value={editDoctorForm.availability}
-                  onChange={(e) => setEditDoctorForm({ ...editDoctorForm, availability: e.target.value })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FFFFFF' }}
-                >
-                  <option value="Available">{t('admin.console.available')}</option>
-                  <option value="Unavailable">{t('admin.console.unavailable')}</option>
-                  <option value="On Leave">{t('admin.console.onLeave')}</option>
-                </select>
-              </div>
+            <div style={{ marginBottom: '18px' }}>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px', display: 'block' }}>{t('admin.console.availabilityStatus')}</label>
+              <select
+                value={editDoctorForm.availability}
+                onChange={(e) => setEditDoctorForm({ ...editDoctorForm, availability: e.target.value })}
+                style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FFFFFF' }}
+              >
+                <option value="Available">{t('admin.console.available')}</option>
+                <option value="Unavailable">{t('admin.console.unavailable')}</option>
+                <option value="On Leave">{t('admin.console.onLeave')}</option>
+              </select>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
@@ -1258,42 +1245,39 @@ export default function AdminConsolePage() {
         </Modal>
       )}
 
-      {/* MODAL 2: INSPECT DOCTOR CREDENTIALS */}
+      {/* MODAL 2: EMPLOYMENT & STAGE SUMMARY (D-02 read-only stage 2, no registration numbers) */}
       {showDocModal && selectedDoctor && (
         <Modal
           isOpen={showDocModal}
           onClose={() => setShowDocModal(false)}
-          title={`Doctor Credential Inspection: ${selectedDoctor.name}`}
+          title={`${selectedDoctor.name} — ${selectedDoctor.specialty}`}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ padding: '12px 16px', backgroundColor: '#F8DDE3', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                {selectedDoctor.name} ({selectedDoctor.specialty})
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                {t('admin.console.department2')} <strong>{selectedDoctor.department}</strong>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '4px' }}> {t('admin.console.department2')} {selectedDoctor.department} {t('admin.console.verification2')} <strong>{selectedDoctor.verification || 'Verified'}</strong>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--color-heading)', marginBottom: '4px' }}>
+                {t('admin.console.employmentStageLabel')} <strong>{selectedDoctor.employmentStatusLabel}</strong>
               </div>
-            </div>
-
-            <div>
-              <h5 style={{ margin: '0 0 10px 0', fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.console.uploadedCredentialDocumentsIntegrityHashes')} </h5>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {selectedDoctorDocs.length === 0 ? (
-                  <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{t('common.actions.noRecordsFound')}</p>
-                ) : (
-                  selectedDoctorDocs.map((doc) => (
-                    <div key={doc.id} style={{ padding: '10px 14px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div>
-                        <div style={{ fontWeight: '600', fontSize: '0.8125rem', color: 'var(--color-heading)' }}>{doc.fileName}</div>
-                        <div style={{ fontSize: '0.7rem', fontFamily: 'monospace', color: 'var(--text-muted)' }}>{t('admin.console.sha256')} {doc.sha256}</div>
-                      </div>
-                      <span className="badge badge-pill badge-neutral" style={{ fontSize: '0.7rem' }}>{doc.type}</span>
-                    </div>
-                  ))
-                )}
+              <div style={{ fontSize: '0.8125rem', color: 'var(--color-heading)' }}>
+                {t('admin.console.registrationStageLabel')} <strong>{selectedDoctor.registrationStatusLabel}</strong>
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
+              {selectedDoctor.stage === 'AWAITING_EMPLOYMENT' && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={async () => {
+                    await handleConfirmEmployment(selectedDoctor);
+                    setShowDocModal(false);
+                  }}
+                >
+                  {t('admin.console.confirmEmployment')}
+                </Button>
+              )}
               <Button variant="outline" size="sm" onClick={() => setShowDocModal(false)}>{t('admin.console.close')}</Button>
             </div>
           </div>

@@ -21,7 +21,8 @@ const {
   toAdminAppointmentDto,
   toAdminDoctorDto,
   toAdminLeaveRequestDto,
-  toAdminAuditLogDto
+  toAdminAuditLogDto,
+  deriveDoctorStage
 } = require('../utils/adminDto');
 const { bedService } = require('../services/bedService');
 const BedReport = require('../models/BedReport');
@@ -97,9 +98,7 @@ class AdminController {
         pendingReferrals,
         activeLeaves,
         recentAudit,
-        totalDoctors,
-        verifiedDoctors,
-        pendingDoctorVerifications,
+        hospitalDoctors,
         todayAppointments,
         pendingLeaveRequests,
         reassignmentPendingCount,
@@ -118,22 +117,27 @@ class AdminController {
           status: 'ACTIVE'
         }),
         AuditLog.find({ hospitalId }).sort({ timestamp: -1 }).limit(20).lean(),
-        Doctor.countDocuments({ hospitalId, isActive: true }),
-        Doctor.countDocuments({
-          hospitalId,
-          isActive: true,
-          verificationStatus: { $in: ['VERIFIED', 'DEMO_NOT_VERIFIED'] }
-        }),
-        Doctor.countDocuments({
-          hospitalId,
-          isActive: true,
-          verificationStatus: { $in: ['PROFILE_INCOMPLETE', 'DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'ADDITIONAL_INFO_REQUIRED', 'INFO_REQUESTED'] }
-        }),
+        Doctor.find({ hospitalId, isActive: true })
+          .select('verificationStatus reviewStage employmentConfirmedAt registrationCheckedAt verifiedAt')
+          .lean(),
         Appointment.countDocuments({ hospitalId, date: todayMatch, status: { $ne: 'CANCELLED' } }),
         DoctorLeaveRequest.countDocuments({ hospitalId, status: 'SUBMITTED' }),
         Appointment.countDocuments({ hospitalId, status: 'REASSIGNMENT_PENDING' }),
         Appointment.countDocuments({ hospitalId, requiresAdminCoordination: true, coordinationReason: 'HOSPITAL_SUSPENDED' })
       ]);
+
+      const totalDoctors = hospitalDoctors.length;
+      let registrationCheckedDoctors = 0;
+      let employmentConfirmedDoctors = 0;
+      let awaitingEmploymentDoctors = 0;
+      for (const d of hospitalDoctors) {
+        const st = deriveDoctorStage(d, computeTwoStageSummary(d));
+        if (st === 'REGISTRATION_CHECKED') registrationCheckedDoctors += 1;
+        else if (st === 'EMPLOYMENT_CONFIRMED') employmentConfirmedDoctors += 1;
+        else awaitingEmploymentDoctors += 1;
+      }
+      const verifiedDoctors = registrationCheckedDoctors;
+      const pendingDoctorVerifications = awaitingEmploymentDoctors;
 
       const totalSlotsToday = slotsToday.length;
       const availableSlotsToday = slotsToday.filter((s) => s.status === 'AVAILABLE').length;
@@ -161,6 +165,11 @@ class AdminController {
             totalDoctors,
             verifiedDoctors,
             pendingDoctorVerifications,
+            doctorStages: {
+              registrationChecked: registrationCheckedDoctors,
+              employmentConfirmed: employmentConfirmedDoctors,
+              awaitingEmployment: awaitingEmploymentDoctors
+            },
             todayAppointments,
             pendingRequests: pendingLeaveRequests + pendingReferrals,
             pendingLeaveRequests,
@@ -860,6 +869,23 @@ class AdminController {
         });
       }
 
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'] || null;
+      const alreadyConfirmed =
+        Boolean(doctor.employmentConfirmedAt) ||
+        doctor.reviewStage === 'PLATFORM_STAGE' ||
+        doctor.reviewStage === 'COMPLETED' ||
+        doctor.verificationStatus === 'VERIFIED';
+
+      if (alreadyConfirmed) {
+        return res.json({
+          success: true,
+          idempotent: true,
+          message: 'Hospital employment already confirmed.',
+          data: toAdminDoctorDto(doctor, req.user.role)
+        });
+      }
+
+      const prevStage = doctor.reviewStage;
       const now = new Date();
       doctor.reviewStage = 'PLATFORM_STAGE';
       doctor.verificationStatus = 'UNDER_REVIEW';
@@ -885,9 +911,25 @@ class AdminController {
         resourceType: 'Doctor',
         resourceId: doctor._id.toString(),
         action: 'CONFIRM_EMPLOYMENT',
-        status: 'EXECUTED',
-        metadata: { name: doctor.name, reviewStage: doctor.reviewStage }
+        status: 'ALLOWED',
+        beforeState: { reviewStage: prevStage || 'HOSPITAL_STAGE' },
+        afterState: { reviewStage: 'PLATFORM_STAGE', employmentConfirmedAt: now.toISOString() },
+        metadata: { name: doctor.name, reviewStage: doctor.reviewStage, idempotencyKey }
       });
+
+      const superAdmins = await User.find({ role: 'super_admin', isActive: true }).select('_id').lean();
+      if (superAdmins.length > 0) {
+        await Notification.insertMany(
+          superAdmins.map((sa) => ({
+            userId: sa._id,
+            hospitalId: doctor.hospitalId,
+            title: 'Doctor Employment Confirmed — Registration Check Queued',
+            message: `${doctor.name} (${doctor.specialty}) employment was confirmed and is awaiting super-admin registration check.`,
+            type: 'GENERAL',
+            link: '/admin-console?tab=doctor-verification'
+          }))
+        ).catch(() => {});
+      }
 
       res.json({
         success: true,
@@ -1138,20 +1180,35 @@ class AdminController {
         availableDays = [1, 2, 3, 4, 5, 6]
       } = req.body;
 
-      if (!name || !specialty || !qualifications) {
+      if (!name || !specialty) {
         return res.status(400).json({
           success: false,
-          error: { code: 'MISSING_FIELDS', message: 'name, specialty, and qualifications are required.' }
+          error: { code: 'MISSING_FIELDS', message: 'name and specialty are required.' }
         });
       }
 
       const cleanName = String(name).trim();
       const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
-      const docEmail = (email || `dr.${slug}.${Date.now()}@medibridge.org`).toLowerCase().trim();
-      const docPhone = phone || `+9198${String(Date.now()).slice(-8)}`;
+      const docEmail = (email || `dr.${slug}.${Date.now()}@demo.medibridge.test`).toLowerCase().trim();
+      const docPhone = phone || `+9100${String(Date.now()).slice(-8)}`;
 
       let docUser = await User.findOne({ email: docEmail });
-      if (!docUser) {
+      if (docUser) {
+        const existingDoc = await Doctor.findOne({ userId: docUser._id }).lean();
+        if (
+          (docUser.hospitalId && String(docUser.hospitalId) !== String(hospitalId)) ||
+          (existingDoc && String(existingDoc.hospitalId) !== String(hospitalId)) ||
+          existingDoc
+        ) {
+          return res.status(409).json({
+            success: false,
+            error: {
+              code: 'DOCTOR_ALREADY_ATTACHED',
+              message: 'Doctor account is already attached to a hospital (one hospital per doctor).'
+            }
+          });
+        }
+      } else {
         docUser = await User.create({
           email: docEmail,
           phone: docPhone,
@@ -1170,8 +1227,8 @@ class AdminController {
         name: cleanName,
         specialty: String(specialty).trim(),
         department: String(department || specialty).trim(),
-        qualifications: String(qualifications).trim(),
-        regNumber: regNumber ? String(regNumber).trim() : `DEMO-REG-${Math.floor(1000 + Math.random() * 9000)}`,
+        qualifications: qualifications ? String(qualifications).trim() : 'Medical Graduate',
+        regNumber: regNumber ? String(regNumber).trim() : `DEMO-REG-PENDING-${Math.floor(1000 + Math.random() * 9000)}`,
         consultationFee: Number(consultationFee) || 500,
         experienceYears: Number(experienceYears) || 5,
         availableDays: Array.isArray(availableDays) && availableDays.length > 0 ? availableDays : [1, 2, 3, 4, 5, 6],
@@ -1234,14 +1291,14 @@ class AdminController {
       const isCoreCredentialModified =
         (name !== undefined && String(name).trim() !== doctor.name) ||
         (specialty !== undefined && String(specialty).trim() !== doctor.specialty) ||
-        (qualifications !== undefined && String(qualifications).trim() !== doctor.qualifications) ||
-        (regNumber !== undefined && String(regNumber).trim() !== doctor.regNumber);
+        (req.user.role === 'super_admin' && qualifications !== undefined && String(qualifications).trim() !== doctor.qualifications) ||
+        (req.user.role === 'super_admin' && regNumber !== undefined && String(regNumber).trim() !== doctor.regNumber);
 
       if (name !== undefined) doctor.name = String(name).trim();
       if (specialty !== undefined) doctor.specialty = String(specialty).trim();
       if (department !== undefined) doctor.department = String(department).trim();
-      if (qualifications !== undefined) doctor.qualifications = String(qualifications).trim();
-      if (regNumber !== undefined) doctor.regNumber = String(regNumber).trim();
+      if (req.user.role === 'super_admin' && qualifications !== undefined) doctor.qualifications = String(qualifications).trim();
+      if (req.user.role === 'super_admin' && regNumber !== undefined) doctor.regNumber = String(regNumber).trim();
       if (req.body.opdRoom !== undefined) doctor.opdRoom = String(req.body.opdRoom).trim();
       if (consultationFee !== undefined) doctor.consultationFee = Number(consultationFee);
       if (experienceYears !== undefined) doctor.experienceYears = Number(experienceYears);

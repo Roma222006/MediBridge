@@ -372,16 +372,6 @@ export default function Sidebar({ isOpen, onClose }) {
                   </li>
                   <li>
                     <Link
-                      to="/admin-console?tab=doctor-verification"
-                      className={`nav-link ${isCurrent('/admin-console', 'doctor-verification') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <ShieldCheck size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.doctorVerification')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
                       to="/admin-console?tab=doctor-availability"
                       className={`nav-link ${isCurrent('/admin-console', 'doctor-availability') || isCurrent('/admin-console', 'slots') ? 'active' : ''}`}
                       onClick={onClose}

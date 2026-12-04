@@ -27,7 +27,7 @@
     "occupied": "Occupied (",
     "maintenance0": "Maintenance (0)",
     "doctorManagement": "Doctor Management",
-    "addVerifyAndManageDoctors": "Add, verify and manage doctors in your hospital.",
+    "addVerifyAndManageDoctors": "Add and manage doctors",
     "searchDoctorByNameOr": "Search doctor by name or specialty...",
     "allDepartments": "All Departments ▾",
     "cardiology": "Cardiology",
@@ -69,7 +69,13 @@
     "uploadedCredentialDocumentsIntegrityHashes": "Uploaded Credential Documents & Integrity Hashes",
     "sha256": "SHA-256:",
     "close": "Close",
-    "approvedDoctors": "Approved Doctors"
+    "approvedDoctors": "Registration checked",
+    "confirmEmployment": "Confirm employment",
+    "employmentConfirmedFilter": "Employment confirmed",
+    "awaitingEmploymentFilter": "Awaiting employment confirmation",
+    "doctorAccountEmailOptional": "Doctor Email (Optional)",
+    "employmentStageLabel": "Stage 1 — Employment:",
+    "registrationStageLabel": "Stage 2 — Registration check:"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "Appointment confirmed and slot locked. Notification sent to patient.",

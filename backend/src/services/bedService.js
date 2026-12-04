@@ -76,12 +76,13 @@ function normalizeWardInput(wardName, input, current = { total: 0, available: 0 
   let available;
   if (input.available !== undefined) {
     available = Number(input.available);
-  } else if (input.occupied !== undefined) {
-    const occ = Number(input.occupied);
-    if (!Number.isFinite(occ) || occ < 0) {
+  } else if (input.occupied !== undefined || input.reserved !== undefined) {
+    const occ = Number(input.occupied || 0);
+    const resv = Number(input.reserved || 0);
+    if (!Number.isFinite(occ) || occ < 0 || !Number.isFinite(resv) || resv < 0) {
       throw buildError(`Invalid ${wardName} occupied count.`, 'INVALID_BED_COUNTS', 422);
     }
-    available = total - occ;
+    available = total - occ - resv;
   } else {
     available = Number(current.available || 0);
   }

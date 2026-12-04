@@ -1236,7 +1236,7 @@
       "occupied": "నిండినవి (",
       "maintenance0": "నిర్వహణలో (0)",
       "doctorManagement": "వైద్యుల నిర్వహణ",
-      "addVerifyAndManageDoctors": "మీ ఆసుపత్రిలో వైద్యులను జోడించండి, ధృవీకరించండి మరియు నిర్వహించండి.",
+      "addVerifyAndManageDoctors": "వైద్యులను జోడించండి మరియు నిర్వహించండి",
       "searchDoctorByNameOr": "పేరు లేదా స్పెషాలిటీ ద్వారా వైద్యుడిని శోధించండి...",
       "allDepartments": "అన్ని విభాగాలు ▾",
       "cardiology": "కార్డియాలజీ",
@@ -1278,7 +1278,13 @@
       "uploadedCredentialDocumentsIntegrityHashes": "అప్‌లోడ్ చేసిన అర్హత పత్రాలు & సమగ్రత హ్యాష్‌లు",
       "sha256": "SHA-256:",
       "close": "మూసివేయండి",
-      "approvedDoctors": "ఆమోదించబడిన వైద్యులు"
+      "approvedDoctors": "రిజిస్ట్రేషన్ తనిఖీ పూర్తయింది",
+      "confirmEmployment": "ఉద్యోగాన్ని నిర్ధారించండి",
+      "employmentConfirmedFilter": "ఉద్యోగం నిర్ధారించబడింది",
+      "awaitingEmploymentFilter": "ఉద్యోగ నిర్ధారణ పెండింగ్",
+      "doctorAccountEmailOptional": "వైద్యుల ఇమెయిల్ (ఐచ్ఛికం)",
+      "employmentStageLabel": "దశ 1 — ఉద్యోగం:",
+      "registrationStageLabel": "దశ 2 — రిజిస్ట్రేషన్ తనిఖೀ:"
     },
     "appointmentManagement": {
       "appointmentConfirmedAndSlotLocked": "అపాయింట్‌మెంట్ నిర్ధారించబడింది మరియు స్లాట్ లాక్ చేయబడింది. రోగికి నోటిఫికేషన్ పంపబడింది.",

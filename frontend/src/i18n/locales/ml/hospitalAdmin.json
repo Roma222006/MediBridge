@@ -27,7 +27,7 @@
     "occupied": "ഉപയോഗത്തിലുള്ളവ (",
     "maintenance0": "അറ്റകുറ്റപ്പണി (0)",
     "doctorManagement": "ഡോക്ടർ മാനേജ്‌മെന്റ്",
-    "addVerifyAndManageDoctors": "നിങ്ങളുടെ ആശുപത്രിയിലെ ഡോക്ടർമാരെ ചേർക്കുക, പരിശോധിച്ചുറപ്പിക്കുക, കൈകാര്യം ചെയ്യുക.",
+    "addVerifyAndManageDoctors": "ഡോക്ടർമാരെ ചേർത്ത് കൈകാര്യം ചെയ്യുക",
     "searchDoctorByNameOr": "പേര് അല്ലെങ്കിൽ സ്പെഷ്യാലിറ്റി അനുസരിച്ച് ഡോക്ടറെ തിരയുക...",
     "allDepartments": "എല്ലാ വിഭാഗങ്ങളും ▾",
     "cardiology": "കാർഡിയോളജി",
@@ -69,7 +69,13 @@
     "uploadedCredentialDocumentsIntegrityHashes": "അപ്‌ലോഡ് ചെയ്ത യോഗ്യതാപത്ര രേഖകളും സമഗ്രതാ ഹാഷുകളും",
     "sha256": "SHA-256:",
     "close": "അടയ്ക്കുക",
-    "approvedDoctors": "അംഗീകൃത ഡോക്ടർമാർ"
+    "approvedDoctors": "രജിസ്ട്രേഷൻ പരിശോധിച്ചു",
+    "confirmEmployment": "ജോലി സ്ഥിരീകരിക്കുക",
+    "employmentConfirmedFilter": "ജോലി സ്ഥിരീകരിച്ചു",
+    "awaitingEmploymentFilter": "ജോലി സ്ഥിരീകരണം കാത്തിരിക്കുന്നു",
+    "doctorAccountEmailOptional": "ഡോക്ടർ ഇമെയിൽ (ഓപ്ഷണൽ)",
+    "employmentStageLabel": "ഘട്ടം 1 — ജോലി:",
+    "registrationStageLabel": "ഘട്ടം 2 — രജിസ്ട്രേഷൻ പരിശോധന:"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "അപ്പോയിന്റ്മെന്റ് സ്ഥിരീകരിക്കുകയും സ്ലോട്ട് ലോക്ക് ചെയ്യുകയും ചെയ്തു. രോഗിക്ക് അറിയിപ്പ് അയച്ചു.",

@@ -27,7 +27,7 @@
     "occupied": "ಭರ್ತಿಯಾಗಿದೆ (",
     "maintenance0": "ನಿರ್ವಹಣೆ (0)",
     "doctorManagement": "ವೈದ್ಯರ ನಿರ್ವಹಣೆ",
-    "addVerifyAndManageDoctors": "ನಿಮ್ಮ ಆಸ್ಪತ್ರೆಯಲ್ಲಿ ವೈದ್ಯರನ್ನು ಸೇರಿಸಿ, ಪರಿಶೀಲಿಸಿ ಮತ್ತು ನಿರ್ವಹಿಸಿ.",
+    "addVerifyAndManageDoctors": "ವೈದ್ಯರನ್ನು ಸೇರಿಸಿ ಮತ್ತು ನಿರ್ವಹಿಸಿ",
     "searchDoctorByNameOr": "ಹೆಸರು ಅಥವಾ ವಿಶೇಷತೆಯ ಮೂಲಕ ವೈದ್ಯರನ್ನು ಹುಡುಕಿ...",
     "allDepartments": "ಎಲ್ಲಾ ವಿಭಾಗಗಳು ▾",
     "cardiology": "ಹೃದ್ರೋಗ ಶಾಸ್ತ್ರ",
@@ -69,7 +69,13 @@
     "uploadedCredentialDocumentsIntegrityHashes": "ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಪ್ರಮಾಣಪತ್ರ ದಾಖಲೆಗಳು ಮತ್ತು ಸಮಗ್ರತೆ ಹ್ಯಾಶ್‌ಗಳು",
     "sha256": "SHA-256:",
     "close": "ಮುಚ್ಚಿ",
-    "approvedDoctors": "ಅನುಮೋದಿತ ವೈದ್ಯರು"
+    "approvedDoctors": "ನೋಂದಣಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+    "confirmEmployment": "ಉದ್ಯೋಗವನ್ನು ದೃಢೀಕರಿಸಿ",
+    "employmentConfirmedFilter": "ಉದ್ಯೋಗ ದೃಢೀಕರಿಸಲಾಗಿದೆ",
+    "awaitingEmploymentFilter": "ಉದ್ಯೋಗ ದೃಢೀಕರಣ ಬಾಕಿ",
+    "doctorAccountEmailOptional": "ವೈದ್ಯರ ಇಮೇಲ್ (ಐಚ್ಛಿಕ)",
+    "employmentStageLabel": "ಹಂತ 1 — ಉದ್ಯೋಗ:",
+    "registrationStageLabel": "ಹಂತ 2 — ನೋಂದಣಿ ಪರಿಶೀಲನೆ:"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಸ್ಲಾಟ್ ಲಾಕ್ ಆಗಿದೆ. ರೋಗಿಗೆ ಅಧಿಸೂಚನೆ ಕಳುಹಿಸಲಾಗಿದೆ.",

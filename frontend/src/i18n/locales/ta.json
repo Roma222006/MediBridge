@@ -1236,7 +1236,7 @@
       "occupied": "பயன்பாட்டில் (",
       "maintenance0": "பராமரிப்பில் (0)",
       "doctorManagement": "மருத்துவர் மேலாண்மை",
-      "addVerifyAndManageDoctors": "உங்கள் மருத்துவமனையில் மருத்துவர்களைச் சேர்க்கவும், சரிபார்க்கவும் மற்றும் நிர்வகிக்கவும்.",
+      "addVerifyAndManageDoctors": "மருத்துவர்களைச் சேர்த்து நிர்வகிக்கவும்",
       "searchDoctorByNameOr": "பெயர் அல்லது சிறப்புப் பிரிவு மூலம் மருத்துவரைத் தேடுக...",
       "allDepartments": "அனைத்துத் துறைகளும் ▾",
       "cardiology": "இதயவியல்",
@@ -1278,7 +1278,13 @@
       "uploadedCredentialDocumentsIntegrityHashes": "பதிவேற்றப்பட்ட சான்றிதழ் ஆவணங்கள் & ஒருமைப்பாடு ஹாஷ்கள்",
       "sha256": "SHA-256:",
       "close": "மூடு",
-      "approvedDoctors": "அங்கீகரிக்கப்பட்ட மருத்துவர்கள்"
+      "approvedDoctors": "பதிவு சரிபார்க்கப்பட்டது",
+      "confirmEmployment": "பணியை உறுதிப்படுத்து",
+      "employmentConfirmedFilter": "பணி உறுதிப்படுத்தப்பட்டது",
+      "awaitingEmploymentFilter": "பணி உறுதிப்படுத்தல் நிலுவையில்",
+      "doctorAccountEmailOptional": "மருத்துவர் மின்னஞ்சல் (விருப்பம்)",
+      "employmentStageLabel": "நிலை 1 — பணி:",
+      "registrationStageLabel": "நிலை 2 — பதிவு சரிபார்ப்பு:"
     },
     "appointmentManagement": {
       "appointmentConfirmedAndSlotLocked": "நேர ஒதுக்கீடு உறுதி செய்யப்பட்டு நேரம் பூட்டப்பட்டது. நோயாளருக்கு அறிவிப்பு அனுப்பப்பட்டது.",

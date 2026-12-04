@@ -27,7 +27,7 @@
     "occupied": "भरे हुए (",
     "maintenance0": "रखरखाव (0)",
     "doctorManagement": "डॉक्टर प्रबंधन",
-    "addVerifyAndManageDoctors": "अपने अस्पताल में डॉक्टर जोड़ें, सत्यापित करें और प्रबंधित करें।",
+    "addVerifyAndManageDoctors": "डॉक्टर जोड़ें और प्रबंधित करें",
     "searchDoctorByNameOr": "नाम या विशेषज्ञता से डॉक्टर खोजें...",
     "allDepartments": "सभी विभाग ▾",
     "cardiology": "हृदय रोग विज्ञान (कार्डियोलॉजी)",
@@ -69,7 +69,13 @@
     "uploadedCredentialDocumentsIntegrityHashes": "अपलोड किए गए क्रेडेंशियल दस्तावेज़ एवं अखंडता हैश",
     "sha256": "SHA-256:",
     "close": "बंद करें",
-    "approvedDoctors": "स्वीकृत डॉक्टर"
+    "approvedDoctors": "पंजीकरण जांचा गया",
+    "confirmEmployment": "नियुक्ति की पुष्टि करें",
+    "employmentConfirmedFilter": "नियुक्ति की पुष्टि हो गई",
+    "awaitingEmploymentFilter": "नियुक्ति पुष्टि की प्रतीक्षा",
+    "doctorAccountEmailOptional": "डॉक्टर ईमेल (वैकल्पिक)",
+    "employmentStageLabel": "चरण 1 — नियुक्ति:",
+    "registrationStageLabel": "चरण 2 — पंजीकरण जांच:"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "अपॉइंटमेंट की पुष्टि हो गई और स्लॉट लॉक कर दिया गया। रोगी को सूचना भेज दी गई है।",
