@@ -10,6 +10,7 @@
     "seed:reset": "node src/seeds/seedDemoData.js --reset",
     "seed:demo": "node ../scripts/seed-demo.js",
     "demo:reset": "node ../scripts/demo-reset.js",
+    "demo:age-beds": "node ../scripts/demo-age-beds.js",
     "seed:integrity": "node src/seeds/verifySeedIntegrity.js",
     "seed:search": "node src/seeds/seedBulkSearch.js",
     "test": "jest --runInBand --detectOpenHandles --forceExit"

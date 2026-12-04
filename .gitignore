@@ -10,4 +10,5 @@ build/
 *.log
 coverage/
 backend/uploads/
+backups/
 .DS_Store

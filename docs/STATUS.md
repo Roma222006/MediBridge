@@ -86,6 +86,24 @@
 
 ## Super-Admin Portal Remediation Status (Branch: `fix-super-admin`)
 
+---
+
+## Hospital Admin Portal Remediation Status (Branch: `fix/hospital-admin-portal`)
+
+| Feature / Subsystem | Status | Target Phase / Evidence | Notes |
+| :--- | :---: | :--- | :--- |
+| **Phase 0 Audit & Phase 1 Safety Scaffolding** | **Done** | `docs/ADMIN_AUDIT.md`, `docs/ADMIN_FIX_LOG.md`, `backend/src/utils/demoGuard.js`, `scripts/demo-age-beds.js`, `frontend/src/App.jsx` | Pre-change backup completed; `_demo` DB guard strictly enforced for CLI scripts; top-of-layout `DEMO_MODE` banner rendered. |
+| **Facility Availability (OT, Blood Bank, Ambulance)** | **Future** | Phase 10 / 12 | Removed fake static arrays (`TN-38`, OT/Blood Bank mocks); outside current coordination scope. |
+| **Diagnostic Services Catalog** | **Future** | Phase 8 / 12 | Removed unbooked scanner/diagnostics view from nav. |
+| **External SMS & WhatsApp Notifications** | **Future** | Phase 10 / 12 | In-app notifications and outbox queue active; external SMS/WhatsApp provider delivery deferred. |
+| **108 / Emergency Dispatch Integration** | **Future** | Phase 2 / 4 / 10 | Removed `"Broadcast to 108"`, `"Reserved 108"`, and `"Auto-Alert 108"` non-existent integrations. |
+| **Admin Vitals Capture** | **Future** | Phase 3 / 6 | Clinical vitals entry is not an administrative concern; removed from Check-in workflow. |
+| **Hospital Admin MFA** | **Partial** | Phase 10 / 12 | Super-Admin supports strict MFA outside `DEMO_MODE`; Hospital Admin MFA is not yet enforced (visible `DEMO_MODE` banner active). |
+
+---
+
+## Super-Admin Portal Remediation Status (Branch: `fix-super-admin`)
+
 | Phase | Status | Verification Evidence |
 | :--- | :--- | :--- |
 | **Phase 0: Audit** | **Done** | [SUPERADMIN_FIX_AUDIT.md](file:///c:/Users/romar/Downloads/medibridge/docs/SUPERADMIN_FIX_AUDIT.md) completed answering mandatory items a)–g) and Phases 1–11 gap matrix (`16/16` Jest suites, `107/107` tests). |

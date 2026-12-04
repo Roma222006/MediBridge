@@ -98,7 +98,8 @@
     "currentPortalAria": "Current Portal",
     "consentTitle": "Consent Control",
     "consentNotice": "Active consent enforcement enabled.",
-    "draftTranslationNotice": "Draft translation, pending review"
+    "draftTranslationNotice": "Draft translation, pending review",
+    "demoBanner": "Demonstration environment. Synthetic data."
   },
   "footer": {
     "platformTitle": "MediBridge Healthcare Coordination Platform",

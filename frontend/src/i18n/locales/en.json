@@ -97,7 +97,8 @@
       "signIn": "Sign In",
       "currentPortalAria": "Current Portal",
       "consentTitle": "Consent Control",
-      "consentNotice": "Active consent enforcement enabled."
+      "consentNotice": "Active consent enforcement enabled.",
+      "demoBanner": "Demonstration environment. Synthetic data."
     },
     "footer": {
       "platformTitle": "MediBridge Healthcare Coordination Platform",

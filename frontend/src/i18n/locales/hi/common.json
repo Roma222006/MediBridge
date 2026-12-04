@@ -98,7 +98,8 @@
     "currentPortalAria": "वर्तमान पोर्टल",
     "consentTitle": "सहमति नियंत्रण",
     "consentNotice": "सक्रिय सहमति नियंत्रण सक्षम है।",
-    "draftTranslationNotice": "प्रारूप अनुवाद — समीक्षा शेष"
+    "draftTranslationNotice": "प्रारूप अनुवाद — समीक्षा शेष",
+    "demoBanner": "प्रदर्शन वातावरण। सिंथेटिक डेटा।"
   },
   "footer": {
     "platformTitle": "MediBridge स्वास्थ्य सेवा समन्वय प्लेटफ़ॉर्म",

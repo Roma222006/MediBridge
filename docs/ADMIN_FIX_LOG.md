@@ -1,0 +1,30 @@
+# Hospital Admin Portal Fix Log
+
+## Branch & Environment Setup (Phase 1)
+- **Branch:** `fix/hospital-admin-portal` (created from `fix-super-admin` commit `b6e8879`)
+- **Demo Database:** `mongodb://127.0.0.1:27017/medibridge_demo` (configured in `.env.demo`, `DEMO_MODE=true`, `SEED_BATCH=demo-v1`)
+- **Production Database:** Untouched (`backend/.env` target `medibridge` never modified by seeds/tests)
+
+## Pre-Change Database Backup
+- **Timestamp:** 2026-12-05T00:57:26+05:30
+- **Method:** BSON EJSON export across all 25 collections (`mongodump` binary not present in PATH)
+- **Location:** `backups/medibridge_demo_20261205_pre_admin_fix` (25 collections, 335 documents; ignored via `.gitignore`)
+- **Command:**
+  ```powershell
+  cd backend; node -e "const fs=require('fs'), path=require('path'); require('dotenv').config({path:'../.env.demo'}); const m=require('mongoose'); const {EJSON}=m.mongo.BSON; const outDir=path.resolve('../backups/medibridge_demo_20261205_pre_admin_fix'); fs.mkdirSync(outDir,{recursive:true}); m.connect(process.env.MONGODB_URI, {serverSelectionTimeoutMS:5000}).then(async()=>{ const cols=await m.connection.db.listCollections().toArray(); let total=0; for(const c of cols){ const docs=await m.connection.db.collection(c.name).find({}).toArray(); fs.writeFileSync(path.join(outDir, c.name+'.ejson.json'), EJSON.stringify(docs, {relaxed:false}, 2)); total+=docs.length; } console.log('Backed up', cols.length, 'collections,', total, 'docs to', outDir); await m.disconnect(); }).catch(e=>{ console.error(e); process.exit(1); });"
+  ```
+
+## Demo Guard Verification (Gate 1)
+- Tightened `backend/src/utils/demoGuard.js` (`STRICT_DEMO_DB_REGEX = /_demo$/i`) so CLI runs of `seed:demo`, `demo:reset`, and `demo:age-beds` refuse any database not ending in `_demo` (including bare `medibridge`) and refuse execution unless `DEMO_MODE=true`.
+- Added `scripts/demo-age-beds.js` (`npm run demo:age-beds`) and top-of-layout `DemoModeBanner` in `frontend/src/App.jsx` displaying `"Demonstration environment. Synthetic data."` whenever `demoMode === true`.
+- Guard failure proofs:
+  - `DEMO_MODE=true MONGODB_URI=mongodb://127.0.0.1:27017/medibridge node scripts/seed-demo.js` -> Exit `1` (`[DemoGuard] REFUSED: Target database "medibridge" does not match an allowed demo database pattern (must end with "_demo").`)
+  - `DEMO_MODE=true MONGODB_URI=mongodb://127.0.0.1:27017/medibridge node scripts/demo-reset.js` -> Exit `1`
+  - `DEMO_MODE=true MONGODB_URI=mongodb://127.0.0.1:27017/medibridge node scripts/demo-age-beds.js` -> Exit `1`
+  - `DEMO_MODE=false MONGODB_URI=mongodb://127.0.0.1:27017/medibridge_demo node scripts/seed-demo.js` -> Exit `1` (`[DemoGuard] REFUSED: Seeding and resetting require DEMO_MODE=true in environment.`)
+
+---
+
+## Logical Fix Changelog
+*(Updated progressively across Phases 1–12)*
+- **Phase 1 (`fix(admin): safety scaffolding, strict _demo guard, demo:age-beds & DEMO banner`):** Created `fix/hospital-admin-portal`, took pre-change EJSON backup (`backups/medibridge_demo_20261205_pre_admin_fix`), hardened `demoGuard.js` (`_demo` suffix required for CLI runs), added `scripts/demo-age-beds.js`, added `DemoModeBanner` in `frontend/src/App.jsx` across 6 locales, created `docs/ADMIN_FIX_LOG.md`, updated `docs/STATUS.md`.

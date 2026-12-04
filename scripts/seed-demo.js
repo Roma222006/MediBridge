@@ -111,7 +111,7 @@ async function bookSlotViaService({ slot, patientProfile, userId, consultationMo
 
 async function seedDemo(options = {}) {
   const mongoUri = options.mongoUri || process.env.MONGODB_URI || config.mongoUri;
-  const dbName = assertDemoDatabaseSafe(mongoUri);
+  const dbName = assertDemoDatabaseSafe(mongoUri, { allowTestDb: options.allowTestDb !== false });
 
   const shouldManageConn = mongoose.connection.readyState !== 1;
   if (shouldManageConn) {
@@ -1559,7 +1559,7 @@ async function seedDemo(options = {}) {
 }
 
 if (require.main === module) {
-  seedDemo()
+  seedDemo({ allowTestDb: false })
     .then(() => process.exit(0))
     .catch((err) => {
       console.error('[DemoSeed] Error:', err.message || err);

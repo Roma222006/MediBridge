@@ -3,6 +3,7 @@ const app = require('../src/app');
 const { setupTestDB, teardownTestDB, clearTestDB } = require('./setup');
 const { seedDemo, SEED_BATCH } = require('../../scripts/seed-demo');
 const { resetDemo } = require('../../scripts/demo-reset');
+const { ageDemoBeds } = require('../../scripts/demo-age-beds');
 const verifySeedIntegrity = require('../src/seeds/verifySeedIntegrity');
 
 const Hospital = require('../src/models/Hospital');
@@ -53,6 +54,15 @@ describe('Demo Seed & Reset Gate (Part 1 Panel Demo Scenarios)', () => {
     await expect(seedDemo({ mongoUri: 'mongodb://127.0.0.1:27017/production_cluster' })).rejects.toThrow(
       /allowed demo database pattern/
     );
+    await expect(
+      seedDemo({ mongoUri: 'mongodb://127.0.0.1:27017/medibridge', allowTestDb: false })
+    ).rejects.toThrow(/must end with "_demo"/);
+    await expect(
+      resetDemo({ mongoUri: 'mongodb://127.0.0.1:27017/medibridge', allowTestDb: false })
+    ).rejects.toThrow(/must end with "_demo"/);
+    await expect(
+      ageDemoBeds({ mongoUri: 'mongodb://127.0.0.1:27017/medibridge', allowTestDb: false })
+    ).rejects.toThrow(/must end with "_demo"/);
 
     // Non-demo record must survive demo-reset
     const nonDemoHosp = await Hospital.create({

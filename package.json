@@ -14,6 +14,7 @@
     "seed": "npm --prefix backend run seed",
     "seed:demo": "node scripts/seed-demo.js",
     "demo:reset": "node scripts/demo-reset.js",
+    "demo:age-beds": "node scripts/demo-age-beds.js",
     "seed:search": "npm --prefix backend run seed:search"
   },
   "engines": {

@@ -1,4 +1,5 @@
-const ALLOWED_DEMO_DB_REGEX = /^medibridge(?:_demo|_e2e|_test|_audit.*|_perf.*)?$/i;
+const STRICT_DEMO_DB_REGEX = /_demo$/i;
+const TEST_ONLY_DB_REGEX = /^medibridge_(?:test|e2e)$/i;
 
 function extractDbName(mongoUri) {
   if (!mongoUri || typeof mongoUri !== 'string') return '';
@@ -13,12 +14,13 @@ function isDemoModeEnabled() {
 }
 
 /**
- * Safety guard for seeding and resetting demo datasets (Working Rule Section 0):
- * Refuses execution unless DEMO_MODE=true AND the target database name matches
- * an approved MediBridge demo/test database name (never production clusters without _demo).
+ * Safety guard for seeding, resetting, and demo utilities:
+ * Refuses execution unless DEMO_MODE=true AND the target database name ends in "_demo"
+ * (never touches production DBs or bare "medibridge"). In NODE_ENV=test only, _test/_e2e
+ * memory/ephemeral databases are allowed when allowTestDb !== false.
  */
 function assertDemoDatabaseSafe(mongoUri, options = {}) {
-  const { requireLocalOrExplicitDemoAtlas = true } = options;
+  const { requireLocalOrExplicitDemoAtlas = true, allowTestDb = true } = options;
 
   if (!isDemoModeEnabled()) {
     throw new Error(
@@ -27,19 +29,25 @@ function assertDemoDatabaseSafe(mongoUri, options = {}) {
   }
 
   const dbName = extractDbName(mongoUri);
-  if (!dbName || !ALLOWED_DEMO_DB_REGEX.test(dbName)) {
+  const isStrictDemo = Boolean(dbName && STRICT_DEMO_DB_REGEX.test(dbName));
+  const isTestAllowed =
+    allowTestDb &&
+    process.env.NODE_ENV === 'test' &&
+    Boolean(dbName && TEST_ONLY_DB_REGEX.test(dbName));
+
+  if (!isStrictDemo && !isTestAllowed) {
     throw new Error(
-      `[DemoGuard] REFUSED: Target database "${dbName || '(unknown)'}" does not match an allowed demo database pattern.`
+      `[DemoGuard] REFUSED: Target database "${dbName || '(unknown)'}" does not match an allowed demo database pattern (must end with "_demo").`
     );
   }
 
   if (
     requireLocalOrExplicitDemoAtlas &&
     /mongodb\+srv/i.test(mongoUri) &&
-    !/demo|staging|sandbox/i.test(dbName)
+    !STRICT_DEMO_DB_REGEX.test(dbName)
   ) {
     throw new Error(
-      `[DemoGuard] REFUSED: Remote cluster database "${dbName}" is not explicitly suffixed with "demo" (use a *_demo database or local MongoDB).`
+      `[DemoGuard] REFUSED: Remote cluster database "${dbName}" must end with "_demo".`
     );
   }
 

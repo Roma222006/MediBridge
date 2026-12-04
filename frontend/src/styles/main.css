@@ -1987,6 +1987,17 @@ tr.selected td {
   }
 }
 
+.demo-mode-banner {
+  background-color: #EFF6FF;
+  border-bottom: 1px solid #BFDBFE;
+  color: #1E3A8A;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .draft-translation-banner {
   background-color: #FFFBEB;
   border-bottom: 1px solid #FDE68A;
