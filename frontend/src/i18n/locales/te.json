@@ -1023,7 +1023,9 @@
       "purposeNotesLabel": "ఉద్దేశ్యం / గమనిక",
       "noAccessEventsYet": "ఇప్పటివరకు యాక్సెస్ సంఘటనలు నమోదు కాలేదు.",
       "accessAllowedLabel": "అనుమతించబడింది",
-      "accessDeniedLabel": "నిరాకరించబడింది"
+      "accessDeniedLabel": "నిరాకరించబడింది",
+      "noFollowUpsScheduled": "తదుపరి సందర్శనలు ఏవీ షెడ్యూల్ కాలేదు.",
+      "opensBeforeStartLabel": "ప్రారంభానికి 10 నిమిషాల ముందు తెరుచుకుంటుంది"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "శుభోదయం. మీ MediBridge టెలికన్సల్టేషన్ సెషన్‌కు స్వాగతం. మీరు నన్ను సరిగ్గా వినగలుగుతున్నారా మరియు చూడగలుగుతున్నారా?",

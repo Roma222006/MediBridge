@@ -299,7 +299,9 @@
     "purposeNotesLabel": "ಉದ್ದೇಶ / ಟಿಪ್ಪಣಿ",
     "noAccessEventsYet": "ಇನ್ನೂ ಯಾವುದೇ ಪ್ರವೇಶ ಘಟನೆಗಳು ದಾಖಲಾಗಿಲ್ಲ.",
     "accessAllowedLabel": "ಅನುಮತಿಸಲಾಗಿದೆ",
-    "accessDeniedLabel": "ನಿರಕರಿಸಲಾಗಿದೆ"
+    "accessDeniedLabel": "ನಿರಕರಿಸಲಾಗಿದೆ",
+    "noFollowUpsScheduled": "ಯಾವುದೇ ಫಾಲೋ-ಅಪ್ ಭೇಟಿಗಳು ನಿಗದಿಯಾಗಿಲ್ಲ.",
+    "opensBeforeStartLabel": "ಪ್ರಾರಂಭಕ್ಕೆ 10 ನಿಮಿಷ ಮೊದಲು ತೆರೆಯುತ್ತದೆ"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "ಶುಭೋದಯ. ನಿಮ್ಮ MediBridge ಟೆಲಿಸಮಾಲೋಚನೆ ಸೆಷನ್‌ಗೆ ಸ್ವಾಗತ. ನಿಮಗೆ ನನ್ನ ಧ್ವನಿ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸುತ್ತಿದೆಯೇ ಮತ್ತು ವೀಡಿಯೊ ಕಾಣಿಸುತ್ತಿದೆಯೇ?",

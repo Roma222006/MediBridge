@@ -282,6 +282,17 @@ test.describe.serial('MediBridge Multilingual (i18n) End-to-End Verification', (
     await page.goto('/doctor-portal?tab=availability');
     await assertCleanI18nPage(page, 'Doctor Portal Availability (ta)');
 
+    await page.goto('/doctor-portal?tab=shared-records');
+    await assertCleanI18nPage(page, 'Doctor Portal Shared with me (ta)', { checkViewports: true });
+
+    await page.goto('/doctor-portal?tab=credentials');
+    await assertCleanI18nPage(page, 'Doctor Portal Credentials (ta)');
+
+    await selectLanguage(page, 'ml');
+    await expect(page.getByTestId('draft-translation-banner')).toBeVisible({ timeout: 5_000 });
+    await page.goto('/doctor-portal?tab=referrals');
+    await assertCleanI18nPage(page, 'Doctor Portal Referrals (ml)');
+
     await selectLanguage(page, 'hi');
     await assertCleanI18nPage(page, 'Doctor Portal (hi)');
 

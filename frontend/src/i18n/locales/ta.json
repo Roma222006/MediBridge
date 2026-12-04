@@ -1023,7 +1023,9 @@
       "purposeNotesLabel": "நோக்கம் / குறிப்பு",
       "noAccessEventsYet": "இதுவரை அணுகல் நிகழ்வுகள் எதுவும் பதிவாகவில்லை.",
       "accessAllowedLabel": "அனுமதிக்கப்பட்டது",
-      "accessDeniedLabel": "மறுக்கப்பட்டது"
+      "accessDeniedLabel": "மறுக்கப்பட்டது",
+      "noFollowUpsScheduled": "தொடர் ஆலோசனைகள் எதுவும் திட்டமிடப்படவில்லை.",
+      "opensBeforeStartLabel": "தொடங்க 10 நிமிடம் முன் திறக்கும்"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "காலை வணக்கம். உங்கள் MediBridge தொலைமருத்துவ ஆலோசனை அமர்வுக்கு நல்வரவு. என் குரலும் காட்சியும் தெளிவாகத் தெரிகிறதா?",

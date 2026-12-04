@@ -299,7 +299,9 @@
     "purposeNotesLabel": "Purpose / Note",
     "noAccessEventsYet": "No vault access events recorded yet.",
     "accessAllowedLabel": "Allowed",
-    "accessDeniedLabel": "Denied"
+    "accessDeniedLabel": "Denied",
+    "noFollowUpsScheduled": "No follow-up visits scheduled.",
+    "opensBeforeStartLabel": "Opens 10 min before"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?",

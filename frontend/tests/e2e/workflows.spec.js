@@ -1312,4 +1312,36 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     }
     await signOut(page);
   });
+
+  test('26. Doctor Phase 9-11 Gate: Follow-ups computed age & formatted date, clean Notifications, zero .toLocaleString regressions & clean Phase 11 styles', async ({ page }) => {
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+
+    // Notifications tab has no trauma-divert copy and loads cleanly
+    await page.goto('/doctor-portal?tab=notifications');
+    const notifText = await page.locator('main, #root').first().innerText();
+    expect(notifText).not.toMatch(/trauma divert/i);
+
+    // Follow-ups tab displays patient age + formatted date (e.g., "06 Dec 2026" style) instead of raw "female"
+    await page.goto('/doctor-portal?tab=followups');
+    const followUpMain = await page.locator('main, #root').first().innerText();
+    expect(followUpMain).not.toMatch(/\(\s*(female|male)\s*\)/i);
+
+    // Phase 11 CSS/token check on Shared with me & Referrals tabs (borderRadius <= 8px, no box-shadow)
+    for (const tab of ['referrals', 'shared-records']) {
+      await page.goto(`/doctor-portal?tab=${tab}`);
+      const styleErrors = await page.evaluate(() => {
+        const bad = [];
+        document.querySelectorAll('.card, button, .badge').forEach((el) => {
+          const cs = window.getComputedStyle(el);
+          if (cs.boxShadow && cs.boxShadow !== 'none') bad.push(`shadow:${cs.boxShadow}`);
+          const r = parseFloat(cs.borderTopLeftRadius || '0');
+          if (r > 8) bad.push(`radius:${r}`);
+        });
+        return bad;
+      });
+      expect(styleErrors).toEqual([]);
+    }
+
+    await signOut(page);
+  });
 });

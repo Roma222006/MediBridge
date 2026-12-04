@@ -1023,7 +1023,9 @@
       "purposeNotesLabel": "उद्देश्य / नोट",
       "noAccessEventsYet": "अभी तक कोई एक्सेस घटना दर्ज नहीं की गई है।",
       "accessAllowedLabel": "अनुमत",
-      "accessDeniedLabel": "अस्वीकृत"
+      "accessDeniedLabel": "अस्वीकृत",
+      "noFollowUpsScheduled": "कोई अनुवर्ती परामर्श निर्धारित नहीं है।",
+      "opensBeforeStartLabel": "10 मिनट पहले खुलेगा"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "सुप्रभात। आपके MediBridge टेलीपरामर्श सत्र में स्वागत है। क्या आप मुझे ठीक से सुन और देख पा रहे हैं?",

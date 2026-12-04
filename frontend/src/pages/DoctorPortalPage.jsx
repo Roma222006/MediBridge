@@ -54,7 +54,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
-import { formatDate, formatTime } from '../utils/formatters';
+import { formatDate, formatTime, formatDateTime, formatSlotDateTime } from '../utils/formatters';
 
 export default function DoctorPortalPage() {
   const { t } = useTranslation();
@@ -396,6 +396,18 @@ export default function DoctorPortalPage() {
   // 5. FOLLOW-UPS DEMO DATA
   // ==========================================================================
   const [followupsList, setFollowupsList] = useState([]);
+  const [isDemoModeRuntime, setIsDemoModeRuntime] = useState(false);
+
+  const isFollowupTeleJoinable = (scheduledDate, scheduledTime) => {
+    if (isDemoModeRuntime) return true;
+    if (!scheduledDate || !scheduledTime) return false;
+    const m = /^(\d{1,2}):(\d{2})/.exec(String(scheduledTime).trim());
+    if (!m) return false;
+    const startMs = new Date(`${String(scheduledDate).slice(0, 10)}T${m[1].padStart(2, '0')}:${m[2]}:00+05:30`).getTime();
+    if (!Number.isFinite(startMs)) return false;
+    const nowMs = Date.now();
+    return nowMs >= startMs - 10 * 60 * 1000 && nowMs <= startMs + 90 * 60 * 1000;
+  };
 
   // ==========================================================================
   // 6. REFERRALS (Loaded from MongoDB /api/v1/referrals)
@@ -468,7 +480,7 @@ export default function DoctorPortalPage() {
     try {
       const todayStr = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
       const activeSlotDate = overrideSlotDate || slotInspectDate || todayStr;
-      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes, rxRes, followUpsRes, docsRes, consentsRes] = await Promise.all([
+      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes, rxRes, followUpsRes, docsRes, consentsRes, demoCfgRes] = await Promise.all([
         api.get('/doctor/schedule?tab=all').catch(() => null),
         api.get('/doctor/leave-requests').catch(() => null),
         api.get('/referrals?type=outgoing').catch(() => null),
@@ -480,8 +492,12 @@ export default function DoctorPortalPage() {
         api.get('/doctor/prescriptions').catch(() => null),
         api.get('/doctor/followups').catch(() => null),
         api.get('/doctor/documents').catch(() => null),
-        api.get('/doctor/consents').catch(() => null)
+        api.get('/doctor/consents').catch(() => null),
+        api.get('/auth/demo-config').catch(() => null)
       ]);
+      if (demoCfgRes?.data) {
+        setIsDemoModeRuntime(Boolean(demoCfgRes.data.demoMode));
+      }
       if (consentsRes?.data?.success && consentsRes.data.data) {
         setSharedConsents(consentsRes.data.data.consents || []);
         setSharedAccessLogs(consentsRes.data.data.accessLogs || []);
@@ -491,18 +507,33 @@ export default function DoctorPortalPage() {
       }
 
       if (followUpsRes?.data?.success && Array.isArray(followUpsRes.data.data)) {
-        const realFollowUps = followUpsRes.data.data.map((f) => ({
-          id: f._id,
-          appointmentId: f.appointmentId?._id || f.appointmentId || null,
-          patientName: f.patientProfileId?.fullName || 'Patient',
-          age: f.patientProfileId?.gender ? f.patientProfileId.gender : 'Follow-up',
-          title: f.title,
-          date: `${f.scheduledDate}${f.scheduledTime ? `, ${f.scheduledTime}` : ''}`,
-          mode: f.mode === 'teleconsult' ? 'Online' : 'In-Person',
-          priority: f.priority === 'HIGH_PRIORITY' ? 'High Priority' : 'Routine',
-          status: f.status === 'COMPLETED' ? 'Completed' : f.status === 'CANCELLED' ? 'Cancelled' : 'Scheduled',
-          notes: f.instructions || ''
-        }));
+        const realFollowUps = followUpsRes.data.data.map((f) => {
+          let ageYears = null;
+          if (f.patientProfileId?.dateOfBirth) {
+            const dob = new Date(f.patientProfileId.dateOfBirth);
+            if (!Number.isNaN(dob.getTime())) {
+              ageYears = Math.abs(new Date(Date.now() - dob.getTime()).getUTCFullYear() - 1970);
+            }
+          }
+          const gStr = f.patientProfileId?.gender
+            ? `${String(f.patientProfileId.gender).charAt(0).toUpperCase()}${String(f.patientProfileId.gender).slice(1).toLowerCase()}`
+            : '';
+          const ageLabel = [ageYears != null ? `${ageYears} yrs` : '', gStr].filter(Boolean).join(' • ') || t('doctor.portal.patient');
+          return {
+            id: f._id,
+            appointmentId: f.appointmentId?._id || f.appointmentId || null,
+            patientName: f.patientProfileId?.fullName || 'Patient',
+            age: ageLabel,
+            title: f.title,
+            scheduledDate: f.scheduledDate,
+            scheduledTime: f.scheduledTime,
+            date: formatSlotDateTime(f.scheduledDate, f.scheduledTime) || `${f.scheduledDate}${f.scheduledTime ? `, ${f.scheduledTime}` : ''}`,
+            mode: f.mode === 'teleconsult' ? 'Online' : 'In-Person',
+            priority: f.priority === 'HIGH_PRIORITY' ? 'High Priority' : 'Routine',
+            status: f.status === 'COMPLETED' ? 'Completed' : f.status === 'CANCELLED' ? 'Cancelled' : 'Scheduled',
+            notes: f.instructions || ''
+          };
+        });
         setFollowupsList(realFollowUps);
       }
 
@@ -571,7 +602,7 @@ export default function DoctorPortalPage() {
           id: n._id,
           type: n.type || 'APPOINTMENT',
           title: n.title,
-          time: n.createdAt ? new Date(n.createdAt).toLocaleString('en-IN') : '',
+          time: n.createdAt ? formatDateTime(n.createdAt) : '',
           message: n.message,
           read: Boolean(n.isRead)
         }));
@@ -1724,7 +1755,12 @@ export default function DoctorPortalPage() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {followupsList.map((fol) => (
+            {followupsList.length === 0 ? (
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                {t('doctor.portal.noFollowUpsScheduled')}
+              </div>
+            ) : (
+              followupsList.map((fol) => (
               <div
                 key={fol.id}
                 className="card"
@@ -1743,10 +1779,10 @@ export default function DoctorPortalPage() {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
-                      {fol.patientName} ({fol.age})
+                      {localizeDisplayName(fol.patientName)} ({fol.age})
                     </h3>
                     <span className={`badge badge-pill ${fol.status === 'Completed' ? 'badge-success' : 'badge-primary'}`}>
-                      {fol.status}
+                      {translateTerm(fol.status)}
                     </span>
                     {fol.priority === 'High Priority' && (
                       <span className="badge badge-pill badge-danger">{t('doctor.portal.highPriority')}</span>
@@ -1765,19 +1801,25 @@ export default function DoctorPortalPage() {
                     <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                       {fol.date}
                     </div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('doctor.portal.mode2')} {fol.mode}
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('doctor.portal.mode2')} {translateTerm(fol.mode)}
                     </span>
                   </div>
 
                   {fol.mode === 'Online' && fol.status === 'Scheduled' && fol.appointmentId && (
-                    <Link
-                      to={`/teleconsult/room/${fol.appointmentId}`}
-                      className="btn btn-sm btn-primary"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
-                    >
-                      <Video size={14} />
-                      <span>{t('doctor.portal.startVideoConsult')}</span>
-                    </Link>
+                    isFollowupTeleJoinable(fol.scheduledDate, fol.scheduledTime) ? (
+                      <Link
+                        to={`/teleconsult/room/${fol.appointmentId}`}
+                        className="btn btn-sm btn-primary"
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
+                      >
+                        <Video size={14} />
+                        <span>{t('doctor.portal.startVideoConsult')}</span>
+                      </Link>
+                    ) : (
+                      <span className="badge badge-pill badge-neutral">
+                        {t('doctor.portal.opensBeforeStartLabel')}
+                      </span>
+                    )
                   )}
                   {fol.status !== 'Completed' && (
                     <button
@@ -1796,7 +1838,8 @@ export default function DoctorPortalPage() {
                   )}
                 </div>
               </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       )}

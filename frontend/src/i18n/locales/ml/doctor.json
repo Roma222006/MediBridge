@@ -299,7 +299,9 @@
     "purposeNotesLabel": "ഉദ്ദേശ്യം / കുറിപ്പ്",
     "noAccessEventsYet": "ഇതുവരെ ആക്സസ് ഇവന്റുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
     "accessAllowedLabel": "അനുവദിച്ചു",
-    "accessDeniedLabel": "നിരസിച്ചു"
+    "accessDeniedLabel": "നിരസിച്ചു",
+    "noFollowUpsScheduled": "തുടർ സന്ദർശനങ്ങളൊന്നും ഷെഡ്യൂൾ ചെയ്തിട്ടില്ല.",
+    "opensBeforeStartLabel": "ആരംഭത്തിന് 10 മിനിറ്റ് മുമ്പ് തുറക്കും"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "സുപ്രഭാതം. നിങ്ങളുടെ MediBridge ടെലികൺസൾട്ടേഷൻ സെഷനിലേക്ക് സ്വാഗതം. എന്നെ വ്യക്തമായി കേൾക്കാനും കാണാനും കഴിയുന്നുണ്ടോ?",
