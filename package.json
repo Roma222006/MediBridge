@@ -12,6 +12,8 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "test": "npm --prefix backend test",
     "seed": "npm --prefix backend run seed",
+    "seed:demo": "node scripts/seed-demo.js",
+    "demo:reset": "node scripts/demo-reset.js",
     "seed:search": "npm --prefix backend run seed:search"
   },
   "engines": {

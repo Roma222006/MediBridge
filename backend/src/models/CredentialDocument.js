@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const tenantPlugin = require('../plugins/tenantPlugin');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const credentialDocumentSchema = new mongoose.Schema(
   {
@@ -64,6 +65,7 @@ const credentialDocumentSchema = new mongoose.Schema(
 );
 
 credentialDocumentSchema.plugin(tenantPlugin);
+credentialDocumentSchema.plugin(demoPlugin);
 credentialDocumentSchema.index({ hospitalId: 1, doctorId: 1, type: 1, isCurrent: 1 });
 
 module.exports = mongoose.model('CredentialDocument', credentialDocumentSchema);

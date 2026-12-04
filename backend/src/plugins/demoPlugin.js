@@ -14,6 +14,12 @@ function demoPlugin(schema) {
       type: String,
       trim: true,
       default: null
+    },
+    seedBatch: {
+      type: String,
+      trim: true,
+      default: null,
+      index: true
     }
   });
 

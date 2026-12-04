@@ -5,6 +5,8 @@ build/
 .env*
 **/.env
 **/.env*
+!.env.demo
+!**/.env.example
 *.log
 coverage/
 backend/uploads/

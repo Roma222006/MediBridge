@@ -86,6 +86,12 @@ const followUpSchema = new mongoose.Schema(
     seedKey: {
       type: String,
       trim: true
+    },
+    seedBatch: {
+      type: String,
+      trim: true,
+      default: null,
+      index: true
     }
   },
   {

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const consultationNoteSchema = new mongoose.Schema(
   {
@@ -78,6 +79,7 @@ const consultationNoteSchema = new mongoose.Schema(
   }
 );
 
+consultationNoteSchema.plugin(demoPlugin);
 consultationNoteSchema.index({ appointmentId: 1, doctorId: 1 });
 
 module.exports = mongoose.model('ConsultationNote', consultationNoteSchema);

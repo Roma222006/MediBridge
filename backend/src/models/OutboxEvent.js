@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const demoPlugin = require('../plugins/demoPlugin');
 
 const outboxEventSchema = new mongoose.Schema(
   {
@@ -45,6 +46,7 @@ const outboxEventSchema = new mongoose.Schema(
   }
 );
 
+outboxEventSchema.plugin(demoPlugin);
 outboxEventSchema.index({ status: 1, nextRunAt: 1 });
 
 module.exports = mongoose.model('OutboxEvent', outboxEventSchema);
