@@ -129,12 +129,16 @@ async function purgeDemoRecords() {
     User
   ];
   await Promise.all(
-    models.map((M) => (M === PatientAccessLog ? M.collection.deleteMany({ isDemo: true }) : M.deleteMany({ isDemo: true })))
+    models.map((M) =>
+      M === PatientAccessLog || M === AuditLog
+        ? M.collection.deleteMany({ isDemo: true })
+        : M.deleteMany({ isDemo: true })
+    )
   );
   // Also purge any legacy pre-isDemo unflagged demo seed records in safe demo DB
   await Promise.all(
     models.map((M) =>
-      M === PatientAccessLog
+      M === PatientAccessLog || M === AuditLog
         ? M.collection.deleteMany({ isDemo: { $ne: true }, seedKey: null })
         : M.deleteMany({ isDemo: { $ne: true }, seedKey: null })
     )
@@ -1672,16 +1676,21 @@ async function seedDemoData(options = {}) {
     assignedAdminId: superAdminUser._id
   });
 
-  await upsertBySeedKey(AuditLog, 'audit_demo_seed', {
-    eventType: 'DEMO_DATASET_SEEDED',
-    actorId: superAdminUser._id,
-    actorRole: 'super_admin',
-    hospitalId: hospitalsMap.hosp_kmch._id,
-    resourceType: 'System',
-    action: 'SEED_IDEMPOTENT',
-    status: 'EXECUTED',
-    metadata: { synthetic: true, demoMode: true }
-  });
+  const existingDemoSeedAudit = await AuditLog.findOne({ seedKey: 'audit_demo_seed' });
+  if (!existingDemoSeedAudit) {
+    await AuditLog.create({
+      seedKey: 'audit_demo_seed',
+      isDemo: true,
+      eventType: 'DEMO_DATASET_SEEDED',
+      actorId: superAdminUser._id,
+      actorRole: 'super_admin',
+      hospitalId: hospitalsMap.hosp_kmch._id,
+      resourceType: 'System',
+      action: 'SEED_IDEMPOTENT',
+      status: 'ALLOWED',
+      metadata: { synthetic: true, demoMode: true }
+    });
+  }
 
   const defaultSettings = [
     { key: 'DEMO_BANNER_ENABLED', value: true, category: 'general', description: 'Show synthetic demonstration environment notice' },

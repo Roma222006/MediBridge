@@ -74,7 +74,7 @@ class AuthController {
 
   async login(req, res, next) {
     try {
-      const { email, password } = req.body;
+      const { email, password, mfaCode } = req.body;
       if (!email || !password) {
         return res.status(400).json({
           success: false,
@@ -85,6 +85,7 @@ class AuthController {
       const result = await authService.login({
         email,
         password,
+        mfaCode,
         ipAddress: req.ip,
         userAgent: req.headers['user-agent']
       });

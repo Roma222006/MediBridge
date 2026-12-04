@@ -343,11 +343,12 @@ class ReassignmentService {
           {
             eventType: 'DOCTOR_LEAVE_RECORDED',
             actorId: recordedBy,
+            actorRole: 'hospital_admin',
             hospitalId,
             resourceType: 'DoctorLeave',
             resourceId: leave._id.toString(),
             action: 'CREATE_LEAVE',
-            status: 'EXECUTED',
+            status: 'ALLOWED',
             metadata: {
               eventId,
               affectedCount: affectedAppointments.length,
@@ -498,12 +499,13 @@ class ReassignmentService {
     await AuditLog.create({
       eventType: 'REASSIGNMENT_RESOLVED',
       actorId: userId,
+      actorRole: 'patient',
       hospitalId: appointment.hospitalId,
       patientId: appointment.patientProfileId,
       resourceType: 'Appointment',
       resourceId: appointment._id.toString(),
       action: 'REASSIGNMENT_RESOLUTION',
-      status: 'EXECUTED',
+      status: 'ALLOWED',
       metadata: { choice, newSlotId: newSlot._id }
     });
 

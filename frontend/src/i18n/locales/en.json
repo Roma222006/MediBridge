@@ -278,7 +278,9 @@
     "preconfiguredRoles": "Pre-configured Roles",
     "returnToDiscovery": "Return to Healthcare Discovery",
     "customAccountSignIn": "Custom Account Sign In",
-    "syntheticDataTag": "Synthetic demo accounts"
+    "syntheticDataTag": "Synthetic demo accounts",
+    "demoMfaBanner": "DEMO_MODE active: Super-admin MFA step is bypassed for demonstration and logged as DEMO_LOGIN_SUCCESS.",
+    "mfaCodeLabel": "Super-Admin MFA Code *"
   },
   "patient": {
     "search": {
@@ -2443,7 +2445,9 @@
       "cancel": "Cancel",
       "submitting": "Submitting...",
       "confirmReturn": "Return Application"
-    }
+    },
+    "demoMfaBanner": "DEMO_MODE active: Super-admin MFA step is bypassed for demonstration and logged as DEMO_LOGIN_SUCCESS.",
+    "mfaCodeLabel": "Super-Admin MFA Code *"
   },
   "errors": {
     "NETWORK_ERROR": "Unable to reach MediBridge servers. Please check your internet connection.",

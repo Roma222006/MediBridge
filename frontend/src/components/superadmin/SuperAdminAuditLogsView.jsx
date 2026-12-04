@@ -238,7 +238,6 @@ export default function SuperAdminAuditLogsView({ onToast }) {
             }}
           >
             <option value="ALL">{t('superAdmin.superAdminAuditLogs.allOutcomes')}</option>
-            <option value="EXECUTED">{t('superAdmin.superAdminAuditLogs.executed')}</option>
             <option value="ALLOWED">{t('superAdmin.superAdminAuditLogs.allowed')}</option>
             <option value="DENIED">{t('superAdmin.superAdminAuditLogs.denied')}</option>
             <option value="FAILED">{t('superAdmin.superAdminAuditLogs.failed')}</option>

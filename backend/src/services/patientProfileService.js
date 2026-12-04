@@ -15,10 +15,11 @@ class PatientProfileService {
     await AuditLog.create({
       eventType: 'PATIENT_PROFILE_CREATED',
       actorId: userId,
+      actorRole: 'patient',
       resourceType: 'PatientProfile',
       resourceId: profile._id.toString(),
       action: 'CREATE',
-      status: 'EXECUTED'
+      status: 'ALLOWED'
     });
 
     return profile;
@@ -62,10 +63,11 @@ class PatientProfileService {
     await AuditLog.create({
       eventType: 'PATIENT_PROFILE_UPDATED',
       actorId: userId,
+      actorRole: 'patient',
       resourceType: 'PatientProfile',
       resourceId: profile._id.toString(),
       action: 'UPDATE',
-      status: 'EXECUTED'
+      status: 'ALLOWED'
     });
 
     return profile;
@@ -83,10 +85,11 @@ class PatientProfileService {
     await AuditLog.create({
       eventType: 'PATIENT_PROFILE_DELETED',
       actorId: userId,
+      actorRole: 'patient',
       resourceType: 'PatientProfile',
       resourceId: profile._id.toString(),
       action: 'DELETE',
-      status: 'EXECUTED'
+      status: 'ALLOWED'
     });
 
     return { success: true };

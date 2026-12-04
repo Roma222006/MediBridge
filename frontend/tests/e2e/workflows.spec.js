@@ -1484,4 +1484,20 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('33. Super-Admin Phase 8 Gate: DEMO_MODE banner visible, Audit Logs normalize outcome to ALLOWED & mask actor emails', async ({ page }) => {
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+    await page.goto('/admin-console?tab=audit');
+
+    await expect(page.getByTestId('superadmin-demo-banner')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('heading', { name: /Audit/i }).first()).toBeVisible();
+
+    const statusOptions = await page.locator('select').nth(2).allInnerTexts().catch(() => []);
+    const pageText = await page.locator('#root').innerText();
+    expect(pageText).not.toContain('EXECUTED');
+    expect(pageText).not.toContain('superadmin@medibridge.org');
+    expect(statusOptions.join(' ')).not.toContain('EXECUTED');
+
+    await signOut(page);
+  });
 });

@@ -208,12 +208,13 @@ class ReferralService {
           {
             eventType: 'REFERRAL_CREATED',
             actorId: userId,
+            actorRole: 'doctor',
             hospitalId: referringHospitalId,
             patientId: patientProfileId,
             resourceType: 'Referral',
             resourceId: created._id.toString(),
             action: 'DISPATCH_REFERRAL',
-            status: 'EXECUTED',
+            status: 'ALLOWED',
             metadata: { referralNumber, priority }
           }
         ],

@@ -615,5 +615,7 @@
     "cancel": "ரத்து செய்",
     "submitting": "சமர்ப்பிக்கப்படுகிறது...",
     "confirmReturn": "விண்ணப்பத்தைத் திருப்பி அனுப்புக"
-  }
+  },
+  "demoMfaBanner": "DEMO_MODE செயலில் உள்ளது: டெமோவுக்காக Super-Admin MFA தவிர்க்கப்பட்டு DEMO_LOGIN_SUCCESS எனப் பதிவாகும்.",
+  "mfaCodeLabel": "Super-Admin MFA குறியீடு *"
 }

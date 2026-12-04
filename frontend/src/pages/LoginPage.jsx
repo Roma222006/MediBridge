@@ -27,6 +27,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -40,7 +42,7 @@ export default function LoginPage() {
     setSubmitting(true);
 
     try {
-      const user = await login(email, password);
+      const user = await login(email, password, mfaRequired ? mfaCode : null);
       if (user.role === 'patient') {
         navigate('/patient-dashboard');
       } else if (user.role === 'doctor') {
@@ -53,6 +55,9 @@ export default function LoginPage() {
         navigate('/');
       }
     } catch (err) {
+      if (err.response?.data?.error?.code === 'MFA_REQUIRED') {
+        setMfaRequired(true);
+      }
       setError(getApiErrorMessage(err, 'errors.INVALID_CREDENTIALS'));
     } finally {
       setSubmitting(false);
@@ -66,6 +71,9 @@ export default function LoginPage() {
     try {
       await switchDemoRole(roleKey);
     } catch (err) {
+      if (err.response?.data?.error?.code === 'MFA_REQUIRED') {
+        setMfaRequired(true);
+      }
       setError(getApiErrorMessage(err, 'errors.INVALID_CREDENTIALS'));
     } finally {
       setSubmitting(false);
@@ -179,6 +187,23 @@ export default function LoginPage() {
               {t('auth.signInSubtitle')}
             </p>
           </div>
+
+          {demoMode && (
+            <div
+              data-testid="login-demo-banner"
+              style={{
+                backgroundColor: '#FFFBEB',
+                color: '#92400E',
+                padding: '8px 12px',
+                borderRadius: '8px',
+                marginBottom: '12px',
+                fontSize: '0.75rem',
+                border: '1px solid #FDE68A'
+              }}
+            >
+              {t('auth.demoMfaBanner')}
+            </div>
+          )}
 
           {/* Registration Success Notification */}
           {registeredMsg && (
@@ -340,6 +365,22 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+
+            {mfaRequired && (
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading, #702B59)', marginBottom: '4px' }}>
+                  {t('auth.mfaCodeLabel')}
+                </label>
+                <input
+                  type="text"
+                  value={mfaCode}
+                  onChange={(e) => setMfaCode(e.target.value)}
+                  placeholder="246810"
+                  required
+                  style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', fontSize: '0.8125rem' }}
+                />
+              </div>
+            )}
 
             {/* Remember Me & Forgot Password Row */}
             <div

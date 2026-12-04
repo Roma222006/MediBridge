@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const config = require('../config');
@@ -208,9 +209,21 @@ class AuthService {
     };
   }
 
-  async login({ email, password, ipAddress = null, userAgent = null }) {
+  async login({ email, password, mfaCode = null, ipAddress = null, userAgent = null }) {
     const user = await User.findOne({ email });
     if (!user) {
+      await AuditLog.create({
+        eventType: 'LOGIN_FAILED',
+        actorId: null,
+        actorRole: 'guest',
+        resourceType: 'User',
+        resourceId: 'unknown',
+        action: 'LOGIN',
+        status: 'DENIED',
+        reason: 'Unknown credentials',
+        ipAddress,
+        userAgent
+      });
       const err = new Error('Invalid email or password.');
       err.code = 'INVALID_CREDENTIALS';
       err.statusCode = 401;
@@ -249,6 +262,38 @@ class AuthService {
 
     // Reset lockout counters on successful credentials
     await user.resetLoginLock();
+
+    if (user.role === 'super_admin') {
+      if (isDemoModeEnabled()) {
+        return this._issueSessionForUser(user, ipAddress, userAgent, 'DEMO_LOGIN_SUCCESS');
+      }
+      if (process.env.REQUIRE_SUPERADMIN_MFA === 'true' || process.env.NODE_ENV === 'production') {
+        const expectedCode = String(process.env.SUPERADMIN_MFA_CODE || '246810');
+        const providedCode = String(mfaCode || '').trim();
+        const isValidMfa =
+          providedCode.length === expectedCode.length &&
+          crypto.timingSafeEqual(Buffer.from(providedCode), Buffer.from(expectedCode));
+        if (!isValidMfa) {
+          await AuditLog.create({
+            eventType: 'SUPERADMIN_MFA_DENIED',
+            actorId: user._id,
+            actorRole: user.role,
+            resourceType: 'User',
+            resourceId: user._id.toString(),
+            action: 'MFA_VERIFY',
+            status: 'DENIED',
+            reason: providedCode ? 'Invalid MFA code' : 'MFA challenge required',
+            ipAddress,
+            userAgent
+          });
+          const err = new Error('Super-admin multi-factor authentication code is required or invalid.');
+          err.code = 'MFA_REQUIRED';
+          err.statusCode = 401;
+          throw err;
+        }
+        return this._issueSessionForUser(user, ipAddress, userAgent, 'MFA_LOGIN_SUCCESS');
+      }
+    }
 
     return this._issueSessionForUser(user, ipAddress, userAgent);
   }
@@ -414,10 +459,12 @@ class AuthService {
     await AuditLog.create({
       eventType: 'ALL_SESSIONS_REVOKED',
       actorId: userId,
+      actorRole: updatedUser?.role || 'system',
+      hospitalId: updatedUser?.hospitalId || null,
       resourceType: 'User',
       resourceId: userId.toString(),
       action: 'REVOKE_SESSIONS',
-      status: 'EXECUTED'
+      status: 'ALLOWED'
     });
     return updatedUser;
   }

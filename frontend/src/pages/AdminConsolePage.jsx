@@ -82,7 +82,7 @@ import { formatDate, formatTime } from '../utils/formatters';
 
 export default function AdminConsolePage() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, demoMode } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -399,6 +399,28 @@ export default function AdminConsolePage() {
           ================================================================ */}
       {user?.role === 'super_admin' && (
         <>
+          {demoMode && (
+            <div
+              data-testid="superadmin-demo-banner"
+              style={{
+                padding: '10px 14px',
+                borderRadius: '8px',
+                marginBottom: '16px',
+                backgroundColor: '#FFFBEB',
+                border: '1px solid #FDE68A',
+                color: '#92400E',
+                fontSize: '0.8125rem',
+                fontWeight: '600',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+            >
+              <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+              <span>{t('superAdmin.demoMfaBanner')}</span>
+            </div>
+          )}
+
           {(currentTab === 'dashboard' || currentTab === 'platform') && (
             <SuperAdminDashboardView
               onNavigateTab={(tab) => navigate(`/admin-console?tab=${tab}`)}

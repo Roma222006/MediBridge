@@ -114,7 +114,7 @@ export function AuthProvider({ children }) {
     return [];
   };
 
-  const login = async (email, password) => {
+  const login = async (email, password, mfaCode = null) => {
     // Clear any legacy un-namespaced patient cache to guarantee complete user isolation
     localStorage.removeItem('medibridge_family_profiles');
     localStorage.removeItem('medibridge_active_family_id');
@@ -126,7 +126,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('mb_settings_blood');
     localStorage.removeItem('mb_settings_lang');
 
-    const res = await api.post('/auth/login', { email, password });
+    const res = await api.post('/auth/login', mfaCode ? { email, password, mfaCode } : { email, password });
     if (res.data.success) {
       const { user: userData, tokens } = res.data.data;
       localStorage.setItem('medibridge_access_token', tokens.accessToken);

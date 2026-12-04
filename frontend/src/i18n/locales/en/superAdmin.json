@@ -615,5 +615,7 @@
     "cancel": "Cancel",
     "submitting": "Submitting...",
     "confirmReturn": "Return Application"
-  }
+  },
+  "demoMfaBanner": "DEMO_MODE active: Super-admin MFA step is bypassed for demonstration and logged as DEMO_LOGIN_SUCCESS.",
+  "mfaCodeLabel": "Super-Admin MFA Code *"
 }

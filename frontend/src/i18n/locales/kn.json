@@ -278,7 +278,9 @@
     "preconfiguredRoles": "ಪೂರ್ವ-ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ ಪಾತ್ರಗಳು",
     "returnToDiscovery": "ಆರೋಗ್ಯ ಸೇವೆಗಳ ಹುಡುಕಾಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
     "customAccountSignIn": "ಕಸ್ಟಮ್ ಖಾತೆ ಸೈನ್ ಇನ್",
-    "syntheticDataTag": "ಸಿಂಥೆಟಿಕ್ ಡೆಮೊ ಖಾತೆಗಳು"
+    "syntheticDataTag": "ಸಿಂಥೆಟಿಕ್ ಡೆಮೊ ಖಾತೆಗಳು",
+    "demoMfaBanner": "DEMO_MODE ಸಕ್ರಿಯವಾಗಿದೆ: ಡೆಮೊಗಾಗಿ ಸೂಪರ್-ಅಡ್ಮಿನ್ MFA ಹಂತವನ್ನು ಬೈಪಾಸ್ ಮಾಡಲಾಗಿದೆ ಮತ್ತು DEMO_LOGIN_SUCCESS ಎಂದು ದಾಖಲಾಗುತ್ತದೆ.",
+    "mfaCodeLabel": "ಸೂಪರ್-ಅಡ್ಮಿನ್ MFA ಕೋಡ್ *"
   },
   "patient": {
     "search": {
@@ -2443,7 +2445,9 @@
       "cancel": "ರದ್ದುಮಾಡಿ",
       "submitting": "ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...",
       "confirmReturn": "ಅರ್ಜಿಯನ್ನು ಹಿಂದಿರುಗಿಸಿ"
-    }
+    },
+    "demoMfaBanner": "DEMO_MODE ಸಕ್ರಿಯವಾಗಿದೆ: ಡೆಮೊಗಾಗಿ ಸೂಪರ್-ಅಡ್ಮಿನ್ MFA ಹಂತವನ್ನು ಬೈಪಾಸ್ ಮಾಡಲಾಗಿದೆ ಮತ್ತು DEMO_LOGIN_SUCCESS ಎಂದು ದಾಖಲಾಗುತ್ತದೆ.",
+    "mfaCodeLabel": "ಸೂಪರ್-ಅಡ್ಮಿನ್ MFA ಕೋಡ್ *"
   },
   "errors": {
     "NETWORK_ERROR": "ನೆಟ್‌ವರ್ಕ್ ದೋಷ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",

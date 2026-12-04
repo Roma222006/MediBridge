@@ -1530,7 +1530,7 @@ class SuperAdminController {
       const { status } = req.query;
       const query = {};
       if (status && status !== 'ALL') {
-        query.status = status;
+        query.status = status === 'ALLOWED' ? { $in: ['ALLOWED', 'EXECUTED'] } : status;
       }
 
       const rawIncidents = await PlatformIncident.find(query)
@@ -1705,7 +1705,7 @@ class SuperAdminController {
         query.action = new RegExp(action, 'i');
       }
       if (status && status !== 'ALL') {
-        query.status = status;
+        query.status = status === 'ALLOWED' ? { $in: ['ALLOWED', 'EXECUTED'] } : status;
       }
       if (hospitalId && hospitalId !== 'ALL' && mongoose.Types.ObjectId.isValid(hospitalId)) {
         query.hospitalId = hospitalId;
@@ -1741,6 +1741,7 @@ class SuperAdminController {
 
       const logs = rawLogs.map((l) => ({
         ...l,
+        status: l.status === 'EXECUTED' ? 'ALLOWED' : l.status,
         actorId: l.actorId
           ? {
               ...l.actorId,
@@ -1773,7 +1774,9 @@ class SuperAdminController {
       const query = {};
       if (eventType && eventType !== 'ALL') query.eventType = eventType;
       if (actorRole && actorRole !== 'ALL') query.actorRole = actorRole;
-      if (status && status !== 'ALL') query.status = status;
+      if (status && status !== 'ALL') {
+        query.status = status === 'ALLOWED' ? { $in: ['ALLOWED', 'EXECUTED'] } : status;
+      }
       if (startDate || endDate) {
         query.timestamp = {};
         if (startDate) query.timestamp.$gte = new Date(startDate);
@@ -1799,10 +1802,21 @@ class SuperAdminController {
           l.resourceType || '',
           l.resourceId || '',
           l.action || '',
-          l.status || '',
+          l.status === 'EXECUTED' ? 'ALLOWED' : l.status || '',
           l.reason || ''
         ].map(sanitizeCsvCell);
         csv += `${row.join(',')}\n`;
+      });
+
+      await AuditLog.create({
+        eventType: 'AUDIT_LOG_EXPORTED',
+        actorId: req.user._id,
+        actorRole: req.user.role,
+        resourceType: 'AuditLog',
+        resourceId: 'platform-csv',
+        action: 'EXPORT_AUDIT_LOGS_CSV',
+        status: 'ALLOWED',
+        metadata: { exportedRows: logs.length, includesPii: false }
       });
 
       res.setHeader('Content-Type', 'text/csv');

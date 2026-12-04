@@ -77,7 +77,7 @@ async function tagBatchOnBooking(slotId, appointmentId) {
   await Promise.all([
     Slot.updateOne({ _id: slotId }, { $set: { isDemo: true, seedBatch: SEED_BATCH } }),
     Appointment.updateOne({ _id: appointmentId }, { $set: { isDemo: true, seedBatch: SEED_BATCH } }),
-    AuditLog.updateMany(
+    AuditLog.collection.updateMany(
       { resourceId: { $in: [slotId.toString(), appointmentId.toString()] } },
       { $set: { isDemo: true, seedBatch: SEED_BATCH } }
     ),
@@ -832,7 +832,7 @@ async function seedDemo(options = {}) {
   });
   await Promise.all([
     Referral.updateOne({ _id: h1Referral._id }, { $set: { isDemo: true, seedBatch: SEED_BATCH } }),
-    AuditLog.updateMany({ resourceId: h1Referral._id.toString() }, { $set: { isDemo: true, seedBatch: SEED_BATCH } }),
+    AuditLog.collection.updateMany({ resourceId: h1Referral._id.toString() }, { $set: { isDemo: true, seedBatch: SEED_BATCH } }),
     OutboxEvent.updateMany({ aggregateId: h1Referral._id.toString() }, { $set: { isDemo: true, seedBatch: SEED_BATCH } }),
     Notification.updateMany({ relatedEntityId: h1Referral._id }, { $set: { isDemo: true, seedBatch: SEED_BATCH } })
   ]);
@@ -870,7 +870,7 @@ async function seedDemo(options = {}) {
   });
   await Promise.all([
     Referral.updateOne({ _id: h2Referral._id }, { $set: { isDemo: true, seedBatch: SEED_BATCH } }),
-    AuditLog.updateMany({ resourceId: h2Referral._id.toString() }, { $set: { isDemo: true, seedBatch: SEED_BATCH } }),
+    AuditLog.collection.updateMany({ resourceId: h2Referral._id.toString() }, { $set: { isDemo: true, seedBatch: SEED_BATCH } }),
     OutboxEvent.updateMany({ aggregateId: h2Referral._id.toString() }, { $set: { isDemo: true, seedBatch: SEED_BATCH } }),
     Notification.updateMany({ relatedEntityId: h2Referral._id }, { $set: { isDemo: true, seedBatch: SEED_BATCH } })
   ]);

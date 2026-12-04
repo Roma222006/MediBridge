@@ -46,8 +46,8 @@ const auditLogSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['ALLOWED', 'DENIED', 'EXECUTED', 'FAILED'],
-      default: 'EXECUTED'
+      enum: ['ALLOWED', 'DENIED', 'FAILED'],
+      default: 'ALLOWED'
     },
     reason: {
       type: String,
@@ -75,6 +75,29 @@ const auditLogSchema = new mongoose.Schema(
     timestamps: false
   }
 );
+
+auditLogSchema.pre('validate', function normalizeAuditOutcome(next) {
+  if (this.status === 'EXECUTED' || !this.status) {
+    this.status = 'ALLOWED';
+  }
+  if (!this.actorRole) {
+    this.actorRole = 'system';
+  }
+  next();
+});
+
+function rejectAuditMutation(next) {
+  const err = new Error('AuditLog is append-only and records cannot be modified or deleted.');
+  err.code = 'APPEND_ONLY_AUDIT_LOG';
+  err.statusCode = 403;
+  return next(err);
+}
+
+for (const hook of ['updateOne', 'updateMany', 'findOneAndUpdate', 'replaceOne', 'deleteOne', 'deleteMany', 'findOneAndDelete']) {
+  auditLogSchema.pre(hook, function guardAppendOnlyAudit(next) {
+    return rejectAuditMutation(next);
+  });
+}
 
 auditLogSchema.plugin(demoPlugin);
 

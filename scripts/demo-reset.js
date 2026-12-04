@@ -109,7 +109,7 @@ async function resetDemo(options = {}) {
       const Model = require(path.join(BACKEND_DIR, `src/models/${modelName}`));
       const filter = { $or: [{ seedBatch: SEED_BATCH }, ...ownerOrFilters] };
       const res =
-        modelName === 'PatientAccessLog'
+        modelName === 'PatientAccessLog' || modelName === 'AuditLog'
           ? await Model.collection.deleteMany(filter)
           : await Model.deleteMany(filter);
       deletedTotal += res.deletedCount || 0;
@@ -119,7 +119,7 @@ async function resetDemo(options = {}) {
   for (const modelName of BATCH_MODELS) {
     const Model = require(path.join(BACKEND_DIR, `src/models/${modelName}`));
     const res =
-      modelName === 'PatientAccessLog'
+      modelName === 'PatientAccessLog' || modelName === 'AuditLog'
         ? await Model.collection.deleteMany({ seedBatch: SEED_BATCH })
         : await Model.deleteMany({ seedBatch: SEED_BATCH });
     deletedTotal += res.deletedCount || 0;

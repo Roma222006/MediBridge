@@ -166,12 +166,13 @@ class BookingService {
     await AuditLog.create({
       eventType: 'SLOT_HELD',
       actorId: userId,
+      actorRole: 'patient',
       hospitalId: slot.hospitalId,
       patientId: profile._id,
       resourceType: 'Slot',
       resourceId: slot._id.toString(),
       action: 'HOLD',
-      status: 'EXECUTED'
+      status: 'ALLOWED'
     });
 
     return {
@@ -482,12 +483,13 @@ class BookingService {
     await AuditLog.create({
       eventType: 'APPOINTMENT_CONFIRMED',
       actorId: userId,
+      actorRole: 'patient',
       hospitalId: slot.hospitalId,
       patientId: profile._id,
       resourceType: 'Appointment',
       resourceId: appointment._id.toString(),
       action: 'BOOK',
-      status: 'EXECUTED',
+      status: 'ALLOWED',
       metadata: { referenceNumber: appointment.referenceNumber }
     });
 

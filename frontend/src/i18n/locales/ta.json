@@ -278,7 +278,9 @@
     "preconfiguredRoles": "முன்-அமைக்கப்பட்ட பங்குகள்",
     "returnToDiscovery": "மருத்துவமனை தேடலுக்குத் திரும்பு",
     "customAccountSignIn": "தனிப்பயன் கணக்கில் உள்நுழைக",
-    "syntheticDataTag": "செயற்கை செயல்முறை கணக்குகள்"
+    "syntheticDataTag": "செயற்கை செயல்முறை கணக்குகள்",
+    "demoMfaBanner": "DEMO_MODE செயலில் உள்ளது: டெமோவுக்காக Super-Admin MFA தவிர்க்கப்பட்டு DEMO_LOGIN_SUCCESS எனப் பதிவாகும்.",
+    "mfaCodeLabel": "Super-Admin MFA குறியீடு *"
   },
   "patient": {
     "search": {
@@ -2443,7 +2445,9 @@
       "cancel": "ரத்து செய்",
       "submitting": "சமர்ப்பிக்கப்படுகிறது...",
       "confirmReturn": "விண்ணப்பத்தைத் திருப்பி அனுப்புக"
-    }
+    },
+    "demoMfaBanner": "DEMO_MODE செயலில் உள்ளது: டெமோவுக்காக Super-Admin MFA தவிர்க்கப்பட்டு DEMO_LOGIN_SUCCESS எனப் பதிவாகும்.",
+    "mfaCodeLabel": "Super-Admin MFA குறியீடு *"
   },
   "errors": {
     "NETWORK_ERROR": "MediBridge சேவையகத்தை அடைய முடியவில்லை. உங்கள் இணைய இணைப்பை சரிபார்க்கவும்.",
