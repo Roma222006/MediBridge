@@ -16,10 +16,12 @@ import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
 import { api } from '../../services/api';
+import { socket } from '../../services/socket';
 
 function formatTomorrowIso() {
-  const d = new Date(Date.now() + 86400000);
-  return d.toISOString().split('T')[0];
+  const istNow = new Date(Date.now() + 5.5 * 3600 * 1000);
+  istNow.setUTCDate(istNow.getUTCDate() + 1);
+  return istNow.toISOString().split('T')[0];
 }
 
 export default function DoctorAvailabilityView({ onToast }) {
@@ -33,6 +35,15 @@ export default function DoctorAvailabilityView({ onToast }) {
   const [servicesList, setServicesList] = useState([]);
 
   const [showAddModal, setShowAddModal] = useState(false);
+  const [generationMode, setGenerationMode] = useState('multi');
+  const [savingSlot, setSavingSlot] = useState(false);
+  const [multiConfig, setMultiConfig] = useState({
+    morning: true,
+    afternoon: true,
+    evening: true,
+    slotDurationMinutes: 30,
+    daysCount: 3
+  });
   const [newSchedule, setNewSchedule] = useState({
     doctorName: '',
     doctorId: '',
@@ -92,37 +103,89 @@ export default function DoctorAvailabilityView({ onToast }) {
 
   useEffect(() => {
     loadAvailabilityData();
+    if (!socket) return undefined;
+    const onSync = () => loadAvailabilityData();
+    socket.on('slot_status_changed', onSync);
+    socket.on('appointment_updated', onSync);
+    return () => {
+      socket.off('slot_status_changed', onSync);
+      socket.off('appointment_updated', onSync);
+    };
   }, []);
 
-  const handleToggleStatus = (id) => {
-    setSchedules((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, status: s.status === 'Active' ? 'Paused' : 'Active' } : s))
-    );
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: t('admin.doctorAvailability.doctorDutyWindowStatusUpdated')
-      });
+  const handleToggleStatus = async (id) => {
+    const target = schedules.find((s) => s.id === id);
+    if (!target || target.status === 'Booked') {
+      if (onToast) {
+        onToast({ type: 'error', text: 'Booked slots cannot be paused directly; cancel or reschedule the booking first.' });
+      }
+      return;
+    }
+    const nextStatus = target.status === 'Active' ? 'BLOCKED_LEAVE' : 'AVAILABLE';
+    try {
+      await api.patch(`/admin/slots/${id}`, { status: nextStatus });
+      await loadAvailabilityData();
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: t('admin.doctorAvailability.doctorDutyWindowStatusUpdated')
+        });
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to update slot status.' });
+      }
     }
   };
 
   const handleAddSubmit = async (e) => {
     e.preventDefault();
     const doc = availableDoctors.find((d) => d.name === newSchedule.doctorName || d._id === newSchedule.doctorId) || availableDoctors[0];
+    if (!doc?._id) {
+      if (onToast) onToast({ type: 'error', text: 'Select a valid doctor profile first.' });
+      return;
+    }
     const srv = servicesList.find((sv) => sv._id === newSchedule.serviceId || sv.specialty === doc?.specialty) || servicesList[0];
-    if (!srv?._id) {
+    if (!srv?._id && generationMode === 'single') {
       if (onToast) onToast({ type: 'error', text: 'Create at least one hospital service before adding slots.' });
       return;
     }
-    const timeParts = String(newSchedule.time || '10:00 - 10:30').split('-').map((p) => p.trim());
-    const startTime = /^\d{2}:\d{2}$/.test(timeParts[0]) ? timeParts[0] : '15:00';
-    const endTime = /^\d{2}:\d{2}$/.test(timeParts[1]) ? timeParts[1] : '15:30';
     const slotDate = /^\d{4}-\d{2}-\d{2}$/.test(String(newSchedule.days || '').trim())
       ? String(newSchedule.days).trim()
       : formatTomorrowIso();
+
+    setSavingSlot(true);
     try {
+      if (generationMode === 'multi') {
+        const res = await api.post(`/admin/doctors/${doc._id}/generate-slots`, {
+          startDate: slotDate,
+          daysCount: Number(multiConfig.daysCount) || 3,
+          scheduleConfig: {
+            slotDurationMinutes: Number(multiConfig.slotDurationMinutes) || 30,
+            sessions: {
+              morning: { enabled: multiConfig.morning, startTime: '08:30', endTime: '12:00' },
+              afternoon: { enabled: multiConfig.afternoon, startTime: '13:30', endTime: '16:00' },
+              evening: { enabled: multiConfig.evening, startTime: '17:00', endTime: '20:00' }
+            }
+          }
+        });
+        await loadAvailabilityData();
+        setShowAddModal(false);
+        const createdCount = res.data?.data?.createdCount ?? 0;
+        if (onToast) {
+          onToast({
+            type: 'success',
+            text: `Generated ${createdCount} multi-session slots for ${doc.name} starting ${slotDate}.`
+          });
+        }
+        return;
+      }
+
+      const timeParts = String(newSchedule.time || '15:00 - 15:30').split('-').map((p) => p.trim());
+      const startTime = /^\d{2}:\d{2}$/.test(timeParts[0]) ? timeParts[0] : '15:00';
+      const endTime = /^\d{2}:\d{2}$/.test(timeParts[1]) ? timeParts[1] : '15:30';
       await api.post('/admin/slots', {
-        doctorId: doc?._id || null,
+        doctorId: doc._id,
         serviceId: srv._id,
         date: slotDate,
         startTime,
@@ -134,13 +197,15 @@ export default function DoctorAvailabilityView({ onToast }) {
       if (onToast) {
         onToast({
           type: 'success',
-          text: `New OPD availability slot published for ${doc?.name || newSchedule.doctorName} on ${slotDate}.`
+          text: `New OPD availability slot published for ${doc.name} on ${slotDate}.`
         });
       }
     } catch (err) {
       if (onToast) {
-        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to publish slot.' });
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to publish schedule.' });
       }
+    } finally {
+      setSavingSlot(false);
     }
   };
 
@@ -365,6 +430,43 @@ export default function DoctorAvailabilityView({ onToast }) {
           title={t('admin.doctorAvailability.addOutpatientDutySlotWindow')}
         >
           <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => setGenerationMode('multi')}
+                style={{
+                  flex: 1,
+                  padding: '8px 12px',
+                  borderRadius: '9999px',
+                  border: '1px solid var(--border)',
+                  backgroundColor: generationMode === 'multi' ? 'var(--color-primary)' : '#FFFFFF',
+                  color: generationMode === 'multi' ? '#FFFFFF' : 'var(--color-heading)',
+                  fontSize: '0.8rem',
+                  fontWeight: '700',
+                  cursor: 'pointer'
+                }}
+              >
+                {`${t('admin.doctorAvailability.publishOpdWindow')} (Multi-Session)`}
+              </button>
+              <button
+                type="button"
+                onClick={() => setGenerationMode('single')}
+                style={{
+                  flex: 1,
+                  padding: '8px 12px',
+                  borderRadius: '9999px',
+                  border: '1px solid var(--border)',
+                  backgroundColor: generationMode === 'single' ? 'var(--color-primary)' : '#FFFFFF',
+                  color: generationMode === 'single' ? '#FFFFFF' : 'var(--color-heading)',
+                  fontSize: '0.8rem',
+                  fontWeight: '700',
+                  cursor: 'pointer'
+                }}
+              >
+                {`${t('admin.doctorAvailability.timeWindow')} (Single)`}
+              </button>
+            </div>
+
             <div>
               <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.consultingDoctor')}</label>
               <select
@@ -374,6 +476,7 @@ export default function DoctorAvailabilityView({ onToast }) {
                   setNewSchedule({
                     ...newSchedule,
                     doctorName: e.target.value,
+                    doctorId: doc?._id || '',
                     specialty: doc?.specialty || 'Cardiology',
                     department: doc?.department || doc?.specialty || 'Cardiology'
                   });
@@ -381,75 +484,131 @@ export default function DoctorAvailabilityView({ onToast }) {
                 style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
               >
                 {availableDoctors.map((doc, idx) => (
-                  <option key={idx} value={doc.name}>
+                  <option key={doc._id || idx} value={doc.name}>
                     {doc.name} ({doc.specialty || doc.department})
                   </option>
                 ))}
               </select>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.daysOfWeek')}</label>
-                <input
-                  type="text"
-                  value={newSchedule.days}
-                  onChange={(e) => setNewSchedule({ ...newSchedule, days: e.target.value })}
-                  placeholder={t('admin.doctorAvailability.eGMondayFriday')}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                  required
-                />
-              </div>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.timeWindow')}</label>
-                <input
-                  type="text"
-                  value={newSchedule.time}
-                  onChange={(e) => setNewSchedule({ ...newSchedule, time: e.target.value })}
-                  placeholder={t('admin.doctorAvailability.eG0900Am')}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                  required
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.consultationMode')}</label>
-                <select
-                  value={newSchedule.mode}
-                  onChange={(e) => setNewSchedule({ ...newSchedule, mode: e.target.value })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                >
-                  <option value="In-Person OPD">{t('admin.doctorAvailability.inPersonOpd')}</option>
-                  <option value="Teleconsultation">{t('admin.doctorAvailability.teleconsultationWebrtc')}</option>
-                </select>
-              </div>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.clinicOpdRoom')}</label>
-                <input
-                  type="text"
-                  value={newSchedule.room}
-                  onChange={(e) => setNewSchedule({ ...newSchedule, room: e.target.value })}
-                  placeholder={t('admin.doctorAvailability.eGOpdRoom204')}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.maximumPatientTokenCapacity')}</label>
-              <input
-                type="number"
-                min="5"
-                max="50"
-                value={newSchedule.maxTokens}
-                onChange={(e) => setNewSchedule({ ...newSchedule, maxTokens: Number(e.target.value) })}
-                style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                required
-              />
-            </div>
+            {generationMode === 'multi' ? (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                  <div>
+                    <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.daysOfWeek')}</label>
+                    <input
+                      type="date"
+                      value={newSchedule.days}
+                      onChange={(e) => setNewSchedule({ ...newSchedule, days: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{`${t('common.nav.availability')} (Days)`}</label>
+                    <select
+                      value={multiConfig.daysCount}
+                      onChange={(e) => setMultiConfig({ ...multiConfig, daysCount: Number(e.target.value) })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
+                    >
+                      <option value={1}>{'1'}</option>
+                      <option value={3}>{'3'}</option>
+                      <option value={5}>{'5'}</option>
+                      <option value={7}>{'7'}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{`${t('admin.doctorAvailability.timeWindow')} (Min)`}</label>
+                    <select
+                      value={multiConfig.slotDurationMinutes}
+                      onChange={(e) => setMultiConfig({ ...multiConfig, slotDurationMinutes: Number(e.target.value) })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
+                    >
+                      <option value={15}>{'15m'}</option>
+                      <option value={20}>{'20m'}</option>
+                      <option value={30}>{'30m'}</option>
+                      <option value={45}>{'45m'}</option>
+                    </select>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', padding: '10px', backgroundColor: 'var(--surface-subtle)', borderRadius: 'var(--radius-sm)' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem', fontWeight: '600', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={multiConfig.morning}
+                      onChange={(e) => setMultiConfig({ ...multiConfig, morning: e.target.checked })}
+                    />
+                    <span>{t('patient.hospitalDetails.morningSlots')}</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem', fontWeight: '600', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={multiConfig.afternoon}
+                      onChange={(e) => setMultiConfig({ ...multiConfig, afternoon: e.target.checked })}
+                    />
+                    <span>{t('patient.hospitalDetails.afternoonSlots')}</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem', fontWeight: '600', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={multiConfig.evening}
+                      onChange={(e) => setMultiConfig({ ...multiConfig, evening: e.target.checked })}
+                    />
+                    <span>{t('patient.hospitalDetails.eveningSlots')}</span>
+                  </label>
+                </div>
+              </>
+            ) : (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div>
+                    <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.daysOfWeek')}</label>
+                    <input
+                      type="date"
+                      value={newSchedule.days}
+                      onChange={(e) => setNewSchedule({ ...newSchedule, days: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.timeWindow')}</label>
+                    <input
+                      type="text"
+                      value={newSchedule.time}
+                      onChange={(e) => setNewSchedule({ ...newSchedule, time: e.target.value })}
+                      placeholder={t('admin.doctorAvailability.eG0900Am')}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
+                      required
+                    />
+                  </div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div>
+                    <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.consultationMode')}</label>
+                    <select
+                      value={newSchedule.mode}
+                      onChange={(e) => setNewSchedule({ ...newSchedule, mode: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
+                    >
+                      <option value="In-Person OPD">{t('admin.doctorAvailability.inPersonOpd')}</option>
+                      <option value="Teleconsultation">{t('admin.doctorAvailability.teleconsultationWebrtc')}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.doctorAvailability.clinicOpdRoom')}</label>
+                    <input
+                      type="text"
+                      value={newSchedule.room}
+                      onChange={(e) => setNewSchedule({ ...newSchedule, room: e.target.value })}
+                      placeholder={t('admin.doctorAvailability.eGOpdRoom204')}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
+                      required
+                    />
+                  </div>
+                </div>
+              </>
+            )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '10px' }}>
               <button
@@ -459,8 +618,9 @@ export default function DoctorAvailabilityView({ onToast }) {
               > {t('admin.doctorAvailability.cancel')} </button>
               <button
                 type="submit"
-                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              > {t('admin.doctorAvailability.publishOpdWindow')} </button>
+                disabled={savingSlot}
+                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: savingSlot ? 'not-allowed' : 'pointer', opacity: savingSlot ? 0.65 : 1 }}
+              > {savingSlot ? t('common.actions.loading') : t('admin.doctorAvailability.publishOpdWindow')} </button>
             </div>
           </form>
         </Modal>

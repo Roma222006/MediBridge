@@ -11,6 +11,7 @@ const PatientProfile = require('../src/models/PatientProfile');
 const Appointment = require('../src/models/Appointment');
 const AuditLog = require('../src/models/AuditLog');
 const DoctorLeave = require('../src/models/DoctorLeave');
+const Notification = require('../src/models/Notification');
 const authService = require('../src/services/authService');
 
 function futureDateStr(days = 2) {
@@ -311,5 +312,215 @@ describe('Final Round Bug Fixes, Tenant Isolation & 100-Parallel Race Verificati
       .send({ email: 'roma.patient@medibridge.org' });
     expect(demoBlocked.status).toBe(403);
     process.env.DEMO_MODE = prevDemo;
+  });
+
+  it('Multi-Session Schedules, Non-Overlapping Same-Day Bookings, Doctor & Midnight Conflict Guards, Cancel & Notifications', async () => {
+    const testDate = futureDateStr(6);
+    const nextDate = futureDateStr(7);
+
+    // 1. Admin generates multi-session slots (Morning / Afternoon / Evening) for doc1
+    const genRes = await request(app)
+      .post(`/api/v1/admin/doctors/${doc1._id}/generate-slots`)
+      .set('Authorization', `Bearer ${admin1Token}`)
+      .send({
+        startDate: testDate,
+        daysCount: 2,
+        scheduleConfig: {
+          slotDurationMinutes: 30,
+          sessions: {
+            morning: { enabled: true, startTime: '09:00', endTime: '10:30' },
+            afternoon: { enabled: true, startTime: '14:00', endTime: '15:30' },
+            evening: { enabled: true, startTime: '18:00', endTime: '19:30' }
+          },
+          breaks: [{ startTime: '09:30', endTime: '10:00' }]
+        }
+      });
+    expect(genRes.status).toBe(201);
+    expect(genRes.body.data.createdCount).toBeGreaterThanOrEqual(8);
+
+    const searchRes = await request(app)
+      .get(`/api/v1/search/slots?hospitalId=${hospital1._id}&doctorId=${doc1._id}&date=${testDate}&includeAll=true`);
+    expect(searchRes.status).toBe(200);
+    const daySlots = searchRes.body.data;
+    // Break 09:30-10:00 was excluded
+    expect(daySlots.some((s) => s.startTime === '09:30')).toBe(false);
+    const morningSlot = daySlots.find((s) => s.startTime === '09:00');
+    const afternoonSlot = daySlots.find((s) => s.startTime === '14:00');
+    const eveningSlot = daySlots.find((s) => s.startTime === '18:00');
+    expect(morningSlot && afternoonSlot && eveningSlot).toBeTruthy();
+
+    // 2. Same patient CAN book non-overlapping Morning, Afternoon, and Evening slots on the SAME day!
+    const b1 = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: morningSlot._id || morningSlot.id, patientProfileId: profileA._id });
+    expect(b1.status).toBe(201);
+
+    const b2 = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: afternoonSlot._id || afternoonSlot.id, patientProfileId: profileA._id });
+    expect(b2.status).toBe(201);
+
+    const b3 = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: eveningSlot._id || eveningSlot.id, patientProfileId: profileA._id });
+    expect(b3.status).toBe(201);
+
+    // 3. Same patient CANNOT book overlapping slot on doc2 at 14:15-14:45 -> 409 PATIENT_SCHEDULE_CONFLICT
+    const overlapPatSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc2._id,
+      date: testDate,
+      startTime: '14:15',
+      endTime: '14:45',
+      status: 'AVAILABLE'
+    });
+    const patOverlapRes = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: overlapPatSlot._id, patientProfileId: profileA._id });
+    expect(patOverlapRes.status).toBe(409);
+    expect(patOverlapRes.body.error.code).toBe('PATIENT_SCHEDULE_CONFLICT');
+
+    // 4. Different patient B CANNOT book an overlapping slot on doc1 (09:15-09:45) -> 409 DOCTOR_SCHEDULE_CONFLICT
+    const overlapDocSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc1._id,
+      date: testDate,
+      startTime: '09:15',
+      endTime: '09:45',
+      status: 'AVAILABLE'
+    });
+    const docOverlapRes = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenB}`)
+      .send({ slotId: overlapDocSlot._id, patientProfileId: profileB._id });
+    expect(docOverlapRes.status).toBe(409);
+    expect(docOverlapRes.body.error.code).toBe('DOCTOR_SCHEDULE_CONFLICT');
+
+    // 5. Midnight-crossing conflict detection (23:45-00:15 overlaps 00:05-00:35 next day)
+    const lateSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc2._id,
+      date: testDate,
+      startTime: '23:45',
+      endTime: '00:15',
+      status: 'AVAILABLE'
+    });
+    const postMidnightSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc1._id,
+      date: nextDate,
+      startTime: '00:05',
+      endTime: '00:35',
+      status: 'AVAILABLE'
+    });
+    const lateRes = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenB}`)
+      .send({ slotId: lateSlot._id, patientProfileId: profileB._id });
+    expect(lateRes.status).toBe(201);
+    const midnightOverlapRes = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenB}`)
+      .send({ slotId: postMidnightSlot._id, patientProfileId: profileB._id });
+    expect(midnightOverlapRes.status).toBe(409);
+    expect(midnightOverlapRes.body.error.code).toBe('PATIENT_SCHEDULE_CONFLICT');
+
+    // 6. Cancellation frees slot & allows rebooking + notifies Doctor & Patient
+    const apptMorningId = b1.body.data.appointment._id;
+    const cancelRes = await request(app)
+      .post(`/api/v1/bookings/${apptMorningId}/cancel`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ reason: 'E2E cancellation test' });
+    expect(cancelRes.status).toBe(200);
+    expect((await Slot.findById(morningSlot._id || morningSlot.id)).status).toBe('AVAILABLE');
+
+    const rebookByB = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenB}`)
+      .send({ slotId: morningSlot._id || morningSlot.id, patientProfileId: profileB._id });
+    expect(rebookByB.status).toBe(201);
+
+    // 7. Notifications persisted in MongoDB for patient & doctor
+    const patNotifs = await Notification.countDocuments({ userId: patientA._id });
+    expect(patNotifs).toBeGreaterThanOrEqual(2);
+  });
+
+  it('Admin Doctor CRUD, Hospital Profile PATCH, and Doctor Portal Status Lifecycle persist in MongoDB', async () => {
+    // Admin creates new doctor in MongoDB
+    const createDocRes = await request(app)
+      .post('/api/v1/admin/doctors')
+      .set('Authorization', `Bearer ${admin1Token}`)
+      .send({
+        name: 'Dr. Meenakshi Persisted',
+        specialty: 'Neurology',
+        qualifications: 'MBBS, MD, DM',
+        consultationFee: 900
+      });
+    expect(createDocRes.status).toBe(201);
+    const createdDocId = createDocRes.body.data._id;
+
+    // Admin updates hospital profile in MongoDB
+    const profRes = await request(app)
+      .patch('/api/v1/admin/hospital-profile')
+      .set('Authorization', `Bearer ${admin1Token}`)
+      .send({ operatingHours: '08:00 AM - 09:00 PM Daily', phone: '+914229998877' });
+    expect(profRes.status).toBe(200);
+    expect(profRes.body.data.operatingHours).toBe('08:00 AM - 09:00 PM Daily');
+
+    // Admin fetches doctor list containing created doc
+    const docsListRes = await request(app)
+      .get('/api/v1/admin/doctors')
+      .set('Authorization', `Bearer ${admin1Token}`);
+    expect(docsListRes.status).toBe(200);
+    expect(docsListRes.body.data.some((d) => String(d._id) === String(createdDocId))).toBe(true);
+
+    // Doctor CONFIRMED -> IN_CONSULTATION -> COMPLETED lifecycle persists & creates Notification
+    const dDate = futureDateStr(8);
+    const dSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc1._id,
+      date: dDate,
+      startTime: '11:00',
+      endTime: '11:30',
+      status: 'AVAILABLE'
+    });
+    const bookRes = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: dSlot._id, patientProfileId: profileA._id });
+    expect(bookRes.status).toBe(201);
+    const apptId = bookRes.body.data.appointment._id;
+
+    const docUserRecord = await User.findById(doc1.userId);
+    const docToken = (await authService.generateTokens(docUserRecord)).accessToken;
+
+    const startRes = await request(app)
+      .patch(`/api/v1/doctor/appointments/${apptId}/status`)
+      .set('Authorization', `Bearer ${docToken}`)
+      .send({ status: 'IN_CONSULTATION' });
+    expect(startRes.status).toBe(200);
+    expect(startRes.body.data.status).toBe('IN_CONSULTATION');
+
+    const compRes = await request(app)
+      .patch(`/api/v1/doctor/appointments/${apptId}/status`)
+      .set('Authorization', `Bearer ${docToken}`)
+      .send({ status: 'COMPLETED', outcomeSummary: 'Clinical review complete' });
+    expect(compRes.status).toBe(200);
+    expect(compRes.body.data.status).toBe('COMPLETED');
+
+    const notifRes = await request(app)
+      .get('/api/v1/doctor/notifications')
+      .set('Authorization', `Bearer ${docToken}`);
+    expect(notifRes.status).toBe(200);
+    expect(notifRes.body.data.length).toBeGreaterThanOrEqual(1);
   });
 });

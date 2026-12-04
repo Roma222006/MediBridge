@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { api } from '../../services/api';
 import {
   ClipboardList,
   PlusCircle,
@@ -23,24 +24,33 @@ export default function ServiceManagementView({ onToast }) {
   const [deptFilter, setDeptFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState('All');
 
-  const [services, setServices] = useState(() => {
-    const saved = localStorage.getItem('medibridge_hospital_services');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
+  const [services, setServices] = useState([]);
+
+  const loadServices = async () => {
+    try {
+      const res = await api.get('/admin/services');
+      if (res.data?.success) {
+        const mapped = (res.data.data || []).map((s) => ({
+          id: s._id,
+          name: s.name,
+          code: s.code,
+          department: s.specialty || 'General',
+          type: s.category === 'consultation_tele' ? 'Teleconsultation' : s.category === 'diagnostic' ? 'Diagnostic' : 'Specialist Consultation',
+          fee: s.price || 500,
+          duration: `${s.slotDurationMinutes || 30} mins`,
+          dailyCapacity: 25,
+          status: s.isActive === false ? 'Disabled' : 'Active'
+        }));
+        setServices(mapped);
+      }
+    } catch (err) {
+      console.warn('[ServiceManagement] Fetch warning:', err.message);
     }
-    return [
-      { id: 'srv-1', name: 'Comprehensive Cardiology OPD Consultation', code: 'SRV-CARD-01', department: 'Cardiology', type: 'Specialist Consultation', fee: 800, duration: '20 mins', dailyCapacity: 25, status: 'Active' },
-      { id: 'srv-2', name: 'Telemedicine Follow-up Cardiology Consult', code: 'SRV-CARD-02', department: 'Cardiology', type: 'Teleconsultation', fee: 500, duration: '15 mins', dailyCapacity: 20, status: 'Active' },
-      { id: 'srv-3', name: 'Neurology Clinical Evaluation', code: 'SRV-NEUR-01', department: 'Neurology', type: 'Specialist Consultation', fee: 900, duration: '30 mins', dailyCapacity: 18, status: 'Active' },
-      { id: 'srv-4', name: 'Orthopedic Joint & Spine Assessment', code: 'SRV-ORTH-01', department: 'Orthopedics', type: 'Specialist Consultation', fee: 750, duration: '20 mins', dailyCapacity: 25, status: 'Active' },
-      { id: 'srv-5', name: 'General Medicine & Diabetology Check', code: 'SRV-GMED-01', department: 'General Medicine', type: 'General Consultation', fee: 500, duration: '15 mins', dailyCapacity: 35, status: 'Active' },
-      { id: 'srv-6', name: 'Pediatric Well-Baby & Developmental Review', code: 'SRV-PEDI-01', department: 'Pediatrics', type: 'Specialist Consultation', fee: 600, duration: '20 mins', dailyCapacity: 30, status: 'Active' },
-      { id: 'srv-7', name: 'Emergency Trauma Triage & Acute Stabilization', code: 'SRV-EMER-01', department: 'Emergency & Trauma', type: 'Emergency Service', fee: 1200, duration: 'Immediate', dailyCapacity: 999, status: 'Active' },
-      { id: 'srv-8', name: 'Minor Surgical Wound Debridement & Suturing', code: 'SRV-SURG-01', department: 'General Surgery', type: 'Day Care Procedure', fee: 1500, duration: '45 mins', dailyCapacity: 12, status: 'Active' }
-    ];
-  });
+  };
+
+  useEffect(() => {
+    loadServices();
+  }, []);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newService, setNewService] = useState({
@@ -53,19 +63,10 @@ export default function ServiceManagementView({ onToast }) {
     dailyCapacity: 25
   });
 
-  const persistServices = (updated) => {
-    setServices(updated);
-    localStorage.setItem('medibridge_hospital_services', JSON.stringify(updated));
-  };
-
   const handleToggleStatus = (id) => {
-    const updated = services.map((s) => {
-      if (s.id === id) {
-        return { ...s, status: s.status === 'Active' ? 'Disabled' : 'Active' };
-      }
-      return s;
-    });
-    persistServices(updated);
+    setServices((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, status: s.status === 'Active' ? 'Disabled' : 'Active' } : s))
+    );
     if (onToast) {
       onToast({
         type: 'success',
@@ -74,22 +75,37 @@ export default function ServiceManagementView({ onToast }) {
     }
   };
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
-    const entry = {
-      id: `srv-${Date.now()}`,
-      ...newService,
-      status: 'Active'
-    };
-    const updated = [entry, ...services];
-    persistServices(updated);
-    setShowAddModal(false);
-    setNewService({ name: '', code: '', department: 'Cardiology', type: 'Specialist Consultation', fee: 800, duration: '20 mins', dailyCapacity: 25 });
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: `Medical service ${entry.name} created and registered in hospital catalog.`
+    const mappedCategory = newService.type === 'Teleconsultation'
+      ? 'consultation_tele'
+      : newService.type === 'Emergency Service'
+        ? 'emergency'
+        : newService.type === 'Diagnostic'
+          ? 'diagnostic'
+          : 'consultation_in_person';
+    try {
+      await api.post('/admin/services', {
+        name: newService.name.trim(),
+        code: (newService.code || `SRV-${Date.now().toString().slice(-4)}`).trim().toUpperCase(),
+        category: mappedCategory,
+        specialty: newService.department || 'Cardiology',
+        price: Number(newService.fee) || 500,
+        slotDurationMinutes: parseInt(newService.duration, 10) || 20
       });
+      await loadServices();
+      setShowAddModal(false);
+      setNewService({ name: '', code: '', department: 'Cardiology', type: 'Specialist Consultation', fee: 800, duration: '20 mins', dailyCapacity: 25 });
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: `Medical service created and registered in MongoDB catalog.`
+        });
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to create service.' });
+      }
     }
   };
 

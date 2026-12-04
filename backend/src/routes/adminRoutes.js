@@ -10,12 +10,22 @@ router.use(rbacMiddleware('hospital_admin', 'super_admin'));
 router.use(tenantGuard());
 
 router.get('/overview', (req, res, next) => adminController.getOverview(req, res, next));
+router.patch('/hospital-profile', (req, res, next) => adminController.updateHospitalProfile(req, res, next));
 router.get('/appointments', (req, res, next) => adminController.getAppointments(req, res, next));
 router.patch('/appointments/:id/status', (req, res, next) => adminController.updateAppointmentStatus(req, res, next));
 router.get('/platform/overview', (req, res, next) => adminController.getPlatformOverview(req, res, next));
 router.get('/doctors', (req, res, next) => adminController.getDoctors(req, res, next));
+router.post('/doctors', (req, res, next) => adminController.createDoctor(req, res, next));
+router.patch('/doctors/:doctorId', (req, res, next) => adminController.updateDoctor(req, res, next));
+router.patch('/doctors/:doctorId/schedule-config', (req, res, next) =>
+  adminController.updateDoctorScheduleConfig(req, res, next)
+);
+router.post('/doctors/:doctorId/generate-slots', (req, res, next) =>
+  adminController.generateDoctorSlots(req, res, next)
+);
 router.post('/slots', (req, res, next) => adminController.createSlot(req, res, next));
 router.get('/slots', (req, res, next) => adminController.getSlots(req, res, next));
+router.patch('/slots/:slotId', (req, res, next) => adminController.updateSlotStatus(req, res, next));
 router.post('/services', (req, res, next) => adminController.createService(req, res, next));
 router.get('/services', (req, res, next) => adminController.getServices(req, res, next));
 router.get('/audit-logs', (req, res, next) => adminController.getAuditLogs(req, res, next));

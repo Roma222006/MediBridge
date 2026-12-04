@@ -8,8 +8,10 @@ const OutboxEvent = require('../models/OutboxEvent');
 const AuditLog = require('../models/AuditLog');
 const User = require('../models/User');
 const DoctorLeave = require('../models/DoctorLeave');
+const Notification = require('../models/Notification');
 const notificationTemplateService = require('./notificationTemplateService');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
+const { addDaysToDateStr, intervalsOverlap, datedIntervalsOverlap } = require('../utils/dateTime');
 
 function generateReferenceNumber(dateStr) {
   const cleanDate = (dateStr || new Date().toISOString().split('T')[0]).replace(/-/g, '');
@@ -21,17 +23,51 @@ function generateReferenceNumber(dateStr) {
   return `MB-${cleanDate}-${randomCode}`;
 }
 
-function timeToMinutes(timeStr) {
-  const [h, m] = timeStr.split(':').map(Number);
-  return h * 60 + m;
-}
-
-function intervalsOverlap(start1, end1, start2, end2) {
-  return Math.max(timeToMinutes(start1), timeToMinutes(start2)) <
-    Math.min(timeToMinutes(end1), timeToMinutes(end2));
-}
-
 class BookingService {
+  async _findScheduleConflicts({ patientProfileId, doctorId, slot, excludeAppointmentId = null, excludeSlotId = null }) {
+    const adjacentDates = [
+      addDaysToDateStr(slot.date, -1),
+      slot.date,
+      addDaysToDateStr(slot.date, 1)
+    ];
+    const activeStatuses = ['RESERVED', 'CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION'];
+    const baseFilter = {
+      date: { $in: adjacentDates },
+      status: { $in: activeStatuses }
+    };
+    if (excludeAppointmentId) {
+      baseFilter._id = { $ne: excludeAppointmentId };
+    }
+
+    const existingAppointments = await Appointment.find({
+      ...baseFilter,
+      patientProfileId
+    }).lean();
+
+    for (const appt of existingAppointments) {
+      if (excludeSlotId && appt.slotId && appt.slotId.toString() === excludeSlotId.toString()) continue;
+      if (datedIntervalsOverlap(slot.date, slot.startTime, slot.endTime, appt.date, appt.startTime, appt.endTime)) {
+        return { type: 'PATIENT_SCHEDULE_CONFLICT', appt };
+      }
+    }
+
+    if (doctorId) {
+      const doctorAppointments = await Appointment.find({
+        ...baseFilter,
+        doctorId
+      }).lean();
+
+      for (const docAppt of doctorAppointments) {
+        if (excludeSlotId && docAppt.slotId && docAppt.slotId.toString() === excludeSlotId.toString()) continue;
+        if (datedIntervalsOverlap(slot.date, slot.startTime, slot.endTime, docAppt.date, docAppt.startTime, docAppt.endTime)) {
+          return { type: 'DOCTOR_SCHEDULE_CONFLICT', appt: docAppt };
+        }
+      }
+    }
+
+    return null;
+  }
+
   async holdSlot({ slotId, patientProfileId, userId }) {
     // Verify patient profile belongs to logged-in user
     const profile = await PatientProfile.findOne({ _id: patientProfileId, userId });
@@ -177,39 +213,39 @@ class BookingService {
       throw err;
     }
 
-    // Check for patient schedule overlap on the same date
-    const existingAppointments = await Appointment.find({
+    // Check for patient & doctor schedule overlap (across adjacent dates for midnight-crossing support)
+    const conflict = await this._findScheduleConflicts({
       patientProfileId,
-      date: existingSlot.date,
-      status: { $in: ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION'] }
+      doctorId: existingSlot.doctorId,
+      slot: existingSlot,
+      excludeSlotId: slotId
     });
-
-    for (const appt of existingAppointments) {
-      if (intervalsOverlap(existingSlot.startTime, existingSlot.endTime, appt.startTime, appt.endTime)) {
-        // Release held slot if held by this patient
-        if (isValidHoldForPatient) {
-          await Slot.findByIdAndUpdate(slotId, {
-            $set: { status: 'AVAILABLE', heldByPatientId: null, holdExpiresAt: null }
-          });
-        }
-
-        const err = new Error(
-          `Schedule conflict: Patient already has a confirmed appointment (${appt.referenceNumber}) between ${appt.startTime} and ${appt.endTime} on this date.`
-        );
-        err.code = 'PATIENT_SCHEDULE_CONFLICT';
-        err.statusCode = 409;
-        throw err;
+    if (conflict) {
+      if (isValidHoldForPatient) {
+        await Slot.findByIdAndUpdate(slotId, {
+          $set: { status: 'AVAILABLE', heldByPatientId: null, holdExpiresAt: null }
+        });
       }
+      const msg =
+        conflict.type === 'DOCTOR_SCHEDULE_CONFLICT'
+          ? `Doctor schedule conflict: Attending specialist already has an active appointment (${conflict.appt.referenceNumber}) between ${conflict.appt.startTime} and ${conflict.appt.endTime} on ${conflict.appt.date}.`
+          : `Schedule conflict: Patient already has a confirmed appointment (${conflict.appt.referenceNumber}) between ${conflict.appt.startTime} and ${conflict.appt.endTime} on ${conflict.appt.date}.`;
+      const err = new Error(msg);
+      err.code = conflict.type;
+      err.statusCode = 409;
+      throw err;
     }
 
     // Determine consultation fee and verify doctor eligibility + active leave status
     let fee = 0;
+    let doctorRecord = null;
     if (existingSlot.serviceId) {
       const service = await Service.findById(existingSlot.serviceId);
       if (service) fee = service.price;
     }
     if (existingSlot.doctorId) {
       const doctor = await Doctor.findById(existingSlot.doctorId);
+      doctorRecord = doctor;
       if (doctor) {
         const isVerified =
           doctor.verificationStatus === 'VERIFIED' || doctor.verificationStatus === 'DEMO_NOT_VERIFIED';
@@ -379,11 +415,37 @@ class BookingService {
       metadata: { referenceNumber: appointment.referenceNumber }
     });
 
-    // Broadcast live slot status to connected clients
+    // Broadcast live slot + appointment update to connected clients
+    await Promise.all([
+      Notification.create({
+        userId: profile.userId,
+        hospitalId: slot.hospitalId,
+        title: `Appointment Confirmed (${appointment.referenceNumber})`,
+        message: `${doctorRecord?.name || 'Consultation'} scheduled for ${slot.date} at ${slot.startTime}.`,
+        type: 'APPOINTMENT_NEW',
+        link: '/patient-dashboard?tab=appointments'
+      }).catch(() => {}),
+      doctorRecord?.userId
+        ? Notification.create({
+            userId: doctorRecord.userId,
+            hospitalId: slot.hospitalId,
+            title: `New Booking (${appointment.referenceNumber})`,
+            message: `${profile.fullName} booked ${slot.date} at ${slot.startTime}.`,
+            type: 'APPOINTMENT_NEW',
+            link: '/doctor-portal?tab=desk'
+          }).catch(() => {})
+        : Promise.resolve()
+    ]);
+
     if (io) {
       io.to(`hospital:${slot.hospitalId}`).emit('slot_status_changed', {
         slotId: slot._id,
         status: 'BOOKED'
+      });
+      io.to(`hospital:${slot.hospitalId}`).emit('appointment_updated', {
+        appointmentId: appointment._id,
+        referenceNumber: appointment.referenceNumber,
+        status: 'CONFIRMED'
       });
       io.emit('global_slot_booked', {
         hospitalId: slot.hospitalId,
@@ -553,6 +615,38 @@ class BookingService {
       }
     });
 
+    if (cancelProfile?.userId) {
+      await Notification.create({
+        userId: cancelProfile.userId,
+        hospitalId: appointment.hospitalId,
+        title: `Appointment Cancelled (${appointment.referenceNumber})`,
+        message: `Appointment on ${appointment.date} at ${appointment.startTime} was cancelled (${reason}).`,
+        type: 'APPOINTMENT_CANCELLED',
+        link: '/patient-dashboard?tab=appointments'
+      }).catch(() => {});
+    }
+    if (appointment.doctorId) {
+      const cancelDoc = await Doctor.findById(appointment.doctorId).select('userId').lean();
+      if (cancelDoc?.userId) {
+        await Notification.create({
+          userId: cancelDoc.userId,
+          hospitalId: appointment.hospitalId,
+          title: `Appointment Cancelled (${appointment.referenceNumber})`,
+          message: `Slot ${appointment.date} at ${appointment.startTime} has been released.`,
+          type: 'APPOINTMENT_CANCELLED',
+          link: '/doctor-portal?tab=desk'
+        }).catch(() => {});
+      }
+    }
+
+    if (io) {
+      io.to(`hospital:${appointment.hospitalId}`).emit('appointment_updated', {
+        appointmentId: appointment._id,
+        referenceNumber: appointment.referenceNumber,
+        status: 'CANCELLED'
+      });
+    }
+
     return appointment;
   }
 
@@ -575,23 +669,23 @@ class BookingService {
       throw err;
     }
 
-    // Enforce patient overlap check BEFORE reserving the new slot so existing booking & new slot stay untouched on conflict
-    const sameDateAppointments = await Appointment.find({
-      _id: { $ne: appointment._id },
+    // Enforce patient + doctor overlap checks BEFORE reserving the new slot so existing booking & new slot stay untouched on conflict
+    const targetDoctorId = previewNewSlot.doctorId || appointment.doctorId;
+    const conflict = await this._findScheduleConflicts({
       patientProfileId: appointment.patientProfileId,
-      date: previewNewSlot.date,
-      status: { $in: ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION'] }
-    }).lean();
-
-    for (const other of sameDateAppointments) {
-      if (intervalsOverlap(previewNewSlot.startTime, previewNewSlot.endTime, other.startTime, other.endTime)) {
-        const err = new Error(
-          `Schedule conflict: Patient already has another appointment (${other.referenceNumber}) between ${other.startTime} and ${other.endTime} on ${previewNewSlot.date}.`
-        );
-        err.code = 'PATIENT_SCHEDULE_CONFLICT';
-        err.statusCode = 409;
-        throw err;
-      }
+      doctorId: targetDoctorId,
+      slot: previewNewSlot,
+      excludeAppointmentId: appointment._id
+    });
+    if (conflict) {
+      const msg =
+        conflict.type === 'DOCTOR_SCHEDULE_CONFLICT'
+          ? `Doctor schedule conflict: Attending specialist already has another appointment (${conflict.appt.referenceNumber}) between ${conflict.appt.startTime} and ${conflict.appt.endTime} on ${conflict.appt.date}.`
+          : `Schedule conflict: Patient already has another appointment (${conflict.appt.referenceNumber}) between ${conflict.appt.startTime} and ${conflict.appt.endTime} on ${conflict.appt.date}.`;
+      const err = new Error(msg);
+      err.code = conflict.type;
+      err.statusCode = 409;
+      throw err;
     }
 
     // Step 1: ATOMIC RESERVE NEW BEFORE RELEASING OLD
@@ -706,10 +800,39 @@ class BookingService {
       }
     });
 
+    if (reschedProfile?.userId) {
+      await Notification.create({
+        userId: reschedProfile.userId,
+        hospitalId: appointment.hospitalId,
+        title: `Appointment Rescheduled (${appointment.referenceNumber})`,
+        message: `Rescheduled to ${newSlot.date} at ${newSlot.startTime}.`,
+        type: 'APPOINTMENT_RESCHEDULED',
+        link: '/patient-dashboard?tab=appointments'
+      }).catch(() => {});
+    }
+    if (appointment.doctorId) {
+      const reschedDoc = await Doctor.findById(appointment.doctorId).select('userId').lean();
+      if (reschedDoc?.userId) {
+        await Notification.create({
+          userId: reschedDoc.userId,
+          hospitalId: appointment.hospitalId,
+          title: `Appointment Rescheduled (${appointment.referenceNumber})`,
+          message: `Moved to ${newSlot.date} at ${newSlot.startTime}.`,
+          type: 'APPOINTMENT_RESCHEDULED',
+          link: '/doctor-portal?tab=desk'
+        }).catch(() => {});
+      }
+    }
+
     if (io) {
       io.to(`hospital:${appointment.hospitalId}`).emit('slot_status_changed', {
         slotId: newSlot._id,
         status: 'BOOKED'
+      });
+      io.to(`hospital:${appointment.hospitalId}`).emit('appointment_updated', {
+        appointmentId: appointment._id,
+        referenceNumber: appointment.referenceNumber,
+        status: 'CONFIRMED'
       });
     }
 

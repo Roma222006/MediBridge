@@ -30,7 +30,7 @@ class SearchController {
 
   async getSlots(req, res, next) {
     try {
-      const { hospitalId, serviceId, doctorId, date } = req.query;
+      const { hospitalId, serviceId, doctorId, date, includeAll } = req.query;
       if (!hospitalId || !date) {
         return res.status(400).json({
           success: false,
@@ -42,7 +42,8 @@ class SearchController {
         hospitalId,
         serviceId,
         doctorId,
-        date
+        date,
+        includeAll: includeAll === 'true'
       });
 
       res.json({

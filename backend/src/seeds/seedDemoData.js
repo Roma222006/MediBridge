@@ -4,6 +4,7 @@ const config = require('../config');
 const { connectDB, disconnectDB } = require('../config/database');
 const { assertDemoDatabaseSafe } = require('../utils/demoGuard');
 const { generateHospitalLogoSvgDataUri, generateDoctorAvatarSvgDataUri } = require('../utils/svgGenerator');
+const { buildDailyWindowsFromConfig } = require('../services/slotGenerationService');
 
 const User = require('../models/User');
 const Hospital = require('../models/Hospital');
@@ -798,6 +799,43 @@ async function seedDemoData(options = {}) {
       role: 'doctor',
       hospitalId: hDoc._id
     });
+    const schedulePresets = [
+      {
+        slotDurationMinutes: 30,
+        maxDailyCapacity: 16,
+        sessions: {
+          morning: { enabled: true, start: '09:00', end: '12:00' },
+          afternoon: { enabled: true, start: '14:00', end: '16:00' },
+          evening: { enabled: true, start: '16:00', end: '18:00' }
+        },
+        breaks: [{ start: '13:00', end: '14:00' }],
+        unavailableDates: []
+      },
+      {
+        slotDurationMinutes: 30,
+        maxDailyCapacity: 12,
+        sessions: {
+          morning: { enabled: true, start: '09:30', end: '12:00' },
+          afternoon: { enabled: true, start: '13:30', end: '16:00' },
+          evening: { enabled: false, start: '16:00', end: '18:00' }
+        },
+        breaks: [{ start: '12:00', end: '13:30' }],
+        unavailableDates: []
+      },
+      {
+        slotDurationMinutes: 30,
+        maxDailyCapacity: 14,
+        sessions: {
+          morning: { enabled: true, start: '10:00', end: '12:00' },
+          afternoon: { enabled: true, start: '14:00', end: '15:30' },
+          evening: { enabled: true, start: '16:30', end: '18:30' }
+        },
+        breaks: [{ start: '13:00', end: '14:00' }],
+        unavailableDates: []
+      }
+    ];
+    const docScheduleConfig = schedulePresets[i % schedulePresets.length];
+
     const docRecord = await upsertBySeedKey(Doctor, d.key, {
       userId: userDoc._id,
       hospitalId: hDoc._id,
@@ -811,6 +849,7 @@ async function seedDemoData(options = {}) {
       experienceYears: d.exp,
       consultationFee: d.fee,
       availableDays: d.days,
+      scheduleConfig: docScheduleConfig,
       department: d.spec,
       teleconsultAvailable: true,
       inPersonAvailable: true,
@@ -1170,12 +1209,18 @@ async function seedDemoData(options = {}) {
   });
   await Slot.updateOne({ _id: teleSlot._id }, { $set: { bookedAppointmentId: teleAppt._id } });
 
-  // Bulk structured Appointments (132+ total across all statuses) + Available Future Slots for every active verified doctor
-  // Track occupied (profileId + date + time) so ZERO profile overlaps ever occur
+  // Bulk structured Appointments (132+ total across all statuses) + Available Multi-Session Slots
+  // Track occupied (profileId + date + time) and (doc + doctorId + date + time) so ZERO overlaps ever occur
   const usedProfileSlots = new Set([
     `${romaFatherProfile._id}:${tomorrowStr}:09:30`,
     `${patientsByKey.pat_rithika.selfProfile._id}:${tomorrowStr}:10:00`,
-    `${romaFatherProfile._id}:${todayStr}:16:00`
+    `${romaFatherProfile._id}:${todayStr}:16:00`,
+    `doc:${doctorsByKey.doc_revathi.doc._id}:${todayStr}:16:00`,
+    `doc:${doctorsByKey.doc_revathi.doc._id}:${tomorrowStr}:10:30`,
+    `doc:${doctorsByKey.doc_revathi.doc._id}:${tomorrowStr}:11:30`,
+    `doc:${doctorsByKey.doc_sundaram.doc._id}:${tomorrowStr}:09:30`,
+    `doc:${doctorsByKey.doc_sundaram.doc._id}:${tomorrowStr}:10:00`,
+    `doc:${doctorsByKey.doc_sundaram.doc._id}:${nextWeekStr}:10:00`
   ]);
 
   const timeBands = [
@@ -1189,35 +1234,6 @@ async function seedDemoData(options = {}) {
     ['15:00', '15:30'],
     ['16:30', '17:00']
   ];
-
-  // Generate open available slots for verified active hospitals (skipping hosp_thanjavur 'no slots', non-approved/suspended hospitals, and Dr. Sundaram leave day)
-  let openSlotCounter = 0;
-  for (const dItem of doctorsList) {
-    if (dItem.hospDoc.approvalStatus !== 'APPROVED' || dItem.hospDoc.accountStatus !== 'ACTIVE') continue;
-    if (!['VERIFIED', 'DEMO_NOT_VERIFIED'].includes(dItem.ver)) continue;
-
-    const srv = serviceByHospSpec[`${dItem.hosp}:${dItem.spec}`] || serviceByHospSpec[`${dItem.hosp}:${dItem.hospDoc.departments[0]}`];
-    if (!srv) continue;
-
-    // Seed 2 days of open slots respecting doctor.availableDays and avoiding Dr. Sundaram's leave date
-    const slotDate1 = nextMatchingDayStr(dItem.key === 'doc_sundaram' ? 2 : 0, dItem.days);
-    const slotDate2 = nextMatchingDayStr(3, dItem.days);
-    for (const [dIdx, dStr] of [slotDate1, slotDate2].entries()) {
-      if (dItem.key === 'doc_sundaram' && dStr === tomorrowStr) continue;
-      const [sTime, eTime] = timeBands[(openSlotCounter + dIdx) % 4];
-      openSlotCounter++;
-      await upsertBySeedKey(Slot, `slot_open_${dItem.key}_${dIdx}`, {
-        hospitalId: dItem.hospDoc._id,
-        doctorId: dItem.doc._id,
-        serviceId: srv._id,
-        date: dStr,
-        startTime: sTime,
-        endTime: eTime,
-        type: 'consultation_in_person',
-        status: 'AVAILABLE'
-      });
-    }
-  }
 
   // Seed 132 varied appointments across statuses cleanly anchored in Slot
   const pastStatuses = ['COMPLETED', 'COMPLETED', 'COMPLETED', 'COMPLETED', 'NO_SHOW', 'CANCELLED', 'RESCHEDULED'];
@@ -1317,6 +1333,59 @@ async function seedDemoData(options = {}) {
     }
     createdAppts++;
   }
+
+  // Generate multi-session (Morning, Afternoon, Evening) available slots for every active verified doctor
+  const slotBulkOps = [];
+  for (const dItem of doctorsList) {
+    if (dItem.hospDoc.approvalStatus !== 'APPROVED' || dItem.hospDoc.accountStatus !== 'ACTIVE') continue;
+    if (!['VERIFIED', 'DEMO_NOT_VERIFIED'].includes(dItem.ver)) continue;
+
+    const srv = serviceByHospSpec[`${dItem.hosp}:${dItem.spec}`] || serviceByHospSpec[`${dItem.hosp}:${dItem.hospDoc.departments[0]}`];
+    if (!srv) continue;
+
+    const windows = buildDailyWindowsFromConfig(dItem.doc.scheduleConfig);
+    const candidateDates = [];
+    for (let offset = dItem.key === 'doc_sundaram' ? 2 : 0; offset <= 5 && candidateDates.length < 3; offset++) {
+      const candidateStr = istDateStr(offset);
+      if (dItem.key === 'doc_sundaram' && candidateStr === tomorrowStr) continue;
+      if (dItem.key === 'doc_ext_21' && candidateStr === dayAfterStr) continue;
+      if (!dItem.days.includes(getDayOfWeek(candidateStr))) continue;
+      candidateDates.push(candidateStr);
+    }
+
+    for (const dStr of candidateDates) {
+      windows.forEach(([sTime, eTime], wIdx) => {
+        const docKey = `doc:${dItem.doc._id}:${dStr}:${sTime}`;
+        if (usedProfileSlots.has(docKey)) return;
+        usedProfileSlots.add(docKey);
+        const seedKey = `slot_open_${dItem.key}_${dStr}_${sTime.replace(':', '')}`;
+        slotBulkOps.push({
+          updateOne: {
+            filter: { seedKey },
+            update: {
+              $set: {
+                hospitalId: dItem.hospDoc._id,
+                doctorId: dItem.doc._id,
+                serviceId: srv._id,
+                date: dStr,
+                startTime: sTime,
+                endTime: eTime,
+                type: wIdx % 4 === 3 ? 'consultation_tele' : 'consultation_in_person',
+                status: 'AVAILABLE',
+                isDemo: true,
+                seedKey
+              }
+            },
+            upsert: true
+          }
+        });
+      });
+    }
+  }
+  if (slotBulkOps.length > 0) {
+    await Slot.bulkWrite(slotBulkOps, { ordered: false });
+  }
+  console.log(`[Seed] Generated ${slotBulkOps.length} multi-session available slots across ${doctorsList.length} doctors.`);
 
   console.log(`[Seed] Created ${createdAppts + 3} Appointments across all 9 statuses.`);
 

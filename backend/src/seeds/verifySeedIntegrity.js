@@ -107,8 +107,9 @@ async function verifySeedIntegrity(options = {}) {
     }
   }
 
-  // 4. Appointments broken refs, status/date contradictions, slot contention & overlaps per profile
+  // 4. Appointments broken refs, status/date contradictions, slot contention & overlaps per profile + per doctor
   const activeByProfileDate = new Map();
+  const activeByDoctorDate = new Map();
   const activeSlotOwners = new Map();
   for (const a of appointments) {
     if (!hospitalIds.has(a.hospitalId.toString())) {
@@ -136,7 +137,7 @@ async function verifySeedIntegrity(options = {}) {
       errors.push(`Appointment ${a.referenceNumber} has active status=${a.status} in the past (${a.date} < ${todayStr}).`);
     }
 
-    // Check active single slot uniqueness & patient profile time overlaps
+    // Check active single slot uniqueness & patient profile + doctor time overlaps
     if (['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION', 'RESERVED', 'REASSIGNMENT_PENDING'].includes(a.status)) {
       const sKey = a.slotId.toString();
       if (activeSlotOwners.has(sKey)) {
@@ -153,6 +154,18 @@ async function verifySeedIntegrity(options = {}) {
       }
       list.push(a);
       activeByProfileDate.set(pKey, list);
+
+      if (a.doctorId) {
+        const dKey = `${a.doctorId}:${a.date}`;
+        const dList = activeByDoctorDate.get(dKey) || [];
+        for (const prevDoc of dList) {
+          if (intervalsOverlap(prevDoc.startTime, prevDoc.endTime, a.startTime, a.endTime)) {
+            errors.push(`Overlapping active appointments for doctor ${a.doctorId} on ${a.date}: ${prevDoc.referenceNumber} & ${a.referenceNumber}.`);
+          }
+        }
+        dList.push(a);
+        activeByDoctorDate.set(dKey, dList);
+      }
     }
   }
 

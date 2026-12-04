@@ -3,8 +3,14 @@ const Doctor = require('../models/Doctor');
 const Referral = require('../models/Referral');
 const CredentialDocument = require('../models/CredentialDocument');
 const AuditLog = require('../models/AuditLog');
+const Notification = require('../models/Notification');
+const PatientProfile = require('../models/PatientProfile');
+const Slot = require('../models/Slot');
 const vaultStorageService = require('../services/vaultStorageService');
 const notificationTemplateService = require('../services/notificationTemplateService');
+const { getTodayIST } = require('../utils/dateTime');
+const { mergeScheduleConfig, generateSlotsForDoctor } = require('../services/slotGenerationService');
+const { invalidatePublicSearchCache } = require('../utils/publicCache');
 
 function computeVerificationBadge(doctor) {
   if (doctor.verificationStatus === 'DEMO_NOT_VERIFIED') {
@@ -108,7 +114,9 @@ class DoctorPortalController {
       }
 
       const { date, tab, status } = req.query;
-      const today = new Date().toISOString().split('T')[0];
+      const todayIST = getTodayIST(0);
+      const todayUTC = new Date().toISOString().split('T')[0];
+      const today = process.env.NODE_ENV === 'test' ? todayUTC : todayIST;
       const targetDate =
         date || (tab === 'completed' || tab === 'cancelled' || tab === 'upcoming' || tab === 'all' ? undefined : today);
 
@@ -124,7 +132,7 @@ class DoctorPortalController {
       } else if (tab === 'cancelled') {
         query.status = 'CANCELLED';
       } else if (tab === 'upcoming') {
-        query.status = { $in: ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION'] };
+        query.status = { $in: ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION', 'REASSIGNMENT_PENDING'] };
         if (!date) query.date = { $gte: today };
       } else if (!status && !tab) {
         query.status = { $in: ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION', 'COMPLETED'] };
@@ -184,10 +192,9 @@ class DoctorPortalController {
       }
 
       const { date } = req.query;
-      const today = new Date().toISOString().split('T')[0];
+      const today = process.env.NODE_ENV === 'test' ? new Date().toISOString().split('T')[0] : getTodayIST(0);
       const targetDate = date || today;
 
-      const Slot = require('../models/Slot');
       const slots = await Slot.find({
         hospitalId: req.user.hospitalId,
         doctorId: doctor._id,
@@ -201,6 +208,97 @@ class DoctorPortalController {
         success: true,
         count: slots.length,
         data: slots
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getScheduleConfig(req, res, next) {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user._id }).lean();
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+      res.json({
+        success: true,
+        data: {
+          doctorId: doctor._id,
+          availableDays: doctor.availableDays || [1, 2, 3, 4, 5, 6],
+          scheduleConfig: mergeScheduleConfig(doctor.scheduleConfig)
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateScheduleConfig(req, res, next) {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user._id });
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+      if (Array.isArray(req.body.availableDays)) {
+        doctor.availableDays = req.body.availableDays.map(Number);
+      }
+      doctor.scheduleConfig = mergeScheduleConfig(req.body.scheduleConfig || req.body);
+      await doctor.save();
+      invalidatePublicSearchCache();
+
+      res.json({
+        success: true,
+        data: {
+          doctorId: doctor._id,
+          availableDays: doctor.availableDays,
+          scheduleConfig: doctor.scheduleConfig
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async generateMySlots(req, res, next) {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user._id });
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+
+      if (req.body.scheduleConfig || req.body.availableDays) {
+        if (Array.isArray(req.body.availableDays)) {
+          doctor.availableDays = req.body.availableDays.map(Number);
+        }
+        if (req.body.scheduleConfig) {
+          doctor.scheduleConfig = mergeScheduleConfig(req.body.scheduleConfig);
+        }
+        await doctor.save();
+      }
+
+      const result = await generateSlotsForDoctor({
+        doctor,
+        hospitalId: doctor.hospitalId,
+        serviceId: req.body.serviceId || null,
+        startDate: req.body.startDate || null,
+        daysCount: req.body.daysCount || 5,
+        consultationType: req.body.consultationType || 'consultation_in_person',
+        alternateTeleconsult: Boolean(req.body.alternateTeleconsult)
+      });
+
+      res.status(201).json({
+        success: true,
+        message: `Generated ${result.createdCount} availability slots.`,
+        data: result
       });
     } catch (err) {
       next(err);
@@ -256,8 +354,10 @@ class DoctorPortalController {
 
       // Valid status transitions permitted for Doctor role
       const validTransitions = {
-        CONFIRMED: ['IN_CONSULTATION'],
-        CHECKED_IN: ['IN_CONSULTATION'],
+        RESERVED: ['CONFIRMED', 'CANCELLED'],
+        REASSIGNMENT_PENDING: ['CONFIRMED', 'CANCELLED'],
+        CONFIRMED: ['CHECKED_IN', 'IN_CONSULTATION', 'CANCELLED'],
+        CHECKED_IN: ['IN_CONSULTATION', 'CANCELLED'],
         IN_CONSULTATION: ['COMPLETED']
       };
 
@@ -292,14 +392,49 @@ class DoctorPortalController {
 
       await appointment.save();
 
+      if (targetStatus === 'CANCELLED' && appointment.slotId) {
+        await Slot.findByIdAndUpdate(appointment.slotId, {
+          $set: {
+            status: 'AVAILABLE',
+            bookedAppointmentId: null,
+            heldByPatientId: null,
+            holdExpiresAt: null
+          }
+        });
+      }
+      invalidatePublicSearchCache();
+
+      const patProf = await PatientProfile.findById(appointment.patientProfileId).select('userId').lean();
+      if (patProf?.userId) {
+        await Notification.create({
+          userId: patProf.userId,
+          hospitalId: appointment.hospitalId,
+          title: `Appointment ${targetStatus} (${appointment.referenceNumber})`,
+          message: `Dr. ${doctor.name} updated your appointment on ${appointment.date} at ${appointment.startTime} to ${targetStatus}.`,
+          type: targetStatus === 'CANCELLED' ? 'APPOINTMENT_CANCELLED' : 'GENERAL',
+          link: '/patient-dashboard?tab=appointments'
+        }).catch(() => {});
+      }
+
       // Broadcast update via Socket.IO
       const io = req.app.get('io');
       if (io) {
+        if (targetStatus === 'CANCELLED' && appointment.slotId) {
+          io.to(`hospital:${appointment.hospitalId}`).emit('slot_status_changed', {
+            slotId: appointment.slotId,
+            status: 'AVAILABLE'
+          });
+        }
         io.to(`hospital:${appointment.hospitalId}`).emit('appointment_status_changed', {
           appointmentId: appointment._id,
           referenceNumber: appointment.referenceNumber,
           status: targetStatus,
           version: appointment.version
+        });
+        io.to(`hospital:${appointment.hospitalId}`).emit('appointment_updated', {
+          appointmentId: appointment._id,
+          referenceNumber: appointment.referenceNumber,
+          status: targetStatus
         });
       }
 

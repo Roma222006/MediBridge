@@ -45,6 +45,9 @@ router.get('/documents/:id/download-url', (req, res, next) =>
 );
 router.get('/schedule', (req, res, next) => doctorPortalController.getSchedule(req, res, next));
 router.get('/slots', (req, res, next) => doctorPortalController.getSlots(req, res, next));
+router.get('/schedule-config', (req, res, next) => doctorPortalController.getScheduleConfig(req, res, next));
+router.patch('/schedule-config', (req, res, next) => doctorPortalController.updateScheduleConfig(req, res, next));
+router.post('/generate-slots', (req, res, next) => doctorPortalController.generateMySlots(req, res, next));
 router.post('/leave-request', (req, res, next) =>
   doctorPortalController.submitLeaveRequest(req, res, next)
 );

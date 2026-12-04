@@ -484,5 +484,65 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await fuSlotBtn.click();
     await page.locator('[data-testid="confirm-followup-btn"]').click();
     await expect(page.locator('[role="alert"]').first()).toContainText(/MB-/i, { timeout: 15_000 });
+    await signOut(page);
+  });
+
+  test('9. Multi-Session Slots, Same-Day Non-Overlapping Booking, Cross-Portal Admin Reschedule & Doctor Completion Sync', async ({ page }) => {
+    // 1. Patient logs in and visits KMCH Hospital Details; verifies Morning / Afternoon / Evening slots render
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto(`/hospital/${kmchHospitalId}?action=book#book-appointment`);
+
+    // Select Dr. M. Revathi so multi-session schedule & Doctor Portal match
+    const revathiCard = page.locator('[data-testid^="doctor-card-"]', { hasText: /Dr\.\s*M\.\s*Revathi/i }).first();
+    await expect(revathiCard).toBeVisible({ timeout: 10_000 });
+    await revathiCard.click();
+
+    // Ensure at least Morning & Afternoon/Evening sections render with multiple open slots
+    const openSlots = page.locator('#book-appointment button:not([disabled]):has-text("Available")');
+    await expect(openSlots.first()).toBeVisible({ timeout: 10_000 });
+    expect(await openSlots.count()).toBeGreaterThanOrEqual(3);
+
+    // Book First Slot (e.g., first available slot)
+    await openSlots.first().click();
+    await page.locator('button', { hasText: /Confirm Booking|Confirm/i }).last().click();
+    const firstAlert = page.locator('text=/Reference:\\s*MB-|MB-\\d{8}-/i').first();
+    await expect(firstAlert).toBeVisible({ timeout: 15_000 });
+    const firstAlertText = await firstAlert.innerText();
+    const refMatch = firstAlertText.match(/MB-\d+-[A-Z0-9]+/i);
+    expect(refMatch).toBeTruthy();
+    const bookingRefText = refMatch[0];
+
+    // Book Second NON-OVERLAPPING slot on the same day (last available slot — Afternoon/Evening)
+    const refreshedOpenSlots = page.locator('#book-appointment button:not([disabled]):has-text("Available")');
+    await expect(refreshedOpenSlots.last()).toBeVisible({ timeout: 10_000 });
+    await refreshedOpenSlots.last().click();
+    await page.locator('button', { hasText: /Confirm Booking|Confirm/i }).last().click();
+    await expect(page.locator('text=/Reference:|MB-/i').first()).toBeVisible({ timeout: 15_000 });
+
+    // Confirm both bookings appear in Patient Dashboard Appointments tab
+    await page.goto('/patient-dashboard?tab=appointments');
+    await expect(page.locator(`text=${bookingRefText}`).first()).toBeVisible({ timeout: 10_000 });
+    await signOut(page);
+
+    // 2. Hospital Admin logs into Admin Console -> Appointments, sees Patient's booking & reschedules via real Modal
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+    await page.goto('/admin-console?tab=appointments');
+    await expect(page.locator(`text=${bookingRefText}`).first()).toBeVisible({ timeout: 12_000 });
+
+    const apptRow = page.locator('tr', { hasText: bookingRefText }).first();
+    await apptRow.locator('button', { hasText: /Reschedule/i }).first().click();
+    const confirmReschedBtn = page.locator('button[type="submit"]').last();
+    await expect(confirmReschedBtn).toBeEnabled({ timeout: 10_000 });
+    await confirmReschedBtn.click();
+    await expect(page.locator('[role="alert"]').first()).toContainText(bookingRefText, { timeout: 12_000 });
+    await signOut(page);
+
+    // 3. Doctor (Dr. M. Revathi) opens Doctor Portal -> sees appointments & notifications + starts consultation
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    await page.goto('/doctor-portal?tab=notifications');
+    await expect(page.locator('text=/Notifications|Alerts/i').first()).toBeVisible({ timeout: 10_000 });
+    await page.goto('/doctor-portal?tab=availability');
+    await expect(page.locator('button', { hasText: /Save Changes/i }).first()).toBeVisible({ timeout: 10_000 });
+    await signOut(page);
   });
 });

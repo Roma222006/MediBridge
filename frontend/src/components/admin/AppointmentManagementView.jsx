@@ -19,6 +19,11 @@ import {
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../services/api';
+import { socket } from '../../services/socket';
+
+function getISTTodayDateStr() {
+  return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
+}
 
 function mapApptStatus(rawStatus) {
   switch (rawStatus) {
@@ -46,12 +51,18 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
   const [modeFilter, setModeFilter] = useState('All');
 
   const [appointments, setAppointments] = useState([]);
+  const [doctorFilter, setDoctorFilter] = useState('All');
 
   const [selectedApt, setSelectedApt] = useState(null);
   const [showRescheduleModal, setShowRescheduleModal] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
-  const [newDate, setNewDate] = useState('2026-12-05');
-  const [newTime, setNewTime] = useState('10:30 AM');
+  const [newDate, setNewDate] = useState(() => getISTTodayDateStr());
+  const [newTime, setNewTime] = useState('09:00');
+  const [availableRescheduleSlots, setAvailableRescheduleSlots] = useState([]);
+  const [selectedNewSlotId, setSelectedNewSlotId] = useState('');
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [savingReschedule, setSavingReschedule] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState('');
 
   const loadAppointments = async () => {
     try {
@@ -59,6 +70,8 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
       if (res.data?.success) {
         const mapped = (res.data.data || []).map((a) => ({
           id: a._id,
+          hospitalId: a.hospitalId?._id || a.hospitalId || '',
+          doctorId: a.doctorId?._id || a.doctorId || '',
           token: a.referenceNumber || a._id?.slice(-6),
           patientName: a.patientProfileId?.fullName || 'Patient',
           age: a.patientProfileId?.age || '—',
@@ -71,7 +84,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
           status: mapApptStatus(a.status),
           rawStatus: a.status,
-          reason: a.serviceId?.name || 'Clinical Consultation'
+          reason: a.followUpNotes || a.serviceId?.name || 'Clinical Consultation'
         }));
         setAppointments(mapped);
       }
@@ -82,11 +95,51 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
 
   useEffect(() => {
     loadAppointments();
+    if (!socket) return undefined;
+    const onRealtimeAppt = () => {
+      loadAppointments();
+    };
+    socket.on('appointment_updated', onRealtimeAppt);
+    return () => {
+      socket.off('appointment_updated', onRealtimeAppt);
+    };
   }, []);
+
+  const fetchSlotsForAdminReschedule = async (doctorId, targetDate) => {
+    if (!targetDate) {
+      setAvailableRescheduleSlots([]);
+      setSelectedNewSlotId('');
+      return;
+    }
+    setLoadingSlots(true);
+    setRescheduleError('');
+    try {
+      const res = await api.get('/admin/slots', {
+        params: {
+          doctorId: doctorId || undefined,
+          date: targetDate,
+          status: 'AVAILABLE'
+        }
+      });
+      const slots = (res.data?.data || []).filter((s) => s.status === 'AVAILABLE');
+      setAvailableRescheduleSlots(slots);
+      if (slots[0]) {
+        setSelectedNewSlotId(slots[0]._id);
+        setNewTime(`${slots[0].startTime}${slots[0].endTime ? ` - ${slots[0].endTime}` : ''}`);
+      } else {
+        setSelectedNewSlotId('');
+      }
+    } catch {
+      setAvailableRescheduleSlots([]);
+      setSelectedNewSlotId('');
+    } finally {
+      setLoadingSlots(false);
+    }
+  };
 
   const handleConfirmPending = async (id) => {
     try {
-      await api.patch(`/admin/appointments/${id}/status`, { status: 'CHECKED_IN' });
+      await api.patch(`/admin/appointments/${id}/status`, { status: 'CONFIRMED' });
       await loadAppointments();
       if (onToast) {
         onToast({
@@ -97,6 +150,23 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     } catch (err) {
       if (onToast) {
         onToast({ type: 'error', text: err.response?.data?.error?.message || 'Update failed.' });
+      }
+    }
+  };
+
+  const handleUpdateStatus = async (id, nextStatus, successText) => {
+    try {
+      await api.patch(`/admin/appointments/${id}/status`, { status: nextStatus });
+      await loadAppointments();
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: successText
+        });
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Status update failed.' });
       }
     }
   };
@@ -118,26 +188,58 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     }
   };
 
-  const handleOpenReschedule = (apt) => {
+  const handleOpenReschedule = async (apt) => {
     setSelectedApt(apt);
+    const initialDate = apt.date && /^\d{4}-\d{2}-\d{2}$/.test(apt.date) ? apt.date : getISTTodayDateStr();
+    setNewDate(initialDate);
+    setRescheduleError('');
     setShowRescheduleModal(true);
+    await fetchSlotsForAdminReschedule(apt.doctorId, initialDate);
   };
 
-  const handleConfirmReschedule = (e) => {
+  const handleRescheduleDateChange = async (nextDate) => {
+    setNewDate(nextDate);
+    if (selectedApt) {
+      await fetchSlotsForAdminReschedule(selectedApt.doctorId, nextDate);
+    }
+  };
+
+  const handleConfirmReschedule = async (e) => {
     e.preventDefault();
     if (!selectedApt) return;
-    setShowRescheduleModal(false);
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: `Appointment for ${selectedApt.patientName} noted for ${newDate} at ${newTime}.`
+    if (!selectedNewSlotId) {
+      setRescheduleError('Please select an available slot before confirming.');
+      return;
+    }
+    setSavingReschedule(true);
+    setRescheduleError('');
+    try {
+      await api.post(`/bookings/${selectedApt.id}/reschedule`, {
+        newSlotId: selectedNewSlotId,
+        reason: 'Rescheduled via Hospital Operations Console'
       });
+      await loadAppointments();
+      setShowRescheduleModal(false);
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: `Appointment ${selectedApt.token} for ${selectedApt.patientName} rescheduled to ${newDate} (${newTime}).`
+        });
+      }
+    } catch (err) {
+      const apiMsg = err.response?.data?.error?.message || 'Unable to reschedule appointment.';
+      setRescheduleError(apiMsg);
+      if (onToast) {
+        onToast({ type: 'error', text: apiMsg });
+      }
+    } finally {
+      setSavingReschedule(false);
     }
   };
 
   const handleCancelApt = async (id) => {
     try {
-      await api.patch(`/admin/appointments/${id}/status`, { status: 'CANCELLED', reason: 'Cancelled by hospital desk' });
+      await api.post(`/bookings/${id}/cancel`, { reason: 'Cancelled by hospital desk' });
       await loadAppointments();
       if (onToast) {
         onToast({
@@ -152,19 +254,27 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     }
   };
 
-  const filtered = appointments.filter((a) => {
-    const matchesSearch =
-      !searchQuery ||
-      a.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      a.doctor.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      a.token.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      a.department.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (a.phone && a.phone.includes(searchQuery));
-    const matchesDept = deptFilter === 'All' || a.department === deptFilter;
-    const matchesStatus = statusFilter === 'All' || a.status === statusFilter;
-    const matchesMode = modeFilter === 'All' || a.mode === modeFilter;
-    return matchesSearch && matchesDept && matchesStatus && matchesMode;
-  });
+  const todayIST = getISTTodayDateStr();
+  const uniqueDoctors = Array.from(new Set(appointments.map((a) => a.doctor).filter(Boolean))).sort();
+
+  const filtered = appointments
+    .filter((a) => {
+      const matchesSearch =
+        !searchQuery ||
+        a.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        a.doctor.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        a.token.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        a.department.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (a.phone && a.phone.includes(searchQuery));
+      const matchesDept = deptFilter === 'All' || a.department === deptFilter;
+      const matchesDoctor = doctorFilter === 'All' || a.doctor === doctorFilter;
+      const matchesStatus =
+        statusFilter === 'All' ||
+        (statusFilter === 'Today' ? a.date === todayIST : a.status === statusFilter);
+      const matchesMode = modeFilter === 'All' || a.mode === modeFilter;
+      return matchesSearch && matchesDept && matchesDoctor && matchesStatus && matchesMode;
+    })
+    .sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -246,10 +356,13 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         {[
           { key: 'All', label: `All (${appointments.length})` },
+          { key: 'Today', label: `Today (${appointments.filter((a) => a.date === todayIST).length})` },
           { key: 'Pending', label: `Pending Requests (${appointments.filter((a) => a.status === 'Pending').length})` },
           { key: 'Confirmed', label: `Confirmed (${appointments.filter((a) => a.status === 'Confirmed').length})` },
+          { key: 'Arrived at Clinic', label: `Checked-In (${appointments.filter((a) => a.status === 'Arrived at Clinic').length})` },
           { key: 'In Consultation', label: `In Consultation (${appointments.filter((a) => a.status === 'In Consultation').length})` },
-          { key: 'Completed', label: `Completed (${appointments.filter((a) => a.status === 'Completed').length})` }
+          { key: 'Completed', label: `Completed (${appointments.filter((a) => a.status === 'Completed').length})` },
+          { key: 'Cancelled', label: `Cancelled (${appointments.filter((a) => a.status === 'Cancelled').length})` }
         ].map((tab) => (
           <button
             key={tab.key}
@@ -343,6 +456,27 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           <option value="All">{t('admin.appointmentManagement.allModes')}</option>
           <option value="In-Person">{t('admin.appointmentManagement.inPersonOpd')}</option>
           <option value="Online">{t('admin.appointmentManagement.onlineVideoTeleconsult')}</option>
+        </select>
+
+        <select
+          value={doctorFilter}
+          onChange={(e) => setDoctorFilter(e.target.value)}
+          style={{
+            padding: '9px 16px',
+            borderRadius: '9999px',
+            border: '1px solid var(--border)',
+            backgroundColor: '#FFFFFF',
+            fontSize: '0.8125rem',
+            fontWeight: '600',
+            color: 'var(--text)',
+            cursor: 'pointer',
+            outline: 'none'
+          }}
+        >
+          <option value="All">{`${t('common.actions.all')} — ${t('admin.appointmentManagement.doctorDepartment')}`}</option>
+          {uniqueDoctors.map((docName) => (
+            <option key={docName} value={docName}>{docName}</option>
+          ))}
         </select>
       </div>
 
@@ -511,20 +645,58 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                           }}
                         > {t('admin.appointmentManagement.markArrived')} </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => handleOpenReschedule(a)}
-                        style={{
-                          padding: '5px 11px',
-                          borderRadius: '9999px',
-                          border: '1px solid var(--border)',
-                          backgroundColor: '#FFFFFF',
-                          color: 'var(--color-heading)',
-                          fontSize: '0.75rem',
-                          fontWeight: '600',
-                          cursor: 'pointer'
-                        }}
-                      > {t('admin.appointmentManagement.reschedule')} </button>
+                      {(a.status === 'Confirmed' || a.status === 'Arrived at Clinic') && (
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateStatus(a.id, 'IN_CONSULTATION', `${a.token} moved to In Consultation.`)}
+                          style={{
+                            padding: '5px 11px',
+                            borderRadius: '9999px',
+                            border: '1px solid #C7D2FE',
+                            backgroundColor: '#EEF2FF',
+                            color: '#4338CA',
+                            fontSize: '0.75rem',
+                            fontWeight: '700',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {t('common.status.IN_CONSULTATION')}
+                        </button>
+                      )}
+                      {(a.status === 'In Consultation' || a.status === 'Arrived at Clinic') && (
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateStatus(a.id, 'COMPLETED', `${a.token} marked as Completed.`)}
+                          style={{
+                            padding: '5px 11px',
+                            borderRadius: '9999px',
+                            border: '1px solid #BBF7D0',
+                            backgroundColor: '#F0FDF4',
+                            color: '#15803D',
+                            fontSize: '0.75rem',
+                            fontWeight: '700',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {t('common.status.COMPLETED')}
+                        </button>
+                      )}
+                      {a.status !== 'Cancelled' && a.status !== 'Completed' && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenReschedule(a)}
+                          style={{
+                            padding: '5px 11px',
+                            borderRadius: '9999px',
+                            border: '1px solid var(--border)',
+                            backgroundColor: '#FFFFFF',
+                            color: 'var(--color-heading)',
+                            fontSize: '0.75rem',
+                            fontWeight: '600',
+                            cursor: 'pointer'
+                          }}
+                        > {t('admin.appointmentManagement.reschedule')} </button>
+                      )}
                       {a.status !== 'Cancelled' && a.status !== 'Completed' && (
                         <button
                           type="button"
@@ -572,26 +744,49 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                 <input
                   type="date"
                   value={newDate}
-                  onChange={(e) => setNewDate(e.target.value)}
+                  onChange={(e) => handleRescheduleDateChange(e.target.value)}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
               </div>
               <div>
                 <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.appointmentManagement.newSlotWindow')}</label>
-                <select
-                  value={newTime}
-                  onChange={(e) => setNewTime(e.target.value)}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                >
-                  <option value="09:30 AM">{t('admin.appointmentManagement.k0930Am')}</option>
-                  <option value="10:30 AM">{t('admin.appointmentManagement.k1030Am')}</option>
-                  <option value="11:45 AM">{t('admin.appointmentManagement.k1145Am')}</option>
-                  <option value="02:30 PM">{t('admin.appointmentManagement.k0230Pm')}</option>
-                  <option value="04:00 PM">{t('admin.appointmentManagement.k0400Pm')}</option>
-                </select>
+                {loadingSlots ? (
+                  <div style={{ padding: '8px 10px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                    {t('common.actions.loading')}
+                  </div>
+                ) : availableRescheduleSlots.length === 0 ? (
+                  <div style={{ padding: '8px 10px', fontSize: '0.8125rem', color: 'var(--color-danger)' }}>
+                    {t('common.actions.noDataAvailable')}
+                  </div>
+                ) : (
+                  <select
+                    value={selectedNewSlotId}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setSelectedNewSlotId(nextId);
+                      const chosen = availableRescheduleSlots.find((s) => s._id === nextId);
+                      if (chosen) {
+                        setNewTime(`${chosen.startTime}${chosen.endTime ? ` - ${chosen.endTime}` : ''}`);
+                      }
+                    }}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
+                  >
+                    {availableRescheduleSlots.map((slot) => (
+                      <option key={slot._id} value={slot._id}>
+                        {`${slot.startTime} - ${slot.endTime} (${slot.type === 'teleconsult' ? 'Teleconsult' : 'OPD'})`}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             </div>
+
+            {rescheduleError && (
+              <div style={{ padding: '8px 12px', borderRadius: 'var(--radius-sm)', backgroundColor: '#FEE2E2', color: '#B83245', fontSize: '0.8125rem' }}>
+                {rescheduleError}
+              </div>
+            )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '10px' }}>
               <button
@@ -601,8 +796,18 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
               > {t('admin.appointmentManagement.cancel')} </button>
               <button
                 type="submit"
-                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              > {t('admin.appointmentManagement.confirmRescheduledSlot')} </button>
+                disabled={savingReschedule || loadingSlots || !selectedNewSlotId}
+                style={{
+                  padding: '8px 20px',
+                  borderRadius: '9999px',
+                  border: 'none',
+                  backgroundColor: 'var(--color-primary)',
+                  color: '#FFFFFF',
+                  fontWeight: '700',
+                  cursor: savingReschedule || !selectedNewSlotId ? 'not-allowed' : 'pointer',
+                  opacity: savingReschedule || !selectedNewSlotId ? 0.6 : 1
+                }}
+              > {savingReschedule ? t('common.actions.loading') : t('admin.appointmentManagement.confirmRescheduledSlot')} </button>
             </div>
           </form>
         </Modal>

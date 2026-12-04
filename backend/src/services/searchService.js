@@ -574,7 +574,7 @@ class SearchService {
     return result;
   }
 
-  async getAvailableSlots({ hospitalId, serviceId, doctorId, date }) {
+  async getAvailableSlots({ hospitalId, serviceId, doctorId, date, includeAll = false }) {
     if (!mongoose.Types.ObjectId.isValid(hospitalId)) {
       return [];
     }
@@ -595,9 +595,14 @@ class SearchService {
 
     const filter = {
       hospitalId,
-      date,
-      $or: [{ status: 'AVAILABLE' }, { status: 'HOLD', holdExpiresAt: { $lt: new Date() } }]
+      date
     };
+
+    if (!includeAll) {
+      filter.$or = [{ status: 'AVAILABLE' }, { status: 'HOLD', holdExpiresAt: { $lt: new Date() } }];
+    } else {
+      filter.status = { $in: ['AVAILABLE', 'HOLD', 'BOOKED', 'BLOCKED_LEAVE'] };
+    }
 
     if (serviceId && mongoose.Types.ObjectId.isValid(serviceId)) filter.serviceId = serviceId;
     if (doctorId && mongoose.Types.ObjectId.isValid(doctorId)) filter.doctorId = doctorId;

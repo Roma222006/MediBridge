@@ -14,6 +14,7 @@ const SystemSetting = require('../models/SystemSetting');
 const RolePermission = require('../models/RolePermission');
 const notificationTemplateService = require('../services/notificationTemplateService');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
+const { getTodayIST } = require('../utils/dateTime');
 
 class SuperAdminController {
   // =========================================================================
@@ -62,12 +63,16 @@ class SuperAdminController {
       ]);
 
       // 4. Appointment counts
-      const [totalAppointments, todayAppointments, confirmedAppointments] = await Promise.all([
+      const todayIST = getTodayIST(0);
+      const [totalAppointments, todayAppointments, confirmedAppointments, completedAppointments, cancelledAppointments] = await Promise.all([
         Appointment.countDocuments({}),
         Appointment.countDocuments({
-          createdAt: { $gte: new Date(new Date().setHours(0, 0, 0, 0)) }
+          date: todayIST,
+          status: { $ne: 'CANCELLED' }
         }),
-        Appointment.countDocuments({ status: 'CONFIRMED' })
+        Appointment.countDocuments({ status: 'CONFIRMED' }),
+        Appointment.countDocuments({ status: 'COMPLETED' }),
+        Appointment.countDocuments({ status: 'CANCELLED' })
       ]);
 
       // 5. Live bed capacities
@@ -131,6 +136,8 @@ class SuperAdminController {
             totalAppointments,
             todayAppointments,
             confirmedAppointments,
+            completedAppointments,
+            cancelledAppointments,
             totalGenBeds,
             availGenBeds,
             totalIcuBeds,

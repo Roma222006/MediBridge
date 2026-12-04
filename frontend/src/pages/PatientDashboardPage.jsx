@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { socket } from '../services/socket';
 import { useAuth } from '../context/AuthContext';
 import { buildBookingUrl } from '../utils/appointmentNavigation';
 import { generateClinicalSummaryPDF } from '../utils/clinicalSummaryPdf';
@@ -434,6 +435,17 @@ export default function PatientDashboardPage() {
     }
   }, [user, activeProfile]);
 
+  useEffect(() => {
+    if (!user || !activeProfile || !socket) return undefined;
+    const handleAppointmentSync = () => {
+      loadData();
+    };
+    socket.on('appointment_updated', handleAppointmentSync);
+    return () => {
+      socket.off('appointment_updated', handleAppointmentSync);
+    };
+  }, [user, activeProfile]);
+
   const loadData = async () => {
     try {
       // 1. My Bookings
@@ -595,9 +607,32 @@ export default function PatientDashboardPage() {
   };
 
   const getDefaultFollowUpDate = () => {
-    const dt = new Date();
-    dt.setDate(dt.getDate() + 1);
-    return dt.toISOString().split('T')[0];
+    const istNow = new Date(Date.now() + 5.5 * 3600 * 1000);
+    istNow.setUTCDate(istNow.getUTCDate() + 1);
+    return istNow.toISOString().split('T')[0];
+  };
+
+  const handleCancelAppointment = async (appt) => {
+    if (!appt?._id) return;
+    try {
+      await api.post(`/bookings/${appt._id}/cancel`, {
+        reason: 'Patient cancellation via Patient Portal'
+      });
+      await loadData();
+      setMsg({
+        type: 'success',
+        text: t('patient.dashboard.appointmentCancelledSuccess', {
+          ref: appt.referenceNumber || '',
+          defaultValue: `Appointment ${appt.referenceNumber || ''} cancelled and slot released.`
+        })
+      });
+    } catch (err) {
+      const apiErr = err.response?.data?.error;
+      setMsg({
+        type: 'error',
+        text: apiErr?.message || err.message || t('patient.booking.bookingFailed')
+      });
+    }
   };
 
   const fetchRealSlotsForModal = async ({ hospitalId, doctorId, date, onLoaded, onLoading }) => {
@@ -1616,28 +1651,61 @@ export default function PatientDashboardPage() {
                         <StatusBadge status={appt.status} />
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        {(appt.type === 'consultation_tele' || appt.slotId?.type?.includes('teleconsult')) && (appt.status === 'CONFIRMED' || appt.status === 'IN_CONSULTATION') ? (
-                          <Link
-                            to={`/teleconsult/room/${appt._id}`}
-                            className="btn btn-sm btn-primary"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
-                          >
-                            <Video size={13} />
-                            <span>{t('patient.dashboard.joinVideo')}</span>
-                          </Link>
-                        ) : (
-                          <Link
-                            to={buildBookingUrl({
-                              hospitalId: appt.hospitalId?._id || appt.hospitalId,
-                              doctorId: appt.doctorId?._id || appt.doctorId,
-                              action: 'book'
-                            })}
-                            className="btn btn-sm btn-outline"
-                            style={{ textDecoration: 'none', fontSize: '0.75rem' }}
-                          >
-                            {t('patient.dashboard.bookConsultationAction')}
-                          </Link>
-                        )}
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                          {(appt.type === 'consultation_tele' || appt.slotId?.type?.includes('teleconsult')) && (appt.status === 'CONFIRMED' || appt.status === 'IN_CONSULTATION') ? (
+                            <Link
+                              to={`/teleconsult/room/${appt._id}`}
+                              className="btn btn-sm btn-primary"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
+                            >
+                              <Video size={13} />
+                              <span>{t('patient.dashboard.joinVideo')}</span>
+                            </Link>
+                          ) : (
+                            <Link
+                              to={buildBookingUrl({
+                                hospitalId: appt.hospitalId?._id || appt.hospitalId,
+                                doctorId: appt.doctorId?._id || appt.doctorId,
+                                action: 'book'
+                              })}
+                              className="btn btn-sm btn-outline"
+                              style={{ textDecoration: 'none', fontSize: '0.75rem' }}
+                            >
+                              {t('patient.dashboard.bookConsultationAction')}
+                            </Link>
+                          )}
+                          {['RESERVED', 'CONFIRMED', 'CHECKED_IN', 'REASSIGNMENT_PENDING'].includes(appt.status) && (
+                            <>
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline"
+                                style={{ fontSize: '0.75rem' }}
+                                onClick={() => handleOpenReschedule({
+                                  id: appt._id,
+                                  appointmentId: appt._id,
+                                  hospitalId: appt.hospitalId?._id || appt.hospitalId,
+                                  doctorId: appt.doctorId?._id || appt.doctorId,
+                                  doctorName: appt.doctorId?.name || t('patient.dashboard.attendingPhysician'),
+                                  specialty: appt.doctorId?.specialty || 'General',
+                                  date: appt.date || appt.slotId?.date,
+                                  time: appt.startTime || appt.slotId?.startTime,
+                                  mode: appt.type === 'consultation_tele' ? 'teleconsult' : 'in_person',
+                                  title: appt.referenceNumber
+                                })}
+                              >
+                                {t('patient.dashboard.rescheduleSlot')}
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline"
+                                style={{ fontSize: '0.75rem', color: 'var(--color-danger)', borderColor: 'var(--color-danger)' }}
+                                onClick={() => handleCancelAppointment(appt)}
+                              >
+                                {t('common.actions.cancel')}
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))

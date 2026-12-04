@@ -90,16 +90,46 @@ export default function DoctorPortalPage() {
   const [confirmedCount, setConfirmedCount] = useState(0);
   const [cancellationCount, setCancellationCount] = useState(0);
 
-  const handleAcceptRequest = (reqItem) => {
-    const updated = pendingRequests.filter((r) => r.id !== reqItem.id);
-    setPendingRequests(updated);
-    setMsg({ type: 'success', text: `Appointment noted for ${reqItem.patient} (${reqItem.dateTime}).` });
+  const handleAcceptRequest = async (reqItem) => {
+    try {
+      await api.patch(`/doctor/appointments/${reqItem.id}/status`, {
+        status: 'CONFIRMED',
+        version: reqItem.version,
+        outcomeSummary: 'Accepted by doctor via Doctor Portal'
+      });
+      await loadDoctorClinicalData();
+      setMsg({ type: 'success', text: `Confirmed appointment for ${reqItem.patient} (${reqItem.dateTime}).` });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to confirm appointment.' });
+    }
   };
 
-  const handleRejectRequest = (reqItem) => {
-    const updated = pendingRequests.filter((r) => r.id !== reqItem.id);
-    setPendingRequests(updated);
-    setMsg({ type: 'error', text: `Appointment request noted for ${reqItem.patient}.` });
+  const handleRejectRequest = async (reqItem) => {
+    try {
+      await api.patch(`/doctor/appointments/${reqItem.id}/status`, {
+        status: 'CANCELLED',
+        version: reqItem.version,
+        outcomeSummary: 'Declined by doctor via Doctor Portal'
+      });
+      await loadDoctorClinicalData();
+      setMsg({ type: 'success', text: `Cancelled appointment request for ${reqItem.patient} and released slot.` });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to cancel appointment.' });
+    }
+  };
+
+  const handleDoctorApptStatus = async (apt, nextStatus, labelText) => {
+    try {
+      await api.patch(`/doctor/appointments/${apt.id}/status`, {
+        status: nextStatus,
+        version: apt.version,
+        outcomeSummary: `Doctor updated status to ${nextStatus}`
+      });
+      await loadDoctorClinicalData();
+      setMsg({ type: 'success', text: labelText || `Updated ${apt.patient} to ${nextStatus}.` });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to update appointment status.' });
+    }
   };
 
   const handleResetRequests = () => {
@@ -121,6 +151,21 @@ export default function DoctorPortalPage() {
   // ==========================================================================
   const [isDoctorAvailable, setIsDoctorAvailable] = useState(true);
   const [leaveRequests, setLeaveRequests] = useState([]);
+  const [doctorSlots, setDoctorSlots] = useState([]);
+  const [slotInspectDate, setSlotInspectDate] = useState(() => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0]);
+  const [savingScheduleCfg, setSavingScheduleCfg] = useState(false);
+  const [scheduleCfgForm, setScheduleCfgForm] = useState({
+    slotDurationMinutes: 30,
+    morningEnabled: true,
+    morningStart: '08:30',
+    morningEnd: '12:00',
+    afternoonEnabled: true,
+    afternoonStart: '13:30',
+    afternoonEnd: '16:00',
+    eveningEnabled: true,
+    eveningStart: '17:00',
+    eveningEnd: '20:00'
+  });
 
   const [leaveBalances, setLeaveBalances] = useState({ casual: 6, sick: 10, cme: 4 });
 
@@ -292,15 +337,19 @@ export default function DoctorPortalPage() {
   const [refSpecialty, setRefSpecialty] = useState('Cardiology');
   const [refPriority, setRefPriority] = useState('ROUTINE');
 
-  const loadDoctorClinicalData = async () => {
+  const loadDoctorClinicalData = async (overrideSlotDate) => {
     try {
-      const todayStr = new Date().toISOString().split('T')[0];
-      const [schedRes, leaveRes, refOutRes, refInRes, hospRes] = await Promise.all([
+      const todayStr = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
+      const activeSlotDate = overrideSlotDate || slotInspectDate || todayStr;
+      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes] = await Promise.all([
         api.get('/doctor/schedule?tab=all').catch(() => null),
         api.get('/doctor/leave-requests').catch(() => null),
         api.get('/referrals?type=outgoing').catch(() => null),
         api.get('/referrals?type=incoming').catch(() => null),
-        api.get('/search?limit=50').catch(() => null)
+        api.get('/search?limit=50').catch(() => null),
+        api.get('/doctor/notifications').catch(() => null),
+        api.get('/doctor/schedule-config').catch(() => null),
+        api.get('/doctor/slots', { params: { date: activeSlotDate } }).catch(() => null)
       ]);
 
       if (schedRes?.data?.success) {
@@ -309,13 +358,14 @@ export default function DoctorPortalPage() {
           : schedRes.data.data?.appointments || [];
         const mappedAppts = rawAppts.map((a) => ({
           id: a._id,
+          version: a.version,
           patientProfileId: a.patientProfileId?._id || a.patientProfileId,
           referenceNumber: a.referenceNumber,
           date: a.date,
           time: a.startTime,
           patient: a.patientProfileId?.fullName || 'Patient',
           mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
-          reason: a.serviceId?.name || a.referenceNumber || 'Consultation',
+          reason: a.followUpNotes || a.serviceId?.name || a.referenceNumber || 'Consultation',
           status:
             a.status === 'COMPLETED'
               ? 'Completed'
@@ -335,15 +385,32 @@ export default function DoctorPortalPage() {
         setCancellationCount(rawAppts.filter((a) => ['CANCELLED', 'REASSIGNMENT_PENDING'].includes(a.status)).length);
         setPendingRequests(
           rawAppts
-            .filter((a) => a.status === 'REASSIGNMENT_PENDING')
+            .filter((a) => a.status === 'REASSIGNMENT_PENDING' || a.status === 'RESERVED')
             .map((a) => ({
               id: a._id,
+              version: a.version,
               patient: a.patientProfileId?.fullName || 'Patient',
               dateTime: `${a.date}, ${a.startTime}`,
               mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
               reason: a.reassignmentDetails?.reason || a.referenceNumber
             }))
         );
+        const realFollowUps = rawAppts
+          .filter((a) => a.isFollowUp)
+          .map((a) => ({
+            id: a._id,
+            patientName: a.patientProfileId?.fullName || 'Patient',
+            age: a.patientProfileId?.gender ? a.patientProfileId.gender : 'Follow-up',
+            title: `${a.serviceId?.name || 'Follow-up Consultation'} (${a.referenceNumber})`,
+            date: `${a.date}, ${a.startTime}`,
+            mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
+            priority: 'High Priority',
+            status: a.status === 'COMPLETED' ? 'Completed' : a.status === 'CANCELLED' ? 'Cancelled' : 'Scheduled',
+            notes: a.followUpNotes || a.referenceNumber
+          }));
+        if (realFollowUps.length > 0) {
+          setFollowupsList(realFollowUps);
+        }
         if (mappedAppts.length && !refPatientProfileId) {
           setRefPatientProfileId(mappedAppts[0].patientProfileId || '');
         }
@@ -361,6 +428,38 @@ export default function DoctorPortalPage() {
             coveringDoctor: 'Managed by Hospital Desk'
           }))
         );
+      }
+
+      if (notifRes?.data?.success && Array.isArray(notifRes.data.data)) {
+        const dbNotifs = notifRes.data.data.map((n) => ({
+          id: n._id,
+          type: n.type || 'APPOINTMENT',
+          title: n.title,
+          time: n.createdAt ? new Date(n.createdAt).toLocaleString('en-IN') : '',
+          message: n.message,
+          read: Boolean(n.isRead)
+        }));
+        setNotificationsList(dbNotifs);
+      }
+
+      if (cfgRes?.data?.success && cfgRes.data.data?.scheduleConfig) {
+        const sc = cfgRes.data.data.scheduleConfig;
+        setScheduleCfgForm({
+          slotDurationMinutes: sc.slotDurationMinutes || 30,
+          morningEnabled: sc.sessions?.morning?.enabled !== false,
+          morningStart: sc.sessions?.morning?.startTime || sc.sessions?.morning?.start || '08:30',
+          morningEnd: sc.sessions?.morning?.endTime || sc.sessions?.morning?.end || '12:00',
+          afternoonEnabled: sc.sessions?.afternoon?.enabled !== false,
+          afternoonStart: sc.sessions?.afternoon?.startTime || sc.sessions?.afternoon?.start || '13:30',
+          afternoonEnd: sc.sessions?.afternoon?.endTime || sc.sessions?.afternoon?.end || '16:00',
+          eveningEnabled: sc.sessions?.evening?.enabled !== false,
+          eveningStart: sc.sessions?.evening?.startTime || sc.sessions?.evening?.start || '17:00',
+          eveningEnd: sc.sessions?.evening?.endTime || sc.sessions?.evening?.end || '20:00'
+        });
+      }
+
+      if (slotsRes?.data?.success) {
+        setDoctorSlots(slotsRes.data.data || []);
       }
 
       const combinedRefs = [
@@ -400,57 +499,23 @@ export default function DoctorPortalPage() {
   };
 
   useEffect(() => {
-    if (user) {
-      loadDoctorClinicalData();
-    }
+    if (!user) return undefined;
+    loadDoctorClinicalData();
+    if (!socket) return undefined;
+    const onRealtime = () => loadDoctorClinicalData();
+    socket.on('appointment_updated', onRealtime);
+    socket.on('slot_status_changed', onRealtime);
+    return () => {
+      socket.off('appointment_updated', onRealtime);
+      socket.off('slot_status_changed', onRealtime);
+    };
   }, [user?._id]);
 
   // ==========================================================================
-  // 7. NOTIFICATIONS DEMO DATA
+  // 7. NOTIFICATIONS (Loaded from MongoDB /api/v1/doctor/notifications)
   // ==========================================================================
   const [notifFilter, setNotifFilter] = useState('all');
-  const [notificationsList, setNotificationsList] = useState([
-    {
-      id: 'notif-1',
-      type: 'CRITICAL',
-      title: t('doctor.portal.level1TraumaEmergencyDivert'),
-      time: '5 mins ago',
-      message: t('doctor.portal.patientWithSevereCardiacTrauma'),
-      read: false
-    },
-    {
-      id: 'notif-2',
-      type: 'URGENT',
-      title: t('doctor.portal.newInterHospitalReferralSri'),
-      time: '20 mins ago',
-      message: t('doctor.portal.patientRajeshKumar58M'),
-      read: false
-    },
-    {
-      id: 'notif-3',
-      type: 'APPOINTMENT',
-      title: t('doctor.portal.newTeleconsultationBooked'),
-      time: '1 hour ago',
-      message: t('doctor.portal.anithaKConfirmedOnlineVideo'),
-      read: true
-    },
-    {
-      id: 'notif-4',
-      type: 'LAB_ALERT',
-      title: t('doctor.portal.siemens3tMriBrainScan'),
-      time: '3 hours ago',
-      message: t('doctor.portal.axialScanReportUploadedFor'),
-      read: true
-    },
-    {
-      id: 'notif-5',
-      type: 'SYSTEM',
-      title: t('doctor.portal.weeklyClinicalScheduleFinalized'),
-      time: 'Yesterday',
-      message: t('doctor.portal.opdConsultationSlotsForNext'),
-      read: true
-    }
-  ]);
+  const [notificationsList, setNotificationsList] = useState([]);
 
   // ==========================================================================
   // 8. DOCTOR PROFILE & SETTINGS (Dynamically Isolated & Synced with Backend Profile)
@@ -976,26 +1041,56 @@ export default function DoctorPortalPage() {
                             </span>
                           </td>
                           <td style={{ padding: '14px 20px' }}>
-                            {apt.mode === 'Online' ? (
-                              <Link
-                                to={`/teleconsult/room/${apt.id}`}
-                                className="btn btn-sm btn-primary"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
-                              >
-                                <Video size={13} />
-                                <span>{t('doctor.portal.joinVideoConsult')}</span>
-                              </Link>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setActiveDeskPatient(apt)}
-                                className="btn btn-sm btn-outline"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
-                              >
-                                <Stethoscope size={13} />
-                                <span>{t('doctor.portal.openDesk')}</span>
-                              </button>
-                            )}
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                              {apt.mode === 'Online' && (apt.status === 'Confirmed' || apt.status === 'In Progress') ? (
+                                <Link
+                                  to={`/teleconsult/room/${apt.id}`}
+                                  className="btn btn-sm btn-primary"
+                                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
+                                >
+                                  <Video size={13} />
+                                  <span>{t('doctor.portal.joinVideoConsult')}</span>
+                                </Link>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveDeskPatient(apt)}
+                                  className="btn btn-sm btn-outline"
+                                  style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                                >
+                                  <Stethoscope size={13} />
+                                  <span>{t('doctor.portal.openDesk')}</span>
+                                </button>
+                              )}
+                              {(apt.rawStatus === 'CONFIRMED' || apt.rawStatus === 'CHECKED_IN') && (
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline"
+                                  onClick={() => handleDoctorApptStatus(apt, 'IN_CONSULTATION', `Started consultation for ${apt.patient}.`)}
+                                >
+                                  {t('common.status.IN_CONSULTATION')}
+                                </button>
+                              )}
+                              {apt.rawStatus === 'IN_CONSULTATION' && (
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-primary"
+                                  onClick={() => handleDoctorApptStatus(apt, 'COMPLETED', `Completed consultation for ${apt.patient}.`)}
+                                >
+                                  {t('common.status.COMPLETED')}
+                                </button>
+                              )}
+                              {['RESERVED', 'CONFIRMED', 'CHECKED_IN'].includes(apt.rawStatus) && (
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline"
+                                  style={{ color: '#C44752', borderColor: '#C44752' }}
+                                  onClick={() => handleDoctorApptStatus(apt, 'CANCELLED', `Cancelled appointment for ${apt.patient} and released slot.`)}
+                                >
+                                  {t('common.actions.cancel')}
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1132,34 +1227,112 @@ export default function DoctorPortalPage() {
             </div>
           </div>
 
-          {/* Weekly Schedule Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-            {[
-              { day: 'Monday to Friday (Morning)', time: '09:00 AM - 01:00 PM', loc: 'KMCH Cardiology OPD (Room 204)', type: 'In-Person Consultation (16 Slots)', status: 'Active' },
-              { day: 'Monday to Friday (Afternoon)', time: '02:30 PM - 05:00 PM', loc: 'MediBridge WebRTC Bridge', type: 'Online Teleconsultation (8 Slots)', status: 'Active' },
-              { day: 'Saturday (Morning)', time: '09:00 AM - 01:00 PM', loc: 'Trauma & Special Clinics', type: 'Post-Op Follow-up Clinic (10 Slots)', status: 'Active' },
-              { day: 'Sunday', time: 'All Day', loc: 'Emergency Call Roster', type: 'Level 1 Trauma Triage On-Call', status: 'On-Call' }
-            ].map((sched, idx) => (
-              <div
-                key={idx}
-                className="card"
-                style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '20px', boxShadow: 'var(--shadow-card)' }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontWeight: '800', color: 'var(--color-heading)', fontSize: '0.9375rem' }}>{sched.day}</span>
-                  <span className="badge badge-pill badge-primary">{sched.status}</span>
-                </div>
-                <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-primary)', marginTop: '8px' }}>
-                  {sched.time}
-                </div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text)', fontWeight: '600', marginTop: '4px' }}>
-                  {sched.loc}
-                </div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                  {sched.type}
-                </div>
+          {/* Multi-Session Schedule Configuration & Live MongoDB Slots */}
+          <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '20px', boxShadow: 'var(--shadow-card)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+                {t('doctor.portal.clinicalAvailabilityDutySchedule')}
+              </h3>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <input
+                  type="date"
+                  value={slotInspectDate}
+                  onChange={(e) => {
+                    const nextDate = e.target.value;
+                    setSlotInspectDate(nextDate);
+                    loadDoctorClinicalData(nextDate);
+                  }}
+                  style={{ padding: '6px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                />
+                <button
+                  type="button"
+                  disabled={savingScheduleCfg}
+                  onClick={async () => {
+                    setSavingScheduleCfg(true);
+                    try {
+                      const cfgPayload = {
+                        slotDurationMinutes: Number(scheduleCfgForm.slotDurationMinutes) || 30,
+                        sessions: {
+                          morning: { enabled: scheduleCfgForm.morningEnabled, startTime: scheduleCfgForm.morningStart, endTime: scheduleCfgForm.morningEnd },
+                          afternoon: { enabled: scheduleCfgForm.afternoonEnabled, startTime: scheduleCfgForm.afternoonStart, endTime: scheduleCfgForm.afternoonEnd },
+                          evening: { enabled: scheduleCfgForm.eveningEnabled, startTime: scheduleCfgForm.eveningStart, endTime: scheduleCfgForm.eveningEnd }
+                        }
+                      };
+                      await api.patch('/doctor/schedule-config', { scheduleConfig: cfgPayload });
+                      const genRes = await api.post('/doctor/generate-slots', {
+                        startDate: slotInspectDate,
+                        daysCount: 3,
+                        scheduleConfig: cfgPayload
+                      });
+                      await loadDoctorClinicalData(slotInspectDate);
+                      setMsg({
+                        type: 'success',
+                        text: `Schedule saved and ${genRes.data?.data?.createdCount ?? 0} multi-session slots generated starting ${slotInspectDate}.`
+                      });
+                    } catch (err) {
+                      setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Failed to save schedule.' });
+                    } finally {
+                      setSavingScheduleCfg(false);
+                    }
+                  }}
+                  className="btn btn-sm btn-primary"
+                >
+                  {savingScheduleCfg ? t('common.actions.loading') : t('common.actions.saveChanges')}
+                </button>
               </div>
-            ))}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+              {[
+                { key: 'morning', label: t('patient.hospitalDetails.morningSlots'), enabledKey: 'morningEnabled', startKey: 'morningStart', endKey: 'morningEnd' },
+                { key: 'afternoon', label: t('patient.hospitalDetails.afternoonSlots'), enabledKey: 'afternoonEnabled', startKey: 'afternoonStart', endKey: 'afternoonEnd' },
+                { key: 'evening', label: t('patient.hospitalDetails.eveningSlots'), enabledKey: 'eveningEnabled', startKey: 'eveningStart', endKey: 'eveningEnd' }
+              ].map((sess) => (
+                <div key={sess.key} style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--border)', backgroundColor: scheduleCfgForm[sess.enabledKey] ? 'var(--surface-subtle)' : '#F9FAFB' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)', cursor: 'pointer', marginBottom: '8px' }}>
+                    <input
+                      type="checkbox"
+                      checked={scheduleCfgForm[sess.enabledKey]}
+                      onChange={(e) => setScheduleCfgForm((prev) => ({ ...prev, [sess.enabledKey]: e.target.checked }))}
+                    />
+                    <span>{sess.label}</span>
+                  </label>
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <input
+                      type="time"
+                      value={scheduleCfgForm[sess.startKey]}
+                      onChange={(e) => setScheduleCfgForm((prev) => ({ ...prev, [sess.startKey]: e.target.value }))}
+                      style={{ flex: 1, padding: '4px 6px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8rem' }}
+                    />
+                    <span>{'-'}</span>
+                    <input
+                      type="time"
+                      value={scheduleCfgForm[sess.endKey]}
+                      onChange={(e) => setScheduleCfgForm((prev) => ({ ...prev, [sess.endKey]: e.target.value }))}
+                      style={{ flex: 1, padding: '4px 6px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8rem' }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {doctorSlots.length === 0 ? (
+                <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+                  {t('common.actions.noDataAvailable')}
+                </span>
+              ) : (
+                doctorSlots.map((sl) => (
+                  <span
+                    key={sl._id}
+                    className={`badge badge-pill ${sl.status === 'AVAILABLE' ? 'badge-success' : sl.status === 'BOOKED' ? 'badge-danger' : 'badge-neutral'}`}
+                    style={{ fontSize: '0.75rem', padding: '5px 10px' }}
+                  >
+                    {`${sl.startTime} - ${sl.endTime} (${sl.status})`}
+                  </span>
+                ))
+              )}
+            </div>
           </div>
 
           {/* Leave History Table */}
@@ -1543,8 +1716,16 @@ export default function DoctorPortalPage() {
 
             <button
               type="button"
-              onClick={() => {
-                setNotificationsList(notificationsList.map(n => ({ ...n, read: true })));
+              onClick={async () => {
+                const unreadDbIds = notificationsList
+                  .filter((n) => !n.read && /^[a-f\d]{24}$/i.test(String(n.id)))
+                  .map((n) => n.id);
+                if (unreadDbIds.length > 0) {
+                  await Promise.all(
+                    unreadDbIds.map((nid) => api.patch(`/doctor/notifications/${nid}/read`).catch(() => null))
+                  );
+                }
+                setNotificationsList((prev) => prev.map((n) => ({ ...n, read: true })));
                 setMsg({ type: 'success', text: t('doctor.portal.allClinicalAlertsMarkedAs') });
               }}
               className="btn btn-sm btn-outline"

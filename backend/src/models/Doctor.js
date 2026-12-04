@@ -119,8 +119,42 @@ const doctorSchema = new mongoose.Schema(
       min: 0
     },
     availableDays: {
-      type: [Number], // [1, 2, 3, 4, 5] (Monday to Friday)
+      type: [Number], // [0..6] (Sunday to Saturday)
       default: [1, 2, 3, 4, 5, 6]
+    },
+    scheduleConfig: {
+      slotDurationMinutes: { type: Number, default: 30, min: 10, max: 120 },
+      maxDailyCapacity: { type: Number, default: 24, min: 1, max: 100 },
+      sessions: {
+        morning: {
+          enabled: { type: Boolean, default: true },
+          start: { type: String, default: '09:00' },
+          end: { type: String, default: '12:00' }
+        },
+        afternoon: {
+          enabled: { type: Boolean, default: true },
+          start: { type: String, default: '12:00' },
+          end: { type: String, default: '16:00' }
+        },
+        evening: {
+          enabled: { type: Boolean, default: true },
+          start: { type: String, default: '16:00' },
+          end: { type: String, default: '18:00' }
+        }
+      },
+      breaks: {
+        type: [
+          {
+            start: { type: String, default: '13:00' },
+            end: { type: String, default: '14:00' }
+          }
+        ],
+        default: [{ start: '13:00', end: '14:00' }]
+      },
+      unavailableDates: {
+        type: [String],
+        default: []
+      }
     },
     teleconsultAvailable: {
       type: Boolean,

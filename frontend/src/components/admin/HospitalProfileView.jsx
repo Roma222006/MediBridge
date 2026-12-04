@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { api } from '../../services/api';
 import {
   Building2,
   Phone,
@@ -65,6 +66,30 @@ export default function HospitalProfileView({ onToast }) {
 
   const [isSaving, setIsSaving] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+    api.get('/admin/overview').then((res) => {
+      const h = res.data?.data?.hospital;
+      if (!active || !h) return;
+      setProfile((prev) => ({
+        ...prev,
+        name: h.name || prev.name,
+        code: h.code || prev.code,
+        licenseNumber: h.licenseNumber || prev.licenseNumber,
+        address: h.address?.street || prev.address,
+        city: h.address?.city || prev.city,
+        state: h.address?.state || prev.state,
+        pincode: h.address?.pincode || prev.pincode,
+        phone: h.phone || prev.phone,
+        emergencyPhone: h.emergencyPhone || prev.emergencyPhone,
+        email: h.email || prev.email,
+        website: h.website || prev.website,
+        opdHours: h.operatingHours || prev.opdHours
+      }));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+
   const handleFacilityToggle = (key) => {
     setProfile((prev) => ({
       ...prev,
@@ -75,19 +100,37 @@ export default function HospitalProfileView({ onToast }) {
     }));
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     setIsSaving(true);
-    localStorage.setItem('medibridge_hospital_profile', JSON.stringify(profile));
-    setTimeout(() => {
-      setIsSaving(false);
+    try {
+      await api.patch('/admin/hospital-profile', {
+        name: profile.name,
+        phone: profile.phone,
+        emergencyPhone: profile.emergencyPhone,
+        email: profile.email,
+        website: profile.website,
+        operatingHours: profile.opdHours,
+        address: {
+          street: profile.address,
+          city: profile.city,
+          state: profile.state,
+          pincode: profile.pincode
+        }
+      });
       if (onToast) {
         onToast({
           type: 'success',
           text: t('admin.hospitalProfile.hospitalProfileAndInstitutionalCredentials')
         });
       }
-    }, 400);
+    } catch (err) {
+      if (onToast) {
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to save hospital profile.' });
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

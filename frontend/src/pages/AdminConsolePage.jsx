@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { socket } from '../services/socket';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
@@ -133,27 +134,8 @@ export default function AdminConsolePage() {
     availability: 'Available'
   });
 
-  // Default Dataset for Doctor Management (Screen 8)
-  const [screen8Doctors, setScreen8Doctors] = useState(() => {
-    const saved = localStorage.getItem('medibridge_hospital_doctors');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) { }
-    }
-    const initialDocs = [
-      { id: 'doc-1', name: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology', regNumber: 'TNMC/2012/04818', qualifications: 'MBBS, MD, DM', verification: 'Verified', availability: 'Available' },
-      { id: 'doc-2', name: 'Dr. Lavanya S', specialty: 'Neurology', department: 'Neurology', regNumber: 'TNMC/2017/09841', qualifications: 'MBBS, MD, DM', verification: 'Pending', availability: 'Unavailable' },
-      { id: 'doc-3', name: 'Dr. Prakash R', specialty: 'Orthopedics', department: 'Orthopedics', regNumber: 'TNMC/2011/03120', qualifications: 'MBBS, MS (Ortho)', verification: 'Verified', availability: 'Available' },
-      { id: 'doc-4', name: 'Dr. Anand K', specialty: 'General Medicine', department: 'General Medicine', regNumber: 'TNMC/2015/07621', qualifications: 'MBBS, MD (Gen Med)', verification: 'Verified', availability: 'Available' },
-      { id: 'doc-5', name: 'Dr. Priya Dharshini', specialty: 'Pediatrics', department: 'Pediatrics', regNumber: 'TNMC/2019/11234', qualifications: 'MBBS, MD (Pediatrics)', verification: 'Pending', availability: 'Available' },
-      { id: 'doc-6', name: 'Dr. M. Revathi', specialty: 'Cardiology', department: 'Cardiology', regNumber: 'TNMC/2016/08945', qualifications: 'MBBS, MD, DNB', verification: 'Verified', availability: 'Available' }
-    ];
-    try {
-      localStorage.setItem('medibridge_hospital_doctors', JSON.stringify(initialDocs));
-    } catch (e) { }
-    return initialDocs;
-  });
+  // Live MongoDB Dataset for Doctor Management (Screen 8)
+  const [screen8Doctors, setScreen8Doctors] = useState([]);
 
   // Dynamic Dashboard Metrics State (Loaded from MongoDB /api/v1/admin/overview)
   const [dynamicMetrics, setDynamicMetrics] = useState({
@@ -208,6 +190,30 @@ export default function AdminConsolePage() {
           );
         }
       }
+      if (user?.role !== 'super_admin') {
+        try {
+          const docsRes = await api.get('/admin/doctors');
+          if (docsRes.data?.success) {
+            const mappedDocs = (docsRes.data.data || []).map((doc) => ({
+              id: doc._id,
+              _id: doc._id,
+              name: doc.name,
+              specialty: doc.specialty,
+              department: doc.department || doc.specialty,
+              regNumber: doc.regNumber || 'N/A',
+              qualifications: doc.qualifications || 'MBBS, MD',
+              verification: doc.verificationStatus === 'VERIFIED' ? 'Verified' : doc.verificationStatus === 'REJECTED' ? 'Rejected' : 'Pending',
+              verificationStatus: doc.verificationStatus,
+              availability: doc.isActive === false ? 'Unavailable' : 'Available',
+              isActive: doc.isActive !== false,
+              scheduleConfig: doc.scheduleConfig
+            }));
+            setScreen8Doctors(mappedDocs);
+          }
+        } catch (docErr) {
+          console.warn('[AdminConsole] Doctors fetch warning:', docErr.message);
+        }
+      }
     } catch (err) {
       console.warn('[AdminConsole] Overview fetch warning:', err.message);
     }
@@ -216,11 +222,17 @@ export default function AdminConsolePage() {
   useEffect(() => {
     loadInitialData();
     const handleSync = () => loadInitialData();
-    window.addEventListener('storage', handleSync);
     window.addEventListener('focus', handleSync);
+    if (socket) {
+      socket.on('appointment_updated', handleSync);
+      socket.on('slot_status_changed', handleSync);
+    }
     return () => {
-      window.removeEventListener('storage', handleSync);
       window.removeEventListener('focus', handleSync);
+      if (socket) {
+        socket.off('appointment_updated', handleSync);
+        socket.off('slot_status_changed', handleSync);
+      }
     };
   }, [user?._id]);
 
@@ -275,199 +287,60 @@ export default function AdminConsolePage() {
     return newLog;
   };
 
-  // Submit Edit Doctor
-  const handleEditDoctorSubmit = (e) => {
+  // Submit Edit Doctor (MongoDB Persisted)
+  const handleEditDoctorSubmit = async (e) => {
     e.preventDefault();
     if (!editingDoctor) return;
 
-    const oldName = editingDoctor.name;
-    const updatedDocs = screen8Doctors.map((d) => {
-      if (d.id === editingDoctor.id) {
-        return {
-          ...d,
-          name: editDoctorForm.name.trim(),
-          specialty: editDoctorForm.specialty,
-          department: editDoctorForm.department,
-          regNumber: editDoctorForm.regNumber,
-          qualifications: editDoctorForm.qualifications,
-          verification: editDoctorForm.verification,
-          availability: editDoctorForm.availability
-        };
-      }
-      return d;
-    });
+    try {
+      await api.patch(`/admin/doctors/${editingDoctor.id}`, {
+        name: editDoctorForm.name.trim(),
+        specialty: editDoctorForm.specialty,
+        department: editDoctorForm.department,
+        regNumber: editDoctorForm.regNumber,
+        qualifications: editDoctorForm.qualifications,
+        isActive: editDoctorForm.availability === 'Available'
+      });
 
-    setScreen8Doctors(updatedDocs);
-    localStorage.setItem('medibridge_hospital_doctors', JSON.stringify(updatedDocs));
-
-    // Also update in medibridge_doctor_verifications if name or verification changed
-    const savedVer = localStorage.getItem('medibridge_doctor_verifications');
-    if (savedVer) {
-      try {
-        const verList = JSON.parse(savedVer);
-        const updatedVerList = verList.map((v) => {
-          if (v.doctorName === oldName || v.doctorName === editingDoctor.name) {
-            return {
-              ...v,
-              doctorName: editDoctorForm.name.trim(),
-              specialty: editDoctorForm.specialty,
-              department: editDoctorForm.department,
-              regNumber: editDoctorForm.regNumber,
-              status: editDoctorForm.verification === 'Verified' ? 'Verified' : 'Under Verification',
-              currentStep: editDoctorForm.verification === 'Verified' ? 4 : v.currentStep
-            };
-          }
-          return v;
-        });
-        localStorage.setItem('medibridge_doctor_verifications', JSON.stringify(updatedVerList));
-      } catch (err) { }
+      await loadInitialData();
+      setShowEditDoctorModal(false);
+      setEditingDoctor(null);
+      setMsg({ type: 'success', text: `Doctor record for ${editDoctorForm.name.trim()} updated in MongoDB.` });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Failed to update doctor record.' });
     }
-
-    // Also update in medibridge_doctor_availability_schedules if doctor name or department changed
-    const savedSch = localStorage.getItem('medibridge_doctor_availability_schedules');
-    if (savedSch) {
-      try {
-        const schList = JSON.parse(savedSch);
-        const updatedSchList = schList.map((s) => {
-          if (s.doctorName === oldName || s.doctorName === editingDoctor.name) {
-            return {
-              ...s,
-              doctorName: editDoctorForm.name.trim(),
-              specialty: editDoctorForm.specialty,
-              department: editDoctorForm.department
-            };
-          }
-          return s;
-        });
-        localStorage.setItem('medibridge_doctor_availability_schedules', JSON.stringify(updatedSchList));
-      } catch (err) { }
-    }
-
-    // Record in Audit Trail
-    logAuditEvent({
-      category: 'Doctor Credentialing',
-      eventType: 'DOCTOR_RECORD_MODIFIED',
-      actor: user?.name ? `Admin: ${user.name}` : 'Admin: Medical Superintendent',
-      actorRole: 'Hospital Administrator',
-      terminal: 'Peelamedu Admin Desk #1 (192.168.1.104)',
-      target: `${editDoctorForm.name.trim()} (${editDoctorForm.specialty})`,
-      details: `Modified credentials for ${editDoctorForm.name.trim()} (${editDoctorForm.department}). Availability set to ${editDoctorForm.availability}, Verification set to ${editDoctorForm.verification}.`,
-      oldValue: `Verification: ${editingDoctor.verification || 'Pending'}, Availability: ${editingDoctor.availability || 'Available'}`,
-      newValue: `Verification: ${editDoctorForm.verification}, Availability: ${editDoctorForm.availability}`
-    });
-
-    window.dispatchEvent(new Event('storage'));
-    loadInitialData();
-
-    setShowEditDoctorModal(false);
-    setEditingDoctor(null);
-    setMsg({ type: 'success', text: `Doctor record for ${editDoctorForm.name.trim()} updated across all hospital modules and logged in audit ledger.` });
   };
 
-  // Add New Doctor and sync to all modules (Doctor Management, Verification, Availability, Dashboard)
-  const handleAddDoctorSubmit = (e) => {
+  // Add New Doctor and Generate Initial Multi-Session Slots in MongoDB
+  const handleAddDoctorSubmit = async (e) => {
     e.preventDefault();
     if (!newDoctorForm.name.trim()) return;
 
-    const newId = `doc-${Date.now()}`;
-    const newEntry = {
-      id: newId,
-      name: newDoctorForm.name.trim(),
-      specialty: newDoctorForm.specialty,
-      department: newDoctorForm.department,
-      regNumber: newDoctorForm.regNumber || `TNMC/${new Date().getFullYear()}/${Math.floor(10000 + Math.random() * 90000)}`,
-      qualifications: newDoctorForm.qualifications || 'MBBS, MD',
-      verification: 'Pending',
-      availability: 'Available'
-    };
+    try {
+      const res = await api.post('/admin/doctors', {
+        name: newDoctorForm.name.trim(),
+        specialty: newDoctorForm.specialty,
+        department: newDoctorForm.department || newDoctorForm.specialty,
+        regNumber: newDoctorForm.regNumber || undefined,
+        qualifications: newDoctorForm.qualifications || 'MBBS, MD'
+      });
+      const createdDoctor = res.data?.data;
+      if (createdDoctor?._id) {
+        const istTomorrow = new Date(Date.now() + 5.5 * 3600 * 1000);
+        istTomorrow.setUTCDate(istTomorrow.getUTCDate() + 1);
+        await api.post(`/admin/doctors/${createdDoctor._id}/generate-slots`, {
+          startDate: istTomorrow.toISOString().split('T')[0],
+          daysCount: 3
+        });
+      }
 
-    const updatedDoctors = [newEntry, ...screen8Doctors];
-    setScreen8Doctors(updatedDoctors);
-    localStorage.setItem('medibridge_hospital_doctors', JSON.stringify(updatedDoctors));
-
-    // Also sync to medibridge_doctor_verifications so it appears in Doctor Verification module!
-    let verifications = [];
-    const savedVer = localStorage.getItem('medibridge_doctor_verifications');
-    if (savedVer) {
-      try { verifications = JSON.parse(savedVer); } catch (e) { }
-    } else {
-      verifications = [
-        { id: 'ver-1', doctorName: 'Dr. Lavanya S', specialty: 'Neurology', department: 'Neurology', regNumber: 'TNMC/2017/09841', status: 'Under Verification', currentStep: 3, submissionDate: '21 Nov 2026', documents: [{ name: 'Medical_Registration.pdf', type: 'Registration Certificate', status: 'Verified' }] },
-        { id: 'ver-2', doctorName: 'Dr. Priya Dharshini', specialty: 'Pediatrics', department: 'Pediatrics', regNumber: 'TNMC/2019/11234', status: 'Under Verification', currentStep: 3, submissionDate: '22 Nov 2026', documents: [{ name: 'TNMC_Medical_Council_Reg.pdf', type: 'Registration Certificate', status: 'Verified' }] },
-        { id: 'ver-3', doctorName: 'Dr. Karthik Raja', specialty: 'General Surgery', department: 'General Surgery', regNumber: 'TNMC/2014/05678', status: 'Info Requested', currentStep: 2, submissionDate: '19 Nov 2026', documents: [{ name: 'TNMC_Medical_Registration.pdf', type: 'Registration Certificate', status: 'Verified' }] }
-      ];
+      await loadInitialData();
+      setShowAddDoctorModal(false);
+      setNewDoctorForm({ name: '', specialty: 'Cardiology', regNumber: '', qualifications: '', department: 'Cardiology' });
+      setMsg({ type: 'success', text: `Doctor ${newDoctorForm.name.trim()} created in MongoDB with initial multi-session OPD slots.` });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Failed to create doctor.' });
     }
-    const newVerEntry = {
-      id: `ver-${Date.now()}`,
-      doctorName: newDoctorForm.name.trim(),
-      specialty: newDoctorForm.specialty,
-      department: newDoctorForm.department,
-      regNumber: newDoctorForm.regNumber || `TNMC/${new Date().getFullYear()}/${Math.floor(10000 + Math.random() * 90000)}`,
-      medicalCouncil: 'Tamil Nadu Medical Council',
-      qualification: newDoctorForm.qualifications || 'MBBS, MD',
-      experienceYears: 5,
-      status: 'Under Verification',
-      currentStep: 2,
-      submissionDate: formatDate(new Date()),
-      documents: [
-        { name: `${newDoctorForm.name.trim().replace(/[^a-zA-Z0-9]/g, '_')}_Registration_Certificate.pdf`, type: 'Registration Certificate', status: 'Pending Review', hash: '8f4c2e1a9b3d5f7e6a1c2b3d4e5f6a7b8c9d0e1f' },
-        { name: `${newDoctorForm.name.trim().replace(/[^a-zA-Z0-9]/g, '_')}_Degree_Certificate.pdf`, type: 'Degree Certificate', status: 'Pending Review', hash: '5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f' }
-      ],
-      adminNotes: 'Newly onboarded physician. Verification of medical council credentials initiated by hospital admin.'
-    };
-    const updatedVerifications = [newVerEntry, ...verifications];
-    localStorage.setItem('medibridge_doctor_verifications', JSON.stringify(updatedVerifications));
-
-    // Also sync to medibridge_doctor_availability_schedules so doctor appears in Doctor Availability!
-    let schedules = [];
-    const savedSch = localStorage.getItem('medibridge_doctor_availability_schedules');
-    if (savedSch) {
-      try { schedules = JSON.parse(savedSch); } catch (e) { }
-    } else {
-      schedules = [
-        { id: 'sch-1', doctorName: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology', days: 'Monday - Friday', time: '09:00 AM - 01:00 PM', mode: 'In-Person OPD', room: 'OPD 204', maxTokens: 20, booked: 16, status: 'Active' },
-        { id: 'sch-2', doctorName: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology', days: 'Monday, Wednesday, Friday', time: '02:30 PM - 05:00 PM', mode: 'Teleconsultation', room: 'Virtual Desk', maxTokens: 12, booked: 8, status: 'Active' },
-        { id: 'sch-3', doctorName: 'Dr. Lavanya S', specialty: 'Neurology', department: 'Neurology', days: 'Tuesday, Thursday, Saturday', time: '09:00 AM - 01:30 PM', mode: 'In-Person OPD', room: 'OPD 310', maxTokens: 18, booked: 12, status: 'Active' },
-        { id: 'sch-4', doctorName: 'Dr. Prakash R', specialty: 'Orthopedics', department: 'Orthopedics', days: 'Monday - Saturday', time: '10:00 AM - 02:00 PM', mode: 'In-Person OPD', room: 'OPD 108', maxTokens: 25, booked: 21, status: 'Active' },
-        { id: 'sch-5', doctorName: 'Dr. Anand K', specialty: 'General Medicine', department: 'General Medicine', days: 'Monday - Saturday', time: '08:30 AM - 12:30 PM', mode: 'In-Person OPD', room: 'OPD 102', maxTokens: 30, booked: 28, status: 'Active' },
-        { id: 'sch-6', doctorName: 'Dr. M. Revathi', specialty: 'Cardiology', department: 'Cardiology', days: 'Tuesday, Thursday, Saturday', time: '02:00 PM - 06:00 PM', mode: 'Teleconsultation', room: 'Virtual Desk', maxTokens: 15, booked: 9, status: 'Active' }
-      ];
-    }
-    const newSchedule = {
-      id: `sch-${Date.now()}`,
-      doctorName: newDoctorForm.name.trim(),
-      specialty: newDoctorForm.specialty,
-      department: newDoctorForm.department,
-      days: 'Monday - Friday',
-      time: '09:00 AM - 01:00 PM',
-      mode: 'In-Person OPD',
-      room: `OPD ${Math.floor(100 + Math.random() * 200)}`,
-      maxTokens: 20,
-      booked: 0,
-      status: 'Active'
-    };
-    const updatedSchedules = [newSchedule, ...schedules];
-    localStorage.setItem('medibridge_doctor_availability_schedules', JSON.stringify(updatedSchedules));
-
-    // Record Doctor Onboarding in Immutable Audit Ledger
-    logAuditEvent({
-      category: 'Doctor Credentialing',
-      eventType: 'DOCTOR_ADDED',
-      actor: user?.name ? `Admin: ${user.name}` : 'Admin: Medical Superintendent',
-      actorRole: 'Hospital Administrator',
-      terminal: 'Peelamedu Admin Desk #1 (192.168.1.104)',
-      target: `${newDoctorForm.name.trim()} (${newDoctorForm.specialty})`,
-      details: `New physician onboarded into ${newDoctorForm.department} Department. Council Reg #${newDoctorForm.regNumber || 'TNMC-Pending'}. Credentials placed into Stage 2 Document Verification queue.`,
-      oldValue: 'Unregistered',
-      newValue: `Doctor ID: ${newId} (Status: Pending Verification)`
-    });
-
-    window.dispatchEvent(new Event('storage'));
-    loadInitialData();
-
-    setShowAddDoctorModal(false);
-    setNewDoctorForm({ name: '', specialty: 'Cardiology', regNumber: '', qualifications: '', department: 'Cardiology' });
-    setMsg({ type: 'success', text: `Doctor ${newDoctorForm.name.trim()} successfully added to hospital staff, credential verification queue, OPD scheduling, and logged in Audit Ledger.` });
   };
 
   const handleReviewHospitalApproval = (appr) => {

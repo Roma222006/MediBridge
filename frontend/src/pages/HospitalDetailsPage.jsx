@@ -111,7 +111,7 @@ export default function HospitalDetailsPage() {
 
     setSlotsLoading(true);
     try {
-      const params = { hospitalId: id, date: selectedDate };
+      const params = { hospitalId: id, date: selectedDate, includeAll: 'true' };
       if (selectedDoctor) params.doctorId = selectedDoctor._id;
       if (selectedService) params.serviceId = selectedService._id;
 
@@ -597,8 +597,21 @@ export default function HospitalDetailsPage() {
             ) : (
               <div>
                 {[
-                  { label: t('patient.hospitalDetails.morningSlots'), items: slots.filter((s) => parseInt(s.startTime.split(':')[0], 10) < 13) },
-                  { label: t('patient.hospitalDetails.afternoonSlots'), items: slots.filter((s) => parseInt(s.startTime.split(':')[0], 10) >= 13) }
+                  {
+                    label: t('patient.hospitalDetails.morningSlots'),
+                    items: slots.filter((s) => parseInt(s.startTime.split(':')[0], 10) < 12)
+                  },
+                  {
+                    label: t('patient.hospitalDetails.afternoonSlots'),
+                    items: slots.filter((s) => {
+                      const hr = parseInt(s.startTime.split(':')[0], 10);
+                      return hr >= 12 && hr < 16;
+                    })
+                  },
+                  {
+                    label: t('patient.hospitalDetails.eveningSlots'),
+                    items: slots.filter((s) => parseInt(s.startTime.split(':')[0], 10) >= 16)
+                  }
                 ].map(
                   (band) =>
                     band.items.length > 0 && (
@@ -608,19 +621,48 @@ export default function HospitalDetailsPage() {
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '10px' }}>
                           {band.items.map((slot) => {
+                            const slotKey = slot._id || slot.id;
                             const isAvail = slot.status === 'AVAILABLE';
+                            const isSelected = Boolean(activeBookingSlot && (activeBookingSlot._id || activeBookingSlot.id) === slotKey);
+                            const isBooked = slot.status === 'BOOKED' || slot.status === 'HOLD';
+                            const statusLabel = isSelected
+                              ? t('patient.hospitalDetails.selectedBadge')
+                              : isAvail
+                                ? t('patient.hospitalDetails.available')
+                                : isBooked
+                                  ? t('patient.hospitalDetails.bookedBadge')
+                                  : t('patient.hospitalDetails.unavailableBadge');
+                            const badgeBg = isSelected
+                              ? '#FCE7F3'
+                              : isAvail
+                                ? '#DCFCE7'
+                                : isBooked
+                                  ? '#FEE2E2'
+                                  : '#F3F4F6';
+                            const badgeFg = isSelected
+                              ? 'var(--color-primary)'
+                              : isAvail
+                                ? '#15803D'
+                                : isBooked
+                                  ? '#B83245'
+                                  : 'var(--text-muted)';
                             return (
                               <button
-                                key={slot._id || slot.id}
+                                key={slotKey}
                                 type="button"
                                 disabled={!isAvail}
                                 onClick={() => setActiveBookingSlot(slot)}
                                 style={{
                                   padding: '12px 14px',
                                   borderRadius: '12px',
-                                  border: isAvail ? '1.5px solid #F2B9CA' : '1px solid var(--border)',
-                                  backgroundColor: isAvail ? '#FFFFFF' : '#FAF6F7',
+                                  border: isSelected
+                                    ? '2px solid var(--color-primary)'
+                                    : isAvail
+                                      ? '1.5px solid #F2B9CA'
+                                      : '1px solid var(--border)',
+                                  backgroundColor: isSelected ? '#FDF2F8' : isAvail ? '#FFFFFF' : '#FAF6F7',
                                   cursor: isAvail ? 'pointer' : 'not-allowed',
+                                  opacity: isAvail || isSelected ? 1 : 0.72,
                                   display: 'flex',
                                   flexDirection: 'column',
                                   alignItems: 'center',
@@ -639,12 +681,12 @@ export default function HospitalDetailsPage() {
                                     borderRadius: '9999px',
                                     fontSize: '10px',
                                     fontWeight: '700',
-                                    backgroundColor: isAvail ? '#DCFCE7' : '#F3F4F6',
-                                    color: isAvail ? '#15803D' : 'var(--text-muted)',
+                                    backgroundColor: badgeBg,
+                                    color: badgeFg,
                                     marginTop: '2px'
                                   }}
                                 >
-                                  {isAvail ? t('patient.hospitalDetails.available') : t(`common.status.${slot.status}`, { defaultValue: slot.status })}
+                                  {statusLabel}
                                 </span>
                               </button>
                             );
