@@ -22,7 +22,7 @@ export default function AuthHospitalHero() {
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'linear-gradient(to right, rgba(112, 43, 89, 0.05) 0%, rgba(255, 255, 255, 0) 50%, rgba(252, 239, 237, 0.15) 85%, rgba(255, 255, 255, 0.4) 100%)',
+          backgroundColor: 'rgba(252, 239, 237, 0.14)',
           pointerEvents: 'none'
         }}
       />

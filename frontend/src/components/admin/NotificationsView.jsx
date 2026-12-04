@@ -112,7 +112,7 @@ export default function NotificationsView({ onToast }) {
           onClick={handleMarkAllRead}
           style={{
             padding: '8px 18px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -137,14 +137,13 @@ export default function NotificationsView({ onToast }) {
             onClick={() => setFilterCategory(tab.key)}
             style={{
               padding: '6px 16px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: 'none',
               backgroundColor: filterCategory === tab.key ? 'var(--color-primary)' : '#FFFFFF',
               color: filterCategory === tab.key ? '#FFFFFF' : 'var(--color-heading)',
               fontSize: '0.8125rem',
               fontWeight: '700',
-              cursor: 'pointer',
-              boxShadow: filterCategory === tab.key ? '0 2px 4px rgba(184, 61, 131, 0.2)' : 'none'
+              cursor: 'pointer'
             }}
           >
             {tab.label}
@@ -168,7 +167,6 @@ export default function NotificationsView({ onToast }) {
               justifyContent: 'space-between',
               alignItems: 'flex-start',
               gap: '16px',
-              boxShadow: 'var(--shadow-card)'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
@@ -201,7 +199,7 @@ export default function NotificationsView({ onToast }) {
                       fontSize: '0.7rem',
                       fontWeight: '700',
                       padding: '2px 8px',
-                      borderRadius: '9999px',
+                      borderRadius: '6px',
                       backgroundColor: '#FAF6F7',
                       border: '1px solid var(--border)',
                       color: 'var(--text-muted)'
@@ -228,7 +226,7 @@ export default function NotificationsView({ onToast }) {
                 onClick={() => handleToggleRead(n.id)}
                 style={{
                   padding: '4px 10px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: '1px solid var(--border)',
                   backgroundColor: '#FFFFFF',
                   fontSize: '0.75rem',

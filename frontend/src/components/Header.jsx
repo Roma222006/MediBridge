@@ -156,7 +156,7 @@ export default function Header({ onMenuClick }) {
                 width: '34px',
                 minHeight: '34px',
                 height: '34px',
-                borderRadius: '50%',
+                borderRadius: '6px',
                 padding: 0,
                 display: 'flex',
                 alignItems: 'center',
@@ -191,7 +191,6 @@ export default function Header({ onMenuClick }) {
                   backgroundColor: '#FFFFFF',
                   border: '1px solid var(--border)',
                   borderRadius: 'var(--radius-card)',
-                  boxShadow: '0 10px 25px rgba(112, 43, 89, 0.1)',
                   zIndex: 1000,
                   padding: '12px 16px'
                 }}
@@ -263,7 +262,7 @@ export default function Header({ onMenuClick }) {
                 style={{
                   width: '32px',
                   height: '32px',
-                  borderRadius: '50%',
+                  borderRadius: '6px',
                   backgroundColor: 'var(--color-primary)',
                   color: '#FFFFFF',
                   fontWeight: '700',
@@ -271,7 +270,6 @@ export default function Header({ onMenuClick }) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)',
                   flexShrink: 0
                 }}
               >

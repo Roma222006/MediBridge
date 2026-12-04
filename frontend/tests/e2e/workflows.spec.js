@@ -1031,4 +1031,47 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(page.getByTestId('draft-translation-banner')).toHaveCount(0);
     await signOut(page);
   });
+
+  test('18. Phase 9 Gate: Computed UI has radius <= 8px, zero shadows & zero CSS gradients', async ({ page }) => {
+    const inspectStyles = async () =>
+      page.evaluate(() => {
+        const violations = [];
+        const nodes = document.querySelectorAll('.card, .hospital-card, .metric-card, .auth-floating-card, [data-testid^="hospital-card-"], button, input, select, .header-portal-badge, .header-emergency-btn, .header-profile-dropdown, .header-user-avatar');
+        nodes.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+          const cs = window.getComputedStyle(el);
+          if (cs.boxShadow && cs.boxShadow !== 'none') {
+            violations.push(`boxShadow on ${el.tagName}.${el.className}: ${cs.boxShadow}`);
+          }
+          if (cs.backgroundImage && cs.backgroundImage.includes('gradient(')) {
+            violations.push(`gradient on ${el.tagName}.${el.className}: ${cs.backgroundImage}`);
+          }
+          const radii = [
+            parseFloat(cs.borderTopLeftRadius) || 0,
+            parseFloat(cs.borderTopRightRadius) || 0,
+            parseFloat(cs.borderBottomRightRadius) || 0,
+            parseFloat(cs.borderBottomLeftRadius) || 0
+          ];
+          if (Math.max(...radii) > 8.5) {
+            violations.push(`radius>8px on ${el.tagName}.${el.className}: ${radii.join(',')}`);
+          }
+        });
+        return violations;
+      });
+
+    await page.goto('/login');
+    expect(await inspectStyles()).toEqual([]);
+
+    await page.goto('/discover');
+    await page.locator('[data-testid^="hospital-card-"]').first().waitFor({ timeout: 15_000 });
+    expect(await inspectStyles()).toEqual([]);
+
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto('/patient-dashboard');
+    await expect(page.getByTestId('kpi-upcoming-appointments')).toBeVisible({ timeout: 15_000 });
+    expect(await inspectStyles()).toEqual([]);
+
+    await signOut(page);
+  });
 });

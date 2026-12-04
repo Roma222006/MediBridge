@@ -149,7 +149,7 @@ export default function HospitalDetailsPage() {
 
   if (!data?.hospital) {
     return (
-      <div style={{ maxWidth: '1200px', margin: '40px auto', padding: '32px 24px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+      <div style={{ maxWidth: '1200px', margin: '40px auto', padding: '32px 24px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border)' }}>
         <h3 style={{ color: 'var(--color-heading)', fontSize: '1.25rem', marginBottom: '8px' }}>{t('patient.hospitalDetails.notFoundTitle')}</h3>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '20px' }}>{t('patient.hospitalDetails.notFoundDesc')}</p>
         <Link
@@ -159,7 +159,7 @@ export default function HospitalDetailsPage() {
             backgroundColor: 'var(--color-primary)',
             color: '#FFFFFF',
             padding: '10px 24px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             fontWeight: '700',
             fontSize: '0.875rem',
             textDecoration: 'none'
@@ -199,7 +199,7 @@ export default function HospitalDetailsPage() {
             alignItems: 'center',
             gap: '6px',
             padding: '7px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             color: 'var(--text)',
@@ -219,7 +219,7 @@ export default function HospitalDetailsPage() {
           style={{
             backgroundColor: '#DCFCE7',
             border: '1px solid #86EFAC',
-            borderRadius: '14px',
+            borderRadius: '8px',
             padding: '14px 20px',
             color: '#15803D',
             display: 'flex',
@@ -257,10 +257,9 @@ export default function HospitalDetailsPage() {
       <section
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '18px',
+          borderRadius: '8px',
           border: '1px solid var(--border)',
           padding: '24px 28px',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px' }}>
@@ -271,19 +270,19 @@ export default function HospitalDetailsPage() {
                 alt={hospital.name}
                 width={96}
                 height={84}
-                style={{ width: '96px', height: '84px', borderRadius: '14px', border: '1px solid var(--border)', flexShrink: 0 }}
+                style={{ width: '96px', height: '84px', borderRadius: '8px', border: '1px solid var(--border)', flexShrink: 0 }}
               />
             )}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-                <span style={{ padding: '3px 12px', borderRadius: '9999px', backgroundColor: '#F8DDE3', color: 'var(--color-heading)', fontSize: '0.72rem', fontWeight: '700', textTransform: 'uppercase' }}>
+                <span style={{ padding: '3px 12px', borderRadius: '6px', backgroundColor: '#F8DDE3', color: 'var(--color-heading)', fontSize: '0.72rem', fontWeight: '700', textTransform: 'uppercase' }}>
                   {hospital.type?.replace('_', ' ') || 'TERTIARY'}
                 </span>
-                <span style={{ padding: '3px 12px', borderRadius: '9999px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--text-muted)', fontSize: '0.72rem', fontWeight: '600' }}>
+                <span style={{ padding: '3px 12px', borderRadius: '6px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--text-muted)', fontSize: '0.72rem', fontWeight: '600' }}>
                   {t('patient.hospitalDetails.license', { license: hospital.licenseNumber || t('patient.hospitalDetails.verifiedFacility') })}
                 </span>
                 {hospital.isDemo && (
-                  <span style={{ padding: '3px 10px', borderRadius: '9999px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--color-heading)', fontSize: '0.72rem', fontWeight: '700' }}>
+                  <span style={{ padding: '3px 10px', borderRadius: '6px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--color-heading)', fontSize: '0.72rem', fontWeight: '700' }}>
                     {t('patient.search.demoFacilityBadge')}
                   </span>
                 )}
@@ -328,7 +327,7 @@ export default function HospitalDetailsPage() {
           {/* 9. BED CAPACITY (Explicitly labelled Reported Capacity + Last Updated) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end' }}>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <div style={{ backgroundColor: '#FAF6F7', border: '1px solid var(--border)', borderRadius: '14px', padding: '12px 16px', textAlign: 'center', minWidth: '126px' }}>
+              <div style={{ backgroundColor: '#FAF6F7', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px 16px', textAlign: 'center', minWidth: '126px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>
                   {t('patient.hospitalDetails.generalBeds')}
                 </div>
@@ -340,7 +339,7 @@ export default function HospitalDetailsPage() {
                 </div>
               </div>
 
-              <div style={{ backgroundColor: '#FAF6F7', border: '1px solid var(--border)', borderRadius: '14px', padding: '12px 16px', textAlign: 'center', minWidth: '126px' }}>
+              <div style={{ backgroundColor: '#FAF6F7', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px 16px', textAlign: 'center', minWidth: '126px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>
                   {t('patient.hospitalDetails.icuBeds')}
                 </div>
@@ -362,13 +361,13 @@ export default function HospitalDetailsPage() {
 
       {/* 4. DEPARTMENTS & SPECIALTIES + 7. CONSULTATION INFO + 8. EMERGENCY SERVICES */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid var(--border)', padding: '18px 20px' }}>
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border)', padding: '18px 20px' }}>
           <h3 style={{ margin: '0 0 10px 0', fontSize: '0.95rem', fontWeight: '800', color: 'var(--color-heading)' }}>
             {t('patient.hospitalDetails.departmentsTitle')}
           </h3>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
             {departments.map((dept) => (
-              <span key={dept} style={{ fontSize: '0.75rem', fontWeight: '600', padding: '3px 10px', borderRadius: '9999px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--color-heading)' }}>
+              <span key={dept} style={{ fontSize: '0.75rem', fontWeight: '600', padding: '3px 10px', borderRadius: '6px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--color-heading)' }}>
                 {translateTerm(dept)}
               </span>
             ))}
@@ -380,7 +379,7 @@ export default function HospitalDetailsPage() {
               </h4>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {hospital.facilities.map((fac) => (
-                  <span key={fac} style={{ fontSize: '0.72rem', fontWeight: '600', padding: '2px 9px', borderRadius: '9999px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
+                  <span key={fac} style={{ fontSize: '0.72rem', fontWeight: '600', padding: '2px 9px', borderRadius: '6px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
                     {fac}
                   </span>
                 ))}
@@ -389,7 +388,7 @@ export default function HospitalDetailsPage() {
           )}
         </div>
 
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid var(--border)', padding: '18px 20px' }}>
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border)', padding: '18px 20px' }}>
           <h3 style={{ margin: '0 0 10px 0', fontSize: '0.95rem', fontWeight: '800', color: 'var(--color-heading)' }}>
             {t('patient.hospitalDetails.consultationInfoTitle')}
           </h3>
@@ -401,7 +400,7 @@ export default function HospitalDetailsPage() {
           </div>
         </div>
 
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid var(--border)', padding: '18px 20px' }}>
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border)', padding: '18px 20px' }}>
           <h3 style={{ margin: '0 0 10px 0', fontSize: '0.95rem', fontWeight: '800', color: 'var(--color-heading)', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <ShieldAlert size={16} style={{ color: '#B83245' }} />
             <span>{t('patient.hospitalDetails.emergencyServicesTitle')}</span>
@@ -412,7 +411,7 @@ export default function HospitalDetailsPage() {
           <a
             href={`tel:${hospital.emergencyPhone || '108'}`}
             className="btn btn-sm btn-danger"
-            style={{ borderRadius: '9999px', fontSize: '0.75rem', padding: '4px 12px', textDecoration: 'none' }}
+            style={{ borderRadius: '6px', fontSize: '0.75rem', padding: '4px 12px', textDecoration: 'none' }}
           >
             {t('patient.hospitalDetails.dialEmergencyBtn')}
           </a>
@@ -423,7 +422,7 @@ export default function HospitalDetailsPage() {
       <div id="book-appointment" style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) 1.8fr', gap: '24px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Specialists Card */}
-          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)', padding: '22px', boxShadow: 'var(--shadow-card)' }}>
+          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border)', padding: '22px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                 {t('patient.hospitalDetails.specialistsTitle')}
@@ -434,7 +433,7 @@ export default function HospitalDetailsPage() {
             </div>
 
             {doctors.length === 0 ? (
-              <div style={{ padding: '20px', textAlign: 'center', backgroundColor: '#FAF6F7', borderRadius: '12px', color: 'var(--text-muted)', fontSize: '0.8125rem' }}>
+              <div style={{ padding: '20px', textAlign: 'center', backgroundColor: '#FAF6F7', borderRadius: '8px', color: 'var(--text-muted)', fontSize: '0.8125rem' }}>
                 {t('patient.hospitalDetails.noSpecialists')}
               </div>
             ) : (
@@ -459,7 +458,7 @@ export default function HospitalDetailsPage() {
                       }}
                       style={{
                         padding: '14px 16px',
-                        borderRadius: '14px',
+                        borderRadius: '8px',
                         border: isSelected ? '2px solid var(--color-primary)' : '1px solid var(--border)',
                         backgroundColor: isSelected ? '#FAF6F7' : '#FFFFFF',
                         cursor: 'pointer'
@@ -506,7 +505,7 @@ export default function HospitalDetailsPage() {
           </div>
 
           {/* Diagnostic Procedures Card */}
-          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)', padding: '22px', boxShadow: 'var(--shadow-card)' }}>
+          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border)', padding: '22px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                 {t('patient.hospitalDetails.diagnosticsTitle')}
@@ -517,7 +516,7 @@ export default function HospitalDetailsPage() {
             </div>
 
             {services.length === 0 ? (
-              <div style={{ padding: '20px', textAlign: 'center', backgroundColor: '#FAF6F7', borderRadius: '12px', color: 'var(--text-muted)', fontSize: '0.8125rem' }}>
+              <div style={{ padding: '20px', textAlign: 'center', backgroundColor: '#FAF6F7', borderRadius: '8px', color: 'var(--text-muted)', fontSize: '0.8125rem' }}>
                 {t('patient.hospitalDetails.noDiagnostics')}
               </div>
             ) : (
@@ -533,7 +532,7 @@ export default function HospitalDetailsPage() {
                       }}
                       style={{
                         padding: '14px 16px',
-                        borderRadius: '14px',
+                        borderRadius: '8px',
                         border: isSelected ? '2px solid var(--color-primary)' : '1px solid var(--border)',
                         backgroundColor: isSelected ? '#FAF6F7' : '#FFFFFF',
                         cursor: 'pointer'
@@ -561,7 +560,7 @@ export default function HospitalDetailsPage() {
 
         {/* Right Column: Real Slots Calendar (Zero Fake Slots) */}
         <div>
-          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)', padding: '24px 26px', boxShadow: 'var(--shadow-card)' }}>
+          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border)', padding: '24px 26px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px', borderBottom: '1px solid var(--border)', paddingBottom: '16px' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', color: 'var(--color-heading)' }}>
@@ -582,7 +581,7 @@ export default function HospitalDetailsPage() {
                 aria-label={t('patient.hospitalDetails.selectDateAria')}
                 style={{
                   padding: '8px 14px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: '1px solid var(--border)',
                   backgroundColor: '#FFFFFF',
                   fontSize: '0.8125rem',
@@ -599,7 +598,7 @@ export default function HospitalDetailsPage() {
                 <span>{t('patient.hospitalDetails.checkingSlots')}</span>
               </div>
             ) : slots.length === 0 ? (
-              <div data-testid="no-slots-empty" style={{ textAlign: 'center', padding: '36px 20px', backgroundColor: '#FAF6F7', borderRadius: '14px' }}>
+              <div data-testid="no-slots-empty" style={{ textAlign: 'center', padding: '36px 20px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
                 <Clock size={28} style={{ color: 'var(--text-muted)', margin: '0 auto 8px' }} />
                 <p style={{ color: 'var(--color-heading)', fontWeight: '700', fontSize: '0.9375rem', margin: '0 0 4px 0' }}>
                   {t('patient.hospitalDetails.noSlotsTitle')}
@@ -672,7 +671,7 @@ export default function HospitalDetailsPage() {
                                 onClick={() => setActiveBookingSlot(slot)}
                                 style={{
                                   padding: '12px 14px',
-                                  borderRadius: '12px',
+                                  borderRadius: '8px',
                                   border: isSelected
                                     ? '2px solid var(--color-primary)'
                                     : isAvail
@@ -696,7 +695,7 @@ export default function HospitalDetailsPage() {
                                 <span
                                   style={{
                                     padding: '2px 8px',
-                                    borderRadius: '9999px',
+                                    borderRadius: '6px',
                                     fontSize: '10px',
                                     fontWeight: '700',
                                     backgroundColor: badgeBg,

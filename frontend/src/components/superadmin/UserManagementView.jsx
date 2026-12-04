@@ -199,9 +199,8 @@ export default function UserManagementView({ onToast }) {
           gap: '12px',
           backgroundColor: '#FFFFFF',
           padding: '16px 20px',
-          borderRadius: '12px',
-          border: '1px solid var(--border, #E8E3E5)',
-          boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+          borderRadius: '8px',
+          border: '1px solid var(--border, #E8E3E5)'
         }}
       >
         <form onSubmit={handleSearchSubmit} style={{ flex: '1 1 280px', position: 'relative' }}>
@@ -293,10 +292,9 @@ export default function UserManagementView({ onToast }) {
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
+          borderRadius: '8px',
           border: '1px solid var(--border, #E8E3E5)',
-          overflow: 'hidden',
-          boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+          overflow: 'hidden'
         }}
       >
         <div style={{ overflowX: 'auto' }}>
@@ -405,7 +403,7 @@ export default function UserManagementView({ onToast }) {
                           style={{
                             display: 'inline-block',
                             padding: '3px 10px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             fontSize: '0.75rem',
                             fontWeight: '800',
                             backgroundColor:
@@ -548,12 +546,11 @@ export default function UserManagementView({ onToast }) {
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
+              borderRadius: '8px',
               maxWidth: '620px',
               width: '100%',
               padding: '28px',
-              position: 'relative',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              position: 'relative'
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '18px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
@@ -572,7 +569,7 @@ export default function UserManagementView({ onToast }) {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ backgroundColor: '#FAF6F7', padding: '16px', borderRadius: '10px' }}>
+              <div style={{ backgroundColor: '#FAF6F7', padding: '16px', borderRadius: '8px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.8125rem' }}>
                   <div>
                     <span style={{ color: 'var(--text-muted, #702B59)', display: 'block', fontSize: '0.75rem', fontWeight: '700' }}>{t('superAdmin.userManagement.email')}</span>
@@ -625,12 +622,11 @@ export default function UserManagementView({ onToast }) {
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
+              borderRadius: '8px',
               maxWidth: '520px',
               width: '100%',
               padding: '28px',
-              position: 'relative',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              position: 'relative'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
@@ -638,7 +634,7 @@ export default function UserManagementView({ onToast }) {
                 style={{
                   width: '42px',
                   height: '42px',
-                  borderRadius: '10px',
+                  borderRadius: '8px',
                   backgroundColor: targetStatus === 'SUSPENDED' ? '#FEE2E2' : '#DCFCE7',
                   display: 'flex',
                   alignItems: 'center',

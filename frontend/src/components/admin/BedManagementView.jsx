@@ -190,15 +190,14 @@ export default function BedManagementView({ onToast }) {
               backgroundColor: 'var(--color-primary)',
               color: '#FFFFFF',
               border: 'none',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               padding: '10px 22px',
               fontSize: '0.875rem',
               fontWeight: '700',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
-              cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+              cursor: 'pointer'
             }}
           >
             <Radio size={16} /> {isBroadcasting ? t('admin.bedManagement.broadcasting') : t('admin.bedManagement.broadcastTo108Network')}
@@ -258,7 +257,6 @@ export default function BedManagementView({ onToast }) {
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div className="table-container">
@@ -293,7 +291,7 @@ export default function BedManagementView({ onToast }) {
                         style={{
                           display: 'inline-block',
                           padding: '2px 8px',
-                          borderRadius: '9999px',
+                          borderRadius: '6px',
                           fontSize: '0.75rem',
                           fontWeight: '700',
                           backgroundColor: w.type === 'Critical Care' ? '#FEE2E2' : w.type === 'Emergency' ? '#FEF3C7' : '#DCFCE7',
@@ -318,7 +316,7 @@ export default function BedManagementView({ onToast }) {
                           alignItems: 'center',
                           gap: '4px',
                           padding: '3px 10px',
-                          borderRadius: '9999px',
+                          borderRadius: '6px',
                           fontSize: '0.8125rem',
                           fontWeight: '800',
                           backgroundColor: w.available > 3 ? '#DCFCE7' : '#FEE2E2',
@@ -331,7 +329,7 @@ export default function BedManagementView({ onToast }) {
                       <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading)' }}>
                         {occPercent}%
                       </div>
-                      <div style={{ width: '70px', height: '5px', backgroundColor: '#E8E3E5', borderRadius: '9999px', marginTop: '4px', overflow: 'hidden' }}>
+                      <div style={{ width: '70px', height: '5px', backgroundColor: '#E8E3E5', borderRadius: '6px', marginTop: '4px', overflow: 'hidden' }}>
                         <div
                           style={{
                             width: `${occPercent}%`,
@@ -347,7 +345,7 @@ export default function BedManagementView({ onToast }) {
                         onClick={() => handleOpenEdit(w)}
                         style={{
                           padding: '5px 12px',
-                          borderRadius: '9999px',
+                          borderRadius: '6px',
                           border: '1px solid var(--border)',
                           backgroundColor: '#FFFFFF',
                           fontSize: '0.75rem',
@@ -431,11 +429,11 @@ export default function BedManagementView({ onToast }) {
               <button
                 type="button"
                 onClick={() => setShowEditModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.bedManagement.cancel')} </button>
               <button
                 type="submit"
-                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
+                style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
               > {t('admin.bedManagement.saveBroadcastUpdate')} </button>
             </div>
           </form>

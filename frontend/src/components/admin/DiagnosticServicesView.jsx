@@ -100,15 +100,14 @@ export default function DiagnosticServicesView({ onToast }) {
             backgroundColor: 'var(--color-primary)',
             color: '#FFFFFF',
             border: 'none',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             padding: '10px 22px',
             fontSize: '0.875rem',
             fontWeight: '700',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            cursor: 'pointer',
-            boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+            cursor: 'pointer'
           }}
         >
           <PlusCircle size={16} /> {t('admin.diagnosticServices.addDiagnosticModality')} </button>
@@ -135,7 +134,7 @@ export default function DiagnosticServicesView({ onToast }) {
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.875rem',
@@ -149,7 +148,7 @@ export default function DiagnosticServicesView({ onToast }) {
           onChange={(e) => setDeptFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -171,7 +170,7 @@ export default function DiagnosticServicesView({ onToast }) {
           onChange={(e) => setStatusFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -197,7 +196,6 @@ export default function DiagnosticServicesView({ onToast }) {
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div className="table-container">
@@ -235,7 +233,7 @@ export default function DiagnosticServicesView({ onToast }) {
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
                       {d.bookedToday} / {d.dailyCapacity} {t('admin.diagnosticServices.booked')} </div>
-                    <div style={{ width: '80px', height: '5px', backgroundColor: '#E8E3E5', borderRadius: '9999px', marginTop: '4px', overflow: 'hidden' }}>
+                    <div style={{ width: '80px', height: '5px', backgroundColor: '#E8E3E5', borderRadius: '6px', marginTop: '4px', overflow: 'hidden' }}>
                       <div
                         style={{
                           width: `${(d.bookedToday / d.dailyCapacity) * 100}%`,
@@ -255,7 +253,7 @@ export default function DiagnosticServicesView({ onToast }) {
                         alignItems: 'center',
                         gap: '4px',
                         padding: '3px 10px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor:
@@ -273,7 +271,7 @@ export default function DiagnosticServicesView({ onToast }) {
                       onClick={() => handleToggleMaintenance(d.id)}
                       style={{
                         padding: '5px 12px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         border: '1px solid var(--border)',
                         backgroundColor: '#FFFFFF',
                         fontSize: '0.75rem',
@@ -379,11 +377,11 @@ export default function DiagnosticServicesView({ onToast }) {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.diagnosticServices.cancel')} </button>
               <button
                 type="submit"
-                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
+                style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
               > {t('admin.diagnosticServices.addEquipment')} </button>
             </div>
           </form>

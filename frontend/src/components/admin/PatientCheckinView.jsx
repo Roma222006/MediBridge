@@ -130,7 +130,7 @@ export default function PatientCheckinView({ onToast }) {
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.875rem',
@@ -144,7 +144,7 @@ export default function PatientCheckinView({ onToast }) {
           onChange={(e) => setFilterStatus(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -172,7 +172,6 @@ export default function PatientCheckinView({ onToast }) {
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div className="table-container">
@@ -242,7 +241,7 @@ export default function PatientCheckinView({ onToast }) {
                         alignItems: 'center',
                         gap: '4px',
                         padding: '3px 10px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor:
@@ -278,7 +277,7 @@ export default function PatientCheckinView({ onToast }) {
                           onClick={() => handleOpenCheckin(c)}
                           style={{
                             padding: '5px 12px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             border: 'none',
                             backgroundColor: 'var(--color-primary)',
                             color: '#FFFFFF',
@@ -293,7 +292,7 @@ export default function PatientCheckinView({ onToast }) {
                           onClick={() => handleAdvanceStatus(c.id, c.status)}
                           style={{
                             padding: '5px 12px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             border: '1px solid var(--border)',
                             backgroundColor: '#FFFFFF',
                             color: 'var(--color-heading)',
@@ -387,11 +386,11 @@ export default function PatientCheckinView({ onToast }) {
               <button
                 type="button"
                 onClick={() => setShowVitalsModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.patientCheckin.cancel')} </button>
               <button
                 type="submit"
-                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
+                style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
               > {t('admin.patientCheckin.confirmArrivalSendToWaiting')} </button>
             </div>
           </form>

@@ -79,12 +79,11 @@ export default function SuperAdminNotificationModal({ isOpen, onClose, onNavigat
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '16px',
+          borderRadius: '8px',
           maxWidth: '420px',
           width: '100%',
           maxHeight: '80vh',
           overflow: 'hidden',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.2)',
           border: '1px solid var(--border, #E8E3E5)',
           display: 'flex',
           flexDirection: 'column'
@@ -133,7 +132,7 @@ export default function SuperAdminNotificationModal({ isOpen, onClose, onNavigat
                 key={n._id}
                 style={{
                   padding: '12px 14px',
-                  borderRadius: '10px',
+                  borderRadius: '8px',
                   backgroundColor: n.read ? '#FFFFFF' : '#FAF6F7',
                   border: n.read ? '1px solid var(--border, #E8E3E5)' : '1px solid var(--color-primary, #B83D83)',
                   transition: 'background-color 0.12s ease'

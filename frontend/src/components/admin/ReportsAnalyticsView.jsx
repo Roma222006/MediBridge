@@ -91,7 +91,7 @@ export default function ReportsAnalyticsView({ onToast }) {
             onClick={handlePrint}
             style={{
               padding: '8px 18px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.8125rem',
@@ -108,7 +108,7 @@ export default function ReportsAnalyticsView({ onToast }) {
             onClick={handleExportCSV}
             style={{
               padding: '8px 20px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: 'none',
               backgroundColor: 'var(--color-primary)',
               color: '#FFFFFF',
@@ -117,8 +117,7 @@ export default function ReportsAnalyticsView({ onToast }) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+              cursor: 'pointer'
             }}
           >
             <Download size={14} /> {t('admin.reportsAnalytics.exportCsv')} </button>
@@ -139,7 +138,7 @@ export default function ReportsAnalyticsView({ onToast }) {
             onClick={() => setReportType(tab.key)}
             style={{
               padding: '8px 18px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: 'none',
               backgroundColor: reportType === tab.key ? 'var(--color-primary)' : '#FFFFFF',
               color: reportType === tab.key ? '#FFFFFF' : 'var(--color-heading)',
@@ -160,7 +159,7 @@ export default function ReportsAnalyticsView({ onToast }) {
           onChange={(e) => setDateRange(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -181,7 +180,7 @@ export default function ReportsAnalyticsView({ onToast }) {
           onChange={(e) => setDeptFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -210,7 +209,6 @@ export default function ReportsAnalyticsView({ onToast }) {
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
               borderRadius: 'var(--radius-card)',
-              boxShadow: 'var(--shadow-card)'
             }}
           >
             <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
@@ -227,7 +225,7 @@ export default function ReportsAnalyticsView({ onToast }) {
                 style={{
                   display: 'inline-block',
                   padding: '2px 8px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   fontSize: '0.7rem',
                   fontWeight: '700',
                   backgroundColor: '#DCFCE7',

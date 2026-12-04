@@ -326,10 +326,10 @@
   --radius-card: 8px;
   --radius-modal: 8px;
   --radius-menu: 8px;
-  --radius-pill: 9999px; /* Only for small count indicators */
+  --radius-pill: 6px;
 
-  /* Depth (Cards & tables use 1px border with 0 shadow; subtle shadow only for dropdowns/modals) */
-  --shadow-overlay: 0 4px 20px rgba(41, 37, 42, 0.12);
+  /* Depth (Flat 1px border surface elevation with zero box-shadows) */
+  --shadow-overlay: none;
 
   /* Motion (120ms to 160ms for hover and focus color changes only) */
   --motion-duration: 140ms;

@@ -643,7 +643,7 @@ export default function DoctorPortalPage() {
           role="alert"
           style={{
             padding: '14px 20px',
-            borderRadius: '12px',
+            borderRadius: '8px',
             marginBottom: '20px',
             fontSize: '0.875rem',
             fontWeight: '600',
@@ -652,8 +652,7 @@ export default function DoctorPortalPage() {
             border: `1px solid ${msg.type === 'success' ? 'var(--status-success-accent)' : 'var(--status-critical-solid)'}`,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
+            justifyContent: 'space-between'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -681,14 +680,13 @@ export default function DoctorPortalPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '18px',
+              borderRadius: '8px',
               padding: '28px 32px',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
               flexWrap: 'wrap',
               gap: '16px',
-              boxShadow: 'var(--shadow-card)'
             }}
           >
             <div>
@@ -727,48 +725,48 @@ export default function DoctorPortalPage() {
 
           {/* 4 Metric Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '18px', padding: '22px 26px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                   {screen5Appointments.filter((a) => a.sub === 'today').length}
                 </span>
-                <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: 'var(--color-blush-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-blush-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
                   <Calendar size={18} />
                 </div>
               </div>
               <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.todaySAppointments')} </div>
             </div>
 
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '18px', padding: '22px 26px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '1.875rem', fontWeight: '800', color: pendingRequests.length > 0 ? '#B77A32' : 'var(--color-heading)' }}>
                   {pendingRequests.length}
                 </span>
-                <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#B77A32' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#B77A32' }}>
                   <Clock size={18} />
                 </div>
               </div>
               <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.pendingRequests')} </div>
             </div>
 
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '18px', padding: '22px 26px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                   {confirmedCount}
                 </span>
-                <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: 'var(--status-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--status-success-solid)' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--status-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--status-success-solid)' }}>
                   <CheckCircle size={18} />
                 </div>
               </div>
               <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '6px' }}> {t('doctor.portal.confirmedAppointments')} </div>
             </div>
 
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '18px', padding: '22px 26px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 26px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                   {cancellationCount}
                 </span>
-                <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: 'var(--color-pale-rose)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-pale-rose)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
                   <RefreshCw size={18} />
                 </div>
               </div>
@@ -784,8 +782,7 @@ export default function DoctorPortalPage() {
               overflow: 'hidden',
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-card)'
+              borderRadius: '8px',
             }}
           >
             <div
@@ -847,7 +844,7 @@ export default function DoctorPortalPage() {
                             style={{
                               display: 'inline-block',
                               padding: '2px 10px',
-                              borderRadius: '9999px',
+                              borderRadius: '6px',
                               fontSize: '0.75rem',
                               fontWeight: '700',
                               backgroundColor: req.mode === 'Online' ? '#F8DDE3' : '#F3F4F6',
@@ -897,9 +894,8 @@ export default function DoctorPortalPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -930,15 +926,14 @@ export default function DoctorPortalPage() {
                 onClick={() => setApptSubTab(tab.id)}
                 style={{
                   padding: '7px 18px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   fontSize: '0.8125rem',
                   fontWeight: '700',
                   cursor: 'pointer',
                   border: '1px solid',
                   borderColor: apptSubTab === tab.id ? 'var(--color-primary)' : 'var(--border)',
                   backgroundColor: apptSubTab === tab.id ? 'var(--color-primary)' : '#FFFFFF',
-                  color: apptSubTab === tab.id ? '#FFFFFF' : 'var(--color-heading)',
-                  boxShadow: apptSubTab === tab.id ? '0 2px 6px rgba(184, 61, 131, 0.25)' : 'none'
+                  color: apptSubTab === tab.id ? '#FFFFFF' : 'var(--color-heading)'
                 }}
               >
                 {tab.label}
@@ -955,8 +950,7 @@ export default function DoctorPortalPage() {
                 overflow: 'hidden',
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '16px',
-                boxShadow: 'var(--shadow-card)'
+                borderRadius: '8px',
               }}
             >
               <div className="table-container">
@@ -991,7 +985,7 @@ export default function DoctorPortalPage() {
                               style={{
                                 display: 'inline-block',
                                 padding: '2px 10px',
-                                borderRadius: '9999px',
+                                borderRadius: '6px',
                                 fontSize: '0.75rem',
                                 fontWeight: '700',
                                 backgroundColor: apt.mode === 'Online' ? '#F8DDE3' : '#F3F4F6',
@@ -1080,8 +1074,7 @@ export default function DoctorPortalPage() {
                 overflow: 'hidden',
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '16px',
-                boxShadow: 'var(--shadow-card)'
+                borderRadius: '8px',
               }}
             >
               <div className="table-container">
@@ -1114,7 +1107,7 @@ export default function DoctorPortalPage() {
                               style={{
                                 display: 'inline-block',
                                 padding: '2px 10px',
-                                borderRadius: '9999px',
+                                borderRadius: '6px',
                                 fontSize: '0.75rem',
                                 fontWeight: '700',
                                 backgroundColor: req.mode === 'Online' ? '#F8DDE3' : '#F3F4F6',
@@ -1164,9 +1157,8 @@ export default function DoctorPortalPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -1199,7 +1191,7 @@ export default function DoctorPortalPage() {
           </div>
 
           {/* Multi-Session Schedule Configuration & Live MongoDB Slots */}
-          <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '20px', boxShadow: 'var(--shadow-card)' }}>
+          <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
               <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                 {t('doctor.portal.clinicalAvailabilityDutySchedule')}
@@ -1259,7 +1251,7 @@ export default function DoctorPortalPage() {
                 { key: 'afternoon', label: t('patient.hospitalDetails.afternoonSlots'), enabledKey: 'afternoonEnabled', startKey: 'afternoonStart', endKey: 'afternoonEnd' },
                 { key: 'evening', label: t('patient.hospitalDetails.eveningSlots'), enabledKey: 'eveningEnabled', startKey: 'eveningStart', endKey: 'eveningEnd' }
               ].map((sess) => (
-                <div key={sess.key} style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--border)', backgroundColor: scheduleCfgForm[sess.enabledKey] ? 'var(--surface-subtle)' : '#F9FAFB' }}>
+                <div key={sess.key} style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border)', backgroundColor: scheduleCfgForm[sess.enabledKey] ? 'var(--surface-subtle)' : '#F9FAFB' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)', cursor: 'pointer', marginBottom: '8px' }}>
                     <input
                       type="checkbox"
@@ -1314,8 +1306,7 @@ export default function DoctorPortalPage() {
               overflow: 'hidden',
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-card)'
+              borderRadius: '8px',
             }}
           >
             <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border)' }}>
@@ -1365,9 +1356,8 @@ export default function DoctorPortalPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -1398,8 +1388,7 @@ export default function DoctorPortalPage() {
               overflow: 'hidden',
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-card)'
+              borderRadius: '8px',
             }}
           >
             <div className="table-container">
@@ -1472,9 +1461,8 @@ export default function DoctorPortalPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -1500,9 +1488,8 @@ export default function DoctorPortalPage() {
                 style={{
                   backgroundColor: '#FFFFFF',
                   border: '1px solid var(--border)',
-                  borderRadius: '16px',
+                  borderRadius: '8px',
                   padding: '24px',
-                  boxShadow: 'var(--shadow-card)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -1581,9 +1568,8 @@ export default function DoctorPortalPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -1613,8 +1599,7 @@ export default function DoctorPortalPage() {
               overflow: 'hidden',
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-card)'
+              borderRadius: '8px',
             }}
           >
             <div className="table-container">
@@ -1671,9 +1656,8 @@ export default function DoctorPortalPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -1717,7 +1701,7 @@ export default function DoctorPortalPage() {
                 onClick={() => setNotifFilter(f)}
                 style={{
                   padding: '6px 16px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: '1px solid',
                   borderColor: notifFilter === f ? 'var(--color-primary)' : 'var(--border)',
                   backgroundColor: notifFilter === f ? 'var(--color-primary)' : '#FFFFFF',
@@ -1740,9 +1724,8 @@ export default function DoctorPortalPage() {
                 style={{
                   backgroundColor: '#FFFFFF',
                   border: notif.type === 'CRITICAL' ? '2px solid #C44752' : '1px solid var(--border)',
-                  borderRadius: '14px',
+                  borderRadius: '8px',
                   padding: '18px 22px',
-                  boxShadow: 'var(--shadow-card)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -1801,9 +1784,8 @@ export default function DoctorPortalPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -1826,7 +1808,7 @@ export default function DoctorPortalPage() {
           </div>
 
           {/* Stepper Progress Bar (Screen 6) */}
-          <div className="ref-stepper" style={{ backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '16px', border: '1px solid var(--border)' }}>
+          <div className="ref-stepper" style={{ backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '8px', border: '1px solid var(--border)' }}>
             <div className="ref-step done">
               <div className="ref-step-circle">
                 <Check size={16} strokeWidth={2.5} />
@@ -1862,7 +1844,7 @@ export default function DoctorPortalPage() {
           {/* Verification Details & Documents Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px' }}>
             {/* Card 1: Official Verification Details */}
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '24px' }}>
               <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('doctor.portal.medicalCouncilVerificationDetails')} </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
@@ -1889,7 +1871,7 @@ export default function DoctorPortalPage() {
             </div>
 
             {/* Card 2: Uploaded Certificates Table */}
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '24px' }}>
               <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('doctor.portal.uploadedCertificatesAccreditationLetters')} </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {[
@@ -1902,7 +1884,7 @@ export default function DoctorPortalPage() {
                     key={idx}
                     style={{
                       padding: '10px 14px',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                       backgroundColor: '#FAF6F7',
                       border: '1px solid var(--border)',
                       display: 'flex',
@@ -1943,9 +1925,8 @@ export default function DoctorPortalPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -1958,7 +1939,7 @@ export default function DoctorPortalPage() {
                 style={{
                   width: '68px',
                   height: '68px',
-                  borderRadius: '16px',
+                  borderRadius: '8px',
                   backgroundColor: 'var(--color-blush-pink)',
                   color: 'var(--color-primary)',
                   display: 'flex',
@@ -2023,8 +2004,8 @@ export default function DoctorPortalPage() {
 
           {/* Quick Metrics Strip */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--color-pale-rose)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-pale-rose)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Clock size={20} />
               </div>
               <div>
@@ -2033,8 +2014,8 @@ export default function DoctorPortalPage() {
               </div>
             </div>
 
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--color-pale-rose)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-pale-rose)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <UserCheck size={20} />
               </div>
               <div>
@@ -2043,8 +2024,8 @@ export default function DoctorPortalPage() {
               </div>
             </div>
 
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--color-pale-rose)', color: 'var(--status-success-solid)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-pale-rose)', color: 'var(--status-success-solid)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <ShieldCheck size={20} />
               </div>
               <div>
@@ -2053,8 +2034,8 @@ export default function DoctorPortalPage() {
               </div>
             </div>
 
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--color-pale-rose)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-pale-rose)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Building2 size={20} />
               </div>
               <div>
@@ -2078,15 +2059,14 @@ export default function DoctorPortalPage() {
                 onClick={() => setSettingsTab(tab.id)}
                 style={{
                   padding: '8px 20px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   fontSize: '0.8125rem',
                   fontWeight: '700',
                   cursor: 'pointer',
                   border: '1px solid',
                   borderColor: settingsTab === tab.id ? 'var(--color-primary)' : 'var(--border)',
                   backgroundColor: settingsTab === tab.id ? 'var(--color-primary)' : '#FFFFFF',
-                  color: settingsTab === tab.id ? '#FFFFFF' : 'var(--color-heading)',
-                  boxShadow: settingsTab === tab.id ? '0 2px 6px rgba(184, 61, 131, 0.25)' : 'none'
+                  color: settingsTab === tab.id ? '#FFFFFF' : 'var(--color-heading)'
                 }}
               >
                 {tab.label}
@@ -2097,7 +2077,7 @@ export default function DoctorPortalPage() {
           <form onSubmit={handleSaveDoctorSettings} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* SUB-TAB 1: PROFESSIONAL IDENTITY */}
             {settingsTab === 'identity' && (
-              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '24px' }}>
                 <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}> {t('doctor.portal.professionalMedicalCredentials')} </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px' }}>
                   <div>
@@ -2107,7 +2087,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.fullName}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, fullName: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2118,7 +2098,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.regNumber}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, regNumber: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem', fontFamily: 'monospace' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem', fontFamily: 'monospace' }}
                     />
                   </div>
 
@@ -2129,7 +2109,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.councilName}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, councilName: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2140,7 +2120,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.qualifications}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, qualifications: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2151,7 +2131,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.specialty}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, specialty: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2161,7 +2141,7 @@ export default function DoctorPortalPage() {
                       type="text"
                       value={doctorSettings.subSpecialty}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, subSpecialty: e.target.value })}
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2172,7 +2152,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.hospitalName}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, hospitalName: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2183,7 +2163,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.department}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, department: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
                 </div>
@@ -2192,7 +2172,7 @@ export default function DoctorPortalPage() {
 
             {/* SUB-TAB 2: CONSULTATION FEES & PRICING */}
             {settingsTab === 'fees' && (
-              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '24px' }}>
                 <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}> {t('doctor.portal.consultationPricingSlotRules')} </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '18px' }}>
                   <div>
@@ -2202,7 +2182,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.inPersonFee}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, inPersonFee: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2213,7 +2193,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.teleconsultFee}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, teleconsultFee: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2223,7 +2203,7 @@ export default function DoctorPortalPage() {
                       className="form-select"
                       value={doctorSettings.slotDuration}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, slotDuration: e.target.value })}
-                      style={{ width: '100%', height: '42px', borderRadius: '10px' }}
+                      style={{ width: '100%', height: '42px', borderRadius: '8px' }}
                     >
                       <option value="15 mins">{t('doctor.portal.k15MinutesFastTrackFollow')}</option>
                       <option value="20 mins">{t('doctor.portal.k20MinutesStandardReview')}</option>
@@ -2239,7 +2219,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.maxDailyPatients}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, maxDailyPatients: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
                 </div>
@@ -2248,7 +2228,7 @@ export default function DoctorPortalPage() {
 
             {/* SUB-TAB 3: HOSPITAL EXTENSIONS & COMMUNICATIONS */}
             {settingsTab === 'contact' && (
-              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '24px' }}>
                 <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}> {t('doctor.portal.hospitalInternalCommunicationsExtensions')} </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px' }}>
                   <div>
@@ -2258,7 +2238,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.officialEmail}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, officialEmail: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2269,7 +2249,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.deskPhone}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, deskPhone: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2280,7 +2260,7 @@ export default function DoctorPortalPage() {
                       value={doctorSettings.emergencyPhone}
                       onChange={(e) => setDoctorSettings({ ...doctorSettings, emergencyPhone: e.target.value })}
                       required
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
                     />
                   </div>
 
@@ -2290,7 +2270,7 @@ export default function DoctorPortalPage() {
                       type="text"
                       defaultValue="PGR-KMCH-CARDIO-04"
                       readOnly
-                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FAF6F7' }}
+                      style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem', backgroundColor: '#FAF6F7' }}
                     />
                   </div>
                 </div>
@@ -2299,10 +2279,10 @@ export default function DoctorPortalPage() {
 
             {/* SUB-TAB 4: PRACTICE ALERTS & SECURITY */}
             {settingsTab === 'alerts' && (
-              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '24px' }}>
                 <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}> {t('doctor.portal.practiceNotificationsClinicalSafetyAlerts')} </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.smsNotificationsForUrgentOpd')}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.receiveImmediateSmsAlertsOn')}</div>
@@ -2320,7 +2300,7 @@ export default function DoctorPortalPage() {
                     </label>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.whatsappDirectTeleconsultationRoomLink')}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.receiveDirectEncryptedWebrtcRoom')}</div>
@@ -2338,7 +2318,7 @@ export default function DoctorPortalPage() {
                     </label>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.criticalDiagnosticLabPanicValue')}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.immediatePushNotificationWhenHigh')}</div>
@@ -2356,7 +2336,7 @@ export default function DoctorPortalPage() {
                     </label>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '8px', border: '1px solid var(--border)' }}>
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.k108EmergencyDivertCasualtyBroadcasts')}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.mandatoryEmergencyAlertsForInbound')}</div>
@@ -2399,7 +2379,7 @@ export default function DoctorPortalPage() {
                 alignItems: 'center',
                 backgroundColor: 'var(--color-pale-rose)',
                 padding: '12px 16px',
-                borderRadius: '12px',
+                borderRadius: '8px',
                 border: '1px solid var(--border)'
               }}
             >
@@ -2424,7 +2404,7 @@ export default function DoctorPortalPage() {
                   value={leaveType}
                   onChange={(e) => setLeaveType(e.target.value)}
                   className="form-select"
-                  style={{ width: '100%', height: '42px', borderRadius: '10px' }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px' }}
                   required
                 >
                   <option value="Casual / Personal Leave">{t('doctor.portal.casualPersonalLeaveRemaining')} {leaveBalances.casual} {t('doctor.portal.days2')}</option>
@@ -2447,7 +2427,7 @@ export default function DoctorPortalPage() {
                       width: '100%',
                       height: '42px',
                       padding: '8px 12px',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                       border: '1px solid var(--border)',
                       fontSize: '0.875rem'
                     }}
@@ -2464,7 +2444,7 @@ export default function DoctorPortalPage() {
                       width: '100%',
                       height: '42px',
                       padding: '8px 12px',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                       border: '1px solid var(--border)',
                       fontSize: '0.875rem'
                     }}
@@ -2484,7 +2464,7 @@ export default function DoctorPortalPage() {
                   value={coveringDoctor}
                   onChange={(e) => setCoveringDoctor(e.target.value)}
                   className="form-select"
-                  style={{ width: '100%', height: '42px', borderRadius: '10px' }}
+                  style={{ width: '100%', height: '42px', borderRadius: '8px' }}
                 >
                   <option value="Dr. K. Sundaram (Consultant Cardiologist)">{'Dr. K. Sundaram ('}{translateTerm('Consultant Cardiologist')}{')'}</option>
                   <option value="Dr. M. Revathi (Interventional Cardiology)">{'Dr. M. Revathi ('}{translateTerm('Interventional Cardiology')}{')'}</option>
@@ -2502,7 +2482,7 @@ export default function DoctorPortalPage() {
                   style={{
                     width: '100%',
                     padding: '10px 12px',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     border: '1px solid var(--border)',
                     fontSize: '0.875rem',
                     fontFamily: 'inherit'
@@ -2522,7 +2502,7 @@ export default function DoctorPortalPage() {
                     width: '100%',
                     height: '42px',
                     padding: '8px 12px',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     border: '1px solid var(--border)',
                     fontSize: '0.875rem'
                   }}
@@ -2556,7 +2536,7 @@ export default function DoctorPortalPage() {
               style={{
                 backgroundColor: 'var(--color-pale-rose)',
                 border: '1px solid var(--border)',
-                borderRadius: '14px',
+                borderRadius: '8px',
                 padding: '16px 20px',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -2570,7 +2550,7 @@ export default function DoctorPortalPage() {
                   style={{
                     width: '46px',
                     height: '46px',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     backgroundColor: 'var(--color-blush-pink)',
                     color: 'var(--color-primary)',
                     display: 'flex',
@@ -2606,7 +2586,7 @@ export default function DoctorPortalPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '12px',
+                borderRadius: '8px',
                 padding: '12px 18px',
                 display: 'grid',
                 gridTemplateColumns: 'repeat(5, 1fr)',
@@ -2643,7 +2623,7 @@ export default function DoctorPortalPage() {
                 <textarea
                   rows="3"
                   defaultValue="Patient presents for follow-up review. Reports mild exertional dyspnea on ascending 2 flights of stairs. Zero chest pain at rest. Regular compliance with morning cardiac medications."
-                  style={{ width: '100%', padding: '10px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                 />
               </div>
 
@@ -2652,7 +2632,7 @@ export default function DoctorPortalPage() {
                 <input
                   type="text"
                   defaultValue="I25.10 - Atherosclerotic heart disease of native coronary artery & Essential Hypertension"
-                  style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.8125rem', fontWeight: '600' }}
+                  style={{ width: '100%', height: '42px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem', fontWeight: '600' }}
                 />
                 <div style={{ marginTop: '8px' }}>
                   <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}> {t('doctor.portal.physicalExaminationFindings')} </label>
@@ -2666,7 +2646,7 @@ export default function DoctorPortalPage() {
             </div>
 
             {/* Prescriptions Section in Desk */}
-            <div style={{ border: '1px solid var(--border)', borderRadius: '12px', padding: '14px', backgroundColor: '#FFFFFF' }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: '8px', padding: '14px', backgroundColor: '#FFFFFF' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Stethoscope size={16} style={{ color: 'var(--color-primary)' }} />
@@ -2836,7 +2816,7 @@ export default function DoctorPortalPage() {
                 className="form-select"
                 value={refPatientProfileId}
                 onChange={(e) => setRefPatientProfileId(e.target.value)}
-                style={{ width: '100%', height: '40px', borderRadius: '10px', marginBottom: '8px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px', marginBottom: '8px' }}
                 required
               >
                 {Array.from(
@@ -2864,7 +2844,7 @@ export default function DoctorPortalPage() {
                 className="form-select"
                 value={refDestination}
                 onChange={(e) => setRefDestination(e.target.value)}
-                style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px' }}
                 required
               >
                 {networkHospitals.map((h) => (
@@ -2885,7 +2865,7 @@ export default function DoctorPortalPage() {
                   className="form-select"
                   value={refPriority}
                   onChange={(e) => setRefPriority(e.target.value)}
-                  style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                  style={{ width: '100%', height: '40px', borderRadius: '8px' }}
                 >
                   <option value="ROUTINE">ROUTINE</option>
                   <option value="URGENT">URGENT</option>
@@ -2994,7 +2974,7 @@ export default function DoctorPortalPage() {
                 className="form-select"
                 value={docUploadType}
                 onChange={(e) => setDocUploadType(e.target.value)}
-                style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px' }}
               >
                 <option value="registration_certificate">{t('doctor.portal.stateMedicalCouncilRegistrationCertificate')}</option>
                 <option value="degree_certificate">{t('doctor.portal.mbbsDegreeCertificate')}</option>
@@ -3004,7 +2984,7 @@ export default function DoctorPortalPage() {
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '4px' }}>{t('doctor.portal.selectPdfOrScannedCertificate')}</label>
-              <input type="file" accept=".pdf,.png,.jpg" style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '10px' }} />
+              <input type="file" accept=".pdf,.png,.jpg" style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '8px' }} />
             </div>
             <Button
               type="button"

@@ -82,12 +82,11 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '16px',
+          borderRadius: '8px',
           maxWidth: '680px',
           width: '100%',
           maxHeight: '80vh',
           overflow: 'hidden',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
           border: '1px solid var(--border, #E8E3E5)',
           display: 'flex',
           flexDirection: 'column'

@@ -168,7 +168,7 @@ export default function SystemSettingsView({ onToast }) {
 
       {/* Backup Status Overview (Shown when in backup category) */}
       {activeCategory === 'backup' && backupInfo && (
-        <div style={{ backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
+        <div style={{ backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)' }}>
           <h2 style={{ margin: '0 0 12px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.systemSettings.databaseBackupStorageResilience')} </h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', fontSize: '0.8125rem' }}>
             <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
@@ -203,9 +203,9 @@ export default function SystemSettingsView({ onToast }) {
       {/* Settings List for Active Category */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {loading ? (
-          <div style={{ backgroundColor: '#FFFFFF', padding: '40px', textAlign: 'center', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.systemSettings.loadingPlatformConfigurationParameters')} </div>
+          <div style={{ backgroundColor: '#FFFFFF', padding: '40px', textAlign: 'center', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.systemSettings.loadingPlatformConfigurationParameters')} </div>
         ) : currentCategorySettings.length === 0 ? (
-          <div style={{ backgroundColor: '#FFFFFF', padding: '40px', textAlign: 'center', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.systemSettings.noConfigurableParametersInThis')} </div>
+          <div style={{ backgroundColor: '#FFFFFF', padding: '40px', textAlign: 'center', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.systemSettings.noConfigurableParametersInThis')} </div>
         ) : (
           currentCategorySettings.map((setting) => {
             const isBool = typeof setting.value === 'boolean';
@@ -218,10 +218,9 @@ export default function SystemSettingsView({ onToast }) {
                 key={setting.key}
                 style={{
                   backgroundColor: '#FFFFFF',
-                  borderRadius: '12px',
+                  borderRadius: '8px',
                   border: '1px solid var(--border, #E8E3E5)',
-                  padding: '20px 24px',
-                  boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+                  padding: '20px 24px'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>

@@ -149,13 +149,13 @@ export default function SuperAdminReportsView({ onToast }) {
       </div>
 
       {loading ? (
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '60px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminReports.generatingRealAggregatedAnalytics')} </div>
+        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', padding: '60px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminReports.generatingRealAggregatedAnalytics')} </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* 1. Hospitals & Users Aggregates */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
             {/* Hospital Onboarding Report Card */}
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '24px', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
+            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', padding: '24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
                 <Building2 size={20} style={{ color: 'var(--color-primary, #B83D83)' }} />
                 <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminReports.hospitalOnboardingAccreditation')} </h2>
@@ -187,7 +187,7 @@ export default function SuperAdminReportsView({ onToast }) {
             </div>
 
             {/* Platform Users Report Card */}
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '24px', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
+            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', padding: '24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
                 <Users size={20} style={{ color: 'var(--color-primary, #B83D83)' }} />
                 <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminReports.platformDemographicsAdoption')} </h2>
@@ -221,7 +221,7 @@ export default function SuperAdminReportsView({ onToast }) {
           {/* 2. Consultations & Referrals Breakdown */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
             {/* Appointments Report Card */}
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '24px', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
+            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', padding: '24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
                 <Calendar size={20} style={{ color: 'var(--color-primary, #B83D83)' }} />
                 <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminReports.opdTeleconsultationOperations')} </h2>
@@ -249,7 +249,7 @@ export default function SuperAdminReportsView({ onToast }) {
             </div>
 
             {/* Tertiary Referrals Report Card */}
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', padding: '24px', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
+            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)', padding: '24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
                 <Send size={20} style={{ color: 'var(--color-primary, #B83D83)' }} />
                 <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminReports.interHospitalTertiaryReferrals')} </h2>

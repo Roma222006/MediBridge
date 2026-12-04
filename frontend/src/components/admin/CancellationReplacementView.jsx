@@ -231,7 +231,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
           <span
             style={{
               padding: '6px 14px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               backgroundColor: '#FEF3C7',
               color: '#B77A32',
               fontSize: '0.8125rem',
@@ -252,7 +252,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
           onClick={() => setActiveSubTab('cancellations')}
           style={{
             padding: '8px 18px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: 'none',
             backgroundColor: activeSubTab === 'cancellations' ? 'var(--color-primary)' : '#FFFFFF',
             color: activeSubTab === 'cancellations' ? '#FFFFFF' : 'var(--color-heading)',
@@ -267,7 +267,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
           onClick={() => setActiveSubTab('replacements')}
           style={{
             padding: '8px 18px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: 'none',
             backgroundColor: activeSubTab === 'replacements' ? 'var(--color-primary)' : '#FFFFFF',
             color: activeSubTab === 'replacements' ? '#FFFFFF' : 'var(--color-heading)',
@@ -289,7 +289,6 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-card)',
-            boxShadow: 'var(--shadow-card)'
           }}
         >
           <div className="table-container">
@@ -353,7 +352,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                           alignItems: 'center',
                           gap: '4px',
                           padding: '3px 10px',
-                          borderRadius: '9999px',
+                          borderRadius: '6px',
                           fontSize: '0.75rem',
                           fontWeight: '700',
                           backgroundColor: c.status === 'Replaced' ? '#DCFCE7' : '#FEF3C7',
@@ -374,7 +373,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                           onClick={() => handleOpenMatch(c)}
                           style={{
                             padding: '6px 14px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             border: 'none',
                             backgroundColor: 'var(--color-primary)',
                             color: '#FFFFFF',
@@ -411,7 +410,6 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
               borderRadius: 'var(--radius-card)',
-              boxShadow: 'var(--shadow-card)'
             }}
           >
             <div style={{ padding: '18px 24px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
@@ -424,7 +422,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                 onClick={() => setShowNewPairModal(true)}
                 style={{
                   padding: '7px 16px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: 'none',
                   backgroundColor: 'var(--color-primary)',
                   color: '#FFFFFF',
@@ -497,7 +495,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                             alignItems: 'center',
                             gap: '4px',
                             padding: '3px 10px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             fontSize: '0.75rem',
                             fontWeight: '700',
                             backgroundColor: r.status === 'Active Coverage' ? '#DCFCE7' : '#FAF6F7',
@@ -518,7 +516,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                             onClick={() => handleCompleteCoverage(r.id)}
                             style={{
                               padding: '4px 10px',
-                              borderRadius: '9999px',
+                              borderRadius: '6px',
                               border: '1px solid var(--border)',
                               backgroundColor: '#FFFFFF',
                               color: 'var(--color-heading)',
@@ -555,7 +553,6 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                     backgroundColor: '#FFFFFF',
                     border: '1px solid var(--border)',
                     borderRadius: 'var(--radius-card)',
-                    boxShadow: 'var(--shadow-card)'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
@@ -571,7 +568,7 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
                         alignItems: 'center',
                         gap: '4px',
                         padding: '2px 8px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.7rem',
                         fontWeight: '700',
                         backgroundColor: '#DCFCE7',
@@ -653,19 +650,18 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
               <button
                 type="button"
                 onClick={() => setShowMatchModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.cancellationReplacement.cancel')} </button>
               <button
                 type="submit"
                 style={{
                   padding: '8px 20px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: 'none',
                   backgroundColor: 'var(--color-primary)',
                   color: '#FFFFFF',
                   fontWeight: '700',
-                  cursor: 'pointer',
-                  boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+                  cursor: 'pointer'
                 }}
               > {t('admin.cancellationReplacement.confirmReassignPatient')} </button>
             </div>
@@ -765,13 +761,13 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
               <button
                 type="button"
                 onClick={() => setShowNewPairModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.cancellationReplacement.cancel')} </button>
               <button
                 type="submit"
                 style={{
                   padding: '8px 20px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: 'none',
                   backgroundColor: 'var(--color-primary)',
                   color: '#FFFFFF',

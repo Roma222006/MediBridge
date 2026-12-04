@@ -144,7 +144,6 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
           padding: '36px 32px',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         {/* Portal Header */}
@@ -267,8 +266,7 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
                   backgroundColor: '#FFFFFF',
                   cursor: switching ? 'not-allowed' : 'pointer',
                   textAlign: 'left',
-                  transition: 'all 0.15s ease',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                  transition: 'all 0.15s ease'
                 }}
                 onMouseEnter={(e) => {
                   if (!switching) {

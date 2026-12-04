@@ -127,14 +127,13 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border, #E8E3E5)',
-            borderRadius: '12px',
+            borderRadius: '8px',
             padding: '20px',
             cursor: 'pointer',
-            transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-            boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+            transition: 'border-color 0.15s ease'
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.boxShadow = '0 6px 16px rgba(184, 61, 131, 0.12)')}
-          onMouseLeave={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(112, 43, 89, 0.04)')}
+          onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--color-primary)')}
+          onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--border)')}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
             <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.registeredHospitals')} </span>
@@ -166,14 +165,13 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           style={{
             backgroundColor: '#FFFFFF',
             border: metrics.pendingApprovals > 0 ? '1px solid #FDE68A' : '1px solid var(--border, #E8E3E5)',
-            borderRadius: '12px',
+            borderRadius: '8px',
             padding: '20px',
             cursor: 'pointer',
-            transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-            boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+            transition: 'border-color 0.15s ease'
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.boxShadow = '0 6px 16px rgba(184, 61, 131, 0.12)')}
-          onMouseLeave={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(112, 43, 89, 0.04)')}
+          onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--color-primary)')}
+          onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--border)')}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
             <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.pendingApprovals')} </span>
@@ -204,14 +202,13 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border, #E8E3E5)',
-            borderRadius: '12px',
+            borderRadius: '8px',
             padding: '20px',
             cursor: 'pointer',
-            transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-            boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+            transition: 'border-color 0.15s ease'
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.boxShadow = '0 6px 16px rgba(184, 61, 131, 0.12)')}
-          onMouseLeave={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(112, 43, 89, 0.04)')}
+          onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--color-primary)')}
+          onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--border)')}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
             <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.totalPlatformUsers')} </span>
@@ -243,14 +240,13 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border, #E8E3E5)',
-            borderRadius: '12px',
+            borderRadius: '8px',
             padding: '20px',
             cursor: 'pointer',
-            transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-            boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+            transition: 'border-color 0.15s ease'
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.boxShadow = '0 6px 16px rgba(184, 61, 131, 0.12)')}
-          onMouseLeave={(e) => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(112, 43, 89, 0.04)')}
+          onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--color-primary)')}
+          onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--border)')}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
             <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.clinicalPractitioners')} </span>
@@ -281,9 +277,8 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border, #E8E3E5)',
-            borderRadius: '12px',
-            padding: '20px',
-            boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+            borderRadius: '8px',
+            padding: '20px'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
@@ -315,9 +310,8 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border, #E8E3E5)',
-            borderRadius: '12px',
-            padding: '20px',
-            boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+            borderRadius: '8px',
+            padding: '20px'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
@@ -350,10 +344,9 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           style={{
             backgroundColor: '#FFFFFF',
             border: metrics.suspendedUsers > 0 ? '1px solid #FECACA' : '1px solid var(--border, #E8E3E5)',
-            borderRadius: '12px',
+            borderRadius: '8px',
             padding: '20px',
-            cursor: 'pointer',
-            boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+            cursor: 'pointer'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
@@ -386,10 +379,9 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border, #E8E3E5)',
-            borderRadius: '12px',
+            borderRadius: '8px',
             padding: '20px',
-            cursor: 'pointer',
-            boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+            cursor: 'pointer'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
@@ -421,9 +413,8 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border, #E8E3E5)',
-            borderRadius: '12px',
-            padding: '24px',
-            boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+            borderRadius: '8px',
+            padding: '24px'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
@@ -483,7 +474,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
                     <span
                       style={{
                         padding: '3px 10px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor: hosp.approvalStatus === 'PENDING' ? '#FEF3C7' : '#EFF6FF',
@@ -518,9 +509,8 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border, #E8E3E5)',
-            borderRadius: '12px',
-            padding: '24px',
-            boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+            borderRadius: '8px',
+            padding: '24px'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>

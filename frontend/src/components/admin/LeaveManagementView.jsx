@@ -148,7 +148,7 @@ export default function LeaveManagementView({ onToast }) {
           <span
             style={{
               padding: '6px 14px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               backgroundColor: '#FEF3C7',
               color: '#B77A32',
               fontSize: '0.8125rem',
@@ -183,7 +183,7 @@ export default function LeaveManagementView({ onToast }) {
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.875rem',
@@ -197,7 +197,7 @@ export default function LeaveManagementView({ onToast }) {
           onChange={(e) => setStatusFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -223,7 +223,6 @@ export default function LeaveManagementView({ onToast }) {
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div className="table-container">
@@ -284,7 +283,7 @@ export default function LeaveManagementView({ onToast }) {
                         alignItems: 'center',
                         gap: '4px',
                         padding: '3px 10px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor:
@@ -305,7 +304,7 @@ export default function LeaveManagementView({ onToast }) {
                             onClick={() => handleApprove(l.id)}
                             style={{
                               padding: '5px 12px',
-                              borderRadius: '9999px',
+                              borderRadius: '6px',
                               border: 'none',
                               backgroundColor: 'var(--color-primary)',
                               color: '#FFFFFF',
@@ -319,7 +318,7 @@ export default function LeaveManagementView({ onToast }) {
                             onClick={() => handleOpenReject(l)}
                             style={{
                               padding: '5px 10px',
-                              borderRadius: '9999px',
+                              borderRadius: '6px',
                               border: '1px solid #FCA5A5',
                               backgroundColor: '#FFFFFF',
                               color: '#B83245',
@@ -335,7 +334,7 @@ export default function LeaveManagementView({ onToast }) {
                         onClick={() => handleOpenReassign(l)}
                         style={{
                           padding: '5px 10px',
-                          borderRadius: '9999px',
+                          borderRadius: '6px',
                           border: '1px solid var(--border)',
                           backgroundColor: '#FFFFFF',
                           color: 'var(--color-heading)',
@@ -382,11 +381,11 @@ export default function LeaveManagementView({ onToast }) {
               <button
                 type="button"
                 onClick={() => setShowReassignModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.leaveManagement.cancel')} </button>
               <button
                 type="submit"
-                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
+                style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
               > {t('admin.leaveManagement.confirmReplacementCoverage')} </button>
             </div>
           </form>
@@ -414,11 +413,11 @@ export default function LeaveManagementView({ onToast }) {
               <button
                 type="button"
                 onClick={() => setShowRejectModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.leaveManagement.cancel')} </button>
               <button
                 type="submit"
-                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: '#B83245', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
+                style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: '#B83245', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
               > {t('admin.leaveManagement.confirmRejection')} </button>
             </div>
           </form>

@@ -69,15 +69,14 @@ export default function HospitalSettingsView({ onToast }) {
             backgroundColor: 'var(--color-primary)',
             color: '#FFFFFF',
             border: 'none',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             padding: '10px 24px',
             fontSize: '0.875rem',
             fontWeight: '700',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            cursor: 'pointer',
-            boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+            cursor: 'pointer'
           }}
         >
           <Save size={16} /> {isSaving ? t('admin.hospitalSettings.saving') : t('admin.hospitalSettings.saveSettings')}
@@ -94,7 +93,6 @@ export default function HospitalSettingsView({ onToast }) {
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-card)',
             padding: '24px',
-            boxShadow: 'var(--shadow-card)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
@@ -145,7 +143,6 @@ export default function HospitalSettingsView({ onToast }) {
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-card)',
             padding: '24px',
-            boxShadow: 'var(--shadow-card)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
@@ -218,7 +215,6 @@ export default function HospitalSettingsView({ onToast }) {
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-card)',
             padding: '24px',
-            boxShadow: 'var(--shadow-card)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
@@ -264,7 +260,6 @@ export default function HospitalSettingsView({ onToast }) {
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-card)',
             padding: '24px',
-            boxShadow: 'var(--shadow-card)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
@@ -322,7 +317,6 @@ export default function HospitalSettingsView({ onToast }) {
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-card)',
             padding: '24px',
-            boxShadow: 'var(--shadow-card)',
             gridColumn: '1 / -1'
           }}
         >
@@ -335,19 +329,19 @@ export default function HospitalSettingsView({ onToast }) {
             <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
               <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.hospitalQualityAccreditation')} </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.nationalAccreditationBoardForHospitals')} </div>
-              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.certifiedActive')} </span>
+              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.certifiedActive')} </span>
             </div>
 
             <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
               <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.tamilNaduCmchisEmpanelled')} </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.chiefMinisterSComprehensiveHealth')} </div>
-              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.empanelledProvider')} </span>
+              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.empanelledProvider')} </span>
             </div>
 
             <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
               <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.ayushmanBharatPmJayScheme')} </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.nationalHealthAuthorityAyushmanBharat')} </div>
-              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.onlineSynced')} </span>
+              <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.onlineSynced')} </span>
             </div>
           </div>
         </div>

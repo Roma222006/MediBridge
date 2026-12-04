@@ -230,9 +230,8 @@ export default function HospitalManagementView({ onToast }) {
           gap: '12px',
           backgroundColor: '#FFFFFF',
           padding: '16px 20px',
-          borderRadius: '12px',
-          border: '1px solid var(--border, #E8E3E5)',
-          boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+          borderRadius: '8px',
+          border: '1px solid var(--border, #E8E3E5)'
         }}
       >
         {/* Search Input */}
@@ -354,10 +353,9 @@ export default function HospitalManagementView({ onToast }) {
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
+          borderRadius: '8px',
           border: '1px solid var(--border, #E8E3E5)',
-          overflow: 'hidden',
-          boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+          overflow: 'hidden'
         }}
       >
         <div style={{ overflowX: 'auto' }}>
@@ -444,7 +442,7 @@ export default function HospitalManagementView({ onToast }) {
                         style={{
                           display: 'inline-block',
                           padding: '3px 10px',
-                          borderRadius: '9999px',
+                          borderRadius: '6px',
                           fontSize: '0.75rem',
                           fontWeight: '800',
                           backgroundColor:
@@ -471,7 +469,7 @@ export default function HospitalManagementView({ onToast }) {
                         style={{
                           display: 'inline-block',
                           padding: '3px 10px',
-                          borderRadius: '9999px',
+                          borderRadius: '6px',
                           fontSize: '0.75rem',
                           fontWeight: '800',
                           backgroundColor:
@@ -628,14 +626,13 @@ export default function HospitalManagementView({ onToast }) {
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
+              borderRadius: '8px',
               maxWidth: '820px',
               width: '100%',
               maxHeight: '90vh',
               overflowY: 'auto',
               padding: '28px',
-              position: 'relative',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              position: 'relative'
             }}
           >
             {/* Modal Header */}
@@ -648,7 +645,7 @@ export default function HospitalManagementView({ onToast }) {
                   <span
                     style={{
                       padding: '3px 10px',
-                      borderRadius: '9999px',
+                      borderRadius: '6px',
                       fontSize: '0.75rem',
                       fontWeight: '800',
                       backgroundColor: selectedHospital.approvalStatus === 'APPROVED' ? '#DCFCE7' : '#FEF3C7',
@@ -675,7 +672,7 @@ export default function HospitalManagementView({ onToast }) {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
                 {/* 1. Contact & Address Grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', backgroundColor: '#FAF6F7', padding: '16px', borderRadius: '10px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', backgroundColor: '#FAF6F7', padding: '16px', borderRadius: '8px' }}>
                   <div>
                     <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase' }}>{t('superAdmin.hospitalManagement.locationAddress')}</div>
                     <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}>
@@ -793,12 +790,11 @@ export default function HospitalManagementView({ onToast }) {
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
+              borderRadius: '8px',
               maxWidth: '520px',
               width: '100%',
               padding: '28px',
-              position: 'relative',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              position: 'relative'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
@@ -806,7 +802,7 @@ export default function HospitalManagementView({ onToast }) {
                 style={{
                   width: '42px',
                   height: '42px',
-                  borderRadius: '10px',
+                  borderRadius: '8px',
                   backgroundColor: targetStatus === 'SUSPENDED' ? '#FEE2E2' : '#DCFCE7',
                   display: 'flex',
                   alignItems: 'center',
@@ -914,12 +910,11 @@ export default function HospitalManagementView({ onToast }) {
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
+              borderRadius: '8px',
               maxWidth: '560px',
               width: '100%',
               padding: '28px',
-              position: 'relative',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              position: 'relative'
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>

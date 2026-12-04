@@ -211,11 +211,10 @@ export default function RoleManagementView({ onToast }) {
               style={{
                 backgroundColor: isSelected ? '#FAF6F7' : '#FFFFFF',
                 border: isSelected ? '2px solid var(--color-primary, #B83D83)' : '1px solid var(--border, #E8E3E5)',
-                borderRadius: '12px',
+                borderRadius: '8px',
                 padding: '18px',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease',
-                boxShadow: isSelected ? '0 4px 14px rgba(184, 61, 131, 0.12)' : '0 2px 6px rgba(112, 43, 89, 0.04)'
+                transition: 'border-color 0.15s ease'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
@@ -253,10 +252,9 @@ export default function RoleManagementView({ onToast }) {
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
+          borderRadius: '8px',
           border: '1px solid var(--border, #E8E3E5)',
-          padding: '24px',
-          boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+          padding: '24px'
         }}
       >
         {/* Panel Header with Save Button */}
@@ -287,8 +285,7 @@ export default function RoleManagementView({ onToast }) {
                 border: 'none',
                 fontSize: '0.8125rem',
                 fontWeight: '800',
-                cursor: hasChanges && !saving ? 'pointer' : 'not-allowed',
-                boxShadow: hasChanges ? '0 2px 8px rgba(184, 61, 131, 0.25)' : 'none'
+                cursor: hasChanges && !saving ? 'pointer' : 'not-allowed'
               }}
             >
               <Save size={14} />

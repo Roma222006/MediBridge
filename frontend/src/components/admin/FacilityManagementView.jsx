@@ -102,7 +102,7 @@ export default function FacilityManagementView({ onToast }) {
             onClick={() => setActiveTab(tab.key)}
             style={{
               padding: '8px 18px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: 'none',
               backgroundColor: activeTab === tab.key ? 'var(--color-primary)' : '#FFFFFF',
               color: activeTab === tab.key ? '#FFFFFF' : 'var(--color-heading)',
@@ -128,7 +128,6 @@ export default function FacilityManagementView({ onToast }) {
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
                 borderRadius: 'var(--radius-card)',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
@@ -142,7 +141,7 @@ export default function FacilityManagementView({ onToast }) {
                   style={{
                     display: 'inline-block',
                     padding: '3px 10px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     fontSize: '0.75rem',
                     fontWeight: '700',
                     backgroundColor:
@@ -180,7 +179,7 @@ export default function FacilityManagementView({ onToast }) {
                   onClick={() => handleToggleOt(ot.id)}
                   style={{
                     padding: '5px 12px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     border: '1px solid var(--border)',
                     backgroundColor: '#FFFFFF',
                     fontSize: '0.75rem',
@@ -209,7 +208,6 @@ export default function FacilityManagementView({ onToast }) {
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
                 borderRadius: 'var(--radius-card)',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -237,7 +235,7 @@ export default function FacilityManagementView({ onToast }) {
                   style={{
                     display: 'inline-block',
                     padding: '2px 8px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     fontSize: '0.7rem',
                     fontWeight: '700',
                     backgroundColor:
@@ -266,12 +264,11 @@ export default function FacilityManagementView({ onToast }) {
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
                 borderRadius: 'var(--radius-card)',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--surface-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--surface-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Truck size={20} style={{ color: 'var(--color-primary)' }} />
                   </div>
                   <div>
@@ -285,7 +282,7 @@ export default function FacilityManagementView({ onToast }) {
                   style={{
                     display: 'inline-block',
                     padding: '3px 10px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     fontSize: '0.75rem',
                     fontWeight: '700',
                     backgroundColor: amb.status === 'Available' ? '#DCFCE7' : amb.status === 'In Transit' ? '#FEF3C7' : '#E0E7FF',
@@ -315,7 +312,7 @@ export default function FacilityManagementView({ onToast }) {
                   onClick={() => handleToggleAmbulance(amb.id)}
                   style={{
                     padding: '5px 12px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     border: '1px solid var(--border)',
                     backgroundColor: '#FFFFFF',
                     fontSize: '0.75rem',

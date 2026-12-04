@@ -308,7 +308,6 @@ export default function EmergencyPage() {
           borderRadius: 'var(--radius-md)',
           marginBottom: '20px',
           padding: '16px 20px',
-          boxShadow: 'none'
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
@@ -409,7 +408,6 @@ export default function EmergencyPage() {
                   borderLeft: '4px solid var(--status-critical-solid)',
                   borderRadius: 'var(--radius-md)',
                   padding: '20px',
-                  boxShadow: 'none'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>

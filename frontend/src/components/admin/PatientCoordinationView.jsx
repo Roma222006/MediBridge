@@ -92,15 +92,14 @@ export default function PatientCoordinationView({ onToast }) {
             backgroundColor: 'var(--color-primary)',
             color: '#FFFFFF',
             border: 'none',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             padding: '10px 22px',
             fontSize: '0.875rem',
             fontWeight: '700',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            cursor: 'pointer',
-            boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+            cursor: 'pointer'
           }}
         >
           <PlusCircle size={16} /> {t('admin.patientCoordination.requestPatientAssistance')} </button>
@@ -127,7 +126,7 @@ export default function PatientCoordinationView({ onToast }) {
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.875rem',
@@ -141,7 +140,7 @@ export default function PatientCoordinationView({ onToast }) {
           onChange={(e) => setFilterType(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -168,7 +167,6 @@ export default function PatientCoordinationView({ onToast }) {
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div className="table-container">
@@ -201,7 +199,7 @@ export default function PatientCoordinationView({ onToast }) {
                         alignItems: 'center',
                         gap: '6px',
                         padding: '3px 10px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor: 'var(--surface-subtle)',
@@ -228,7 +226,7 @@ export default function PatientCoordinationView({ onToast }) {
                         alignItems: 'center',
                         gap: '4px',
                         padding: '3px 10px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor: r.status === 'Completed' ? '#DCFCE7' : r.status === 'In Transit' ? '#CFFAFE' : '#FEF3C7',
@@ -245,7 +243,7 @@ export default function PatientCoordinationView({ onToast }) {
                         onClick={() => handleComplete(r.id)}
                         style={{
                           padding: '5px 12px',
-                          borderRadius: '9999px',
+                          borderRadius: '6px',
                           border: 'none',
                           backgroundColor: 'var(--color-primary)',
                           color: '#FFFFFF',
@@ -329,11 +327,11 @@ export default function PatientCoordinationView({ onToast }) {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.patientCoordination.cancel')} </button>
               <button
                 type="submit"
-                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
+                style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
               > {t('admin.patientCoordination.dispatchOrderly')} </button>
             </div>
           </form>

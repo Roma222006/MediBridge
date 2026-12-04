@@ -149,15 +149,14 @@ export default function HospitalProfileView({ onToast }) {
             backgroundColor: 'var(--color-primary)',
             color: '#FFFFFF',
             border: 'none',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             padding: '10px 24px',
             fontSize: '0.875rem',
             fontWeight: '700',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            cursor: 'pointer',
-            boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+            cursor: 'pointer'
           }}
         >
           <Save size={16} />
@@ -177,7 +176,6 @@ export default function HospitalProfileView({ onToast }) {
               border: '1px solid var(--border)',
               borderRadius: 'var(--radius-card)',
               padding: '24px',
-              boxShadow: 'var(--shadow-card)'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
@@ -185,7 +183,7 @@ export default function HospitalProfileView({ onToast }) {
                 style={{
                   width: '54px',
                   height: '54px',
-                  borderRadius: '12px',
+                  borderRadius: '8px',
                   backgroundColor: 'var(--surface-subtle)',
                   display: 'flex',
                   alignItems: 'center',
@@ -206,7 +204,7 @@ export default function HospitalProfileView({ onToast }) {
                       alignItems: 'center',
                       gap: '4px',
                       padding: '2px 8px',
-                      borderRadius: '9999px',
+                      borderRadius: '6px',
                       fontSize: '0.75rem',
                       fontWeight: '700',
                       backgroundColor: '#DCFCE7',
@@ -320,7 +318,6 @@ export default function HospitalProfileView({ onToast }) {
               border: '1px solid var(--border)',
               borderRadius: 'var(--radius-card)',
               padding: '24px',
-              boxShadow: 'var(--shadow-card)'
             }}
           >
             <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('admin.hospitalProfile.addressEmergencyDispatchRouting')} </h3>
@@ -460,7 +457,6 @@ export default function HospitalProfileView({ onToast }) {
               border: '1px solid var(--border)',
               borderRadius: 'var(--radius-card)',
               padding: '24px',
-              boxShadow: 'var(--shadow-card)'
             }}
           >
             <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('admin.hospitalProfile.institutionalClinicalCapabilities')} </h3>
@@ -523,7 +519,6 @@ export default function HospitalProfileView({ onToast }) {
               border: '1px solid var(--border)',
               borderRadius: 'var(--radius-card)',
               padding: '24px',
-              boxShadow: 'var(--shadow-card)'
             }}
           >
             <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('admin.hospitalProfile.empanelledGovernmentPrivateInsuranceSchemes')} </h3>
@@ -553,7 +548,7 @@ export default function HospitalProfileView({ onToast }) {
                       fontSize: '0.75rem',
                       fontWeight: '700',
                       padding: '2px 8px',
-                      borderRadius: '9999px',
+                      borderRadius: '6px',
                       backgroundColor: '#DCFCE7',
                       color: '#15803D'
                     }}

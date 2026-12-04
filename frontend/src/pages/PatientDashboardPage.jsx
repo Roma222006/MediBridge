@@ -1404,7 +1404,7 @@ export default function PatientDashboardPage() {
           role="alert"
           style={{
             padding: '14px 20px',
-            borderRadius: '12px',
+            borderRadius: '8px',
             marginBottom: '20px',
             fontSize: '0.875rem',
             fontWeight: '600',
@@ -1413,8 +1413,7 @@ export default function PatientDashboardPage() {
             border: `1px solid ${msg.type === 'success' ? 'var(--status-success-accent)' : 'var(--status-critical-solid)'}`,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
+            justifyContent: 'space-between'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -1451,12 +1450,11 @@ export default function PatientDashboardPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '18px',
+              borderRadius: '8px',
               padding: '28px 32px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              boxShadow: 'var(--shadow-card)',
               flexWrap: 'wrap',
               gap: '16px'
             }}
@@ -1480,7 +1478,7 @@ export default function PatientDashboardPage() {
                     fontSize: '0.75rem',
                     fontWeight: '700',
                     padding: '3px 10px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     border: '1px solid var(--color-soft-rose)'
                   }}
                 >
@@ -1524,9 +1522,8 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '18px',
+                borderRadius: '8px',
                 padding: '22px 26px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1541,7 +1538,7 @@ export default function PatientDashboardPage() {
                   style={{
                     width: '40px',
                     height: '40px',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     backgroundColor: 'var(--color-blush-pink)',
                     display: 'flex',
                     alignItems: 'center',
@@ -1562,9 +1559,8 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '18px',
+                borderRadius: '8px',
                 padding: '22px 26px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1579,7 +1575,7 @@ export default function PatientDashboardPage() {
                   style={{
                     width: '40px',
                     height: '40px',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     backgroundColor: 'var(--color-blush-pink)',
                     display: 'flex',
                     alignItems: 'center',
@@ -1600,9 +1596,8 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '18px',
+                borderRadius: '8px',
                 padding: '22px 26px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1617,7 +1612,7 @@ export default function PatientDashboardPage() {
                   style={{
                     width: '40px',
                     height: '40px',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     backgroundColor: 'var(--color-blush-pink)',
                     display: 'flex',
                     alignItems: 'center',
@@ -1647,9 +1642,8 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '18px',
+                borderRadius: '8px',
                 padding: '26px 28px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <h3
@@ -1662,7 +1656,7 @@ export default function PatientDashboardPage() {
               > {t('patient.dashboard.nextAppointment')} </h3>
 
               {loadingDashboard ? (
-                <div data-testid="next-appointment-skeleton" style={{ padding: '18px 20px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '14px', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div data-testid="next-appointment-skeleton" style={{ padding: '18px 20px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '8px', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <div style={{ width: '55%', height: '18px', borderRadius: '6px', backgroundColor: '#EADFE2' }} />
                   <div style={{ width: '40%', height: '14px', borderRadius: '6px', backgroundColor: '#EADFE2' }} />
                   <div style={{ width: '65%', height: '14px', borderRadius: '6px', backgroundColor: '#EADFE2' }} />
@@ -1675,7 +1669,7 @@ export default function PatientDashboardPage() {
                   gap: '16px',
                   padding: '18px 20px',
                   backgroundColor: 'var(--color-pale-rose)',
-                  borderRadius: '14px',
+                  borderRadius: '8px',
                   border: '1px solid var(--border)'
                 }}
               >
@@ -1683,7 +1677,7 @@ export default function PatientDashboardPage() {
                   style={{
                     width: '44px',
                     height: '44px',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     backgroundColor: 'var(--color-blush-pink)',
                     display: 'flex',
                     alignItems: 'center',
@@ -1738,7 +1732,7 @@ export default function PatientDashboardPage() {
                 </div>
               </div>
               ) : (
-                <div data-testid="next-appointment-empty" style={{ padding: '18px 20px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '14px', border: '1px solid var(--border)' }}>
+                <div data-testid="next-appointment-empty" style={{ padding: '18px 20px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '8px', border: '1px solid var(--border)' }}>
                   <div style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
                     {t('patient.dashboard.noNextAppointmentTitle')}
                   </div>
@@ -1762,9 +1756,8 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '18px',
+                borderRadius: '8px',
                 padding: '26px 28px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <h3
@@ -1784,7 +1777,7 @@ export default function PatientDashboardPage() {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '12px 18px',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     border: '1px solid var(--border)',
                     backgroundColor: '#FAF6F7',
                     color: 'var(--color-heading)',
@@ -1808,7 +1801,7 @@ export default function PatientDashboardPage() {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '12px 18px',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     border: '1px solid var(--border)',
                     backgroundColor: '#FAF6F7',
                     color: 'var(--color-heading)',
@@ -1832,7 +1825,7 @@ export default function PatientDashboardPage() {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '12px 18px',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     border: '1px solid rgba(184, 50, 69, 0.2)',
                     backgroundColor: 'var(--status-critical-bg)',
                     color: 'var(--status-critical-text)',
@@ -1874,10 +1867,9 @@ export default function PatientDashboardPage() {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border)',
-            borderRadius: '16px',
+            borderRadius: '8px',
             padding: 0,
             overflow: 'hidden',
-            boxShadow: 'var(--shadow-card)'
           }}
         >
           <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
@@ -2119,9 +2111,8 @@ export default function PatientDashboardPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -2144,12 +2135,12 @@ export default function PatientDashboardPage() {
 
           {/* Metric Summary Strips */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.totalDiagnosticFiles')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>{allVaultRecords.length} {t('patient.dashboard.documents')}</div>
               <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>{t('patient.dashboard.privateStorageLabel')}</span>
             </div>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.storageConsumption')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
                 {t('patient.dashboard.storageUsage', {
@@ -2161,14 +2152,14 @@ export default function PatientDashboardPage() {
               </div>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.profileVaultQuota')}</span>
             </div>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.integrityVerification')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
                 {allVaultRecords.filter((r) => Boolean(r.sha256Hash || r.sha256)).length} / {allVaultRecords.length}
               </div>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.checksumsComputedLabel')}</span>
             </div>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.activeConsentsTile')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
                 {(() => {
@@ -2191,7 +2182,7 @@ export default function PatientDashboardPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '16px 20px',
               display: 'flex',
               justifyContent: 'space-between',
@@ -2215,7 +2206,7 @@ export default function PatientDashboardPage() {
                   onClick={() => setVaultFilter(pill.id)}
                   style={{
                     padding: '6px 14px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     border: '1px solid',
                     borderColor: vaultFilter === pill.id ? 'var(--color-primary)' : 'var(--border)',
                     backgroundColor: vaultFilter === pill.id ? 'var(--color-primary)' : '#FAF6F7',
@@ -2240,7 +2231,7 @@ export default function PatientDashboardPage() {
                 style={{
                   width: '100%',
                   padding: '8px 12px 8px 34px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: '1px solid var(--border)',
                   fontSize: '0.8125rem'
                 }}
@@ -2254,10 +2245,9 @@ export default function PatientDashboardPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: 0,
               overflow: 'hidden',
-              boxShadow: 'var(--shadow-card)'
             }}
           >
             <div className="table-container">
@@ -2360,14 +2350,13 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '16px',
+                borderRadius: '8px',
                 padding: '24px 28px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 flexWrap: 'wrap',
                 gap: '16px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <div>
@@ -2401,7 +2390,7 @@ export default function PatientDashboardPage() {
 
             {/* Summary KPI Cards */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px 20px' }}>
                 <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>
                   {t('patient.dashboard.activeConsentsTile')}
                 </span>
@@ -2413,7 +2402,7 @@ export default function PatientDashboardPage() {
                 </span>
               </div>
 
-              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px 20px' }}>
                 <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>
                   {t('patient.dashboard.inactiveConsentsTile')}
                 </span>
@@ -2425,7 +2414,7 @@ export default function PatientDashboardPage() {
                 </span>
               </div>
 
-              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+              <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px 20px' }}>
                 <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>
                   {t('patient.dashboard.accessEventsLoggedTile')}
                 </span>
@@ -2444,9 +2433,8 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '16px',
+                borderRadius: '8px',
                 padding: '24px 28px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <h2 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
@@ -2475,7 +2463,7 @@ export default function PatientDashboardPage() {
                         data-testid={`consent-card-${c._id}`}
                         style={{
                           border: '1px solid var(--border)',
-                          borderRadius: '12px',
+                          borderRadius: '8px',
                           padding: '16px 18px',
                           display: 'flex',
                           justifyContent: 'space-between',
@@ -2571,10 +2559,9 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '16px',
+                borderRadius: '8px',
                 padding: 0,
                 overflow: 'hidden',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)' }}>
@@ -2671,9 +2658,8 @@ export default function PatientDashboardPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -2703,19 +2689,19 @@ export default function PatientDashboardPage() {
 
           {/* Metric Summary Cards (100% computed from real FollowUp records) */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.activeFollowUps')}</span>
               <div data-testid="followup-tile-scheduled" style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
                 {upcomingFollowupsList.length} {t('patient.dashboard.scheduled')} </div>
               <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>{t('patient.dashboard.postProcedureReviews')}</span>
             </div>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.completedMilestones')}</span>
               <div data-testid="followup-tile-completed" style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
                 {completedFollowupsList.length} {t('patient.dashboard.completed')} </div>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.completedConsultationsCount')}</span>
             </div>
-            <div className="card" data-testid="followup-tile-next-review" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
+            <div className="card" data-testid="followup-tile-next-review" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.nextScheduledReview')}</span>
               {nextScheduledFollowUp ? (
                 <>
@@ -2747,7 +2733,7 @@ export default function PatientDashboardPage() {
                 onClick={() => setFollowupFilter(p.id)}
                 style={{
                   padding: '6px 16px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: '1px solid',
                   borderColor: followupFilter === p.id ? 'var(--color-primary)' : 'var(--border)',
                   backgroundColor: followupFilter === p.id ? 'var(--color-primary)' : '#FFFFFF',
@@ -2771,7 +2757,7 @@ export default function PatientDashboardPage() {
                 style={{
                   backgroundColor: '#FFFFFF',
                   border: '1px solid var(--border)',
-                  borderRadius: '16px',
+                  borderRadius: '8px',
                   padding: '32px 24px',
                   textAlign: 'center'
                 }}
@@ -2792,9 +2778,8 @@ export default function PatientDashboardPage() {
                 style={{
                   backgroundColor: '#FFFFFF',
                   border: '1px solid var(--border)',
-                  borderRadius: '16px',
+                  borderRadius: '8px',
                   padding: '24px 28px',
-                  boxShadow: 'var(--shadow-card)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '16px'
@@ -2806,7 +2791,7 @@ export default function PatientDashboardPage() {
                       style={{
                         width: '48px',
                         height: '48px',
-                        borderRadius: '14px',
+                        borderRadius: '8px',
                         backgroundColor: fol.status === 'Completed' ? 'var(--status-success-bg)' : 'var(--color-blush-pink)',
                         color: fol.status === 'Completed' ? 'var(--status-success-solid)' : 'var(--color-primary)',
                         display: 'flex',
@@ -2855,7 +2840,7 @@ export default function PatientDashboardPage() {
                         color: fol.mode === 'teleconsult' ? 'var(--color-primary)' : 'var(--color-heading)',
                         backgroundColor: fol.mode === 'teleconsult' ? 'var(--color-blush-pink)' : '#FAF6F7',
                         padding: '3px 10px',
-                        borderRadius: '9999px'
+                        borderRadius: '6px'
                       }}
                     >
                       {fol.mode === 'teleconsult' ? t('patient.dashboard.teleconsultationHdVideo') : t('patient.dashboard.inPersonOpdVisit')}
@@ -2869,7 +2854,7 @@ export default function PatientDashboardPage() {
                     data-testid="followup-instructions"
                     style={{
                       backgroundColor: 'var(--color-pale-rose)',
-                      borderRadius: '12px',
+                      borderRadius: '8px',
                       padding: '14px 18px',
                       fontSize: '0.8125rem',
                       color: 'var(--color-heading)'
@@ -2963,9 +2948,8 @@ export default function PatientDashboardPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -3008,9 +2992,8 @@ export default function PatientDashboardPage() {
                   style={{
                     backgroundColor: '#FFFFFF',
                     border: isActive ? '2px solid var(--color-primary)' : '1px solid var(--border)',
-                    borderRadius: '16px',
+                    borderRadius: '8px',
                     padding: '24px',
-                    boxShadow: isActive ? '0 4px 16px rgba(184, 61, 131, 0.12)' : 'var(--shadow-card)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '16px',
@@ -3052,7 +3035,7 @@ export default function PatientDashboardPage() {
                               backgroundColor: '#FAF6F7',
                               color: 'var(--color-heading)',
                               padding: '2px 8px',
-                              borderRadius: '9999px',
+                              borderRadius: '6px',
                               fontSize: '0.7rem',
                               fontWeight: '700'
                             }}
@@ -3142,10 +3125,9 @@ export default function PatientDashboardPage() {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border)',
-            borderRadius: '16px',
+            borderRadius: '8px',
             padding: 0,
             overflow: 'hidden',
-            boxShadow: 'var(--shadow-card)'
           }}
         >
           <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)' }}>
@@ -3219,9 +3201,8 @@ export default function PatientDashboardPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '18px',
+              borderRadius: '8px',
               padding: '28px 32px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -3241,8 +3222,7 @@ export default function PatientDashboardPage() {
                   fontSize: '1.75rem',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 4px 14px rgba(184, 61, 131, 0.35)'
+                  justifyContent: 'center'
                 }}
               >
                 {(settingsName || user?.fullName || 'Patient').charAt(0).toUpperCase()}
@@ -3275,7 +3255,7 @@ export default function PatientDashboardPage() {
           {/* Profile Details Multi-Card Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
             {/* Demographics Card */}
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '22px 24px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
                 <UserRound size={20} style={{ color: 'var(--color-primary)' }} />
                 <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.demographicDetails')} </h3>
@@ -3301,7 +3281,7 @@ export default function PatientDashboardPage() {
             </div>
 
             {/* Contact & Residential Card */}
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '22px 24px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
                 <Phone size={20} style={{ color: 'var(--color-primary)' }} />
                 <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.contactInformation')} </h3>
@@ -3323,7 +3303,7 @@ export default function PatientDashboardPage() {
             </div>
 
             {/* Emergency Contact Card */}
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '22px 24px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '22px 24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
                 <AlertTriangle size={20} style={{ color: 'var(--status-critical-solid)' }} />
                 <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.emergencyNominee')} </h3>
@@ -3358,9 +3338,8 @@ export default function PatientDashboardPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '24px 28px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -3393,9 +3372,8 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '16px',
+                borderRadius: '8px',
                 padding: '24px 28px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
@@ -3418,44 +3396,44 @@ export default function PatientDashboardPage() {
               {!isEditingPersonalDetails ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
-                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.fullLegalName')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsName}</strong>
                     </div>
 
-                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.primaryEmailAddress')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsEmail}</strong>
                     </div>
 
-                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.mobilePhoneNumber')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsPhone}</strong>
                     </div>
 
-                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.dateOfBirth2')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsDob}</strong>
                     </div>
 
-                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.gender')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsGender}</strong>
                     </div>
 
-                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.bloodGroup')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-primary)' }}>{settingsBlood}</strong>
                     </div>
 
-                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.preferredLanguage')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
                         {getEnabledLanguagesForPortal('patient').find((l) => l.code === normalizeLanguageCode(i18n.resolvedLanguage || settingsLanguage))?.nativeLabel || settingsLanguage}
                       </strong>
                     </div>
 
-                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.emergencyNominee')}</span>
                       <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>
                         {settingsEmergencyName
@@ -3465,7 +3443,7 @@ export default function PatientDashboardPage() {
                     </div>
                   </div>
 
-                  <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                  <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.residentialAddress')}</span>
                     <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsAddress || t('patient.dashboard.notProvided')}</strong>
                   </div>
@@ -3520,7 +3498,7 @@ export default function PatientDashboardPage() {
                         className="form-select"
                         value={settingsGender}
                         onChange={(e) => setSettingsGender(e.target.value)}
-                        style={{ width: '100%', height: '42px', borderRadius: '12px' }}
+                        style={{ width: '100%', height: '42px', borderRadius: '8px' }}
                       >
                         <option value="Female">{t('patient.dashboard.female')}</option>
                         <option value="Male">{t('patient.dashboard.male')}</option>
@@ -3534,7 +3512,7 @@ export default function PatientDashboardPage() {
                         className="form-select"
                         value={settingsBlood}
                         onChange={(e) => setSettingsBlood(e.target.value)}
-                        style={{ width: '100%', height: '42px', borderRadius: '12px' }}
+                        style={{ width: '100%', height: '42px', borderRadius: '8px' }}
                       >
                         <option value="O+">{t('patient.dashboard.oPositiveO')}</option>
                         <option value="O-">{t('patient.dashboard.oNegativeO')}</option>
@@ -3561,7 +3539,7 @@ export default function PatientDashboardPage() {
                             api.patch('/auth/preferred-language', { preferredLanguage: code }).catch(() => {});
                           }
                         }}
-                        style={{ width: '100%', height: '42px', borderRadius: '12px' }}
+                        style={{ width: '100%', height: '42px', borderRadius: '8px' }}
                       >
                         {getEnabledLanguagesForPortal('patient').map((lang) => (
                           <option key={lang.code} value={lang.code} lang={lang.code === 'qps' ? 'en' : lang.code}>
@@ -3623,15 +3601,14 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '16px',
+                borderRadius: '8px',
                 padding: '24px 28px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k3NotificationChannelsAppointmentReminders')} </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.smsAppointmentReminders')} </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.receiveSmsReminderAlerts2')} </div>
@@ -3644,7 +3621,7 @@ export default function PatientDashboardPage() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.whatsappTeleconsultationLinksPrescriptions')} </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.getDirectSecureVideoConsultation')} </div>
@@ -3657,7 +3634,7 @@ export default function PatientDashboardPage() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.emailDiagnosticLabReportDelivery')} </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.automaticallyDeliverVerifiedBloodAnd')} </div>
@@ -3670,7 +3647,7 @@ export default function PatientDashboardPage() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '8px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.emergency108AmbulanceStatusBroadcasts')} </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.emergencyAlertsDuringIncidents')} </div>
@@ -3686,15 +3663,14 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '16px',
+                borderRadius: '8px',
                 padding: '24px 28px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k4SecurityLoginProtection')} </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.twoFactorAuthentication2faVia')} </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.requires6DigitSmsOtp')} </div>
@@ -3707,7 +3683,7 @@ export default function PatientDashboardPage() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.accountLoginPassword')} </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.changeYourPasswordToMaintain')} </div>
@@ -3731,15 +3707,14 @@ export default function PatientDashboardPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '16px',
+                borderRadius: '8px',
                 padding: '24px 28px',
-                boxShadow: 'var(--shadow-card)'
               }}
             >
               <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k4PrivacyAndConsents')} </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.emergencyCasualtyTraumaConsent')} </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.permitCertifiedCasualtyEmergencyPhysicians')} </div>
@@ -3752,7 +3727,7 @@ export default function PatientDashboardPage() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.healthDataPortabilityFhirExport')} </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.downloadCompleteLongitudinalHealthRecords')} </div>
@@ -3813,7 +3788,7 @@ export default function PatientDashboardPage() {
             const recordDigest = previewState.verifiedSha256 || viewingRecord.sha256Hash || viewingRecord.sha256 || '';
             return (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div style={{ padding: '16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                <div style={{ padding: '16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '8px', border: '1px solid var(--border)' }}>
                   <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                     {viewingRecord.title}
                   </div>
@@ -3874,7 +3849,7 @@ export default function PatientDashboardPage() {
                   <div
                     style={{
                       backgroundColor: '#FAF6F7',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                       padding: '10px',
                       marginTop: '6px',
                       border: '1px solid var(--border)'
@@ -3985,7 +3960,7 @@ export default function PatientDashboardPage() {
                 className="form-select"
                 value={uploadCategory}
                 onChange={(e) => setUploadCategory(e.target.value)}
-                style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px' }}
               >
                 <option value="lab_report">{t('patient.dashboard.laboratoryTestReport')}</option>
                 <option value="prescription">{t('patient.dashboard.doctorPrescription')}</option>
@@ -4007,7 +3982,7 @@ export default function PatientDashboardPage() {
                 }}
                 accept=".pdf,.png,.jpg,.jpeg"
                 required
-                style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '10px' }}
+                style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '8px' }}
               />
             </div>
 
@@ -4044,7 +4019,7 @@ export default function PatientDashboardPage() {
                 value={consentDoctorId}
                 onChange={(e) => setConsentDoctorId(e.target.value)}
                 required
-                style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px' }}
               >
                 <option value="">{t('patient.dashboard.chooseDoctorPlaceholder')}</option>
                 {consentDoctors.map((doc) => (
@@ -4063,7 +4038,7 @@ export default function PatientDashboardPage() {
                 className="form-select"
                 value={consentDurationHours}
                 onChange={(e) => setConsentDurationHours(e.target.value)}
-                style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px' }}
               >
                 <option value="2">{t('patient.dashboard.duration2Hours')}</option>
                 <option value="24">{t('patient.dashboard.duration24Hours')}</option>
@@ -4094,7 +4069,7 @@ export default function PatientDashboardPage() {
                 {t('patient.dashboard.recordsScopeHelp')}
               </p>
               {allVaultRecords.length > 0 && (
-                <div style={{ maxHeight: '140px', overflowY: 'auto', border: '1px solid var(--border)', borderRadius: '10px', padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <div style={{ maxHeight: '140px', overflowY: 'auto', border: '1px solid var(--border)', borderRadius: '8px', padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {allVaultRecords.map((rec) => {
                     const checked = consentRecordIds.includes(rec._id);
                     return (
@@ -4151,7 +4126,7 @@ export default function PatientDashboardPage() {
                   className="form-select"
                   value={newProfileRelationship}
                   onChange={(e) => setNewProfileRelationship(e.target.value)}
-                  style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                  style={{ width: '100%', height: '40px', borderRadius: '8px' }}
                 >
                   <option value="Child">{t('patient.dashboard.childMinor')}</option>
                   <option value="Spouse">{t('patient.dashboard.spouse')}</option>
@@ -4180,7 +4155,7 @@ export default function PatientDashboardPage() {
                   className="form-select"
                   value={newProfileGender}
                   onChange={(e) => setNewProfileGender(e.target.value)}
-                  style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                  style={{ width: '100%', height: '40px', borderRadius: '8px' }}
                 >
                   <option value="Female">{t('patient.dashboard.female')}</option>
                   <option value="Male">{t('patient.dashboard.male')}</option>
@@ -4194,7 +4169,7 @@ export default function PatientDashboardPage() {
                   className="form-select"
                   value={newProfileBlood}
                   onChange={(e) => setNewProfileBlood(e.target.value)}
-                  style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                  style={{ width: '100%', height: '40px', borderRadius: '8px' }}
                 >
                   <option value="O+">{t('patient.dashboard.oPositiveO')}</option>
                   <option value="O-">{t('patient.dashboard.oNegativeO')}</option>
@@ -4271,7 +4246,7 @@ export default function PatientDashboardPage() {
                   role="alert"
                   style={{
                     padding: '10px 14px',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     fontSize: '0.8125rem',
                     fontWeight: '600',
                     backgroundColor: 'var(--status-critical-bg)',
@@ -4292,7 +4267,7 @@ export default function PatientDashboardPage() {
                   className="form-select"
                   value={selectedParentApptId}
                   onChange={(e) => handleParentApptChange(e.target.value)}
-                  style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                  style={{ width: '100%', height: '40px', borderRadius: '8px' }}
                 >
                   {appointments
                     .filter((a) => ['CONFIRMED', 'COMPLETED', 'CHECKED_IN'].includes(a.status))
@@ -4308,7 +4283,7 @@ export default function PatientDashboardPage() {
                 const parentAppt = appointments.find((a) => String(a._id) === String(selectedParentApptId));
                 if (!parentAppt) return null;
                 return (
-                  <div style={{ backgroundColor: 'var(--color-pale-rose)', border: '1px solid var(--border)', borderRadius: '12px', padding: '12px 16px', fontSize: '0.8125rem' }}>
+                  <div style={{ backgroundColor: 'var(--color-pale-rose)', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px 16px', fontSize: '0.8125rem' }}>
                     <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>
                       {t('patient.dashboard.hospitalLabel')}: {localizeDisplayName(parentAppt.hospitalId?.name || 'MediBridge Hospital')}
                     </div>
@@ -4329,7 +4304,7 @@ export default function PatientDashboardPage() {
                     className="form-select"
                     value={scheduleDoctorId}
                     onChange={(e) => handleFollowUpDoctorChange(e.target.value)}
-                    style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                    style={{ width: '100%', height: '40px', borderRadius: '8px' }}
                   >
                     {hospitalDoctorsForFollowUp.map((doc) => (
                       <option key={doc._id} value={doc._id}>
@@ -4394,7 +4369,7 @@ export default function PatientDashboardPage() {
                     {t('patient.dashboard.loadingSlots')}
                   </div>
                 ) : followUpSlots.length === 0 ? (
-                  <div style={{ fontSize: '0.8125rem', color: 'var(--status-critical-text)', backgroundColor: 'var(--color-pale-rose)', padding: '10px 14px', borderRadius: '10px' }}>
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--status-critical-text)', backgroundColor: 'var(--color-pale-rose)', padding: '10px 14px', borderRadius: '8px' }}>
                     {t('patient.dashboard.noSlotsForDate')}
                   </div>
                 ) : (
@@ -4409,7 +4384,7 @@ export default function PatientDashboardPage() {
                           onClick={() => setSelectedFollowUpSlot(slot)}
                           style={{
                             padding: '8px 10px',
-                            borderRadius: '10px',
+                            borderRadius: '8px',
                             fontSize: '0.8125rem',
                             fontWeight: '700',
                             border: `1px solid ${active ? 'var(--color-primary)' : 'var(--border)'}`,
@@ -4437,7 +4412,7 @@ export default function PatientDashboardPage() {
                   placeholder={t('patient.dashboard.followUpNotesPlaceholder')}
                   style={{
                     width: '100%',
-                    borderRadius: '10px',
+                    borderRadius: '8px',
                     border: '1px solid var(--border)',
                     padding: '10px 12px',
                     fontSize: '0.8125rem',
@@ -4482,7 +4457,7 @@ export default function PatientDashboardPage() {
                 role="alert"
                 style={{
                   padding: '10px 14px',
-                  borderRadius: '10px',
+                  borderRadius: '8px',
                   fontSize: '0.8125rem',
                   fontWeight: '600',
                   backgroundColor: 'var(--status-critical-bg)',
@@ -4494,7 +4469,7 @@ export default function PatientDashboardPage() {
               </div>
             )}
             {/* Current Follow-up Info Card */}
-            <div style={{ backgroundColor: 'var(--color-pale-rose)', border: '1px solid var(--border)', borderRadius: '12px', padding: '14px 18px' }}>
+            <div style={{ backgroundColor: 'var(--color-pale-rose)', border: '1px solid var(--border)', borderRadius: '8px', padding: '14px 18px' }}>
               <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>
                 {reschedulingFollowup.titleKey ? t(reschedulingFollowup.titleKey) : reschedulingFollowup.title}
               </div>
@@ -4535,7 +4510,7 @@ export default function PatientDashboardPage() {
                       }}
                       style={{
                         padding: '8px 12px',
-                        borderRadius: '10px',
+                        borderRadius: '8px',
                         fontSize: '0.8125rem',
                         fontWeight: '700',
                         border: `1px solid ${selectedRescheduleSlotId === slot._id ? 'var(--color-primary)' : 'var(--border)'}`,
@@ -4550,7 +4525,7 @@ export default function PatientDashboardPage() {
                   ))}
                 </div>
               ) : (
-                <div style={{ fontSize: '0.8125rem', color: 'var(--status-critical-text)', backgroundColor: 'var(--color-pale-rose)', padding: '10px 14px', borderRadius: '10px' }}>
+                <div style={{ fontSize: '0.8125rem', color: 'var(--status-critical-text)', backgroundColor: 'var(--color-pale-rose)', padding: '10px 14px', borderRadius: '8px' }}>
                   {t('patient.dashboard.noSlotsForDate')}
                 </div>
               )}
@@ -4592,7 +4567,7 @@ export default function PatientDashboardPage() {
                 className="form-select"
                 value={rescheduleReason}
                 onChange={(e) => setRescheduleReason(e.target.value)}
-                style={{ width: '100%', height: '40px', borderRadius: '10px' }}
+                style={{ width: '100%', height: '40px', borderRadius: '8px' }}
               >
                 <option value="Work schedule conflict / Shift adjustment">{t('patient.dashboard.workScheduleConflictShiftAdjustment')}</option>
                 <option value="Transportation / Travel constraint">{t('patient.dashboard.transportationTravelConstraint')}</option>

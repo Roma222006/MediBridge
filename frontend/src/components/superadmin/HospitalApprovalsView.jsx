@@ -174,7 +174,7 @@ export default function HospitalApprovalsView({ onToast }) {
           onClick={() => { setSelectedStatus('ALL'); setCurrentPage(1); }}
           style={{
             padding: '14px',
-            borderRadius: '10px',
+            borderRadius: '8px',
             border: selectedStatus === 'ALL' ? '2px solid var(--color-primary, #B83D83)' : '1px solid var(--border, #E8E3E5)',
             backgroundColor: selectedStatus === 'ALL' ? '#FAF6F7' : '#FFFFFF',
             textAlign: 'left',
@@ -192,7 +192,7 @@ export default function HospitalApprovalsView({ onToast }) {
           onClick={() => { setSelectedStatus('PENDING'); setCurrentPage(1); }}
           style={{
             padding: '14px',
-            borderRadius: '10px',
+            borderRadius: '8px',
             border: selectedStatus === 'PENDING' ? '2px solid #B77A32' : '1px solid var(--border, #E8E3E5)',
             backgroundColor: selectedStatus === 'PENDING' ? '#FEF3C7' : '#FFFFFF',
             textAlign: 'left',
@@ -210,7 +210,7 @@ export default function HospitalApprovalsView({ onToast }) {
           onClick={() => { setSelectedStatus('UNDER_REVIEW'); setCurrentPage(1); }}
           style={{
             padding: '14px',
-            borderRadius: '10px',
+            borderRadius: '8px',
             border: selectedStatus === 'UNDER_REVIEW' ? '2px solid #2563EB' : '1px solid var(--border, #E8E3E5)',
             backgroundColor: selectedStatus === 'UNDER_REVIEW' ? '#EFF6FF' : '#FFFFFF',
             textAlign: 'left',
@@ -228,7 +228,7 @@ export default function HospitalApprovalsView({ onToast }) {
           onClick={() => { setSelectedStatus('ADDITIONAL_INFO_REQUIRED'); setCurrentPage(1); }}
           style={{
             padding: '14px',
-            borderRadius: '10px',
+            borderRadius: '8px',
             border: selectedStatus === 'ADDITIONAL_INFO_REQUIRED' ? '2px solid #D97706' : '1px solid var(--border, #E8E3E5)',
             backgroundColor: selectedStatus === 'ADDITIONAL_INFO_REQUIRED' ? '#FFFBEB' : '#FFFFFF',
             textAlign: 'left',
@@ -246,7 +246,7 @@ export default function HospitalApprovalsView({ onToast }) {
           onClick={() => { setSelectedStatus('APPROVED'); setCurrentPage(1); }}
           style={{
             padding: '14px',
-            borderRadius: '10px',
+            borderRadius: '8px',
             border: selectedStatus === 'APPROVED' ? '2px solid #15803D' : '1px solid var(--border, #E8E3E5)',
             backgroundColor: selectedStatus === 'APPROVED' ? '#DCFCE7' : '#FFFFFF',
             textAlign: 'left',
@@ -264,7 +264,7 @@ export default function HospitalApprovalsView({ onToast }) {
           onClick={() => { setSelectedStatus('REJECTED'); setCurrentPage(1); }}
           style={{
             padding: '14px',
-            borderRadius: '10px',
+            borderRadius: '8px',
             border: selectedStatus === 'REJECTED' ? '2px solid #B83245' : '1px solid var(--border, #E8E3E5)',
             backgroundColor: selectedStatus === 'REJECTED' ? '#FEE2E2' : '#FFFFFF',
             textAlign: 'left',
@@ -282,10 +282,9 @@ export default function HospitalApprovalsView({ onToast }) {
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
+          borderRadius: '8px',
           border: '1px solid var(--border, #E8E3E5)',
-          overflow: 'hidden',
-          boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+          overflow: 'hidden'
         }}
       >
         <div style={{ overflowX: 'auto' }}>
@@ -357,7 +356,7 @@ export default function HospitalApprovalsView({ onToast }) {
                         style={{
                           display: 'inline-block',
                           padding: '3px 10px',
-                          borderRadius: '9999px',
+                          borderRadius: '6px',
                           fontSize: '0.75rem',
                           fontWeight: '800',
                           backgroundColor:
@@ -424,14 +423,13 @@ export default function HospitalApprovalsView({ onToast }) {
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
+              borderRadius: '8px',
               maxWidth: '780px',
               width: '100%',
               maxHeight: '90vh',
               overflowY: 'auto',
               padding: '28px',
-              position: 'relative',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              position: 'relative'
             }}
           >
             {/* Header */}
@@ -452,7 +450,7 @@ export default function HospitalApprovalsView({ onToast }) {
             </div>
 
             {/* Application Details Summary */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', backgroundColor: '#FAF6F7', padding: '16px', borderRadius: '10px', marginBottom: '20px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', backgroundColor: '#FAF6F7', padding: '16px', borderRadius: '8px', marginBottom: '20px' }}>
               <div>
                 <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', textTransform: 'uppercase' }}>{t('superAdmin.hospitalApprovals.facilityDetails')}</div>
                 <div style={{ fontSize: '0.8125rem', color: 'var(--text, #29252A)', marginTop: '4px' }}> {t('superAdmin.hospitalApprovals.type')} {selectedApp.type} {t('superAdmin.hospitalApprovals.license')} {selectedApp.licenseNumber}

@@ -376,7 +376,6 @@ export default function AdminConsolePage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            boxShadow: 'var(--shadow-card)'
           }}
         >
           <span>{msg.text}</span>
@@ -447,7 +446,7 @@ export default function AdminConsolePage() {
               style={{
                 width: '56px',
                 height: '56px',
-                borderRadius: '12px',
+                borderRadius: '8px',
                 backgroundColor: '#F8DDE3',
                 display: 'flex',
                 alignItems: 'center',
@@ -480,27 +479,27 @@ export default function AdminConsolePage() {
             <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', alignSelf: 'center', marginRight: '6px' }}> {t('admin.console.quickActions')} </span>
             <button
               onClick={() => navigate('/admin-console?tab=doctors')}
-              style={{ padding: '6px 14px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
+              style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
             > {t('admin.console.addDoctor')} </button>
             <button
               onClick={() => navigate('/admin-console?tab=departments')}
-              style={{ padding: '6px 14px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
+              style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
             > {t('admin.console.addDepartment')} </button>
             <button
               onClick={() => navigate('/admin-console?tab=services')}
-              style={{ padding: '6px 14px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
+              style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
             > {t('admin.console.addService')} </button>
             <button
               onClick={() => navigate('/admin-console?tab=doctor-availability')}
-              style={{ padding: '6px 14px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
+              style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
             > {t('admin.console.manageAvailability')} </button>
             <button
               onClick={() => navigate('/admin-console?tab=appointments')}
-              style={{ padding: '6px 14px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
+              style={{ padding: '6px 14px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: '#FAF6F7', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)', cursor: 'pointer' }}
             > {t('admin.console.viewAppointments')} </button>
             <button
               onClick={() => navigate('/admin-console?tab=beds')}
-              style={{ padding: '6px 14px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '700', cursor: 'pointer' }}
+              style={{ padding: '6px 14px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '700', cursor: 'pointer' }}
             > {t('admin.console.updateBedCapacity')} </button>
           </div>
 
@@ -590,7 +589,7 @@ export default function AdminConsolePage() {
           {/* 2-Column Main Content Layout */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px' }}>
             {/* Left Card: Pending Approvals */}
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
                 <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.console.pendingApprovals')}{dynamicMetrics.doctorVerificationsPending + dynamicMetrics.cancellationsPending + dynamicMetrics.replacementRequests})
                 </h3>
@@ -645,7 +644,7 @@ export default function AdminConsolePage() {
             </div>
 
             {/* Right Card: Bed Availability (Donut Chart) */}
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: '24px', boxShadow: 'var(--shadow-card)' }}>
+            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
                 <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.console.bedAvailability')} </h3>
                 <Link to="/admin-console?tab=beds" style={{ fontSize: '0.8125rem', color: 'var(--color-primary)', fontWeight: '700', textDecoration: 'none' }}> {t('admin.console.manageBeds')} </Link>
@@ -726,15 +725,14 @@ export default function AdminConsolePage() {
                     backgroundColor: 'var(--color-primary)',
                     color: '#FFFFFF',
                     border: 'none',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     padding: '9px 20px',
                     fontSize: '0.875rem',
                     fontWeight: '700',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    cursor: 'pointer',
-                    boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+                    cursor: 'pointer'
                   }}
                 > {t('admin.console.addDoctor')} </button>
               </div>
@@ -748,14 +746,14 @@ export default function AdminConsolePage() {
                     value={doctorSearchQuery}
                     onChange={(e) => setDoctorSearchQuery(e.target.value)}
                     placeholder={t('admin.console.searchDoctorByNameOr')}
-                    style={{ width: '100%', padding: '9px 12px 9px 36px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.875rem', outline: 'none' }}
+                    style={{ width: '100%', padding: '9px 12px 9px 36px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.875rem', outline: 'none' }}
                   />
                 </div>
 
                 <select
                   value={doctorDeptFilter}
                   onChange={(e) => setDoctorDeptFilter(e.target.value)}
-                  style={{ padding: '9px 16px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
+                  style={{ padding: '9px 16px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
                 >
                   <option value="All">{t('admin.console.allDepartments')}</option>
                   <option value="Cardiology">{t('admin.console.cardiology')}</option>
@@ -767,7 +765,7 @@ export default function AdminConsolePage() {
                 <select
                   value={doctorStatusFilter}
                   onChange={(e) => setDoctorStatusFilter(e.target.value)}
-                  style={{ padding: '9px 16px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
+                  style={{ padding: '9px 16px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', outline: 'none' }}
                 >
                   <option value="All">{t('admin.console.allStatus')}</option>
                   <option value="Verified">{t('admin.console.verified')}</option>
@@ -776,7 +774,7 @@ export default function AdminConsolePage() {
               </div>
 
               {/* Doctor Table */}
-              <div className="card" style={{ padding: 0, overflow: 'hidden', backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', boxShadow: 'var(--shadow-card)' }}>
+              <div className="card" style={{ padding: 0, overflow: 'hidden', backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)' }}>
                 <div className="table-container">
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                     <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
@@ -798,12 +796,12 @@ export default function AdminConsolePage() {
                             {doc.specialty}
                           </td>
                           <td style={{ padding: '14px 20px' }}>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: doc.verification === 'Verified' ? '#DCFCE7' : '#FEF3C7', color: doc.verification === 'Verified' ? '#15803D' : '#B77A32' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: doc.verification === 'Verified' ? '#DCFCE7' : '#FEF3C7', color: doc.verification === 'Verified' ? '#15803D' : '#B77A32' }}>
                               {doc.verification === 'Verified' ? <Check size={13} strokeWidth={2.5} /> : '●'} {doc.verification}
                             </span>
                           </td>
                           <td style={{ padding: '14px 20px' }}>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: doc.availability === 'Available' ? '#DCFCE7' : '#FEE2E2', color: doc.availability === 'Available' ? '#15803D' : '#B83245' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: doc.availability === 'Available' ? '#DCFCE7' : '#FEE2E2', color: doc.availability === 'Available' ? '#15803D' : '#B83245' }}>
                               {'●'} {translateTerm(doc.availability)}
                             </span>
                           </td>

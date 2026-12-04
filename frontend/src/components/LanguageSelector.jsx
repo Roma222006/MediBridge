@@ -77,7 +77,7 @@ export default function LanguageSelector({ compact = false, style = {} }) {
         style={{
           height: compact ? '32px' : '34px',
           padding: compact ? '0 22px 0 26px' : '0 22px 0 28px',
-          borderRadius: '9999px',
+          borderRadius: '6px',
           border: '1px solid var(--border)',
           backgroundColor: '#FFFFFF',
           color: 'var(--color-heading)',

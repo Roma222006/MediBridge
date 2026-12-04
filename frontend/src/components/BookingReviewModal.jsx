@@ -108,10 +108,9 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
         className="modal-content"
         style={{
           maxWidth: '560px',
-          borderRadius: '20px',
+          borderRadius: '8px',
           padding: '28px',
           backgroundColor: '#FFFFFF',
-          boxShadow: '0 12px 36px rgba(112, 43, 89, 0.15)',
           border: '1px solid var(--border)'
         }}
       >
@@ -152,7 +151,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                 style={{
                   backgroundColor: '#FEE2E2',
                   border: '1px solid #FCA5A5',
-                  borderRadius: '12px',
+                  borderRadius: '8px',
                   padding: '12px 16px',
                   marginBottom: '18px',
                   fontSize: '0.8125rem',
@@ -179,7 +178,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                     backgroundColor: 'var(--color-primary)',
                     color: '#FFFFFF',
                     padding: '10px 24px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     fontWeight: '700',
                     fontSize: '0.875rem',
                     textDecoration: 'none'
@@ -195,7 +194,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                   style={{
                     backgroundColor: '#FAF6F7',
                     padding: '14px 18px',
-                    borderRadius: '14px',
+                    borderRadius: '8px',
                     border: '1px solid var(--border)'
                   }}
                 >
@@ -218,7 +217,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                     style={{
                       backgroundColor: '#FAF6F7',
                       padding: '14px 16px',
-                      borderRadius: '14px',
+                      borderRadius: '8px',
                       border: '1px solid var(--border)'
                     }}
                   >
@@ -235,7 +234,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                     style={{
                       backgroundColor: '#FAF6F7',
                       padding: '14px 16px',
-                      borderRadius: '14px',
+                      borderRadius: '8px',
                       border: '1px solid var(--border)'
                     }}
                   >
@@ -255,7 +254,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                     style={{
                       backgroundColor: '#FAF6F7',
                       padding: '14px 16px',
-                      borderRadius: '14px',
+                      borderRadius: '8px',
                       border: '1px solid var(--border)'
                     }}
                   >
@@ -272,7 +271,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                     style={{
                       backgroundColor: '#FAF6F7',
                       padding: '14px 16px',
-                      borderRadius: '14px',
+                      borderRadius: '8px',
                       border: '1px solid var(--border)'
                     }}
                   >
@@ -298,7 +297,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                     style={{
                       width: '100%',
                       padding: '10px 14px',
-                      borderRadius: '12px',
+                      borderRadius: '8px',
                       border: '1px solid var(--border)',
                       backgroundColor: '#FFFFFF',
                       fontSize: '0.875rem',
@@ -323,7 +322,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                   disabled={submitting}
                   style={{
                     padding: '9px 20px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     border: '1px solid var(--border)',
                     backgroundColor: '#FFFFFF',
                     color: 'var(--text)',
@@ -340,14 +339,13 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                   disabled={submitting}
                   style={{
                     padding: '9px 24px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     border: 'none',
                     backgroundColor: 'var(--color-primary)',
                     color: '#FFFFFF',
                     fontSize: '0.875rem',
                     fontWeight: '700',
-                    cursor: 'pointer',
-                    boxShadow: '0 2px 8px rgba(184, 61, 131, 0.25)'
+                    cursor: 'pointer'
                   }}
                 >
                   {submitting ? t('patient.booking.confirming') : t('patient.booking.confirmTitle')}
@@ -384,7 +382,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
               style={{
                 backgroundColor: '#FAF6F7',
                 border: '1.5px solid var(--color-primary)',
-                borderRadius: '16px',
+                borderRadius: '8px',
                 padding: '20px',
                 marginBottom: '24px',
                 textAlign: 'left'
@@ -415,7 +413,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                   backgroundColor: 'var(--color-primary)',
                   color: '#FFFFFF',
                   padding: '11px 20px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   fontWeight: '700',
                   fontSize: '0.875rem',
                   textDecoration: 'none'
@@ -428,7 +426,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
                 onClick={onClose}
                 style={{
                   padding: '11px 22px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: '1px solid var(--border)',
                   backgroundColor: '#FFFFFF',
                   color: 'var(--text)',

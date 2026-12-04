@@ -301,7 +301,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
             }}
             style={{
               padding: '8px 18px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.8125rem',
@@ -377,14 +377,13 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
             onClick={() => setStatusFilter(tab.key)}
             style={{
               padding: '6px 16px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: 'none',
               backgroundColor: statusFilter === tab.key ? 'var(--color-primary)' : '#FFFFFF',
               color: statusFilter === tab.key ? '#FFFFFF' : 'var(--color-heading)',
               fontSize: '0.8125rem',
               fontWeight: '700',
-              cursor: 'pointer',
-              boxShadow: statusFilter === tab.key ? '0 2px 4px rgba(184, 61, 131, 0.2)' : 'none'
+              cursor: 'pointer'
             }}
           >
             {tab.label}
@@ -413,7 +412,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.875rem',
@@ -427,7 +426,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           onChange={(e) => setDeptFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -450,7 +449,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           onChange={(e) => setModeFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -470,7 +469,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           onChange={(e) => setDoctorFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -496,7 +495,6 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div className="table-container" style={{ overflowX: 'auto' }}>
@@ -566,7 +564,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                         alignItems: 'center',
                         gap: '6px',
                         padding: '4px 10px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor: a.mode === 'Online' ? '#F3E8FF' : '#FCEFED',
@@ -589,7 +587,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                         alignItems: 'center',
                         gap: '5px',
                         padding: '4px 12px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor:
@@ -625,14 +623,13 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                           onClick={() => handleConfirmPending(a.id)}
                           style={{
                             padding: '5px 12px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             border: 'none',
                             backgroundColor: 'var(--color-primary)',
                             color: '#FFFFFF',
                             fontSize: '0.75rem',
                             fontWeight: '700',
-                            cursor: 'pointer',
-                            boxShadow: '0 1px 3px rgba(184, 61, 131, 0.2)'
+                            cursor: 'pointer'
                           }}
                         > {t('admin.appointmentManagement.confirm')} </button>
                       )}
@@ -642,7 +639,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                           onClick={() => handleMarkArrived(a.id)}
                           style={{
                             padding: '5px 11px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             border: '1px solid var(--border)',
                             backgroundColor: '#FFFFFF',
                             color: 'var(--color-heading)',
@@ -658,7 +655,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                           onClick={() => handleUpdateStatus(a.id, 'IN_CONSULTATION', `${a.token} moved to In Consultation.`)}
                           style={{
                             padding: '5px 11px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             border: '1px solid #C7D2FE',
                             backgroundColor: '#EEF2FF',
                             color: '#4338CA',
@@ -676,7 +673,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                           onClick={() => handleUpdateStatus(a.id, 'COMPLETED', `${a.token} marked as Completed.`)}
                           style={{
                             padding: '5px 11px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             border: '1px solid #BBF7D0',
                             backgroundColor: '#F0FDF4',
                             color: '#15803D',
@@ -694,7 +691,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                           onClick={() => handleOpenReschedule(a)}
                           style={{
                             padding: '5px 11px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             border: '1px solid var(--border)',
                             backgroundColor: '#FFFFFF',
                             color: 'var(--color-heading)',
@@ -710,7 +707,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                           onClick={() => handleCancelApt(a.id)}
                           style={{
                             padding: '5px 10px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             border: '1px solid #FCA5A5',
                             backgroundColor: '#FFFFFF',
                             color: '#B83245',
@@ -799,14 +796,14 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
               <button
                 type="button"
                 onClick={() => setShowRescheduleModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.appointmentManagement.cancel')} </button>
               <button
                 type="submit"
                 disabled={savingReschedule || loadingSlots || !selectedNewSlotId}
                 style={{
                   padding: '8px 20px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: 'none',
                   backgroundColor: 'var(--color-primary)',
                   color: '#FFFFFF',

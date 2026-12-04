@@ -73,13 +73,12 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
       style={{
         backgroundColor: '#FFFFFF',
         border: '1px solid var(--border)',
-        borderRadius: '18px',
+        borderRadius: '8px',
         padding: '22px 24px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: '20px',
-        boxShadow: 'var(--shadow-card)',
         flexWrap: 'wrap'
       }}
     >
@@ -96,7 +95,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
           style={{
             width: '96px',
             height: '84px',
-            borderRadius: '14px',
+            borderRadius: '8px',
             flexShrink: 0,
             border: '1px solid var(--border)',
             backgroundColor: '#FAF6F7'
@@ -127,7 +126,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                   fontSize: '0.6875rem',
                   fontWeight: '700',
                   padding: '2px 8px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   backgroundColor: '#FAF6F7',
                   color: 'var(--color-heading)',
                   border: '1px solid var(--border)'
@@ -145,7 +144,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                     fontSize: '0.6875rem',
                     fontWeight: '700',
                     padding: '2px 8px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     backgroundColor: '#ECFDF5',
                     color: '#15803D',
                     border: '1px solid #A7F3D0'
@@ -191,7 +190,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                     fontSize: '0.7rem',
                     fontWeight: '600',
                     padding: '2px 9px',
-                    borderRadius: '9999px',
+                    borderRadius: '6px',
                     backgroundColor: '#FAF6F7',
                     border: '1px solid var(--border)',
                     color: 'var(--color-heading)'
@@ -211,7 +210,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                   fontSize: '0.72rem',
                   fontWeight: '700',
                   padding: '3px 10px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   backgroundColor: '#FEE2E2',
                   color: '#B83245'
                 }}
@@ -225,7 +224,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                 fontSize: '0.72rem',
                 fontWeight: '700',
                 padding: '3px 10px',
-                borderRadius: '9999px',
+                borderRadius: '6px',
                 backgroundColor: '#F8DDE3',
                 color: 'var(--color-heading)'
               }}
@@ -240,7 +239,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                   fontSize: '0.72rem',
                   fontWeight: '700',
                   padding: '3px 10px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   backgroundColor: '#DCFCE7',
                   color: '#15803D'
                 }}
@@ -256,7 +255,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                   fontSize: '0.72rem',
                   fontWeight: '600',
                   padding: '3px 10px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   backgroundColor: '#F3F4F6',
                   color: 'var(--text-muted)'
                 }}
@@ -278,7 +277,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
               <Clock size={12} />
               <span>{t('patient.search.reportedCapacity')} {'•'} {t('patient.search.lastUpdated', { time: lastUpdatedStr })}</span>
               {h.bedCapacity?.isStale && (
-                <span style={{ padding: '1px 6px', borderRadius: '9999px', backgroundColor: '#FEF3C7', color: '#92400E', fontWeight: '700' }}>
+                <span style={{ padding: '1px 6px', borderRadius: '6px', backgroundColor: '#FEF3C7', color: '#92400E', fontWeight: '700' }}>
                   {t('patient.search.staleTelemetry')}
                 </span>
               )}
@@ -301,11 +300,10 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
             color: '#FFFFFF',
             minHeight: '40px',
             padding: '9px 14px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             fontSize: '0.84rem',
             fontWeight: '700',
             textDecoration: 'none',
-            boxShadow: '0 2px 8px rgba(184, 61, 131, 0.25)',
             maxWidth: '100%',
             boxSizing: 'border-box',
             whiteSpace: 'normal',
@@ -330,7 +328,7 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
             border: '1px solid var(--border)',
             minHeight: '38px',
             padding: '8px 14px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             fontSize: '0.8125rem',
             fontWeight: '700',
             textDecoration: 'none',
@@ -495,7 +493,7 @@ export default function SearchPage() {
           style={{
             marginBottom: '16px',
             padding: '12px 16px',
-            borderRadius: '14px',
+            borderRadius: '8px',
             backgroundColor: '#F8DDE3',
             border: '1px solid #F2B9CA',
             color: 'var(--color-heading)',
@@ -517,13 +515,12 @@ export default function SearchPage() {
         style={{
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
-          borderRadius: '16px',
+          borderRadius: '8px',
           padding: '14px 16px',
           marginBottom: '22px',
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         {/* Quick Regional Location Pills: Coimbatore, Pollachi, Tiruppur, Bangalore, Kerala */}
@@ -553,7 +550,7 @@ export default function SearchPage() {
                 }}
                 style={{
                   padding: '5px 14px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: isActive ? '1px solid var(--color-primary)' : '1px solid var(--border)',
                   backgroundColor: isActive ? 'var(--color-primary)' : '#FAF6F7',
                   color: isActive ? '#FFFFFF' : 'var(--color-heading)',
@@ -590,7 +587,7 @@ export default function SearchPage() {
                 width: '100%',
                 height: '42px',
                 padding: '0 16px 0 40px',
-                borderRadius: '9999px',
+                borderRadius: '6px',
                 border: '1px solid var(--border)',
                 backgroundColor: '#FFFFFF',
                 fontSize: '0.875rem',
@@ -610,7 +607,7 @@ export default function SearchPage() {
             }}
             aria-label={t('patient.search.allStates')}
             className="form-select"
-            style={{ width: 'auto', minWidth: '140px', height: '42px', borderRadius: '9999px', fontSize: '0.8125rem', fontWeight: '600' }}
+            style={{ width: 'auto', minWidth: '140px', height: '42px', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: '600' }}
           >
             <option value="all">{t('patient.search.allStates')}</option>
             <option value="Tamil Nadu">{t('patient.search.states.Tamil Nadu')}</option>
@@ -631,7 +628,7 @@ export default function SearchPage() {
             }}
             aria-label={t('patient.search.allDistricts')}
             className="form-select"
-            style={{ width: 'auto', minWidth: '150px', height: '42px', borderRadius: '9999px', fontSize: '0.8125rem', fontWeight: '600' }}
+            style={{ width: 'auto', minWidth: '150px', height: '42px', borderRadius: '6px', fontSize: '0.8125rem', fontWeight: '600' }}
           >
             <option value="all">{t('patient.search.allDistricts')}</option>
             {(selectedState === 'all' || selectedState === 'Tamil Nadu') && (
@@ -659,7 +656,7 @@ export default function SearchPage() {
             style={{
               height: '42px',
               padding: '0 20px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: 'none',
               backgroundColor: 'var(--color-primary)',
               color: '#FFFFFF',
@@ -686,7 +683,7 @@ export default function SearchPage() {
             }}
             aria-label={t('patient.search.allSpecialties')}
             className="form-select"
-            style={{ width: 'auto', minWidth: '150px', height: '36px', borderRadius: '9999px', fontSize: '0.8rem' }}
+            style={{ width: 'auto', minWidth: '150px', height: '36px', borderRadius: '6px', fontSize: '0.8rem' }}
           >
             <option value="all">{t('patient.search.allSpecialties')}</option>
             <option value="Cardiology">{translateTerm('Cardiology')}</option>
@@ -708,7 +705,7 @@ export default function SearchPage() {
             }}
             aria-label={t('patient.search.allTypes')}
             className="form-select"
-            style={{ width: 'auto', minWidth: '140px', height: '36px', borderRadius: '9999px', fontSize: '0.8rem' }}
+            style={{ width: 'auto', minWidth: '140px', height: '36px', borderRadius: '6px', fontSize: '0.8rem' }}
           >
             <option value="all">{t('patient.search.allTypes')}</option>
             <option value="tertiary">{t('patient.search.tertiaryType')}</option>
@@ -725,7 +722,7 @@ export default function SearchPage() {
             }}
             aria-label={t('patient.search.allEmergency')}
             className="form-select"
-            style={{ width: 'auto', minWidth: '150px', height: '36px', borderRadius: '9999px', fontSize: '0.8rem' }}
+            style={{ width: 'auto', minWidth: '150px', height: '36px', borderRadius: '6px', fontSize: '0.8rem' }}
           >
             <option value="all">{t('patient.search.allEmergency')}</option>
             <option value="only">{t('patient.search.emergencyOnly')}</option>
@@ -739,7 +736,7 @@ export default function SearchPage() {
             }}
             aria-label={t('patient.search.allAvailability')}
             className="form-select"
-            style={{ width: 'auto', minWidth: '145px', height: '36px', borderRadius: '9999px', fontSize: '0.8rem' }}
+            style={{ width: 'auto', minWidth: '145px', height: '36px', borderRadius: '6px', fontSize: '0.8rem' }}
           >
             <option value="all">{t('patient.search.allAvailability')}</option>
             <option value="has_slots">{t('patient.search.slotsAvailableOnly')}</option>
@@ -753,7 +750,7 @@ export default function SearchPage() {
             }}
             aria-label={t('patient.search.sortDistance')}
             className="form-select"
-            style={{ width: 'auto', minWidth: '160px', height: '36px', borderRadius: '9999px', fontSize: '0.8rem' }}
+            style={{ width: 'auto', minWidth: '160px', height: '36px', borderRadius: '6px', fontSize: '0.8rem' }}
           >
             <option value="distance">{t('patient.search.sortDistance')}</option>
             <option value="next_slot">{t('patient.search.sortNextSlot')}</option>
@@ -771,7 +768,7 @@ export default function SearchPage() {
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid var(--border)',
-                borderRadius: '18px',
+                borderRadius: '8px',
                 padding: '22px 24px',
                 minHeight: '116px',
                 display: 'flex',
@@ -779,7 +776,7 @@ export default function SearchPage() {
                 gap: '16px'
               }}
             >
-              <div style={{ width: '96px', height: '84px', borderRadius: '14px', backgroundColor: '#F5ECEF' }} />
+              <div style={{ width: '96px', height: '84px', borderRadius: '8px', backgroundColor: '#F5ECEF' }} />
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div style={{ width: '48%', height: '18px', borderRadius: '6px', backgroundColor: '#F5ECEF' }} />
                 <div style={{ width: '70%', height: '14px', borderRadius: '6px', backgroundColor: '#FAF6F7' }} />
@@ -788,7 +785,7 @@ export default function SearchPage() {
           ))}
         </div>
       ) : errorMsg ? (
-        <div style={{ padding: '36px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)' }}>
+        <div style={{ padding: '36px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border)' }}>
           <AlertTriangle size={32} style={{ color: '#B83245', margin: '0 auto 10px' }} />
           <p style={{ color: 'var(--color-heading)', fontWeight: '700', marginBottom: '12px' }}>{errorMsg}</p>
           <button type="button" className="btn btn-sm btn-primary" onClick={fetchHospitals}>
@@ -796,7 +793,7 @@ export default function SearchPage() {
           </button>
         </div>
       ) : hospitals.length === 0 ? (
-        <div style={{ padding: '48px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '18px', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+        <div style={{ padding: '48px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '8px', border: '1px solid var(--border)' }}>
           <Building2 size={36} style={{ color: 'var(--text-muted)', margin: '0 auto 12px auto' }} />
           <h3 style={{ margin: '0 0 4px 0', color: 'var(--color-heading)', fontSize: '1.125rem' }}>{t('patient.search.noHospitalsTitle')}</h3>
           <p style={{ color: 'var(--text-muted)', margin: '0 0 16px 0', fontSize: '0.875rem' }}>{t('patient.search.noHospitalsDesc')}</p>

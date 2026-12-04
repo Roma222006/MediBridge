@@ -234,15 +234,14 @@ export default function DoctorAvailabilityView({ onToast }) {
             backgroundColor: 'var(--color-primary)',
             color: '#FFFFFF',
             border: 'none',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             padding: '10px 22px',
             fontSize: '0.875rem',
             fontWeight: '700',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            cursor: 'pointer',
-            boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+            cursor: 'pointer'
           }}
         >
           <PlusCircle size={16} /> {t('admin.doctorAvailability.addOpdSlotWindow')} </button>
@@ -269,7 +268,7 @@ export default function DoctorAvailabilityView({ onToast }) {
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.875rem',
@@ -283,7 +282,7 @@ export default function DoctorAvailabilityView({ onToast }) {
           onChange={(e) => setDeptFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -310,7 +309,6 @@ export default function DoctorAvailabilityView({ onToast }) {
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div className="table-container">
@@ -352,7 +350,7 @@ export default function DoctorAvailabilityView({ onToast }) {
                         alignItems: 'center',
                         gap: '6px',
                         padding: '3px 10px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor: s.mode.includes('Teleconsult') ? '#F3E8FF' : '#FCEFED',
@@ -370,7 +368,7 @@ export default function DoctorAvailabilityView({ onToast }) {
                     <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
                       {s.booked} / {s.maxTokens}
                     </div>
-                    <div style={{ width: '80px', height: '5px', backgroundColor: '#E8E3E5', borderRadius: '9999px', marginTop: '4px', overflow: 'hidden' }}>
+                    <div style={{ width: '80px', height: '5px', backgroundColor: '#E8E3E5', borderRadius: '6px', marginTop: '4px', overflow: 'hidden' }}>
                       <div
                         style={{
                           width: `${(s.booked / s.maxTokens) * 100}%`,
@@ -387,7 +385,7 @@ export default function DoctorAvailabilityView({ onToast }) {
                         alignItems: 'center',
                         gap: '4px',
                         padding: '3px 10px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor: s.status === 'Active' ? '#DCFCE7' : '#FEF3C7',
@@ -403,7 +401,7 @@ export default function DoctorAvailabilityView({ onToast }) {
                       onClick={() => handleToggleStatus(s.id)}
                       style={{
                         padding: '5px 12px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         border: '1px solid var(--border)',
                         backgroundColor: '#FFFFFF',
                         fontSize: '0.75rem',
@@ -437,7 +435,7 @@ export default function DoctorAvailabilityView({ onToast }) {
                 style={{
                   flex: 1,
                   padding: '8px 12px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: '1px solid var(--border)',
                   backgroundColor: generationMode === 'multi' ? 'var(--color-primary)' : '#FFFFFF',
                   color: generationMode === 'multi' ? '#FFFFFF' : 'var(--color-heading)',
@@ -454,7 +452,7 @@ export default function DoctorAvailabilityView({ onToast }) {
                 style={{
                   flex: 1,
                   padding: '8px 12px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   border: '1px solid var(--border)',
                   backgroundColor: generationMode === 'single' ? 'var(--color-primary)' : '#FFFFFF',
                   color: generationMode === 'single' ? '#FFFFFF' : 'var(--color-heading)',
@@ -614,12 +612,12 @@ export default function DoctorAvailabilityView({ onToast }) {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.doctorAvailability.cancel')} </button>
               <button
                 type="submit"
                 disabled={savingSlot}
-                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: savingSlot ? 'not-allowed' : 'pointer', opacity: savingSlot ? 0.65 : 1 }}
+                style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: savingSlot ? 'not-allowed' : 'pointer', opacity: savingSlot ? 0.65 : 1 }}
               > {savingSlot ? t('common.actions.loading') : t('admin.doctorAvailability.publishOpdWindow')} </button>
             </div>
           </form>

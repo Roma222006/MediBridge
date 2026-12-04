@@ -315,7 +315,7 @@ a:hover {
 .header-portal-badge {
   height: 32px;
   padding: 0 10px;
-  border-radius: 9999px;
+  border-radius: var(--radius-badge);
   border: 1px solid var(--border);
   background-color: var(--color-pale-rose);
   color: var(--color-primary);
@@ -344,7 +344,7 @@ a:hover {
   gap: 5px;
   height: 32px !important;
   min-height: 32px !important;
-  border-radius: 9999px !important;
+  border-radius: var(--radius-button) !important;
   padding: 0 10px !important;
   font-size: 0.72rem !important;
   font-weight: 700;
@@ -377,7 +377,7 @@ a:hover {
   min-width: 132px;
   max-width: 132px;
   height: 32px;
-  border-radius: 9999px;
+  border-radius: var(--radius-control);
   font-size: 0.72rem;
   padding: 0 22px 0 10px;
   white-space: nowrap;
@@ -453,7 +453,7 @@ a:hover {
 .header-signin-btn {
   height: 32px !important;
   min-height: 32px !important;
-  border-radius: 9999px !important;
+  border-radius: var(--radius-button) !important;
   padding: 0 14px !important;
   font-size: 0.78rem !important;
   font-weight: 700;
@@ -961,7 +961,7 @@ tr.selected td {
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: var(--shadow-overlay);
+  box-shadow: none;
   padding: var(--space-6);
 }
 
@@ -1040,7 +1040,7 @@ tr.selected td {
   border: 1px solid var(--color-heading);
   border-radius: var(--radius-card);
   padding: var(--space-3) var(--space-4);
-  box-shadow: var(--shadow-overlay);
+  box-shadow: none;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -1146,12 +1146,12 @@ tr.selected td {
   flex-direction: column;
   gap: var(--space-4);
   box-shadow: none;
-  transition: border-color var(--motion-duration) var(--motion-ease), box-shadow var(--motion-duration) var(--motion-ease);
+  transition: border-color var(--motion-duration) var(--motion-ease);
 }
 
 .hospital-card:hover {
   border-color: var(--accent-soft);
-  box-shadow: 0 4px 16px rgba(112, 43, 89, 0.06);
+  box-shadow: none;
 }
 
 /* 1. Header Zone */
@@ -1530,22 +1530,22 @@ tr.selected td {
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   padding: 20px;
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   display: flex;
   align-items: center;
   gap: 16px;
-  transition: transform var(--motion-duration) var(--motion-ease), box-shadow var(--motion-duration) var(--motion-ease);
+  transition: border-color var(--motion-duration) var(--motion-ease);
 }
 
 .ref-metric-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(112, 43, 89, 0.08);
+  border-color: var(--accent-soft);
+  box-shadow: none;
 }
 
 .ref-metric-icon {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1598,7 +1598,7 @@ tr.selected td {
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   margin-bottom: var(--space-5);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 
 .ref-step {
@@ -1614,7 +1614,7 @@ tr.selected td {
 .ref-step-circle {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius-card);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1634,7 +1634,6 @@ tr.selected td {
   background-color: var(--color-primary);
   color: #FFFFFF;
   border: 2px solid var(--color-primary);
-  box-shadow: 0 0 0 4px var(--color-blush-pink);
 }
 
 .ref-step.pending .ref-step-circle {
@@ -1678,7 +1677,7 @@ tr.selected td {
   background-color: #477B67;
   color: #FFFFFF;
   border: none;
-  border-radius: 9999px;
+  border-radius: var(--radius-button);
   padding: 5px 14px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -1694,7 +1693,7 @@ tr.selected td {
   background-color: transparent;
   color: #B83245;
   border: 1px solid #B83245;
-  border-radius: 9999px;
+  border-radius: var(--radius-button);
   padding: 4px 14px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -1710,7 +1709,7 @@ tr.selected td {
   background-color: var(--color-primary);
   color: #FFFFFF;
   border: none;
-  border-radius: 9999px;
+  border-radius: var(--radius-button);
   padding: 5px 14px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -1731,7 +1730,7 @@ tr.selected td {
   background-color: transparent;
   color: var(--color-primary);
   border: 1px solid var(--border);
-  border-radius: 9999px;
+  border-radius: var(--radius-button);
   padding: 4px 14px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -1849,7 +1848,7 @@ tr.selected td {
   border-left: 1px solid var(--border, #E8E3E5);
   overflow-y: auto;
   z-index: 2;
-  box-shadow: -4px 0 24px rgba(112, 43, 89, 0.04);
+  box-shadow: none;
 }
 
 @media (max-width: 1024px) {

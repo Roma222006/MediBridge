@@ -236,7 +236,7 @@ export default function PlatformMonitoringView({ onToast }) {
           gap: '14px'
         }}
       >
-        <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
+        <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.systemStatus')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#15803D', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#15803D' }} />
@@ -245,14 +245,14 @@ export default function PlatformMonitoringView({ onToast }) {
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.tamilNaduGatewayClusterOnline')} </div>
         </div>
 
-        <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
+        <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.avgApiLatency')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', marginTop: '4px' }}>
             {telemetry?.metrics?.averageResponseTimeMs || 12} {t('superAdmin.platformMonitoring.ms')} </div>
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.databasePing')} {telemetry?.metrics?.dbLatencyMs || 2} {t('superAdmin.platformMonitoring.ms')} </div>
         </div>
 
-        <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
+        <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.errorRate')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: telemetry?.metrics?.errorRatePercent > 2 ? '#B83245' : '#15803D', marginTop: '4px' }}>
             {telemetry?.metrics?.errorRatePercent || '0.00'}%
@@ -260,7 +260,7 @@ export default function PlatformMonitoringView({ onToast }) {
           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', marginTop: '4px' }}> {t('superAdmin.platformMonitoring.evaluatedOverTotalPlatformEvents')} </div>
         </div>
 
-        <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '12px', border: '1px solid var(--border, #E8E3E5)', boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)' }}>
+        <div style={{ backgroundColor: '#FFFFFF', padding: '18px', borderRadius: '8px', border: '1px solid var(--border, #E8E3E5)' }}>
           <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.platformMonitoring.activeSessions')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading, #702B59)', marginTop: '4px' }}>
             {telemetry?.metrics?.activeSessions || 0}
@@ -273,10 +273,9 @@ export default function PlatformMonitoringView({ onToast }) {
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
+          borderRadius: '8px',
           border: '1px solid var(--border, #E8E3E5)',
-          padding: '24px',
-          boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+          padding: '24px'
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
@@ -318,7 +317,7 @@ export default function PlatformMonitoringView({ onToast }) {
                             alignItems: 'center',
                             gap: '4px',
                             padding: '3px 8px',
-                            borderRadius: '9999px',
+                            borderRadius: '6px',
                             backgroundColor: badge.bg,
                             color: badge.color,
                             fontSize: '0.75rem',
@@ -347,10 +346,9 @@ export default function PlatformMonitoringView({ onToast }) {
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
+          borderRadius: '8px',
           border: '1px solid var(--border, #E8E3E5)',
-          padding: '24px',
-          boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+          padding: '24px'
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
@@ -474,7 +472,7 @@ export default function PlatformMonitoringView({ onToast }) {
           ===================================================================== */}
       {showOpenModal && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', maxWidth: '560px', width: '100%', padding: '28px', position: 'relative', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', maxWidth: '560px', width: '100%', padding: '28px', position: 'relative' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
               <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.platformMonitoring.logOperationalIncident')} </h2>
               <button type="button" onClick={() => setShowOpenModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
@@ -557,7 +555,7 @@ export default function PlatformMonitoringView({ onToast }) {
           ===================================================================== */}
       {showManageModal && selectedIncident && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px', position: 'relative', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '28px', position: 'relative' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.platformMonitoring.manageIncident2')} {selectedIncident.incidentNumber}

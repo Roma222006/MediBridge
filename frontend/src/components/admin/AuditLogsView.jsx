@@ -131,7 +131,7 @@ export default function AuditLogsView({ onToast }) {
             onClick={handleExportCSV}
             style={{
               padding: '8px 18px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.8125rem',
@@ -205,14 +205,13 @@ export default function AuditLogsView({ onToast }) {
             onClick={() => setCategoryFilter(tab.key)}
             style={{
               padding: '6px 16px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: 'none',
               backgroundColor: categoryFilter === tab.key ? 'var(--color-primary)' : '#FFFFFF',
               color: categoryFilter === tab.key ? '#FFFFFF' : 'var(--color-heading)',
               fontSize: '0.8125rem',
               fontWeight: '700',
-              cursor: 'pointer',
-              boxShadow: categoryFilter === tab.key ? '0 2px 4px rgba(184, 61, 131, 0.2)' : 'none'
+              cursor: 'pointer'
             }}
           >
             {tab.label}
@@ -241,7 +240,7 @@ export default function AuditLogsView({ onToast }) {
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.875rem',
@@ -260,7 +259,6 @@ export default function AuditLogsView({ onToast }) {
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div className="table-container">
@@ -299,7 +297,7 @@ export default function AuditLogsView({ onToast }) {
                         fontSize: '0.7rem',
                         fontWeight: '600',
                         padding: '1px 7px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         backgroundColor: '#FAF6F7',
                         border: '1px solid var(--border)',
                         color: 'var(--text-muted)'
@@ -410,7 +408,7 @@ export default function AuditLogsView({ onToast }) {
               <button
                 type="button"
                 onClick={() => setShowDetailModal(false)}
-                style={{ padding: '7px 18px', borderRadius: '9999px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
+                style={{ padding: '7px 18px', borderRadius: '6px', border: '1px solid var(--border)', backgroundColor: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
               > {t('admin.auditLogs.close')} </button>
             </div>
           </div>

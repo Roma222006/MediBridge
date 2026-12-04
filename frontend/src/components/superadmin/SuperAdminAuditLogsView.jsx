@@ -157,9 +157,8 @@ export default function SuperAdminAuditLogsView({ onToast }) {
           gap: '12px',
           backgroundColor: '#FFFFFF',
           padding: '16px 20px',
-          borderRadius: '12px',
-          border: '1px solid var(--border, #E8E3E5)',
-          boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+          borderRadius: '8px',
+          border: '1px solid var(--border, #E8E3E5)'
         }}
       >
         <form onSubmit={handleSearchSubmit} style={{ flex: '1 1 280px', position: 'relative' }}>
@@ -251,10 +250,9 @@ export default function SuperAdminAuditLogsView({ onToast }) {
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '12px',
+          borderRadius: '8px',
           border: '1px solid var(--border, #E8E3E5)',
-          overflow: 'hidden',
-          boxShadow: '0 2px 8px rgba(112, 43, 89, 0.04)'
+          overflow: 'hidden'
         }}
       >
         <div style={{ overflowX: 'auto' }}>
@@ -349,7 +347,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
                         style={{
                           display: 'inline-block',
                           padding: '3px 8px',
-                          borderRadius: '9999px',
+                          borderRadius: '6px',
                           fontSize: '0.75rem',
                           fontWeight: '800',
                           backgroundColor: log.status === 'DENIED' || log.status === 'FAILED' ? '#FEE2E2' : '#DCFCE7',
@@ -450,12 +448,11 @@ export default function SuperAdminAuditLogsView({ onToast }) {
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
+              borderRadius: '8px',
               maxWidth: '640px',
               width: '100%',
               padding: '28px',
-              position: 'relative',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
+              position: 'relative'
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '18px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>

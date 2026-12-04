@@ -99,15 +99,14 @@ export default function DepartmentManagementView({ onToast }) {
             backgroundColor: 'var(--color-primary)',
             color: '#FFFFFF',
             border: 'none',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             padding: '10px 22px',
             fontSize: '0.875rem',
             fontWeight: '700',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            cursor: 'pointer',
-            boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+            cursor: 'pointer'
           }}
         >
           <PlusCircle size={16} /> {t('admin.departmentManagement.addDepartment')} </button>
@@ -177,7 +176,7 @@ export default function DepartmentManagementView({ onToast }) {
             style={{
               width: '100%',
               padding: '9px 12px 9px 36px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               border: '1px solid var(--border)',
               backgroundColor: '#FFFFFF',
               fontSize: '0.875rem',
@@ -191,7 +190,7 @@ export default function DepartmentManagementView({ onToast }) {
           onChange={(e) => setStatusFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '9999px',
+            borderRadius: '6px',
             border: '1px solid var(--border)',
             backgroundColor: '#FFFFFF',
             fontSize: '0.8125rem',
@@ -216,7 +215,6 @@ export default function DepartmentManagementView({ onToast }) {
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div className="table-container">
@@ -267,7 +265,7 @@ export default function DepartmentManagementView({ onToast }) {
                         alignItems: 'center',
                         gap: '4px',
                         padding: '3px 10px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         backgroundColor: d.status === 'Active' ? '#DCFCE7' : '#FEE2E2',
@@ -283,7 +281,7 @@ export default function DepartmentManagementView({ onToast }) {
                       onClick={() => handleToggleStatus(d.id)}
                       style={{
                         padding: '5px 12px',
-                        borderRadius: '9999px',
+                        borderRadius: '6px',
                         border: '1px solid var(--border)',
                         backgroundColor: '#FFFFFF',
                         fontSize: '0.75rem',
@@ -399,11 +397,11 @@ export default function DepartmentManagementView({ onToast }) {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '9999px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
               > {t('admin.departmentManagement.cancel')} </button>
               <button
                 type="submit"
-                style={{ padding: '8px 20px', borderRadius: '9999px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
+                style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
               > {t('admin.departmentManagement.createDepartment')} </button>
             </div>
           </form>

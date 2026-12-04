@@ -25,7 +25,7 @@ export default function Footer() {
                   fontSize: '0.6875rem',
                   fontWeight: '700',
                   padding: '2px 8px',
-                  borderRadius: '9999px',
+                  borderRadius: '6px',
                   backgroundColor: 'var(--color-pale-rose)',
                   color: 'var(--color-primary)',
                   border: '1px solid var(--border)'

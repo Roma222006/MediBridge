@@ -416,7 +416,7 @@ export default function TeleconsultRoomPage() {
         style={{
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
-          borderRadius: '16px',
+          borderRadius: '8px',
           padding: '16px 24px',
           marginBottom: '20px',
           display: 'flex',
@@ -424,7 +424,6 @@ export default function TeleconsultRoomPage() {
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '12px',
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -432,7 +431,7 @@ export default function TeleconsultRoomPage() {
             style={{
               width: '42px',
               height: '42px',
-              borderRadius: '12px',
+              borderRadius: '8px',
               backgroundColor: 'var(--color-blush-pink)',
               color: 'var(--color-primary)',
               display: 'flex',
@@ -466,7 +465,7 @@ export default function TeleconsultRoomPage() {
               color: 'var(--color-heading)',
               border: '1px solid var(--border)',
               padding: '6px 14px',
-              borderRadius: '9999px',
+              borderRadius: '6px',
               fontWeight: '700',
               fontSize: '0.875rem'
             }}
@@ -479,7 +478,7 @@ export default function TeleconsultRoomPage() {
             type="button"
             onClick={handleEndSession}
             className="btn btn-sm btn-danger"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', height: '36px', borderRadius: '9999px', padding: '0 16px' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', height: '36px', borderRadius: '6px', padding: '0 16px' }}
           >
             <PhoneOff size={15} />
             <span>{t('doctor.teleconsult.endCall')}</span>
@@ -493,7 +492,7 @@ export default function TeleconsultRoomPage() {
           role="alert"
           style={{
             padding: '12px 18px',
-            borderRadius: '12px',
+            borderRadius: '8px',
             marginBottom: '16px',
             fontSize: '0.875rem',
             fontWeight: '600',
@@ -520,9 +519,8 @@ export default function TeleconsultRoomPage() {
             className="card"
             style={{
               backgroundColor: '#1E1720',
-              borderRadius: '18px',
+              borderRadius: '8px',
               padding: '16px',
-              boxShadow: 'var(--shadow-card)',
               position: 'relative',
               overflow: 'hidden',
               minHeight: '440px',
@@ -533,7 +531,7 @@ export default function TeleconsultRoomPage() {
           >
             {/* Top Bar inside Video: Participant & E2EE Badge */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '9999px', backdropFilter: 'blur(4px)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '6px', backdropFilter: 'blur(4px)' }}>
                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: remoteConnected ? '#477B67' : '#F59E0B' }} />
                 <span style={{ color: '#FFFFFF', fontSize: '0.75rem', fontWeight: '700' }}>
                   {peerName || sessionData?.participantName}
@@ -542,7 +540,7 @@ export default function TeleconsultRoomPage() {
                   <span style={{ color: '#A7F3D0', fontSize: '0.6875rem', fontWeight: '600' }}>{t('doctor.teleconsult.livePeer')}</span>
                 )}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '9999px', backdropFilter: 'blur(4px)', color: '#FFFFFF', fontSize: '0.7rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '6px', backdropFilter: 'blur(4px)', color: '#FFFFFF', fontSize: '0.7rem' }}>
                 <ShieldCheck size={13} style={{ color: 'var(--color-primary)' }} />
                 <span>{t('doctor.teleconsult.e2eeHdWebrtc')}</span>
               </div>
@@ -559,7 +557,7 @@ export default function TeleconsultRoomPage() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'linear-gradient(135deg, #2D1A29 0%, #171118 100%)',
+                backgroundColor: '#29252A',
                 overflow: 'hidden'
               }}
             >
@@ -588,8 +586,7 @@ export default function TeleconsultRoomPage() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      margin: '0 auto 16px auto',
-                      boxShadow: '0 0 24px rgba(184, 61, 131, 0.4)'
+                      margin: '0 auto 16px auto'
                     }}
                   >
                     <User size={48} color="#FFFFFF" />
@@ -600,7 +597,7 @@ export default function TeleconsultRoomPage() {
                   <div style={{ fontSize: '0.8125rem', color: '#E8E3E5', marginTop: '4px' }}>
                     {peerName ? t('doctor.teleconsult.webrtcSignalNegotiatedBullConnecting') : t('doctor.teleconsult.waitingForAttendeeToJoin')}
                   </div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '12px', padding: '4px 12px', borderRadius: '9999px', backgroundColor: 'rgba(255,255,255,0.1)', fontSize: '0.75rem' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '12px', padding: '4px 12px', borderRadius: '6px', backgroundColor: 'rgba(255,255,255,0.1)', fontSize: '0.75rem' }}>
                     <Activity size={14} style={{ color: '#477B67' }} />
                     <span>{t('doctor.teleconsult.videoTelemetry', { bitrate: '2.4 Mbps', latency: '18ms', resolution: 'HD 1080p' })}</span>
                   </div>
@@ -616,10 +613,9 @@ export default function TeleconsultRoomPage() {
                 right: '16px',
                 width: '160px',
                 height: '110px',
-                borderRadius: '12px',
+                borderRadius: '8px',
                 overflow: 'hidden',
                 border: '2px solid rgba(255,255,255,0.3)',
-                boxShadow: '0 6px 18px rgba(0,0,0,0.4)',
                 backgroundColor: '#000000',
                 zIndex: 20
               }}
@@ -658,7 +654,7 @@ export default function TeleconsultRoomPage() {
                 backgroundColor: 'rgba(0,0,0,0.6)',
                 backdropFilter: 'blur(8px)',
                 padding: '10px 18px',
-                borderRadius: '9999px',
+                borderRadius: '6px',
                 width: 'fit-content',
                 margin: '0 auto'
               }}
@@ -751,9 +747,8 @@ export default function TeleconsultRoomPage() {
             style={{
               backgroundColor: '#FFFFFF',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '8px',
               padding: '16px 20px',
-              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               justifyContent: 'space-around',
               alignItems: 'center',
@@ -794,10 +789,9 @@ export default function TeleconsultRoomPage() {
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border)',
-            borderRadius: '18px',
+            borderRadius: '8px',
             padding: 0,
             overflow: 'hidden',
-            boxShadow: 'var(--shadow-card)',
             display: 'flex',
             flexDirection: 'column'
           }}
@@ -912,7 +906,7 @@ export default function TeleconsultRoomPage() {
                   style={{
                     width: '100%',
                     padding: '12px',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     border: '1px solid var(--border)',
                     fontSize: '0.8125rem',
                     fontFamily: 'monospace',
@@ -923,7 +917,7 @@ export default function TeleconsultRoomPage() {
                   }}
                 />
 
-                <div style={{ padding: '12px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '10px', fontSize: '0.75rem' }}>
+                <div style={{ padding: '12px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '8px', fontSize: '0.75rem' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: '700', color: 'var(--color-heading)' }}>
                     <input
                       type="checkbox"
@@ -952,9 +946,9 @@ export default function TeleconsultRoomPage() {
             {/* PATIENT VIEW: ATTENDING PHYSICIAN PROFILE */}
             {!isDoctor && activeTab === 'doctor_info' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div style={{ padding: '16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                <div style={{ padding: '16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '8px', border: '1px solid var(--border)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-                    <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--color-blush-pink)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '1.125rem' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '8px', backgroundColor: 'var(--color-blush-pink)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '1.125rem' }}>
                       DR
                     </div>
                     <div>
@@ -989,7 +983,7 @@ export default function TeleconsultRoomPage() {
                   </div>
                 </div>
 
-                <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: '8px', border: '1px solid var(--border)' }}>
                   <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>{t('doctor.teleconsult.doctorSClinicalInstructions')}</span>
                   <p style={{ margin: '6px 0 0 0', fontSize: '0.8125rem', color: 'var(--text)', lineHeight: '1.5' }}> {t('doctor.teleconsult.pleaseKeepYourMorningBlood')} </p>
                 </div>
@@ -1052,7 +1046,7 @@ export default function TeleconsultRoomPage() {
                       style={{
                         padding: '10px 12px',
                         backgroundColor: '#FAF6F7',
-                        borderRadius: '10px',
+                        borderRadius: '8px',
                         border: '1px solid var(--border)',
                         display: 'flex',
                         justifyContent: 'space-between',
@@ -1164,7 +1158,7 @@ export default function TeleconsultRoomPage() {
                     gap: '10px',
                     padding: '12px',
                     backgroundColor: '#FAF6F7',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     border: '1px solid var(--border)',
                     overflowY: 'auto',
                     maxHeight: '240px'
@@ -1179,11 +1173,10 @@ export default function TeleconsultRoomPage() {
                           alignSelf: isMe ? 'flex-end' : 'flex-start',
                           maxWidth: '80%',
                           padding: '10px 14px',
-                          borderRadius: '12px',
+                          borderRadius: '8px',
                           backgroundColor: isMe ? 'var(--color-primary)' : '#FFFFFF',
                           color: isMe ? '#FFFFFF' : 'var(--color-heading)',
-                          border: isMe ? 'none' : '1px solid var(--border)',
-                          boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
+                          border: isMe ? 'none' : '1px solid var(--border)'
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', fontSize: '0.6875rem', opacity: 0.85, marginBottom: '2px' }}>
@@ -1202,7 +1195,7 @@ export default function TeleconsultRoomPage() {
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder={t('doctor.teleconsult.typeAClinicalMessage')}
-                    style={{ flex: 1, height: '40px', padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
+                    style={{ flex: 1, height: '40px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.8125rem' }}
                   />
                   <button
                     type="submit"
@@ -1231,7 +1224,7 @@ export default function TeleconsultRoomPage() {
                     key={idx}
                     style={{
                       padding: '10px 12px',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                       backgroundColor: '#FAF6F7',
                       border: '1px solid var(--border)',
                       display: 'flex',

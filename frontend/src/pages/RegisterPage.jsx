@@ -185,7 +185,7 @@ export default function RegisterPage() {
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.05) 35%, rgba(252, 239, 237, 0.3) 70%, rgba(252, 239, 237, 0.55) 100%)',
+          backgroundColor: 'rgba(252, 239, 237, 0.25)',
           pointerEvents: 'none'
         }}
       />
@@ -202,9 +202,8 @@ export default function RegisterPage() {
           width: '100%',
           maxWidth: '520px',
           backgroundColor: '#FFFFFF',
-          borderRadius: '16px',
+          borderRadius: '8px',
           padding: '20px 28px',
-          boxShadow: '0 20px 48px -10px rgba(112, 43, 89, 0.22), 0 4px 16px rgba(0, 0, 0, 0.05)',
           border: '1px solid rgba(232, 227, 229, 0.95)',
           maxHeight: 'calc(100vh - 36px)',
           overflowY: 'auto'
@@ -932,8 +931,7 @@ export default function RegisterPage() {
                 fontWeight: '700',
                 border: 'none',
                 cursor: submitting ? 'not-allowed' : 'pointer',
-                transition: 'background-color 0.15s ease',
-                boxShadow: '0 2px 8px rgba(184, 61, 131, 0.25)'
+                transition: 'background-color 0.15s ease'
               }}
               onMouseEnter={(e) => {
                 if (!submitting) e.currentTarget.style.backgroundColor = '#9f326f';
