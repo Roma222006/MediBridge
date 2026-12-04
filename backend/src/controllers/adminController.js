@@ -16,6 +16,13 @@ const { getTodayIST } = require('../utils/dateTime');
 const { mergeScheduleConfig, generateSlotsForDoctor } = require('../services/slotGenerationService');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
 const { computeTwoStageSummary } = require('../utils/doctorVerification');
+const {
+  toAdminHospitalDto,
+  toAdminAppointmentDto,
+  toAdminDoctorDto,
+  toAdminLeaveRequestDto,
+  toAdminAuditLogDto
+} = require('../utils/adminDto');
 
 class AdminController {
   async getOverview(req, res, next) {
@@ -116,17 +123,7 @@ class AdminController {
       res.json({
         success: true,
         data: {
-          hospital: {
-            id: hospital._id,
-            name: hospital.name,
-            type: hospital.type,
-            district: hospital.address?.district,
-            city: hospital.address?.city,
-            bedCapacity: hospital.bedCapacity,
-            approvalStatus: hospital.approvalStatus,
-            accountStatus: hospital.accountStatus,
-            updatedAt: hospital.updatedAt
-          },
+          hospital: toAdminHospitalDto(hospital),
           slots: {
             total: totalSlotsToday,
             available: availableSlotsToday,
@@ -146,7 +143,7 @@ class AdminController {
           },
           pendingReferrals,
           activeLeaves,
-          recentAudit
+          recentAudit: recentAudit.map(toAdminAuditLogDto)
         }
       });
     } catch (err) {
@@ -170,17 +167,19 @@ class AdminController {
       if (req.query.date) query.date = req.query.date;
 
       const appointments = await Appointment.find(query)
-        .populate('patientProfileId', 'fullName phone age gender bloodGroup')
+        .populate('patientProfileId', 'fullName age dateOfBirth')
         .populate('doctorId', 'name specialty')
         .populate('serviceId', 'name specialty price')
         .sort({ createdAt: -1, date: -1, startTime: 1 })
         .limit(100)
         .lean();
 
+      const safeAppointments = appointments.map(toAdminAppointmentDto);
+
       res.json({
         success: true,
-        count: appointments.length,
-        data: appointments
+        count: safeAppointments.length,
+        data: safeAppointments
       });
     } catch (err) {
       next(err);
@@ -277,6 +276,17 @@ class AdminController {
         action: `TRANSITION_${previousStatus}_TO_${targetStatus}`,
         status: 'EXECUTED',
         metadata: { reason }
+      });
+
+      const refreshed = await Appointment.findById(appointment._id)
+        .populate('patientProfileId', 'fullName age dateOfBirth')
+        .populate('doctorId', 'name specialty')
+        .populate('serviceId', 'name specialty price')
+        .lean();
+
+      return res.json({
+        success: true,
+        data: toAdminAppointmentDto(refreshed)
       });
 
       invalidatePublicSearchCache();
@@ -412,10 +422,12 @@ class AdminController {
         .limit(50)
         .lean();
 
+      const safeLogs = logs.map(toAdminAuditLogDto);
+
       res.json({
         success: true,
-        count: logs.length,
-        data: logs
+        count: safeLogs.length,
+        data: safeLogs
       });
     } catch (err) {
       next(err);
@@ -427,15 +439,17 @@ class AdminController {
       const hospitalId = req.user.hospitalId;
       const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
       const requests = await DoctorLeaveRequest.find({ hospitalId })
-        .populate('doctorId', 'name specialty regNumber')
+        .populate('doctorId', 'name specialty')
         .populate('coveringDoctorId', 'name specialty')
         .sort({ createdAt: -1 })
         .lean();
 
+      const safeRequests = requests.map(toAdminLeaveRequestDto);
+
       res.json({
         success: true,
-        count: requests.length,
-        data: requests
+        count: safeRequests.length,
+        data: safeRequests
       });
     } catch (err) {
       next(err);
@@ -466,7 +480,7 @@ class AdminController {
           success: true,
           idempotent: true,
           message: 'Doctor leave request already recorded (idempotent).',
-          data: { leaveRequest: request }
+          data: { leaveRequest: toAdminLeaveRequestDto(request) }
         });
       }
 
@@ -516,7 +530,7 @@ class AdminController {
         success: true,
         message: 'Doctor leave recorded by administration and reassignment initiated.',
         data: {
-          leaveRequest: request,
+          leaveRequest: toAdminLeaveRequestDto(request),
           leaveDetails: leaveResult
         }
       });
@@ -549,7 +563,7 @@ class AdminController {
       res.json({
         success: true,
         message: 'Doctor leave request declined.',
-        data: request
+        data: toAdminLeaveRequestDto(request)
       });
     } catch (err) {
       next(err);
@@ -696,21 +710,10 @@ class AdminController {
         metadata: { name: doctor.name, reviewStage: doctor.reviewStage }
       });
 
-      const stageSummary = computeTwoStageSummary(doctor);
-
       res.json({
         success: true,
         message: 'Hospital employment confirmed. Doctor submitted to platform stage for registration check.',
-        data: {
-          id: doctor._id,
-          verificationStatus: doctor.verificationStatus,
-          reviewStage: doctor.reviewStage,
-          employmentConfirmedAt: stageSummary.employmentConfirmedAt,
-          employmentStatusLabel: stageSummary.employmentStatusLabel,
-          registrationStatusLabel: stageSummary.registrationStatusLabel,
-          verificationBadgeText: stageSummary.verificationBadgeText,
-          verificationHistory: doctor.verificationHistory
-        }
+        data: toAdminDoctorDto(doctor, req.user.role)
       });
     } catch (err) {
       next(err);
@@ -833,11 +836,7 @@ class AdminController {
       res.json({
         success: true,
         message: 'Additional information requested from doctor.',
-        data: {
-          id: doctor._id,
-          verificationStatus: doctor.verificationStatus,
-          verificationHistory: doctor.verificationHistory
-        }
+        data: toAdminDoctorDto(doctor, req.user.role)
       });
     } catch (err) {
       next(err);
@@ -878,11 +877,7 @@ class AdminController {
       res.json({
         success: true,
         message: 'Doctor credential verification rejected.',
-        data: {
-          id: doctor._id,
-          verificationStatus: doctor.verificationStatus,
-          verificationHistory: doctor.verificationHistory
-        }
+        data: toAdminDoctorDto(doctor, req.user.role)
       });
     } catch (err) {
       next(err);
@@ -906,10 +901,7 @@ class AdminController {
         .sort({ name: 1 })
         .lean();
 
-      const enrichedDoctors = doctors.map((doc) => ({
-        ...doc,
-        ...computeTwoStageSummary(doc)
-      }));
+      const enrichedDoctors = doctors.map((doc) => toAdminDoctorDto(doc, req.user.role));
 
       res.json({
         success: true,
@@ -1001,7 +993,7 @@ class AdminController {
       });
 
       invalidatePublicSearchCache();
-      res.status(201).json({ success: true, data: doctor });
+      res.status(201).json({ success: true, data: toAdminDoctorDto(doctor, req.user.role) });
     } catch (err) {
       next(err);
     }
@@ -1087,7 +1079,7 @@ class AdminController {
       });
 
       invalidatePublicSearchCache();
-      res.json({ success: true, data: doctor });
+      res.json({ success: true, data: toAdminDoctorDto(doctor, req.user.role) });
     } catch (err) {
       next(err);
     }
@@ -1230,15 +1222,31 @@ class AdminController {
         });
       }
 
-      const { name, phone, emergencyPhone, email, website, operatingHours, departments, facilities, address } = req.body;
-      if (name !== undefined) hospital.name = String(name).trim();
+      const { name, licenseNumber, code, phone, email, website, operatingHours, departments, address } = req.body;
+      if (req.user.role === 'hospital_admin') {
+        if (
+          (name !== undefined && String(name).trim() !== String(hospital.name || '').trim()) ||
+          (licenseNumber !== undefined && String(licenseNumber).trim() !== String(hospital.licenseNumber || '').trim()) ||
+          (code !== undefined && String(code).trim() !== String(hospital.code || '').trim())
+        ) {
+          return res.status(403).json({
+            success: false,
+            error: {
+              code: 'IDENTITY_FIELDS_READ_ONLY',
+              message: 'Hospital legal name, license number, and institutional code are read-only for hospital admins.'
+            }
+          });
+        }
+      } else {
+        if (name !== undefined) hospital.name = String(name).trim();
+        if (licenseNumber !== undefined) hospital.licenseNumber = String(licenseNumber).trim();
+        if (code !== undefined) hospital.code = String(code).trim();
+      }
       if (phone !== undefined) hospital.phone = String(phone).trim();
-      if (emergencyPhone !== undefined) hospital.emergencyPhone = String(emergencyPhone).trim();
       if (email !== undefined) hospital.email = String(email).trim();
       if (website !== undefined) hospital.website = String(website).trim();
       if (operatingHours !== undefined) hospital.operatingHours = String(operatingHours).trim();
       if (Array.isArray(departments)) hospital.departments = departments;
-      if (Array.isArray(facilities)) hospital.facilities = facilities;
       if (address && typeof address === 'object') {
         hospital.address = { ...hospital.address, ...address };
       }
@@ -1246,7 +1254,7 @@ class AdminController {
       await hospital.save();
       invalidatePublicSearchCache();
 
-      res.json({ success: true, data: hospital });
+      res.json({ success: true, data: toAdminHospitalDto(hospital) });
     } catch (err) {
       next(err);
     }

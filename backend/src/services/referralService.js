@@ -782,13 +782,19 @@ class ReferralService {
       }
     }
 
-    return Referral.find(query)
-      .populate('patientProfileId', 'fullName dateOfBirth gender phone')
-      .populate('referringHospitalId', 'name address phone')
-      .populate('receivingHospitalId', 'name address phone')
+    const rows = await Referral.find(query)
+      .populate('patientProfileId', 'fullName age dateOfBirth')
+      .populate('referringHospitalId', 'name address')
+      .populate('receivingHospitalId', 'name address')
       .populate('referringDoctorId', 'name specialty')
       .sort({ createdAt: -1 })
       .lean();
+
+    if (role === 'hospital_admin' || role === 'super_admin') {
+      const { toAdminReferralDto } = require('../utils/adminDto');
+      return rows.map(toAdminReferralDto);
+    }
+    return rows;
   }
 }
 

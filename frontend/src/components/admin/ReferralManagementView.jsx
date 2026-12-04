@@ -55,11 +55,11 @@ export default function ReferralManagementView({ onToast }) {
         const mapped = (res.data.data || []).map((r) => ({
           id: r.referralNumber || r._id,
           _id: r._id,
-          patientName: r.patientProfileId?.fullName || 'Patient',
-          age: r.patientProfileId?.age || '—',
-          gender: r.patientProfileId?.gender || '',
+          patientLabel:
+            r.patientLabel ||
+            (r.patientInitials ? `${r.patientInitials} (${r.patientAgeBand || 'Unknown'})` : 'Patient'),
           referringHospital: r.referringHospitalId?.name || 'Network Hospital',
-          referringDoctor: r.referringDoctorId?.name || 'Referring Doctor',
+          referringDoctor: r.referringDoctorName || r.referringDoctorId?.name || 'Referring Doctor',
           department: r.targetSpecialty || 'General',
           urgency:
             r.priority === 'CRITICAL'
@@ -67,11 +67,10 @@ export default function ReferralManagementView({ onToast }) {
               : r.priority === 'URGENT'
                 ? 'Urgent (Amber)'
                 : 'Routine (Green)',
-          clinicalBrief: r.clinicalSummary || '',
           status: mapReferralStatusLabel(r.status),
           rawStatus: r.status,
           date: r.createdAt ? new Date(r.createdAt).toLocaleString('en-IN') : '',
-          assignedWard: r.bedTypeReserved || 'Pending'
+          assignedWard: r.bedReserved ? 'Bed Reserved' : 'Unassigned'
         }));
         setReferrals(mapped);
       }
@@ -139,10 +138,10 @@ export default function ReferralManagementView({ onToast }) {
   const filtered = referrals.filter((r) => {
     const matchesSearch =
       !searchQuery ||
-      r.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.patientLabel.toLowerCase().includes(searchQuery.toLowerCase()) ||
       r.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       r.referringHospital.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.clinicalBrief.toLowerCase().includes(searchQuery.toLowerCase());
+      r.department.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'All' || r.status === statusFilter;
     const matchesUrgency = urgencyFilter === 'All' || r.urgency === urgencyFilter;
     return matchesSearch && matchesStatus && matchesUrgency;
@@ -266,7 +265,6 @@ export default function ReferralManagementView({ onToast }) {
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.referralIdPatient')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.referringFacility')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.triageUrgency')}</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.clinicalSummary')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.bedAllocation')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.status')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.referralManagement.action')}</th>
@@ -277,10 +275,10 @@ export default function ReferralManagementView({ onToast }) {
                 <tr key={r.id} style={{ borderBottom: '1px solid var(--border)' }}>
                   <td style={{ padding: '14px 18px' }}>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                      {r.patientName}
+                      {r.patientLabel}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      <strong>{r.id}</strong> {'•'} {r.age} {t('admin.referralManagement.yrs')} {r.gender}
+                      <strong>{r.id}</strong> {'•'} {r.department}
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px' }}>
@@ -307,12 +305,6 @@ export default function ReferralManagementView({ onToast }) {
                     >
                       {r.urgency}
                     </span>
-                  </td>
-                  <td style={{ padding: '14px 18px', fontSize: '0.8125rem', color: 'var(--text)', maxWidth: '300px' }}>
-                    <div style={{ fontWeight: '600', color: 'var(--color-heading)', marginBottom: '2px' }}>{r.department}</div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {r.clinicalBrief}
-                    </div>
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)' }}>
                     {r.assignedWard}
@@ -389,11 +381,9 @@ export default function ReferralManagementView({ onToast }) {
           <form onSubmit={handleConfirmAccept} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ padding: '12px', backgroundColor: 'var(--surface-subtle)', borderRadius: 'var(--radius-sm)' }}>
               <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                {selectedRef.patientName} {'•'} {selectedRef.age} {t('admin.referralManagement.yrs')} {translateTerm(selectedRef.urgency)}
+                {selectedRef.patientLabel} {'•'} {translateTerm(selectedRef.urgency)}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.referralManagement.from')} {selectedRef.referringHospital} ({selectedRef.referringDoctor})
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text)', marginTop: '4px' }}> {t('admin.referralManagement.diagnosis')} {selectedRef.clinicalBrief}
               </div>
             </div>
 

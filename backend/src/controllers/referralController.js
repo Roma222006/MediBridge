@@ -1,4 +1,8 @@
 const referralService = require('../services/referralService');
+const { toAdminReferralDto } = require('../utils/adminDto');
+
+const formatReferralForActor = (referral, role) =>
+  role === 'hospital_admin' || role === 'super_admin' ? toAdminReferralDto(referral) : referral;
 
 class ReferralController {
   async createReferral(req, res, next) {
@@ -94,7 +98,7 @@ class ReferralController {
         req.user.hospitalId,
         { actorRole: req.user.role, idempotencyKey }
       );
-      res.json({ success: true, data: referral });
+      res.json({ success: true, data: formatReferralForActor(referral, req.user.role) });
     } catch (err) {
       next(err);
     }
@@ -109,7 +113,7 @@ class ReferralController {
         req.user.hospitalId,
         { actorRole: req.user.role, idempotencyKey }
       );
-      res.json({ success: true, data: referral });
+      res.json({ success: true, data: formatReferralForActor(referral, req.user.role) });
     } catch (err) {
       next(err);
     }
@@ -127,7 +131,7 @@ class ReferralController {
         io,
         req.user.role
       );
-      res.json({ success: true, data: referral });
+      res.json({ success: true, data: formatReferralForActor(referral, req.user.role) });
     } catch (err) {
       next(err);
     }
@@ -152,7 +156,7 @@ class ReferralController {
         req.user.hospitalId,
         { actorRole: req.user.role, idempotencyKey }
       );
-      res.json({ success: true, data: referral });
+      res.json({ success: true, data: formatReferralForActor(referral, req.user.role) });
     } catch (err) {
       next(err);
     }
@@ -168,7 +172,7 @@ class ReferralController {
         req.user.hospitalId,
         req.user.role
       );
-      res.json({ success: true, data: referral });
+      res.json({ success: true, data: formatReferralForActor(referral, req.user.role) });
     } catch (err) {
       next(err);
     }
@@ -184,7 +188,7 @@ class ReferralController {
         req.user.hospitalId,
         req.user.role
       );
-      res.json({ success: true, data: referral });
+      res.json({ success: true, data: formatReferralForActor(referral, req.user.role) });
     } catch (err) {
       next(err);
     }

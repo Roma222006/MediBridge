@@ -73,19 +73,20 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           id: a._id,
           hospitalId: a.hospitalId?._id || a.hospitalId || '',
           doctorId: a.doctorId?._id || a.doctorId || '',
-          token: a.referenceNumber || a._id?.slice(-6),
-          patientName: a.patientProfileId?.fullName || 'Patient',
-          age: a.patientProfileId?.age || '—',
-          gender: a.patientProfileId?.gender || '',
-          phone: a.patientProfileId?.phone || '',
-          doctor: a.doctorId?.name || 'Consulting Specialist',
-          department: a.doctorId?.specialty || a.serviceId?.specialty || 'General',
+          token: a.token || a.referenceNumber || a._id?.slice(-6),
+          patientLabel:
+            a.patientLabel ||
+            (a.patientInitials ? `${a.patientInitials} (${a.patientAgeBand || 'Unknown'})` : 'Patient'),
+          doctor: a.doctorName || a.doctorId?.name || 'Consulting Specialist',
+          department: a.doctorSpecialty || a.doctorId?.specialty || a.serviceName || 'General',
           date: a.date,
           time: a.startTime,
-          mode: a.type === 'consultation_tele' || a.type === 'TELECONSULT' ? 'Online' : 'In-Person',
+          mode:
+            a.mode === 'tele' || a.type === 'consultation_tele' || a.type === 'TELECONSULT'
+              ? 'Online'
+              : 'In-Person',
           status: mapApptStatus(a.status),
-          rawStatus: a.status,
-          reason: a.followUpNotes || a.serviceId?.name || 'Clinical Consultation'
+          rawStatus: a.status
         }));
         setAppointments(mapped);
       }
@@ -230,7 +231,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
       if (onToast) {
         onToast({
           type: 'success',
-          text: `Appointment ${selectedApt.token} for ${selectedApt.patientName} rescheduled to ${newDate} (${newTime}).`
+          text: `Appointment ${selectedApt.token} (${selectedApt.patientLabel}) rescheduled to ${newDate} (${newTime}).`
         });
       }
     } catch (err) {
@@ -268,11 +269,10 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     .filter((a) => {
       const matchesSearch =
         !searchQuery ||
-        a.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        a.patientLabel.toLowerCase().includes(searchQuery.toLowerCase()) ||
         a.doctor.toLowerCase().includes(searchQuery.toLowerCase()) ||
         a.token.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        a.department.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (a.phone && a.phone.includes(searchQuery));
+        a.department.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesDept = deptFilter === 'All' || a.department === deptFilter;
       const matchesDoctor = doctorFilter === 'All' || a.doctor === doctorFilter;
       const matchesStatus =
@@ -297,6 +297,25 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
           <button
             type="button"
             onClick={() => {
+              const csvSafe = (val) => {
+                const str = String(val ?? '').replace(/"/g, '""');
+                return /^[=+\-@]/.test(str) ? `"'${str}"` : `"${str}"`;
+              };
+              const header = 'Token,Doctor,Date,Slot,Mode,Status\n';
+              const rows = filtered
+                .map((row) =>
+                  [row.token, row.doctor, row.date, row.time, row.mode, row.status].map(csvSafe).join(',')
+                )
+                .join('\n');
+              const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.setAttribute('href', url);
+              link.setAttribute('download', `Hospital_Appointment_Register_${Date.now()}.csv`);
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              URL.revokeObjectURL(url);
               if (onToast) onToast({ type: 'success', text: t('admin.appointmentManagement.appointmentRegisterExportedToCsv') });
             }}
             style={{
@@ -505,7 +524,6 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                 <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '190px' }}>{t('admin.appointmentManagement.doctorDepartment')}</th>
                 <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '150px' }}>{t('admin.appointmentManagement.dateSlot')}</th>
                 <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '120px' }}>{t('admin.appointmentManagement.mode')}</th>
-                <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '200px' }}>{t('admin.appointmentManagement.chiefComplaint')}</th>
                 <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '150px' }}>{t('admin.appointmentManagement.status')}</th>
                 <th style={{ padding: '14px 20px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700', minWidth: '190px' }}>{t('admin.appointmentManagement.actions')}</th>
               </tr>
@@ -533,10 +551,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                       </span>
                       <div>
                         <div style={{ fontWeight: '800', fontSize: '0.9375rem', color: 'var(--color-heading)', whiteSpace: 'nowrap' }}>
-                          {a.patientName}
-                        </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px', whiteSpace: 'nowrap' }}>
-                          {a.age} {t('admin.appointmentManagement.yrs')} {a.gender} {a.phone ? `• ${a.phone}` : ''}
+                          {a.patientLabel}
                         </div>
                       </div>
                     </div>
@@ -574,11 +589,6 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                       {a.mode === 'Online' ? <Video size={13} /> : <Stethoscope size={13} />}
                       {a.mode}
                     </span>
-                  </td>
-                  <td style={{ padding: '16px 20px', fontSize: '0.8125rem', color: 'var(--text)' }}>
-                    <div style={{ fontWeight: '500', lineHeight: '1.4' }}>
-                      {a.reason}
-                    </div>
                   </td>
                   <td style={{ padding: '16px 20px', whiteSpace: 'nowrap' }}>
                     <span
@@ -731,12 +741,12 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
         <Modal
           isOpen={showRescheduleModal}
           onClose={() => setShowRescheduleModal(false)}
-          title={`Reschedule Consultation: ${selectedApt.patientName}`}
+          title={`Reschedule Consultation: ${selectedApt.token}`}
         >
           <form onSubmit={handleConfirmReschedule} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ padding: '12px', backgroundColor: 'var(--surface-subtle)', borderRadius: 'var(--radius-sm)' }}>
               <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                {selectedApt.patientName} {'•'} {selectedApt.token}
+                {selectedApt.patientLabel} {'•'} {selectedApt.token}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.appointmentManagement.doctor')} {selectedApt.doctor} ({selectedApt.department})
               </div>

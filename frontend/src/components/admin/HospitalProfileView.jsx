@@ -88,9 +88,7 @@ export default function HospitalProfileView({ onToast }) {
     setIsSaving(true);
     try {
       await api.patch('/admin/hospital-profile', {
-        name: profile.name,
         phone: profile.phone,
-        emergencyPhone: profile.emergencyPhone,
         email: profile.email,
         website: profile.website,
         operatingHours: profile.opdHours,
@@ -207,15 +205,18 @@ export default function HospitalProfileView({ onToast }) {
                 <input
                   type="text"
                   value={profile.name}
-                  onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                  readOnly
+                  disabled
                   style={{
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: 'var(--radius-sm)',
                     border: '1px solid var(--border)',
-                    fontSize: '0.875rem'
+                    backgroundColor: '#F3F4F6',
+                    color: 'var(--text-muted)',
+                    fontSize: '0.875rem',
+                    cursor: 'not-allowed'
                   }}
-                  required
                 />
               </div>
 
@@ -225,15 +226,18 @@ export default function HospitalProfileView({ onToast }) {
                   <input
                     type="text"
                     value={profile.licenseNumber}
-                    onChange={(e) => setProfile({ ...profile, licenseNumber: e.target.value })}
+                    readOnly
+                    disabled
                     style={{
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: 'var(--radius-sm)',
                       border: '1px solid var(--border)',
-                      fontSize: '0.875rem'
+                      backgroundColor: '#F3F4F6',
+                      color: 'var(--text-muted)',
+                      fontSize: '0.875rem',
+                      cursor: 'not-allowed'
                     }}
-                    required
                   />
                 </div>
                 <div>
@@ -241,15 +245,18 @@ export default function HospitalProfileView({ onToast }) {
                   <input
                     type="text"
                     value={profile.code}
-                    onChange={(e) => setProfile({ ...profile, code: e.target.value })}
+                    readOnly
+                    disabled
                     style={{
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: 'var(--radius-sm)',
                       border: '1px solid var(--border)',
-                      fontSize: '0.875rem'
+                      backgroundColor: '#F3F4F6',
+                      color: 'var(--text-muted)',
+                      fontSize: '0.875rem',
+                      cursor: 'not-allowed'
                     }}
-                    required
                   />
                 </div>
               </div>

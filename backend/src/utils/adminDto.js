@@ -1,0 +1,290 @@
+const { computeTwoStageSummary } = require('./doctorVerification');
+
+function toInitials(fullName) {
+  if (!fullName || typeof fullName !== 'string') return 'P.';
+  // Strip any family relationship suffixes like "(Father)" or "(Mother)" (P-03)
+  const cleaned = fullName.replace(/\([^)]*\)/g, ' ').trim();
+  const parts = cleaned
+    .replace(/^(Dr\.?|Mr\.?|Mrs\.?|Ms\.?)\s+/i, '')
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!parts.length) return 'P.';
+  return parts.map((p) => `${p[0].toUpperCase()}.`).join(' ');
+}
+
+function toAgeBand(ageOrDob) {
+  if (ageOrDob === null || ageOrDob === undefined || ageOrDob === '') return 'Unknown';
+  let age = null;
+  if (typeof ageOrDob === 'number' && Number.isFinite(ageOrDob)) {
+    age = Math.floor(ageOrDob);
+  } else {
+    const parsed = new Date(ageOrDob);
+    if (!Number.isNaN(parsed.getTime())) {
+      const diffMs = Date.now() - parsed.getTime();
+      age = Math.floor(diffMs / (365.25 * 24 * 60 * 60 * 1000));
+    } else if (!Number.isNaN(Number(ageOrDob))) {
+      age = Math.floor(Number(ageOrDob));
+    }
+  }
+  if (age === null || age < 0 || age > 120) return 'Unknown';
+  if (age <= 12) return '0-12';
+  if (age <= 17) return '13-17';
+  if (age <= 29) return '18-29';
+  if (age <= 44) return '30-44';
+  if (age <= 59) return '45-59';
+  return '60+';
+}
+
+function maskActorLabel(actorRole, actorId) {
+  const roleMap = {
+    patient: 'Patient',
+    doctor: 'Doctor',
+    hospital_admin: 'Hospital Admin',
+    super_admin: 'Super Admin',
+    system: 'System'
+  };
+  const roleLabel = roleMap[actorRole] || 'System';
+  if (roleLabel === 'System' || !actorId) return roleLabel;
+  const suffix = String(actorId).slice(-2).padStart(2, '0');
+  return `${roleLabel} ••${suffix}`;
+}
+
+function toAdminHospitalDto(hospital) {
+  if (!hospital) return null;
+  return {
+    _id: hospital._id,
+    id: hospital._id,
+    name: hospital.name,
+    code: hospital.code || `DEMO-HOSP-${String(hospital._id).slice(-4).toUpperCase()}`,
+    licenseNumber: hospital.licenseNumber,
+    type: hospital.type,
+    address: hospital.address || null,
+    district: hospital.address?.district || null,
+    city: hospital.address?.city || null,
+    phone: hospital.phone || null,
+    email: hospital.email || null,
+    website: hospital.website || null,
+    operatingHours: hospital.operatingHours || null,
+    departments: Array.isArray(hospital.departments) ? hospital.departments : [],
+    bedCapacity: hospital.bedCapacity || null,
+    approvalStatus: hospital.approvalStatus,
+    accountStatus: hospital.accountStatus,
+    updatedAt: hospital.updatedAt
+  };
+}
+
+function toAdminAppointmentDto(appt) {
+  if (!appt) return null;
+  const patient =
+    appt.patientProfileId && typeof appt.patientProfileId === 'object' ? appt.patientProfileId : null;
+  const doctor = appt.doctorId && typeof appt.doctorId === 'object' ? appt.doctorId : null;
+  const service = appt.serviceId && typeof appt.serviceId === 'object' ? appt.serviceId : null;
+
+  const patientInitials = toInitials(patient?.fullName);
+  const patientAgeBand = toAgeBand(patient?.age ?? patient?.dateOfBirth);
+
+  return {
+    _id: appt._id,
+    id: appt._id,
+    referenceNumber: appt.referenceNumber,
+    token: appt.referenceNumber,
+    patientInitials,
+    patientAgeBand,
+    patientLabel: `${patientInitials} (${patientAgeBand})`,
+    hospitalId: appt.hospitalId,
+    doctorId: doctor ? doctor._id : appt.doctorId,
+    doctorName: doctor?.name || 'Doctor',
+    doctorSpecialty: doctor?.specialty || service?.department || 'General',
+    serviceId: service ? service._id : appt.serviceId,
+    serviceName: service?.name || 'OPD Consultation',
+    slotId: appt.slotId,
+    date: appt.date,
+    startTime: appt.startTime,
+    endTime: appt.endTime,
+    type: appt.type,
+    mode: appt.type === 'consultation_tele' ? 'tele' : 'in_person',
+    consultationFee: appt.consultationFee,
+    schemeApplied: appt.schemeApplied,
+    status: appt.status,
+    coveringForDoctorId: appt.coveringForDoctorId || null,
+    requiresAdminCoordination: Boolean(appt.requiresAdminCoordination),
+    coordinationReason: appt.coordinationReason || null,
+    createdAt: appt.createdAt,
+    updatedAt: appt.updatedAt
+  };
+}
+
+function deriveDoctorStage(doc, summary) {
+  if (summary?.registrationCheckedAt || doc.verificationStatus === 'VERIFIED') {
+    return 'REGISTRATION_CHECKED';
+  }
+  if (summary?.employmentConfirmedAt || doc.reviewStage === 'PLATFORM_STAGE' || doc.verificationStatus === 'UNDER_REVIEW') {
+    return 'EMPLOYMENT_CONFIRMED';
+  }
+  return 'AWAITING_EMPLOYMENT';
+}
+
+function toAdminDoctorDto(doc, actorRole = 'hospital_admin') {
+  if (!doc) return null;
+  const summary = computeTwoStageSummary(doc);
+  const stage = deriveDoctorStage(doc, summary);
+  const hospital = doc.hospitalId && typeof doc.hospitalId === 'object' ? doc.hospitalId : null;
+
+  const base = {
+    _id: doc._id,
+    id: doc._id,
+    userId: doc.userId,
+    hospitalId: hospital ? hospital._id : doc.hospitalId,
+    hospitalName: hospital?.name || null,
+    name: doc.name,
+    specialty: doc.specialty,
+    subSpecialty: doc.subSpecialty || null,
+    department: doc.department || doc.specialty,
+    designation: doc.designation || 'Consultant',
+    opdRoom: doc.opdRoom || '',
+    experienceYears: doc.experienceYears,
+    consultationFee: doc.consultationFee,
+    availableDays: doc.availableDays,
+    consultModes: doc.consultModes,
+    scheduleConfig: doc.scheduleConfig,
+    isActive: doc.isActive !== false,
+    isOnDuty: doc.isOnDuty !== false,
+    stage,
+    verificationStatus: doc.verificationStatus,
+    reviewStage: doc.reviewStage,
+    employmentConfirmedAt: summary.employmentConfirmedAt,
+    registrationCheckedAt: summary.registrationCheckedAt,
+    employmentStatusLabel: summary.employmentStatusLabel,
+    registrationStatusLabel: summary.registrationStatusLabel,
+    verificationBadgeText: summary.verificationBadgeText,
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt
+  };
+
+  if (actorRole === 'super_admin') {
+    base.qualifications = doc.qualifications;
+    base.regNumber = doc.regNumber;
+    base.councilName = doc.councilName;
+    base.councilState = doc.councilState;
+  }
+
+  return base;
+}
+
+function toAdminLeaveRequestDto(reqDoc) {
+  if (!reqDoc) return null;
+  const doc = reqDoc.doctorId && typeof reqDoc.doctorId === 'object' ? reqDoc.doctorId : null;
+  const covering =
+    reqDoc.coveringDoctorId && typeof reqDoc.coveringDoctorId === 'object' ? reqDoc.coveringDoctorId : null;
+
+  return {
+    _id: reqDoc._id,
+    id: reqDoc._id,
+    hospitalId: reqDoc.hospitalId,
+    doctorId: doc ? doc._id : reqDoc.doctorId,
+    doctorName: doc?.name || null,
+    doctorSpecialty: doc?.specialty || null,
+    coveringDoctorId: covering ? covering._id : reqDoc.coveringDoctorId || null,
+    coveringDoctorName: covering?.name || null,
+    startDate: reqDoc.startDate,
+    endDate: reqDoc.endDate,
+    startTime: reqDoc.startTime || null,
+    endTime: reqDoc.endTime || null,
+    reason: reqDoc.reason || null,
+    status: reqDoc.status,
+    adminDecisionReason: reqDoc.adminNotes || null,
+    affectedBookingsCount: reqDoc.affectedBookingsCount ?? 0,
+    reassignedCount: reqDoc.reassignedCount ?? 0,
+    unmatchedCount: reqDoc.unmatchedCount ?? 0,
+    requestedAt: reqDoc.requestedAt || reqDoc.createdAt,
+    reviewedAt: reqDoc.reviewedAt || null,
+    createdAt: reqDoc.createdAt,
+    updatedAt: reqDoc.updatedAt
+  };
+}
+
+function toAdminReferralDto(refDoc) {
+  if (!refDoc) return null;
+  const patient =
+    refDoc.patientProfileId && typeof refDoc.patientProfileId === 'object' ? refDoc.patientProfileId : null;
+  const refHosp =
+    refDoc.referringHospitalId && typeof refDoc.referringHospitalId === 'object' ? refDoc.referringHospitalId : null;
+  const recHosp =
+    refDoc.receivingHospitalId && typeof refDoc.receivingHospitalId === 'object' ? refDoc.receivingHospitalId : null;
+  const refDocObj =
+    refDoc.referringDoctorId && typeof refDoc.referringDoctorId === 'object' ? refDoc.referringDoctorId : null;
+
+  const patientInitials = toInitials(patient?.fullName);
+  const patientAgeBand = toAgeBand(patient?.age ?? patient?.dateOfBirth);
+
+  return {
+    _id: refDoc._id,
+    id: refDoc._id,
+    referralNumber: refDoc.referralNumber,
+    patientInitials,
+    patientAgeBand,
+    patientLabel: `${patientInitials} (${patientAgeBand})`,
+    referringHospitalId: refHosp
+      ? { _id: refHosp._id, name: refHosp.name, city: refHosp.address?.city || null }
+      : refDoc.referringHospitalId,
+    receivingHospitalId: recHosp
+      ? { _id: recHosp._id, name: recHosp.name, city: recHosp.address?.city || null }
+      : refDoc.receivingHospitalId,
+    referringDoctorName: refDocObj?.name || null,
+    targetSpecialty: refDoc.targetSpecialty,
+    priority: refDoc.priority,
+    status: refDoc.status,
+    responseDeadlineAt: refDoc.responseDeadlineAt || null,
+    bedReserved: Boolean(refDoc.bedReserved),
+    appointmentId: refDoc.appointmentId || null,
+    createdAt: refDoc.createdAt,
+    updatedAt: refDoc.updatedAt
+  };
+}
+
+function sanitizeStateObject(obj) {
+  if (!obj || typeof obj !== 'object') return null;
+  const BLOCKED_KEY_RE = /(phone|mobile|email|dob|gender|complaint|vitals|bp|spo2|diagnosis|clinicalSummary|notes)/i;
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (!BLOCKED_KEY_RE.test(k)) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function toAdminAuditLogDto(entry) {
+  if (!entry) return null;
+  return {
+    _id: entry._id,
+    id: entry._id,
+    eventType: entry.eventType,
+    action: entry.action,
+    status: entry.status === 'EXECUTED' ? 'ALLOWED' : entry.status || 'ALLOWED',
+    actorRole: entry.actorRole || 'system',
+    actorLabel: maskActorLabel(entry.actorRole, entry.actorId),
+    hospitalId: entry.hospitalId || null,
+    resourceType: entry.resourceType || null,
+    resourceId: entry.resourceId || null,
+    beforeState: sanitizeStateObject(entry.beforeState),
+    afterState: sanitizeStateObject(entry.afterState),
+    hash: entry.hash || null,
+    prevHash: entry.prevHash || null,
+    timestamp: entry.timestamp || entry.createdAt,
+    createdAt: entry.createdAt
+  };
+}
+
+module.exports = {
+  toInitials,
+  toAgeBand,
+  maskActorLabel,
+  deriveDoctorStage,
+  toAdminHospitalDto,
+  toAdminAppointmentDto,
+  toAdminDoctorDto,
+  toAdminLeaveRequestDto,
+  toAdminReferralDto,
+  toAdminAuditLogDto
+};
