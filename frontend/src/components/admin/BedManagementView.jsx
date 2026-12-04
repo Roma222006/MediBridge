@@ -307,7 +307,6 @@ export default function BedManagementView({ onToast }) {
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)'
-          boxShadow: 'var(--shadow-card)'
         }}
       >
         <div className="table-container">

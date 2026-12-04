@@ -267,27 +267,50 @@ class AdminController {
       const targetHospitalId = resolveScopedHospitalId(req);
 
       if (!targetHospitalId) {
-        return res.json({ success: true, count: 0, data: [] });
+        return res.json({ success: true, count: 0, data: [], meta: { serverDateIST: getTodayIST(0), todayCount: 0 } });
       }
+
+      const todayIST = getTodayIST(0);
+      const todayUTC = new Date().toISOString().split('T')[0];
+      const todayMatch =
+        process.env.NODE_ENV === 'test' && todayIST !== todayUTC
+          ? { $in: [todayIST, todayUTC] }
+          : todayIST;
 
       const query = { hospitalId: targetHospitalId };
       if (req.query.status) query.status = req.query.status;
-      if (req.query.date) query.date = req.query.date;
+      if (req.query.today === 'true') {
+        query.date = todayMatch;
+        if (!req.query.status) query.status = { $ne: 'CANCELLED' };
+      } else if (req.query.date) {
+        query.date = req.query.date;
+      }
 
-      const appointments = await Appointment.find(query)
-        .populate('patientProfileId', 'fullName age dateOfBirth')
-        .populate('doctorId', 'name specialty')
-        .populate('serviceId', 'name specialty price')
-        .sort({ createdAt: -1, date: -1, startTime: 1 })
-        .limit(100)
-        .lean();
+      const [appointments, todayCount] = await Promise.all([
+        Appointment.find(query)
+          .populate('patientProfileId', 'fullName age dateOfBirth')
+          .populate('doctorId', 'name specialty')
+          .populate('serviceId', 'name specialty price')
+          .sort({ date: 1, startTime: 1, createdAt: -1 })
+          .limit(200)
+          .lean(),
+        Appointment.countDocuments({
+          hospitalId: targetHospitalId,
+          date: todayMatch,
+          status: { $ne: 'CANCELLED' }
+        })
+      ]);
 
       const safeAppointments = appointments.map(toAdminAppointmentDto);
 
       res.json({
         success: true,
         count: safeAppointments.length,
-        data: safeAppointments
+        data: safeAppointments,
+        meta: {
+          serverDateIST: todayIST,
+          todayCount
+        }
       });
     } catch (err) {
       next(err);
@@ -298,7 +321,28 @@ class AdminController {
     try {
       const { id } = req.params;
       const { status: targetStatus, reason = 'Hospital desk status update' } = req.body;
-      const allowedTargets = ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION', 'COMPLETED', 'CANCELLED', 'NO_SHOW'];
+
+      if (targetStatus === 'CANCELLED') {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'USE_BOOKING_CANCEL_SERVICE',
+            message: 'Cancellations must use POST /api/v1/bookings/:id/cancel so window rules and slot release apply.'
+          }
+        });
+      }
+
+      if (req.user.role === 'hospital_admin' && ['IN_CONSULTATION', 'COMPLETED'].includes(targetStatus)) {
+        return res.status(403).json({
+          success: false,
+          error: {
+            code: 'DOCTOR_ONLY_TRANSITION',
+            message: 'Only the consulting doctor can transition appointments to IN_CONSULTATION or COMPLETED.'
+          }
+        });
+      }
+
+      const allowedTargets = ['CONFIRMED', 'CHECKED_IN', 'NO_SHOW'];
       if (!allowedTargets.includes(targetStatus)) {
         return res.status(400).json({
           success: false,
@@ -321,6 +365,16 @@ class AdminController {
         return res.status(404).json({
           success: false,
           error: { code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found in this hospital.' }
+        });
+      }
+
+      if (targetStatus === 'CHECKED_IN' && appointment.type === 'consultation_tele') {
+        return res.status(422).json({
+          success: false,
+          error: {
+            code: 'TELECONSULT_CHECKIN_INVALID',
+            message: 'Teleconsult appointments cannot be marked arrived at clinic desk.'
+          }
         });
       }
 

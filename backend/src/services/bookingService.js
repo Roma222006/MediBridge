@@ -689,6 +689,30 @@ class BookingService {
       throw err;
     }
 
+    // Enforce hospital cancellation window (hours before scheduled slot start, default 2h) for patient & hospital_admin
+    if (userRole !== 'super_admin' && appointment.date && appointment.startTime) {
+      const hosp = await Hospital.findById(appointment.hospitalId).select('workspaceData').lean();
+      const rawWindow = hosp?.workspaceData?.settings?.cancellationWindow;
+      const windowHours =
+        rawWindow !== undefined && rawWindow !== null && Number.isFinite(Number(rawWindow))
+          ? Number(rawWindow)
+          : 2;
+      if (windowHours > 0) {
+        const slotStart = new Date(`${appointment.date}T${appointment.startTime}:00+05:30`);
+        if (!Number.isNaN(slotStart.getTime())) {
+          const diffMs = slotStart.getTime() - Date.now();
+          if (diffMs < windowHours * 3600 * 1000) {
+            const err = new Error(
+              `Appointments cannot be cancelled within ${windowHours} hour(s) of the scheduled slot time.`
+            );
+            err.code = 'CANCELLATION_WINDOW_EXPIRED';
+            err.statusCode = 422;
+            throw err;
+          }
+        }
+      }
+    }
+
     const previousStatus = appointment.status;
     appointment.status = 'CANCELLED';
     appointment.statusHistory.push({

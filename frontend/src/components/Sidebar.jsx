@@ -450,16 +450,6 @@ export default function Sidebar({ isOpen, onClose }) {
                   </li>
                   <li>
                     <Link
-                      to="/admin-console?tab=pending-appointments"
-                      className={`nav-link ${isCurrent('/admin-console', 'pending-appointments') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <Clock size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.pendingAppointments')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
                       to="/admin-console?tab=cancellations"
                       className={`nav-link ${isCurrent('/admin-console', 'cancellations') ? 'active' : ''}`}
                       onClick={onClose}
@@ -524,16 +514,6 @@ export default function Sidebar({ isOpen, onClose }) {
                     >
                       <Send size={17} strokeWidth={1.75} />
                       <span>{t('common.nav.referralManagement')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=checkin"
-                      className={`nav-link ${isCurrent('/admin-console', 'checkin') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <UserCheck size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.patientCheckin')}</span>
                     </Link>
                   </li>
                 </ul>

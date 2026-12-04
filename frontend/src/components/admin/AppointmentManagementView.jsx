@@ -38,18 +38,20 @@ function mapApptStatus(rawStatus) {
     case 'NO_SHOW':
       return 'Cancelled';
     case 'REASSIGNMENT_PENDING':
-      return 'Pending';
+      return 'Needs Cover';
     default:
       return 'Confirmed';
   }
 }
 
-export default function AppointmentManagementView({ onToast, defaultPendingOnly = false }) {
+export default function AppointmentManagementView({ onToast }) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState(defaultPendingOnly ? 'Pending' : 'All');
+  const [statusFilter, setStatusFilter] = useState('Today');
   const [deptFilter, setDeptFilter] = useState('All');
   const [modeFilter, setModeFilter] = useState('All');
+  const [serverDateIST, setServerDateIST] = useState(() => getISTTodayDateStr());
+  const [todayCountFromServer, setTodayCountFromServer] = useState(null);
 
   const [appointments, setAppointments] = useState([]);
   const [doctorFilter, setDoctorFilter] = useState('All');
@@ -69,6 +71,8 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     try {
       const res = await api.get('/admin/appointments');
       if (res.data?.success) {
+        if (res.data.meta?.serverDateIST) setServerDateIST(res.data.meta.serverDateIST);
+        if (res.data.meta?.todayCount !== undefined) setTodayCountFromServer(res.data.meta.todayCount);
         const mapped = (res.data.data || []).map((a) => ({
           id: a._id,
           hospitalId: a.hospitalId?._id || a.hospitalId || '',
@@ -141,43 +145,14 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     }
   };
 
-  const handleConfirmPending = async (id) => {
-    try {
-      await api.patch(`/admin/appointments/${id}/status`, { status: 'CONFIRMED' });
-      await loadAppointments();
-      if (onToast) {
-        onToast({
-          type: 'success',
-          text: t('admin.appointmentManagement.appointmentConfirmedAndSlotLocked')
-        });
-      }
-    } catch (err) {
-      if (onToast) {
-        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Update failed.' });
-      }
-    }
-  };
-
-  const handleUpdateStatus = async (id, nextStatus, successText) => {
-    try {
-      await api.patch(`/admin/appointments/${id}/status`, { status: nextStatus });
-      await loadAppointments();
-      if (onToast) {
-        onToast({
-          type: 'success',
-          text: successText
-        });
-      }
-    } catch (err) {
-      if (onToast) {
-        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Status update failed.' });
-      }
-    }
-  };
-
   const handleMarkArrived = async (id) => {
     try {
-      await api.patch(`/admin/appointments/${id}/status`, { status: 'CHECKED_IN' });
+      const idempotencyKey = `admin_arrived_${id}`;
+      await api.patch(
+        `/admin/appointments/${id}/status`,
+        { status: 'CHECKED_IN' },
+        { headers: { 'Idempotency-Key': idempotencyKey } }
+      );
       await loadAppointments();
       if (onToast) {
         onToast({
@@ -247,11 +222,16 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
 
   const handleCancelApt = async (id) => {
     try {
-      await api.post(`/bookings/${id}/cancel`, { reason: 'Cancelled by hospital desk' });
+      const idempotencyKey = `admin_cancel_${id}`;
+      await api.post(
+        `/bookings/${id}/cancel`,
+        { reason: 'Cancelled by hospital desk' },
+        { headers: { 'Idempotency-Key': idempotencyKey } }
+      );
       await loadAppointments();
       if (onToast) {
         onToast({
-          type: 'error',
+          type: 'success',
           text: t('admin.appointmentManagement.appointmentCancelledCancellationAlertDispatched')
         });
       }
@@ -262,8 +242,12 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
     }
   };
 
-  const todayIST = getISTTodayDateStr();
+  const todayIST = serverDateIST || getISTTodayDateStr();
   const uniqueDoctors = Array.from(new Set(appointments.map((a) => a.doctor).filter(Boolean))).sort();
+  const todayActiveCount =
+    todayCountFromServer !== null
+      ? todayCountFromServer
+      : appointments.filter((a) => a.date === todayIST && a.rawStatus !== 'CANCELLED').length;
 
   const filtered = appointments
     .filter((a) => {
@@ -277,7 +261,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
       const matchesDoctor = doctorFilter === 'All' || a.doctor === doctorFilter;
       const matchesStatus =
         statusFilter === 'All' ||
-        (statusFilter === 'Today' ? a.date === todayIST : a.status === statusFilter);
+        (statusFilter === 'Today' ? a.date === todayIST && a.rawStatus !== 'CANCELLED' : a.status === statusFilter);
       const matchesMode = modeFilter === 'All' || a.mode === modeFilter;
       return matchesSearch && matchesDept && matchesDoctor && matchesStatus && matchesMode;
     })
@@ -289,7 +273,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
-            {defaultPendingOnly ? t('admin.appointmentManagement.pendingAppointmentConfirmations') : t('admin.appointmentManagement.centralHospitalAppointmentRegister')}
+            {t('admin.appointmentManagement.centralHospitalAppointmentRegister')}
           </h1>
           <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.appointmentManagement.realTimeOutpatientConsultationRegistry')} </p>
         </div>
@@ -372,20 +356,19 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
             <Clock size={18} />
           </div>
           <div className="ref-metric-info">
-            <span className="ref-metric-value" style={{ fontSize: '1.35rem' }}>{appointments.filter((a) => a.status === 'Pending').length}</span>
-            <span className="ref-metric-label">{t('admin.appointmentManagement.pendingRequests')}</span>
+            <span className="ref-metric-value" style={{ fontSize: '1.35rem' }}>{todayActiveCount}</span>
+            <span className="ref-metric-label">{t('admin.console.todaySAppointments')}</span>
           </div>
         </div>
       </div>
 
-      {/* Filter Tabs / Quick Counts */}
+      {/* Filter Tabs / Quick Counts (Pending removed per A-01; Today default per A-02/A-04) */}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         {[
+          { key: 'Today', label: `Today (${todayActiveCount})` },
           { key: 'All', label: `All (${appointments.length})` },
-          { key: 'Today', label: `Today (${appointments.filter((a) => a.date === todayIST).length})` },
-          { key: 'Pending', label: `Pending Requests (${appointments.filter((a) => a.status === 'Pending').length})` },
           { key: 'Confirmed', label: `Confirmed (${appointments.filter((a) => a.status === 'Confirmed').length})` },
-          { key: 'Arrived at Clinic', label: `Checked-In (${appointments.filter((a) => a.status === 'Arrived at Clinic').length})` },
+          { key: 'Arrived at Clinic', label: `Arrived (${appointments.filter((a) => a.status === 'Arrived at Clinic').length})` },
           { key: 'In Consultation', label: `In Consultation (${appointments.filter((a) => a.status === 'In Consultation').length})` },
           { key: 'Completed', label: `Completed (${appointments.filter((a) => a.status === 'Completed').length})` },
           { key: 'Cancelled', label: `Cancelled (${appointments.filter((a) => a.status === 'Cancelled').length})` }
@@ -627,23 +610,7 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                   </td>
                   <td style={{ padding: '16px 20px', whiteSpace: 'nowrap' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      {a.status === 'Pending' && (
-                        <button
-                          type="button"
-                          onClick={() => handleConfirmPending(a.id)}
-                          style={{
-                            padding: '5px 12px',
-                            borderRadius: '6px',
-                            border: 'none',
-                            backgroundColor: 'var(--color-primary)',
-                            color: '#FFFFFF',
-                            fontSize: '0.75rem',
-                            fontWeight: '700',
-                            cursor: 'pointer'
-                          }}
-                        > {t('admin.appointmentManagement.confirm')} </button>
-                      )}
-                      {a.status === 'Confirmed' && a.mode === 'In-Person' && (
+                      {a.rawStatus === 'CONFIRMED' && a.mode === 'In-Person' && (
                         <button
                           type="button"
                           onClick={() => handleMarkArrived(a.id)}
@@ -658,42 +625,6 @@ export default function AppointmentManagementView({ onToast, defaultPendingOnly 
                             cursor: 'pointer'
                           }}
                         > {t('admin.appointmentManagement.markArrived')} </button>
-                      )}
-                      {(a.status === 'Confirmed' || a.status === 'Arrived at Clinic') && (
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateStatus(a.id, 'IN_CONSULTATION', `${a.token} moved to In Consultation.`)}
-                          style={{
-                            padding: '5px 11px',
-                            borderRadius: '6px',
-                            border: '1px solid #C7D2FE',
-                            backgroundColor: '#EEF2FF',
-                            color: '#4338CA',
-                            fontSize: '0.75rem',
-                            fontWeight: '700',
-                            cursor: 'pointer'
-                          }}
-                        >
-                          {t('common.status.IN_CONSULTATION')}
-                        </button>
-                      )}
-                      {(a.status === 'In Consultation' || a.status === 'Arrived at Clinic') && (
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateStatus(a.id, 'COMPLETED', `${a.token} marked as Completed.`)}
-                          style={{
-                            padding: '5px 11px',
-                            borderRadius: '6px',
-                            border: '1px solid #BBF7D0',
-                            backgroundColor: '#F0FDF4',
-                            color: '#15803D',
-                            fontSize: '0.75rem',
-                            fontWeight: '700',
-                            cursor: 'pointer'
-                          }}
-                        >
-                          {t('common.status.COMPLETED')}
-                        </button>
                       )}
                       {a.status !== 'Cancelled' && a.status !== 'Completed' && (
                         <button

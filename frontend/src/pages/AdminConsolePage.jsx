@@ -57,7 +57,6 @@ import CancellationReplacementView from '../components/admin/CancellationReplace
 import BedManagementView from '../components/admin/BedManagementView';
 import FacilityManagementView from '../components/admin/FacilityManagementView';
 import ReferralManagementView from '../components/admin/ReferralManagementView';
-import PatientCheckinView from '../components/admin/PatientCheckinView';
 import PatientCoordinationView from '../components/admin/PatientCoordinationView';
 import ReportsAnalyticsView from '../components/admin/ReportsAnalyticsView';
 import NotificationsView from '../components/admin/NotificationsView';
@@ -1010,18 +1009,9 @@ export default function AdminConsolePage() {
             <DiagnosticServicesView onToast={setMsg} />
           )}
 
-          {/* ================================================================
-          MODULE 9: APPOINTMENT MANAGEMENT
-          ================================================================ */}
-          {currentTab === 'appointments' && (
-            <AppointmentManagementView onToast={setMsg} defaultPendingOnly={false} />
-          )}
-
-          {/* ================================================================
-          MODULE 10: PENDING APPOINTMENTS
-          ================================================================ */}
-          {currentTab === 'pending-appointments' && (
-            <AppointmentManagementView onToast={setMsg} defaultPendingOnly={true} />
+          {/* Appointments (with Today tab merged from Check-in; pending-appointments retired per A-01/A-04) */}
+          {(currentTab === 'appointments' || currentTab === 'pending-appointments' || currentTab === 'checkin') && (
+            <AppointmentManagementView onToast={setMsg} />
           )}
 
           {/* ================================================================
@@ -1059,12 +1049,7 @@ export default function AdminConsolePage() {
             <ReferralManagementView onToast={setMsg} />
           )}
 
-          {/* ================================================================
-          MODULE 16: PATIENT CHECK-IN
-          ================================================================ */}
-          {currentTab === 'checkin' && (
-            <PatientCheckinView onToast={setMsg} />
-          )}
+          {/* Module 16: Patient Check-in merged into Appointments Today tab above */}
 
           {/* ================================================================
           MODULE 17: PATIENT COORDINATION
