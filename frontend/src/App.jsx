@@ -2,6 +2,7 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { preloadNamespacesForRoute, areNamespacesLoadedForRoute } from './i18n/config';
+import { isLanguagePendingReview } from './i18n/languageConfig';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -154,12 +155,20 @@ function PortalNamespaceGate({ children }) {
 
 function MainLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { t, i18n } = useTranslation();
+  const activeLang = i18n.resolvedLanguage || i18n.language;
+  const showDraftBanner = isLanguagePendingReview(activeLang);
 
   return (
     <div className="app-shell">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="app-main">
         <Header onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
+        {showDraftBanner && (
+          <div role="status" data-testid="draft-translation-banner" className="draft-translation-banner">
+            {t('common.header.draftTranslationNotice')}
+          </div>
+        )}
         <main className="main-content">
           <ErrorBoundary>
             <PortalNamespaceGate>

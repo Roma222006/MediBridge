@@ -11,9 +11,12 @@ import {
   PORTAL_LANGUAGE_MAP,
   getEnabledLanguagesForPortal,
   getLocaleTagForLanguage,
+  isLanguagePendingReview,
   normalizeLanguageCode,
   resolvePortalFromContext
 } from '../src/i18n/languageConfig.js';
+import fs from 'node:fs';
+import path from 'node:path';
 
 // Minimal Intl formatter validation using identical algorithm from formatters.js
 function testFormatters() {
@@ -93,6 +96,16 @@ function testLanguageConfigAndErrorMapping() {
 
   const guestEnabled = getEnabledLanguagesForPortal('guest', { includePseudo: false }).map((l) => l.code);
   assert.deepEqual(guestEnabled, PORTAL_LANGUAGE_MAP.guest);
+
+  assert.equal(isLanguagePendingReview('en'), false);
+  for (const lng of ['ta', 'hi', 'te', 'kn', 'ml']) {
+    assert.equal(isLanguagePendingReview(lng), true, `${lng} must report needsReview=true`);
+  }
+
+  // Verify en/patient.json is not eagerly imported in i18n/config.js (lazy-loaded via localeImporters)
+  const configSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/i18n/config.js'), 'utf8');
+  assert.ok(!/import\s+enPatient\s+from/.test(configSrc), 'en/patient.json must be lazy-loaded, not statically imported');
+  assert.ok(!configSrc.includes("'!./locales/en/patient.json'"), 'en/patient.json must be included in localeImporters glob');
 }
 
 testFormatters();

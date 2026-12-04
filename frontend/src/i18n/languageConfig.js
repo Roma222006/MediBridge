@@ -2,12 +2,12 @@ export const GUEST_STORAGE_KEY = 'language';
 export const DEFAULT_LANGUAGE = 'en';
 
 export const TIER1_LANGUAGES = Object.freeze([
-  { code: 'en', nativeLabel: 'English', localeTag: 'en-IN', dir: 'ltr' },
-  { code: 'ta', nativeLabel: 'தமிழ் (Tamil)', localeTag: 'ta-IN', dir: 'ltr' },
-  { code: 'hi', nativeLabel: 'हिन्दी (Hindi)', localeTag: 'hi-IN', dir: 'ltr' },
-  { code: 'te', nativeLabel: 'తెలుగు (Telugu)', localeTag: 'te-IN', dir: 'ltr' },
-  { code: 'kn', nativeLabel: 'ಕನ್ನಡ (Kannada)', localeTag: 'kn-IN', dir: 'ltr' },
-  { code: 'ml', nativeLabel: 'മലയാളം (Malayalam)', localeTag: 'ml-IN', dir: 'ltr' }
+  { code: 'en', nativeLabel: 'English', localeTag: 'en-IN', dir: 'ltr', needsReview: false },
+  { code: 'ta', nativeLabel: 'தமிழ் (Tamil)', localeTag: 'ta-IN', dir: 'ltr', needsReview: true },
+  { code: 'hi', nativeLabel: 'हिन्दी (Hindi)', localeTag: 'hi-IN', dir: 'ltr', needsReview: true },
+  { code: 'te', nativeLabel: 'తెలుగు (Telugu)', localeTag: 'te-IN', dir: 'ltr', needsReview: true },
+  { code: 'kn', nativeLabel: 'ಕನ್ನಡ (Kannada)', localeTag: 'kn-IN', dir: 'ltr', needsReview: true },
+  { code: 'ml', nativeLabel: 'മലയാളം (Malayalam)', localeTag: 'ml-IN', dir: 'ltr', needsReview: true }
 ]);
 
 // Retained empty export for backward compatibility now that all 6 languages are enabled
@@ -80,4 +80,10 @@ export function getLocaleTagForLanguage(code) {
   const short = normalizeLanguageCode(code);
   const found = TIER1_LANGUAGES.find((l) => l.code === short);
   return found ? found.localeTag : 'en-IN';
+}
+
+export function isLanguagePendingReview(code) {
+  const short = normalizeLanguageCode(code);
+  const found = TIER1_LANGUAGES.find((l) => l.code === short);
+  return Boolean(found?.needsReview);
 }

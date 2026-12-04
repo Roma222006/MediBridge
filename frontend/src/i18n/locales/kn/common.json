@@ -95,7 +95,8 @@
     "signIn": "ಸೈನ್ ಇನ್",
     "currentPortalAria": "ಪ್ರಸ್ತುತ ಪೋರ್ಟಲ್",
     "consentTitle": "ಸಮ್ಮತಿ ನಿಯಂತ್ರಣ",
-    "consentNotice": "ಸಕ್ರಿಯ ಸಮ್ಮತಿ ನಿಯಂತ್ರಣ ಸಕ್ರಿಯವಾಗಿದೆ."
+    "consentNotice": "ಸಕ್ರಿಯ ಸಮ್ಮತಿ ನಿಯಂತ್ರಣ ಸಕ್ರಿಯವಾಗಿದೆ.",
+    "draftTranslationNotice": "ಕರಡು ಅನುವಾದ — ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ"
   },
   "footer": {
     "platformTitle": "MediBridge ಆರೋಗ್ಯ ಸೇವೆ ಸಮನ್ವಯ ವೇದಿಕೆ",

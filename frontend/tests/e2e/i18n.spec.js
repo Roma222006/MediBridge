@@ -223,7 +223,7 @@ test.describe.serial('MediBridge Multilingual (i18n) End-to-End Verification', (
     await selectLanguage(page, 'ta');
     await page.waitForTimeout(400);
     await expect(page.locator('main')).toContainText('ரோமா');
-    await expect(page.locator('main')).toContainText('தானே');
+    await expect(page.locator('main')).toContainText('சுயம்');
     await expect(page.locator('main')).toContainText(/டாக்டர்/);
     await expect(page.locator('main')).toContainText('கோவை மருத்துவ மையம்');
     await assertCleanI18nPage(page, 'Patient Dashboard (ta)', { checkViewports: true });

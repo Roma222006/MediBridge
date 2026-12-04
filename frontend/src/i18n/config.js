@@ -25,7 +25,6 @@ import enValidation from './locales/en/validation.json';
 import enStatus from './locales/en/status.json';
 import enLegal from './locales/en/legal.json';
 import enAuth from './locales/en/auth.json';
-import enPatient from './locales/en/patient.json';
 
 export const CORE_NAMESPACES = ['common', 'auth', 'emergency', 'errors', 'validation', 'status', 'legal'];
 export const PORTAL_NAMESPACES = [
@@ -55,9 +54,9 @@ const LEGACY_TOP_TO_NS = {
 const PORTAL_NS_MAP = {
   guest: ['patient', 'appointments', 'notifications'],
   patient: ['patient', 'appointments', 'vault', 'notifications', 'settings'],
-  doctor: ['doctor', 'appointments', 'vault', 'notifications', 'settings'],
-  hospitalAdmin: ['hospitalAdmin', 'appointments', 'notifications', 'settings'],
-  superAdmin: ['superAdmin', 'hospitalAdmin', 'notifications', 'settings']
+  doctor: ['doctor', 'patient', 'appointments', 'vault', 'notifications', 'settings'],
+  hospitalAdmin: ['hospitalAdmin', 'patient', 'appointments', 'notifications', 'settings'],
+  superAdmin: ['superAdmin', 'hospitalAdmin', 'patient', 'notifications', 'settings']
 };
 
 const localeImporters = import.meta.glob([
@@ -68,8 +67,7 @@ const localeImporters = import.meta.glob([
   '!./locales/en/errors.json',
   '!./locales/en/validation.json',
   '!./locales/en/status.json',
-  '!./locales/en/legal.json',
-  '!./locales/en/patient.json'
+  '!./locales/en/legal.json'
 ]);
 
 function getBrowserPreferredLanguage() {
@@ -137,7 +135,7 @@ export function applyHtmlLang(lng) {
   }
 }
 
-const loadedDynamicTracker = new Set([...CORE_NAMESPACES, 'patient'].map((ns) => `en:${ns}`));
+const loadedDynamicTracker = new Set(CORE_NAMESPACES.map((ns) => `en:${ns}`));
 
 function registerBundleWithLegacyAliases(lng, ns, data) {
   i18n.addResourceBundle(lng, ns, data, true, true);
@@ -243,8 +241,7 @@ const CORE_BUNDLES = {
     errors: enErrors,
     validation: enValidation,
     status: enStatus,
-    legal: enLegal,
-    patient: enPatient
+    legal: enLegal
   }
 };
 

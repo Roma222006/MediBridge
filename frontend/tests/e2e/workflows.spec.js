@@ -999,4 +999,36 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(page.locator('main')).not.toContainText('Dr. Sundar M');
     await signOut(page);
   });
+
+  test('17. Phase 8 Gate: Draft translation banner in non-English UI, Tamil Self (சுயம்) label & zero narrow overflow', async ({ page }) => {
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto('/patient-dashboard');
+
+    // English UI hides draft translation banner
+    await expect(page.getByTestId('draft-translation-banner')).toHaveCount(0);
+
+    // Switch live to Tamil -> Draft banner appears cleanly & profile switcher uses சுயம் (never தானே)
+    await page.getByTestId('language-selector').selectOption('ta');
+    await expect(page.getByTestId('draft-translation-banner')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('draft-translation-banner')).toContainText('வரைவு மொழிபெயர்ப்பு');
+
+    const profileSelectText = await page.locator('#header-profile-select').innerText();
+    expect(profileSelectText).toContain('சுயம்');
+    expect(profileSelectText).not.toContain('தானே');
+
+    // Check narrow 360px viewport header wraps without horizontal page overflow in Tamil
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.waitForTimeout(150);
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 2);
+
+    // Restore English for clean session end
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.getByTestId('language-selector').selectOption('en');
+    await expect(page.getByTestId('draft-translation-banner')).toHaveCount(0);
+    await signOut(page);
+  });
 });
