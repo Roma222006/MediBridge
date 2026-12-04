@@ -25,7 +25,7 @@ router.post('/approvals/:id/decision', idempotencyMiddleware, (req, res, next) =
 // 4. User Management
 router.get('/users', (req, res, next) => superAdminController.getUsers(req, res, next));
 router.get('/users/:id', (req, res, next) => superAdminController.getUserById(req, res, next));
-router.patch('/users/:id/status', (req, res, next) => superAdminController.updateUserStatus(req, res, next));
+router.patch('/users/:id/status', idempotencyMiddleware, (req, res, next) => superAdminController.updateUserStatus(req, res, next));
 
 // 5. Role & Permission Management
 router.get('/roles', (req, res, next) => superAdminController.getRoles(req, res, next));

@@ -2317,7 +2317,7 @@
       "userManagement": "பயனர் மேலாண்மை",
       "centralPlatformUserDirectoryCredential": "மையத் தளப் பயனர் அடைவு, சான்று நிலை, அமர்வுப் பாதுகாப்பு மற்றும் கணக்கு ஆளுமை.",
       "refreshUsers": "பயனர்களைப் புதுப்பி",
-      "searchUsersByEmailPhone": "மின்னஞ்சல், தொலைபேசி அல்லது பயனர் ID மூலம் பயனர்களைத் தேடுக...",
+      "searchUsersByEmailPhone": "காட்சிப் பெயர் அல்லது பயனர் ஐடி மூலம் தேடுக...",
       "role": "பங்கு:",
       "allRoles": "அனைத்துப் பங்குகளும்",
       "status": "நிலை:",
@@ -2362,7 +2362,13 @@
       "areYouSureYouWant": "இவருக்கான கணக்கை நிச்சயமாக மீண்டும் செயல்படுத்த விரும்புகிறீர்களா:",
       "theUserWillRegainNormal": "? பயனர் சாதாரண போர்ட்டல் உள்நுழைவு அனுமதிகளை மீண்டும் பெறுவார்.",
       "cancel": "ரத்து செய்",
-      "processing": "செயல்படுத்துகிறது..."
+      "processing": "செயல்படுத்துகிறது...",
+      "none": "இல்லை",
+      "platformLevel": "தள நிர்வாகம்",
+      "emailConfirmed": "உறுதிப்படுத்தப்பட்டது",
+      "currentSession": "தற்போதைய அமர்வு",
+      "confirmAccountSuspension": "கணக்கு இடைநீக்கத்தை உறுதிசெய்க",
+      "confirmReactivation": "மீண்டும் செயல்படுத்தலை உறுதிசெய்க"
     },
     "doctorVerification": {
       "queueTitle": "மருத்துவர் பதிவு சரிபார்ப்பு வரிசை",

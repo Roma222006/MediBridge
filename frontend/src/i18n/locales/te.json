@@ -2317,7 +2317,7 @@
       "userManagement": "వినియోగదారుల నిర్వహణ",
       "centralPlatformUserDirectoryCredential": "కేంద్ర వేదిక వినియోగదారు డైరెక్టరీ, అర్హత స్థితి, సెషన్ భద్రత మరియు ఖాతా పాలన.",
       "refreshUsers": "వినియోగదారులను రిఫ్రెష్ చేయండి",
-      "searchUsersByEmailPhone": "ఇమెయిల్, ఫోన్ లేదా వినియోగదారు ID ద్వారా వినియోగదారులను శోధించండి...",
+      "searchUsersByEmailPhone": "ప్రదర్శన పేరు లేదా వినియోగదారు ID ద్వారా శోధించండి...",
       "role": "పాత్ర:",
       "allRoles": "అన్ని పాత్రలు",
       "status": "స్థితి:",
@@ -2362,7 +2362,13 @@
       "areYouSureYouWant": "మీరు ఖచ్చితంగా దీని కోసం ఖాతాను పునఃప్రారంభించాలనుకుంటున్నారా",
       "theUserWillRegainNormal": "? వినియోగదారు సాధారణ పోర్టల్ లాగిన్ అనుమతులను తిరిగి పొందుతారు.",
       "cancel": "రద్దు చేయండి",
-      "processing": "ప్రాసెస్ అవుతోంది..."
+      "processing": "ప్రాసెస్ అవుతోంది...",
+      "none": "ఏదీ లేదు",
+      "platformLevel": "ప్లాట్‌ఫారమ్ నిర్వహణ",
+      "emailConfirmed": "నిర్ధారించబడింది",
+      "currentSession": "ప్రస్తుత సెషన్",
+      "confirmAccountSuspension": "ఖాతా నిలిపివేతను నిర్ధారించండి",
+      "confirmReactivation": "పునరుద్ధరణను నిర్ధారించండి"
     },
     "doctorVerification": {
       "queueTitle": "వైద్యుల నమోదు తనిఖీ వరుస",

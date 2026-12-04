@@ -19,6 +19,14 @@ const platformMetricsService = require('../services/platformMetricsService');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
 const { getTodayIST } = require('../utils/dateTime');
 const { runWithOptionalTransaction } = require('../utils/mongoTransaction');
+const {
+  maskEmail,
+  maskPhone,
+  safeDisplayName,
+  maskAuditMetadata,
+  escapeRegex,
+  sanitizeCsvCell
+} = require('../utils/piiMask');
 
 async function createDoc(Model, doc, session) {
   if (session) {
@@ -143,16 +151,25 @@ class SuperAdminController {
       // Associated services & departments
       const services = await Service.find({ hospitalId: hospital._id }).lean();
 
-      // Associated administrators
-      const admins = await User.find({ hospitalId: hospital._id, role: 'hospital_admin' })
+      // Associated administrators (masked contact)
+      const rawAdmins = await User.find({ hospitalId: hospital._id, role: 'hospital_admin' })
         .select('email phone accountStatus isActive createdAt')
         .lean();
+      const admins = rawAdmins.map((a) => ({
+        ...a,
+        email: maskEmail(a.email),
+        phone: maskPhone(a.phone)
+      }));
 
-      // Recent audit events
-      const audits = await AuditLog.find({ hospitalId: hospital._id })
+      // Recent audit events (strip unmasked PII metadata)
+      const rawAudits = await AuditLog.find({ hospitalId: hospital._id })
         .sort({ timestamp: -1 })
         .limit(15)
         .lean();
+      const audits = rawAudits.map((a) => ({
+        ...a,
+        metadata: maskAuditMetadata(a.metadata)
+      }));
 
       res.json({
         success: true,
@@ -471,7 +488,7 @@ class SuperAdminController {
         .limit(parseInt(limit, 10))
         .lean();
 
-      // Attach administrator info for each application
+      // Attach administrator info (masked contact) for each application
       const enriched = await Promise.all(
         applications.map(async (app) => {
           const admin = await User.findOne({ hospitalId: app._id, role: 'hospital_admin' })
@@ -479,7 +496,13 @@ class SuperAdminController {
             .lean();
           return {
             ...app,
-            adminUser: admin || null
+            adminUser: admin
+              ? {
+                  ...admin,
+                  email: maskEmail(admin.email),
+                  phone: maskPhone(admin.phone)
+                }
+              : null
           };
         })
       );
@@ -711,43 +734,65 @@ class SuperAdminController {
 
       if (search && search.trim()) {
         const s = search.trim();
-        query.$or = [
-          { email: new RegExp(s, 'i') },
-          { phone: new RegExp(s, 'i') }
-        ];
-        if (mongoose.Types.ObjectId.isValid(s)) {
-          query.$or.push({ _id: s });
+        const safeRegex = new RegExp(escapeRegex(s), 'i');
+        const matchedDoctorUserIds = await Doctor.find({ name: safeRegex }).distinct('userId');
+        const matchedHospitalIds = await Hospital.find({ name: safeRegex }).distinct('_id');
+        const orClauses = [];
+        if (matchedDoctorUserIds.length > 0) {
+          orClauses.push({ _id: { $in: matchedDoctorUserIds } });
         }
+        if (matchedHospitalIds.length > 0) {
+          orClauses.push({ hospitalId: { $in: matchedHospitalIds } });
+        }
+        if (/^(patient|doctor|hospital_admin|super_admin|admin)$/i.test(s)) {
+          orClauses.push({ role: safeRegex });
+        }
+        if (mongoose.Types.ObjectId.isValid(s)) {
+          orClauses.push({ _id: s });
+        }
+        query.$or = orClauses.length > 0 ? orClauses : [{ _id: null }];
       }
 
       const skip = (Math.max(1, parseInt(page, 10)) - 1) * parseInt(limit, 10);
       const total = await User.countDocuments(query);
 
       const users = await User.find(query)
-        .select('-password')
+        .select('email phone role hospitalId accountStatus isActive isEmailVerified lastLoginAt createdAt suspensionReason')
         .populate('hospitalId', 'name licenseNumber')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(parseInt(limit, 10))
         .lean();
 
-      // Find doctor profile names or patient names if applicable
       const enriched = await Promise.all(
         users.map(async (u) => {
-          let displayName = u.email.split('@')[0];
+          let doctorName = null;
           let verificationStatus = null;
 
           if (u.role === 'doctor') {
-            const doc = await Doctor.findOne({ userId: u._id }).select('name specialty verificationStatus').lean();
+            const doc = await Doctor.findOne({ userId: u._id })
+              .select('name specialty verificationStatus')
+              .lean();
             if (doc) {
-              displayName = doc.name;
+              doctorName = doc.name;
               verificationStatus = doc.verificationStatus;
             }
           }
 
           return {
-            ...u,
-            displayName,
+            _id: u._id,
+            role: u.role,
+            hospitalId: u.hospitalId || null,
+            tenantAffiliation: u.hospitalId?.name || (u.role === 'patient' ? 'None' : 'Platform administration'),
+            accountStatus: u.accountStatus,
+            isActive: u.isActive,
+            isEmailVerified: u.isEmailVerified,
+            lastLoginAt: u.lastLoginAt,
+            createdAt: u.createdAt,
+            suspensionReason: u.suspensionReason || null,
+            email: maskEmail(u.email),
+            phone: maskPhone(u.phone),
+            displayName: safeDisplayName(u, doctorName),
             verificationStatus
           };
         })
@@ -778,7 +823,7 @@ class SuperAdminController {
       }
 
       const user = await User.findById(id)
-        .select('-password')
+        .select('email phone role hospitalId accountStatus isActive isEmailVerified lastLoginAt createdAt updatedAt suspensionReason')
         .populate('hospitalId', 'name licenseNumber address')
         .lean();
 
@@ -788,19 +833,41 @@ class SuperAdminController {
 
       let profileDetails = null;
       if (user.role === 'doctor') {
-        profileDetails = await Doctor.findOne({ userId: user._id }).lean();
+        profileDetails = await Doctor.findOne({ userId: user._id })
+          .select('name specialty qualifications regNumber councilName verificationStatus reviewStage employmentConfirmedAt registrationCheckedAt isActive')
+          .lean();
       }
 
-      // Recent audit trail for this user
-      const userAudits = await AuditLog.find({ actorId: user._id })
+      // Recent audit trail for this user (masked PII, zero clinical fields)
+      const rawUserAudits = await AuditLog.find({ actorId: user._id })
         .sort({ timestamp: -1 })
         .limit(10)
+        .select('eventType action resourceType resourceId status reason metadata timestamp actorRole')
         .lean();
+      const userAudits = rawUserAudits.map((a) => ({
+        ...a,
+        metadata: maskAuditMetadata(a.metadata)
+      }));
 
       res.json({
         success: true,
         data: {
-          user,
+          user: {
+            _id: user._id,
+            role: user.role,
+            hospitalId: user.hospitalId || null,
+            tenantAffiliation: user.hospitalId?.name || (user.role === 'patient' ? 'None' : 'Platform administration'),
+            accountStatus: user.accountStatus,
+            isActive: user.isActive,
+            isEmailVerified: user.isEmailVerified,
+            lastLoginAt: user.lastLoginAt,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt,
+            suspensionReason: user.suspensionReason || null,
+            displayName: safeDisplayName(user, profileDetails?.name || null),
+            email: maskEmail(user.email),
+            phone: maskPhone(user.phone)
+          },
           profileDetails,
           audits: userAudits
         }
@@ -838,68 +905,103 @@ class SuperAdminController {
       if (targetUser._id.toString() === req.user._id.toString() && status === 'SUSPENDED') {
         return res.status(400).json({
           success: false,
-          error: { message: 'Operation not permitted: You cannot suspend your own administrative session.' }
+          error: {
+            code: 'SELF_SUSPEND_FORBIDDEN',
+            message: 'Operation not permitted: You cannot suspend your own administrative session.'
+          }
         });
       }
 
-      const prevStatus = targetUser.accountStatus;
-      targetUser.accountStatus = status;
-      targetUser.isActive = status === 'ACTIVE';
-      targetUser.suspensionReason = status === 'SUSPENDED' ? reason.trim() : null;
-
-      await targetUser.save();
-
-      // If suspended, invalidate all active refresh tokens for session revocation
-      if (status === 'SUSPENDED') {
-        await RefreshToken.deleteMany({ userId: targetUser._id });
+      // Cannot suspend or deactivate the last active super_admin
+      if (targetUser.role === 'super_admin' && status !== 'ACTIVE') {
+        const otherActiveSuperAdmins = await User.countDocuments({
+          role: 'super_admin',
+          accountStatus: 'ACTIVE',
+          isActive: true,
+          _id: { $ne: targetUser._id }
+        });
+        if (otherActiveSuperAdmins === 0) {
+          return res.status(409).json({
+            success: false,
+            error: {
+              code: 'LAST_SUPER_ADMIN_PROTECTED',
+              message: 'Cannot suspend or deactivate the last active platform super-admin account.'
+            }
+          });
+        }
       }
 
-      // Audit Log
-      await AuditLog.create({
-        eventType: status === 'SUSPENDED' ? 'USER_SUSPENDED' : 'USER_STATUS_UPDATED',
-        actorId: req.user._id,
-        actorRole: req.user.role,
-        resourceType: 'User',
-        resourceId: targetUser._id.toString(),
-        action: `SET_USER_STATUS_${status}`,
-        status: 'EXECUTED',
-        reason: reason || null,
-        metadata: {
-          targetEmail: targetUser.email,
-          targetRole: targetUser.role,
-          previousStatus: prevStatus,
-          newStatus: status
-        }
-      });
+      const prevStatus = targetUser.accountStatus;
+      const cleanReason = reason ? reason.trim() : null;
+      const maskedEmail = maskEmail(targetUser.email);
 
-      // Dispatch notification
-      const userAlertParams = {
-        status,
-        reason,
-        targetType: 'account',
-        role: targetUser.role
-      };
-      const userRendered = notificationTemplateService.renderNotification(
-        'SECURITY_ALERT',
-        userAlertParams,
-        targetUser.preferredLanguage
-      );
-      await Notification.create({
-        userId: targetUser._id,
-        hospitalId: targetUser.hospitalId,
-        title: userRendered.title,
-        message: userRendered.message,
-        type: 'SECURITY_ALERT',
-        priority: status === 'SUSPENDED' ? 'CRITICAL' : 'ROUTINE',
-        params: userRendered.sanitizedParams
+      await runWithOptionalTransaction(async (session) => {
+        const sessOpt = session ? { session } : {};
+        targetUser.accountStatus = status;
+        targetUser.isActive = status === 'ACTIVE';
+        targetUser.suspensionReason = status === 'SUSPENDED' ? cleanReason : null;
+
+        await targetUser.save(sessOpt);
+
+        // If suspended, invalidate all active refresh tokens for session revocation
+        if (status === 'SUSPENDED') {
+          await RefreshToken.deleteMany({ userId: targetUser._id }, sessOpt);
+        }
+
+        await createDoc(
+          AuditLog,
+          {
+            eventType: status === 'SUSPENDED' ? 'USER_SUSPENDED' : 'USER_STATUS_UPDATED',
+            actorId: req.user._id,
+            actorRole: req.user.role,
+            hospitalId: targetUser.hospitalId || null,
+            resourceType: 'User',
+            resourceId: targetUser._id.toString(),
+            action: `SET_USER_STATUS_${status}`,
+            status: 'EXECUTED',
+            reason: cleanReason,
+            metadata: {
+              targetEmail: maskedEmail,
+              targetRole: targetUser.role,
+              previousStatus: prevStatus,
+              newStatus: status
+            }
+          },
+          session
+        );
+
+        const userAlertParams = {
+          status,
+          reason: cleanReason,
+          targetType: 'account',
+          role: targetUser.role
+        };
+        const userRendered = notificationTemplateService.renderNotification(
+          'SECURITY_ALERT',
+          userAlertParams,
+          targetUser.preferredLanguage
+        );
+        await createDoc(
+          Notification,
+          {
+            userId: targetUser._id,
+            hospitalId: targetUser.hospitalId,
+            title: userRendered.title,
+            message: userRendered.message,
+            type: 'SECURITY_ALERT',
+            priority: status === 'SUSPENDED' ? 'CRITICAL' : 'ROUTINE',
+            params: userRendered.sanitizedParams
+          },
+          session
+        );
       });
 
       res.json({
         success: true,
-        message: `Account for ${targetUser.email} has been updated to ${status}.`,
+        message: `Account ${maskedEmail} updated to ${status}.`,
         data: {
           id: targetUser._id,
-          email: targetUser.email,
+          email: maskedEmail,
           role: targetUser.role,
           accountStatus: targetUser.accountStatus,
           isActive: targetUser.isActive
@@ -1269,7 +1371,7 @@ class SuperAdminController {
         internalNotes: [
           {
             note: 'Incident opened by Super Administrator',
-            authorName: req.user.email,
+            authorName: safeDisplayName(req.user),
             timestamp: new Date()
           }
         ]
@@ -1323,7 +1425,7 @@ class SuperAdminController {
       if (note && note.trim()) {
         incident.internalNotes.push({
           note: note.trim(),
-          authorName: req.user.email,
+          authorName: safeDisplayName(req.user),
           timestamp: new Date()
         });
       }
@@ -1411,13 +1513,24 @@ class SuperAdminController {
       const skip = (Math.max(1, parseInt(page, 10)) - 1) * parseInt(limit, 10);
       const total = await AuditLog.countDocuments(query);
 
-      const logs = await AuditLog.find(query)
+      const rawLogs = await AuditLog.find(query)
         .sort({ timestamp: -1 })
         .skip(skip)
         .limit(parseInt(limit, 10))
         .populate('actorId', 'email role')
         .populate('hospitalId', 'name')
         .lean();
+
+      const logs = rawLogs.map((l) => ({
+        ...l,
+        actorId: l.actorId
+          ? {
+              ...l.actorId,
+              email: maskEmail(l.actorId.email)
+            }
+          : null,
+        metadata: maskAuditMetadata(l.metadata)
+      }));
 
       res.json({
         success: true,
@@ -1456,20 +1569,22 @@ class SuperAdminController {
         .populate('hospitalId', 'name')
         .lean();
 
-      let csv = 'Timestamp,Audit ID,Event Type,Actor Role,Actor Email,Hospital,Resource Type,Resource ID,Action,Status,Reason\n';
+      let csv = 'Timestamp,Audit ID,Event Type,Actor Role,Actor Handle,Hospital,Resource Type,Resource ID,Action,Status,Reason\n';
       logs.forEach((l) => {
-        const time = new Date(l.timestamp).toISOString();
-        const id = l._id.toString();
-        const type = l.eventType || '';
-        const role = l.actorRole || '';
-        const email = l.actorId?.email || 'system';
-        const hosp = (l.hospitalId?.name || '').replace(/,/g, ' ');
-        const rType = l.resourceType || '';
-        const rId = l.resourceId || '';
-        const act = l.action || '';
-        const stat = l.status || '';
-        const rsn = (l.reason || '').replace(/,/g, ' ').replace(/\n/g, ' ');
-        csv += `${time},${id},${type},${role},${email},${hosp},${rType},${rId},${act},${stat},"${rsn}"\n`;
+        const row = [
+          new Date(l.timestamp).toISOString(),
+          l._id.toString(),
+          l.eventType || '',
+          l.actorRole || '',
+          l.actorId?.email ? maskEmail(l.actorId.email) : 'system',
+          l.hospitalId?.name || '',
+          l.resourceType || '',
+          l.resourceId || '',
+          l.action || '',
+          l.status || '',
+          l.reason || ''
+        ].map(sanitizeCsvCell);
+        csv += `${row.join(',')}\n`;
       });
 
       res.setHeader('Content-Type', 'text/csv');
@@ -1732,9 +1847,19 @@ class SuperAdminController {
       }
 
       const s = q.trim();
-      const regex = new RegExp(s, 'i');
+      const regex = new RegExp(escapeRegex(s), 'i');
 
-      const [hospitals, doctors, users, services] = await Promise.all([
+      const [matchedDocUserIds, matchedHospIds] = await Promise.all([
+        Doctor.find({ name: regex }).distinct('userId'),
+        Hospital.find({ name: regex }).distinct('_id')
+      ]);
+
+      const userOr = [];
+      if (matchedDocUserIds.length > 0) userOr.push({ _id: { $in: matchedDocUserIds } });
+      if (matchedHospIds.length > 0) userOr.push({ hospitalId: { $in: matchedHospIds } });
+      if (mongoose.Types.ObjectId.isValid(s)) userOr.push({ _id: s });
+
+      const [hospitals, doctors, rawUsers, services] = await Promise.all([
         Hospital.find({
           $or: [{ name: regex }, { licenseNumber: regex }, { 'address.city': regex }, { 'address.district': regex }]
         })
@@ -1750,22 +1875,32 @@ class SuperAdminController {
           .limit(8)
           .lean(),
 
-        User.find({
-          $or: [{ email: regex }, { phone: regex }]
-        })
-          .select('email role accountStatus hospitalId createdAt')
-          .populate('hospitalId', 'name')
-          .limit(8)
-          .lean(),
+        userOr.length > 0
+          ? User.find({ $or: userOr })
+              .select('email role accountStatus hospitalId createdAt')
+              .populate('hospitalId', 'name')
+              .limit(8)
+              .lean()
+          : Promise.resolve([]),
 
         Service.find({
-          $or: [{ name: regex }, { department: regex }]
+          $or: [{ name: regex }, { specialty: regex }]
         })
-          .select('name department hospitalId')
+          .select('name specialty hospitalId')
           .populate('hospitalId', 'name')
           .limit(8)
           .lean()
       ]);
+
+      const users = rawUsers.map((u) => ({
+        _id: u._id,
+        displayName: safeDisplayName(u),
+        email: maskEmail(u.email),
+        role: u.role,
+        accountStatus: u.accountStatus,
+        hospitalId: u.hospitalId || null,
+        createdAt: u.createdAt
+      }));
 
       res.json({
         success: true,

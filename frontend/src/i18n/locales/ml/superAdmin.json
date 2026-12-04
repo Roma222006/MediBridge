@@ -489,7 +489,7 @@
     "userManagement": "ഉപയോക്തൃ മാനേജ്‌മെന്റ്",
     "centralPlatformUserDirectoryCredential": "കേന്ദ്ര പ്ലാറ്റ്‌ഫോം ഉപയോക്തൃ ഡയറക്ടറി, യോഗ്യതാപത്ര നില, സെഷൻ സുരക്ഷ, അക്കൗണ്ട് ഭരണം.",
     "refreshUsers": "ഉപയോക്താക്കളെ പുതുക്കുക",
-    "searchUsersByEmailPhone": "ഇമെയിൽ, ഫോൺ, അല്ലെങ്കിൽ യൂസർ ഐഡി അനുസരിച്ച് ഉപയോക്താക്കളെ തിരയുക...",
+    "searchUsersByEmailPhone": "പ്രദർശന നാമം അല്ലെങ്കിൽ യൂസർ ഐഡി പ്രകാരം തിരയുക...",
     "role": "റോൾ:",
     "allRoles": "എല്ലാ റോളുകളും",
     "status": "നില:",
@@ -534,7 +534,13 @@
     "areYouSureYouWant": "ഈ അക്കൗണ്ട് വീണ്ടും സജീവമാക്കണമെന്ന് ഉറപ്പാണോ:",
     "theUserWillRegainNormal": "? ഉപയോക്താവിന് സാധാരണ പോർട്ടൽ ലോഗിൻ അനുമതികൾ തിരികെ ലഭിക്കും.",
     "cancel": "റദ്ദാക്കുക",
-    "processing": "പ്രോസസ്സ് ചെയ്യുന്നു..."
+    "processing": "പ്രോസസ്സ് ചെയ്യുന്നു...",
+    "none": "ഒന്നുമില്ല",
+    "platformLevel": "പ്ലാറ്റ്‌ഫോം ഭരണം",
+    "emailConfirmed": "സ്ഥിരീകരിച്ചത്",
+    "currentSession": "നിലവിലെ സെഷൻ",
+    "confirmAccountSuspension": "അക്കൗണ്ട് സസ്പെൻഷൻ സ്ഥിരീകരിക്കുക",
+    "confirmReactivation": "പുനഃസ്ഥാപനം സ്ഥിരീകരിക്കുക"
   },
   "doctorVerification": {
     "queueTitle": "ഡോക്ടർ രജിസ്ട്രേഷൻ പരിശോധന ക്യൂ",

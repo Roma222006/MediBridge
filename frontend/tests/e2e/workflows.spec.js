@@ -1399,4 +1399,34 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('29. Super-Admin Phase 4 Gate: User Management masks emails/phones, shows None for patient tenant, hides self-suspend & confirms clinical/vault isolation', async ({ page }) => {
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+    await page.goto('/admin-console?tab=users');
+
+    await expect(page.getByText(/\*\*\*@/).first()).toBeVisible({ timeout: 10_000 });
+    const mainText = await page.locator('#root').innerText();
+    expect(mainText).not.toContain('roma.patient@medibridge.org');
+    expect(mainText).not.toContain('superadmin@medibridge.org');
+    expect(mainText).toMatch(/\*\*\*@/);
+    expect(mainText).toMatch(/\*\*\*\*\*\*\d{4}/);
+
+    // Filter to Super Admin role so self row is on page 1 and verify Current session guard
+    await page.locator('#root main select, #root select').nth(1).selectOption('super_admin');
+    await expect(page.getByText(/Current session/i)).toBeVisible({ timeout: 10_000 });
+
+    const isolation = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const headers = { Authorization: `Bearer ${token}` };
+      const r1 = await fetch('/api/v1/patient-profiles', { headers });
+      const r2 = await fetch('/api/v1/vault/records', { headers });
+      const r3 = await fetch('/api/v1/doctor/prescriptions', { headers });
+      return { p: r1.status, v: r2.status, rx: r3.status };
+    });
+    expect(isolation.p).toBe(403);
+    expect(isolation.v).toBe(403);
+    expect(isolation.rx).toBe(403);
+
+    await signOut(page);
+  });
 });

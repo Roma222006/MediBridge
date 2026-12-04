@@ -21,10 +21,13 @@ import {
   ShieldAlert
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../context/AuthContext';
 import { formatDate } from '../../utils/formatters';
 
 export default function UserManagementView({ onToast }) {
   const { t } = useTranslation();
+  const { user: authUser } = useAuth();
+  const currentUserId = authUser?._id || authUser?.id || null;
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
@@ -116,10 +119,15 @@ export default function UserManagementView({ onToast }) {
 
     setActionSubmitting(true);
     try {
-      const res = await api.patch(`/super-admin/users/${statusTargetUser._id}/status`, {
-        status: targetStatus,
-        reason: statusReason.trim()
-      });
+      const idempotencyKey = `user-status-${statusTargetUser._id}-${targetStatus}-${Date.now()}`;
+      const res = await api.patch(
+        `/super-admin/users/${statusTargetUser._id}/status`,
+        {
+          status: targetStatus,
+          reason: statusReason.trim()
+        },
+        { headers: { 'Idempotency-Key': idempotencyKey } }
+      );
 
       if (res.data?.success) {
         if (onToast) onToast(res.data.message || `Account updated to ${targetStatus}`);
@@ -370,8 +378,10 @@ export default function UserManagementView({ onToast }) {
                             <div style={{ fontWeight: '600' }}>{u.hospitalId.name}</div>
                             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.licensePrefix', { defaultValue: 'Lic:' })} {u.hospitalId.licenseNumber}</div>
                           </div>
+                        ) : u.role === 'patient' ? (
+                          <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem' }}>{t('superAdmin.userManagement.none')}</span>
                         ) : (
-                          <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem' }}>{t('superAdmin.userManagement.globalStateNetwork')}</span>
+                          <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem' }}>{t('superAdmin.userManagement.platformLevel')}</span>
                         )}
                       </td>
 
@@ -380,7 +390,7 @@ export default function UserManagementView({ onToast }) {
                         {formatDate(u.createdAt)}
                       </td>
 
-                      {/* Email Verified */}
+                      {/* Email Confirmed */}
                       <td style={{ padding: '14px 16px' }}>
                         <span
                           style={{
@@ -393,7 +403,7 @@ export default function UserManagementView({ onToast }) {
                           }}
                         >
                           <CheckCircle size={14} />
-                          <span>{t('superAdmin.userManagement.verified')}</span>
+                          <span>{t('superAdmin.userManagement.emailConfirmed')}</span>
                         </span>
                       </td>
 
@@ -420,7 +430,11 @@ export default function UserManagementView({ onToast }) {
                                 : '#4B5563'
                           }}
                         >
-                          {u.accountStatus || 'ACTIVE'}
+                          {u.accountStatus === 'SUSPENDED'
+                            ? t('superAdmin.userManagement.suspended')
+                            : u.accountStatus === 'INACTIVE'
+                            ? t('superAdmin.userManagement.inactive')
+                            : t('superAdmin.userManagement.active')}
                         </span>
                       </td>
 
@@ -457,6 +471,10 @@ export default function UserManagementView({ onToast }) {
                                 cursor: 'pointer'
                               }}
                             > {t('superAdmin.userManagement.reactivate')} </button>
+                          ) : currentUserId && String(u._id) === String(currentUserId) ? (
+                            <span style={{ fontSize: '0.7rem', color: 'var(--text-muted, #702B59)', fontWeight: '600', padding: '0 6px' }}>
+                              {t('superAdmin.userManagement.currentSession')}
+                            </span>
                           ) : (
                             <button
                               type="button"
@@ -714,8 +732,8 @@ export default function UserManagementView({ onToast }) {
                   {actionSubmitting
                     ? t('superAdmin.userManagement.processing')
                     : targetStatus === 'SUSPENDED'
-                    ? 'Confirm Account Suspension'
-                    : 'Confirm Reactivation'}
+                    ? t('superAdmin.userManagement.confirmAccountSuspension')
+                    : t('superAdmin.userManagement.confirmReactivation')}
                 </button>
               </div>
             </form>

@@ -489,7 +489,7 @@
     "userManagement": "उपयोगकर्ता प्रबंधन",
     "centralPlatformUserDirectoryCredential": "केंद्रीय प्लेटफ़ॉर्म उपयोगकर्ता निर्देशिका, क्रेडेंशियल स्थिति, सत्र सुरक्षा और खाता शासन।",
     "refreshUsers": "उपयोगकर्ता ताज़ा करें",
-    "searchUsersByEmailPhone": "ईमेल, फ़ोन या उपयोगकर्ता ID से खोजें...",
+    "searchUsersByEmailPhone": "प्रदर्शन नाम या यूज़र आईडी से खोजें...",
     "role": "भूमिका:",
     "allRoles": "सभी भूमिकाएँ",
     "status": "स्थिति:",
@@ -534,7 +534,13 @@
     "areYouSureYouWant": "क्या आप वाकई इस खाते को पुनः सक्रिय करना चाहते हैं:",
     "theUserWillRegainNormal": "? उपयोगकर्ता को सामान्य पोर्टल लॉगिन अनुमतियाँ पुनः प्राप्त हो जाएँगी।",
     "cancel": "रद्द करें",
-    "processing": "प्रक्रिया जारी है..."
+    "processing": "प्रक्रिया जारी है...",
+    "none": "कोई नहीं",
+    "platformLevel": "प्लेटफ़ॉर्म प्रशासन",
+    "emailConfirmed": "पुष्ट",
+    "currentSession": "वर्तमान सत्र",
+    "confirmAccountSuspension": "खाता निलंबन की पुष्टि करें",
+    "confirmReactivation": "पुनः सक्रियण की पुष्टि करें"
   },
   "doctorVerification": {
     "queueTitle": "डॉक्टर पंजीकरण सत्यापन कतार",

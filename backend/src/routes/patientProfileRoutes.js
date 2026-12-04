@@ -5,7 +5,7 @@ const authMiddleware = require('../middlewares/authMiddleware');
 const rbacMiddleware = require('../middlewares/rbacMiddleware');
 
 router.use(authMiddleware);
-router.use(rbacMiddleware('patient', 'super_admin'));
+router.use(rbacMiddleware('patient'));
 
 router.post('/', (req, res, next) => patientProfileController.createProfile(req, res, next));
 router.get('/', (req, res, next) => patientProfileController.getProfiles(req, res, next));

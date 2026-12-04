@@ -2317,7 +2317,7 @@
       "userManagement": "User Management",
       "centralPlatformUserDirectoryCredential": "Central platform user directory, credential state, session security, and account governance.",
       "refreshUsers": "Refresh Users",
-      "searchUsersByEmailPhone": "Search users by email, phone, or User ID...",
+      "searchUsersByEmailPhone": "Search by display name or User ID...",
       "role": "Role:",
       "allRoles": "All Roles",
       "status": "Status:",
@@ -2362,7 +2362,13 @@
       "areYouSureYouWant": "Are you sure you want to reactivate the account for",
       "theUserWillRegainNormal": "? The user will regain normal portal login permissions.",
       "cancel": "Cancel",
-      "processing": "Processing..."
+      "processing": "Processing...",
+      "none": "None",
+      "platformLevel": "Platform administration",
+      "emailConfirmed": "Confirmed",
+      "currentSession": "Current session",
+      "confirmAccountSuspension": "Confirm Account Suspension",
+      "confirmReactivation": "Confirm Reactivation"
     },
     "doctorVerification": {
       "queueTitle": "Doctor Registration Verification Queue",

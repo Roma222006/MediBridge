@@ -489,7 +489,7 @@
     "userManagement": "ಬಳಕೆದಾರರ ನಿರ್ವಹಣೆ",
     "centralPlatformUserDirectoryCredential": "ಕೇಂದ್ರೀಯ ವೇದಿಕೆ ಬಳಕೆದಾರ ಡೈರೆಕ್ಟರಿ, ಪ್ರಮಾಣಪತ್ರ ಸ್ಥಿತಿ, ಸೆಷನ್ ಭದ್ರತೆ ಮತ್ತು ಖಾತೆ ಆಡಳಿತ.",
     "refreshUsers": "ಬಳಕೆದಾರರನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ",
-    "searchUsersByEmailPhone": "ಇಮೇಲ್, ಫೋನ್ ಅಥವಾ ಬಳಕೆದಾರ ID ಮೂಲಕ ಬಳಕೆದಾರರನ್ನು ಹುಡುಕಿ...",
+    "searchUsersByEmailPhone": "ಪ್ರದರ್ಶನ ಹೆಸರು ಅಥವಾ ಬಳಕೆದಾರ ಐಡಿ ಮೂಲಕ ಹುಡುಕಿ...",
     "role": "ಪಾತ್ರ:",
     "allRoles": "ಎಲ್ಲಾ ಪಾತ್ರಗಳು",
     "status": "ಸ್ಥಿತಿ:",
@@ -534,7 +534,13 @@
     "areYouSureYouWant": "ಇವರಿಗಾಗಿ ಖಾತೆಯನ್ನು ಮರುಸಕ್ರಿಯಗೊಳಿಸಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ",
     "theUserWillRegainNormal": "? ಬಳಕೆದಾರರು ಸಾಮಾನ್ಯ ಪೋರ್ಟಲ್ ಲಾಗಿನ್ ಅನುಮತಿಗಳನ್ನು ಮರಳಿ ಪಡೆಯುತ್ತಾರೆ.",
     "cancel": "ರದ್ದುಮಾಡಿ",
-    "processing": "ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ..."
+    "processing": "ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ...",
+    "none": "ಯಾವುದೂ ಇಲ್ಲ",
+    "platformLevel": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಆಡಳಿತ",
+    "emailConfirmed": "ದೃಢೀಕರಿಸಲಾಗಿದೆ",
+    "currentSession": "ಪ್ರಸ್ತುತ ಅಧಿವೇಶನ",
+    "confirmAccountSuspension": "ಖಾತೆ ಅಮಾನತು ದೃಢೀಕರಿಸಿ",
+    "confirmReactivation": "ಮರುಸಕ್ರಿಯಗೊಳಿಸುವುದನ್ನು ದೃಢೀಕರಿಸಿ"
   },
   "doctorVerification": {
     "queueTitle": "ವೈದ್ಯರ ನೋಂದಣಿ ಪರಿಶೀಲನಾ ಸರತಿ",
