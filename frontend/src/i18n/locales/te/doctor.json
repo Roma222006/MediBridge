@@ -205,7 +205,13 @@
     "stage1EmploymentLabel": "దశ 1: ఆసుపత్రి ఉద్యోగ నిర్ధారణ",
     "stage2RegistrationLabel": "దశ 2: వైద్య మండలి నమోదు తనిఖీ",
     "pendingHospitalConfirmation": "ఆసుపత్రి నిర్ధారణ పెండింగ్‌లో ఉంది",
-    "otherCredentialDocument": "స్పెషాలిటీ ఫెలోషిప్ / ఇతర ధృవీకరణ పత్రం"
+    "otherCredentialDocument": "స్పెషాలిటీ ఫెలోషిప్ / ఇతర ధృవీకరణ పత్రం",
+    "cancelReasonRequired": "దయచేసి రద్దు చేయడానికి కారణాన్ని నమోదు చేయండి (కనీసం 3 అక్షరాలు).",
+    "dutyStatusUpdated": "డ్యూటీ స్థితి నవీకరించబడింది.",
+    "cancelAppointmentTitle": "అపాయింట్‌మెంట్ రద్దు చేయండి",
+    "cancelReasonLabel": "రద్దు చేయడానికి కారణం (రోగికి పంపబడుతుంది)",
+    "cancelReasonPlaceholder": "ఉదా. ఆపరేషన్ థియేటర్‌లో అత్యవసర శస్త్రచికిత్స",
+    "confirmCancelAppointmentBtn": "రద్దును నిర్ధారించి స్లాట్‌ను విడుదల చేయండి"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "శుభోదయం. మీ MediBridge టెలికన్సల్టేషన్ సెషన్‌కు స్వాగతం. మీరు నన్ను సరిగ్గా వినగలుగుతున్నారా మరియు చూడగలుగుతున్నారా?",

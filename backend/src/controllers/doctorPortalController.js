@@ -9,12 +9,199 @@ const Slot = require('../models/Slot');
 const Prescription = require('../models/Prescription');
 const FollowUp = require('../models/FollowUp');
 const ConsultationNote = require('../models/ConsultationNote');
+const OutboxEvent = require('../models/OutboxEvent');
+const config = require('../config');
 const vaultStorageService = require('../services/vaultStorageService');
 const notificationTemplateService = require('../services/notificationTemplateService');
-const { getTodayIST } = require('../utils/dateTime');
+const {
+  getTodayIST,
+  parseSlotStartTimestampMs,
+  isSlotBookable,
+  validateSlotAgainstDoctorSchedule
+} = require('../utils/dateTime');
 const { mergeScheduleConfig, generateSlotsForDoctor } = require('../services/slotGenerationService');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
 const { computeVerificationBadge, computeTwoStageSummary } = require('../utils/doctorVerification');
+const { runWithOptionalTransaction } = require('../utils/mongoTransaction');
+
+async function findConflictingBookedSlotsForDoctor({ doctor, nextAvailableDays, nextScheduleConfig }) {
+  const todayIST = getTodayIST(0);
+  const bookedSlots = await Slot.find({
+    hospitalId: doctor.hospitalId,
+    doctorId: doctor._id,
+    status: 'BOOKED',
+    date: { $gte: todayIST }
+  })
+    .populate('bookedAppointmentId', 'referenceNumber status date startTime')
+    .lean();
+
+  const candidateDoctor = {
+    ...(typeof doctor.toObject === 'function' ? doctor.toObject() : doctor),
+    availableDays: Array.isArray(nextAvailableDays) ? nextAvailableDays : doctor.availableDays,
+    scheduleConfig: nextScheduleConfig || doctor.scheduleConfig,
+    isActive: true,
+    isOnDuty: true
+  };
+
+  const conflicts = [];
+  for (const sl of bookedSlots) {
+    const linkedStatus = sl.bookedAppointmentId?.status;
+    if (linkedStatus && ['CANCELLED', 'COMPLETED', 'NO_SHOW', 'RESCHEDULED'].includes(linkedStatus)) {
+      continue;
+    }
+    const validation = validateSlotAgainstDoctorSchedule({ doctor: candidateDoctor, slot: sl });
+    if (!validation.valid) {
+      conflicts.push({
+        slotId: sl._id,
+        date: sl.date,
+        startTime: sl.startTime,
+        endTime: sl.endTime,
+        referenceNumber: sl.bookedAppointmentId?.referenceNumber || null,
+        reason: validation.message
+      });
+    }
+  }
+  return conflicts;
+}
+
+async function performDoctorCancellation({
+  appointment,
+  doctor,
+  actorUser,
+  reason,
+  idempotencyKey,
+  io
+}) {
+  const cleanReason = String(reason || '').trim();
+  if (cleanReason.length < 3) {
+    const err = new Error('A cancellation reason of at least 3 characters is required.');
+    err.code = 'CANCELLATION_REASON_REQUIRED';
+    err.statusCode = 422;
+    throw err;
+  }
+
+  const currentStatus = appointment.status;
+  if (!['CONFIRMED', 'CHECKED_IN', 'REASSIGNMENT_PENDING'].includes(currentStatus)) {
+    const err = new Error(
+      `Invalid status transition: Doctor cannot cancel appointment in '${currentStatus}' state.`
+    );
+    err.code = 'VALIDATION_FAILED';
+    err.statusCode = 422;
+    throw err;
+  }
+
+  const now = new Date();
+  await runWithOptionalTransaction(async (session) => {
+    const opts = session ? { session } : {};
+    appointment.status = 'CANCELLED';
+    appointment.version = (appointment.version || 0) + 1;
+    appointment.cancellationDetails = {
+      idempotencyKey: idempotencyKey || null,
+      reason: cleanReason,
+      cancelledBy: actorUser._id,
+      cancelledByRole: 'doctor',
+      cancelledAt: now
+    };
+    appointment.statusHistory.push({
+      fromStatus: currentStatus,
+      toStatus: 'CANCELLED',
+      reason: cleanReason,
+      changedBy: actorUser._id,
+      timestamp: now
+    });
+    await appointment.save(opts);
+
+    if (appointment.slotId) {
+      await Slot.findByIdAndUpdate(
+        appointment.slotId,
+        {
+          $set: {
+            status: 'AVAILABLE',
+            bookedAppointmentId: null,
+            heldByPatientId: null,
+            holdExpiresAt: null
+          },
+          $inc: { version: 1 }
+        },
+        opts
+      );
+    }
+
+    await OutboxEvent.create(
+      [
+        {
+          eventType: 'BOOKING_CANCELLED',
+          aggregateId: appointment._id.toString(),
+          payload: {
+            appointmentId: appointment._id,
+            referenceNumber: appointment.referenceNumber,
+            cancelledByRole: 'doctor',
+            doctorId: doctor._id,
+            reason: cleanReason
+          }
+        }
+      ],
+      opts
+    );
+
+    await AuditLog.create(
+      [
+        {
+          eventType: 'DOCTOR_CANCELLED_APPOINTMENT',
+          actorId: actorUser._id,
+          actorRole: 'doctor',
+          hospitalId: appointment.hospitalId,
+          patientId: appointment.patientProfileId,
+          resourceType: 'Appointment',
+          resourceId: appointment._id.toString(),
+          action: 'CANCEL',
+          status: 'EXECUTED',
+          metadata: {
+            referenceNumber: appointment.referenceNumber,
+            reason: cleanReason
+          }
+        }
+      ],
+      opts
+    );
+  });
+
+  invalidatePublicSearchCache();
+
+  const patProf = await PatientProfile.findById(appointment.patientProfileId).select('userId').lean();
+  if (patProf?.userId) {
+    await Notification.create({
+      userId: patProf.userId,
+      hospitalId: appointment.hospitalId,
+      title: `Appointment Cancelled (${appointment.referenceNumber})`,
+      message: `${doctor.name} cancelled your appointment on ${appointment.date} at ${appointment.startTime}. Reason: ${cleanReason}`,
+      type: 'APPOINTMENT_CANCELLED',
+      link: '/patient-dashboard?tab=appointments'
+    }).catch(() => {});
+  }
+
+  if (io) {
+    if (appointment.slotId) {
+      io.to(`hospital:${appointment.hospitalId}`).emit('slot_status_changed', {
+        slotId: appointment.slotId,
+        status: 'AVAILABLE'
+      });
+    }
+    io.to(`hospital:${appointment.hospitalId}`).emit('appointment_status_changed', {
+      appointmentId: appointment._id,
+      referenceNumber: appointment.referenceNumber,
+      status: 'CANCELLED',
+      version: appointment.version
+    });
+    io.to(`hospital:${appointment.hospitalId}`).emit('appointment_updated', {
+      appointmentId: appointment._id,
+      referenceNumber: appointment.referenceNumber,
+      status: 'CANCELLED'
+    });
+  }
+
+  return appointment;
+}
 
 class DoctorPortalController {
   async getProfile(req, res, next) {
@@ -78,6 +265,7 @@ class DoctorPortalController {
               }
             : null,
           isActive: doctor.isActive,
+          isOnDuty: doctor.isOnDuty !== false,
           tokenVersion: req.user.tokenVersion
         }
       });
@@ -187,13 +375,41 @@ class DoctorPortalController {
         date: targetDate
       })
         .populate('serviceId', 'name specialty price')
+        .populate('bookedAppointmentId', 'referenceNumber status date startTime')
         .sort({ startTime: 1 })
         .lean();
 
+      const nowMs = Date.now();
+      const cutoffMinutes = config.bookingCutoffMinutes;
+      const isOffDuty = doctor.isOnDuty === false;
+
+      const enrichedSlots = slots.map((s) => {
+        const startMs = parseSlotStartTimestampMs(s.date, s.startTime);
+        const isPast = Number.isFinite(startMs) && startMs <= nowMs;
+        const bookableWindow = isSlotBookable(s.date, s.startTime, cutoffMinutes, nowMs);
+        let effectiveStatus = s.status;
+        if (s.status === 'AVAILABLE') {
+          if (isPast) {
+            effectiveStatus = 'PAST';
+          } else if (!bookableWindow) {
+            effectiveStatus = 'CLOSED_CUTOFF';
+          } else if (isOffDuty) {
+            effectiveStatus = 'HIDDEN_OFF_DUTY';
+          }
+        }
+        return {
+          ...s,
+          isPast,
+          isBookable: s.status === 'AVAILABLE' && bookableWindow && !isOffDuty && doctor.isActive !== false,
+          effectiveStatus
+        };
+      });
+
       res.json({
         success: true,
-        count: slots.length,
-        data: slots
+        isOnDuty: doctor.isOnDuty !== false,
+        count: enrichedSlots.length,
+        data: enrichedSlots
       });
     } catch (err) {
       next(err);
@@ -213,6 +429,7 @@ class DoctorPortalController {
         success: true,
         data: {
           doctorId: doctor._id,
+          isOnDuty: doctor.isOnDuty !== false,
           availableDays: doctor.availableDays || [1, 2, 3, 4, 5, 6],
           scheduleConfig: mergeScheduleConfig(doctor.scheduleConfig)
         }
@@ -231,10 +448,33 @@ class DoctorPortalController {
           error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
         });
       }
-      if (Array.isArray(req.body.availableDays)) {
-        doctor.availableDays = req.body.availableDays.map(Number);
+
+      const nextAvailableDays = Array.isArray(req.body.availableDays)
+        ? req.body.availableDays.map(Number)
+        : doctor.availableDays;
+      const nextScheduleConfig = mergeScheduleConfig(req.body.scheduleConfig || req.body);
+
+      const conflicts = await findConflictingBookedSlotsForDoctor({
+        doctor,
+        nextAvailableDays,
+        nextScheduleConfig
+      });
+      if (conflicts.length > 0) {
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'SCHEDULE_CONFLICT_WITH_BOOKINGS',
+            message: `Cannot apply schedule change: ${conflicts.length} active booked slot(s) fall outside the proposed availability window.`,
+            details: {
+              conflictingCount: conflicts.length,
+              conflictingSlots: conflicts.slice(0, 10)
+            }
+          }
+        });
       }
-      doctor.scheduleConfig = mergeScheduleConfig(req.body.scheduleConfig || req.body);
+
+      doctor.availableDays = nextAvailableDays;
+      doctor.scheduleConfig = nextScheduleConfig;
       await doctor.save();
       invalidatePublicSearchCache();
 
@@ -242,6 +482,7 @@ class DoctorPortalController {
         success: true,
         data: {
           doctorId: doctor._id,
+          isOnDuty: doctor.isOnDuty !== false,
           availableDays: doctor.availableDays,
           scheduleConfig: doctor.scheduleConfig
         }
@@ -262,12 +503,34 @@ class DoctorPortalController {
       }
 
       if (req.body.scheduleConfig || req.body.availableDays) {
-        if (Array.isArray(req.body.availableDays)) {
-          doctor.availableDays = req.body.availableDays.map(Number);
+        const nextAvailableDays = Array.isArray(req.body.availableDays)
+          ? req.body.availableDays.map(Number)
+          : doctor.availableDays;
+        const nextScheduleConfig = req.body.scheduleConfig
+          ? mergeScheduleConfig(req.body.scheduleConfig)
+          : doctor.scheduleConfig;
+
+        const conflicts = await findConflictingBookedSlotsForDoctor({
+          doctor,
+          nextAvailableDays,
+          nextScheduleConfig
+        });
+        if (conflicts.length > 0) {
+          return res.status(409).json({
+            success: false,
+            error: {
+              code: 'SCHEDULE_CONFLICT_WITH_BOOKINGS',
+              message: `Cannot update schedule and generate slots: ${conflicts.length} active booked slot(s) conflict with the modified hours.`,
+              details: {
+                conflictingCount: conflicts.length,
+                conflictingSlots: conflicts.slice(0, 10)
+              }
+            }
+          });
         }
-        if (req.body.scheduleConfig) {
-          doctor.scheduleConfig = mergeScheduleConfig(req.body.scheduleConfig);
-        }
+
+        doctor.availableDays = nextAvailableDays;
+        doctor.scheduleConfig = nextScheduleConfig;
         await doctor.save();
       }
 
@@ -291,10 +554,150 @@ class DoctorPortalController {
     }
   }
 
+  async updateDutyStatus(req, res, next) {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user._id });
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+
+      const rawDuty =
+        req.body.isOnDuty !== undefined
+          ? req.body.isOnDuty
+          : req.body.isAvailable !== undefined
+            ? req.body.isAvailable
+            : !(doctor.isOnDuty !== false);
+      const nextDuty = Boolean(rawDuty);
+
+      doctor.isOnDuty = nextDuty;
+      await doctor.save();
+      invalidatePublicSearchCache();
+
+      await AuditLog.create({
+        eventType: 'DOCTOR_DUTY_STATUS_UPDATED',
+        actorId: req.user._id,
+        actorRole: 'doctor',
+        hospitalId: doctor.hospitalId,
+        resourceType: 'Doctor',
+        resourceId: doctor._id.toString(),
+        action: nextDuty ? 'SET_ON_DUTY' : 'SET_OFF_DUTY',
+        status: 'EXECUTED',
+        metadata: { isOnDuty: nextDuty }
+      });
+
+      const io = req.app.get('io');
+      if (io) {
+        io.to(`hospital:${doctor.hospitalId}`).emit('slot_status_changed', {
+          doctorId: doctor._id,
+          isOnDuty: nextDuty
+        });
+      }
+
+      res.json({
+        success: true,
+        message: nextDuty
+          ? 'Doctor duty status set to On Duty. Future open slots are visible for booking.'
+          : 'Doctor duty status set to Off Duty. Future open slots are hidden from Discover without affecting booked appointments.',
+        data: {
+          doctorId: doctor._id,
+          isOnDuty: doctor.isOnDuty
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async cancelAppointment(req, res, next) {
+    try {
+      const { id } = req.params;
+      const reason = req.body?.reason || req.body?.outcomeSummary;
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'] || null;
+      const version = req.body?.version;
+
+      const doctor = await Doctor.findOne({ userId: req.user._id });
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+
+      if (idempotencyKey) {
+        const existingCancelled = await Appointment.findOne({
+          _id: id,
+          doctorId: doctor._id,
+          'cancellationDetails.idempotencyKey': String(idempotencyKey)
+        }).lean();
+        if (existingCancelled) {
+          return res.status(200).json({
+            success: true,
+            idempotent: true,
+            message: 'Appointment cancellation already recorded (idempotent).',
+            data: {
+              id: existingCancelled._id,
+              referenceNumber: existingCancelled.referenceNumber,
+              status: existingCancelled.status,
+              version: existingCancelled.version,
+              cancellationDetails: existingCancelled.cancellationDetails,
+              statusHistory: existingCancelled.statusHistory
+            }
+          });
+        }
+      }
+
+      const appointment = await Appointment.findById(id);
+      if (!appointment || !appointment.doctorId || appointment.doctorId.toString() !== doctor._id.toString()) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'NOT_FOUND', message: 'Appointment not found or assigned to another doctor.' }
+        });
+      }
+
+      if (version !== undefined && appointment.version !== Number(version)) {
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'ALREADY_HANDLED',
+            message: `Conflict: Appointment version mismatch (current v${appointment.version}, provided v${version}). Refresh and retry.`
+          }
+        });
+      }
+
+      const updated = await performDoctorCancellation({
+        appointment,
+        doctor,
+        actorUser: req.user,
+        reason,
+        idempotencyKey,
+        io: req.app.get('io')
+      });
+
+      res.json({
+        success: true,
+        message: 'Appointment cancelled by doctor and slot released.',
+        data: {
+          id: updated._id,
+          referenceNumber: updated.referenceNumber,
+          status: updated.status,
+          version: updated.version,
+          cancellationDetails: updated.cancellationDetails,
+          statusHistory: updated.statusHistory
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async updateAppointmentStatus(req, res, next) {
     try {
       const { id } = req.params;
-      const { status: targetStatus, version, outcomeSummary } = req.body;
+      const { status: targetStatus, version, outcomeSummary, reason, idempotencyKey: bodyIdemKey } = req.body;
+      const idempotencyKey = bodyIdemKey || req.headers['idempotency-key'] || null;
 
       if (!targetStatus) {
         return res.status(422).json({
@@ -309,6 +712,29 @@ class DoctorPortalController {
           success: false,
           error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
         });
+      }
+
+      if (targetStatus === 'CANCELLED' && idempotencyKey) {
+        const existingCancelled = await Appointment.findOne({
+          _id: id,
+          doctorId: doctor._id,
+          'cancellationDetails.idempotencyKey': String(idempotencyKey)
+        }).lean();
+        if (existingCancelled) {
+          return res.status(200).json({
+            success: true,
+            idempotent: true,
+            message: 'Appointment cancellation already recorded (idempotent).',
+            data: {
+              id: existingCancelled._id,
+              referenceNumber: existingCancelled.referenceNumber,
+              status: existingCancelled.status,
+              version: existingCancelled.version,
+              cancellationDetails: existingCancelled.cancellationDetails,
+              statusHistory: existingCancelled.statusHistory
+            }
+          });
+        }
       }
 
       const appointment = await Appointment.findById(id);
@@ -338,6 +764,30 @@ class DoctorPortalController {
         });
       }
 
+      if (targetStatus === 'CANCELLED') {
+        const updated = await performDoctorCancellation({
+          appointment,
+          doctor,
+          actorUser: req.user,
+          reason: reason || outcomeSummary,
+          idempotencyKey,
+          io: req.app.get('io')
+        });
+
+        return res.json({
+          success: true,
+          message: 'Appointment transitioned to CANCELLED',
+          data: {
+            id: updated._id,
+            referenceNumber: updated.referenceNumber,
+            status: updated.status,
+            version: updated.version,
+            cancellationDetails: updated.cancellationDetails,
+            statusHistory: updated.statusHistory
+          }
+        });
+      }
+
       // Valid status transitions permitted for Doctor role (atomic bookings confirm via patient checkout; no accept/reject step)
       const validTransitions = {
         CONFIRMED: ['CHECKED_IN', 'IN_CONSULTATION', 'CANCELLED'],
@@ -358,6 +808,21 @@ class DoctorPortalController {
         });
       }
 
+      // Enforce start-time window guard on IN_CONSULTATION and COMPLETED (allow from startTime - 15m)
+      if (targetStatus === 'IN_CONSULTATION' || targetStatus === 'COMPLETED') {
+        const slotStartMs = parseSlotStartTimestampMs(appointment.date, appointment.startTime);
+        const earliestAllowedMs = Number.isFinite(slotStartMs) ? slotStartMs - 15 * 60 * 1000 : NaN;
+        if (Number.isFinite(earliestAllowedMs) && Date.now() < earliestAllowedMs) {
+          return res.status(422).json({
+            success: false,
+            error: {
+              code: 'TOO_EARLY_FOR_CONSULTATION',
+              message: `Cannot mark consultation as ${targetStatus} more than 15 minutes before the scheduled start time (${appointment.date} ${appointment.startTime}).`
+            }
+          });
+        }
+      }
+
       // Commit transition
       appointment.status = targetStatus;
       appointment.version = (appointment.version || 0) + 1;
@@ -375,17 +840,6 @@ class DoctorPortalController {
       }
 
       await appointment.save();
-
-      if (targetStatus === 'CANCELLED' && appointment.slotId) {
-        await Slot.findByIdAndUpdate(appointment.slotId, {
-          $set: {
-            status: 'AVAILABLE',
-            bookedAppointmentId: null,
-            heldByPatientId: null,
-            holdExpiresAt: null
-          }
-        });
-      }
       invalidatePublicSearchCache();
 
       const patProf = await PatientProfile.findById(appointment.patientProfileId).select('userId').lean();
@@ -394,8 +848,8 @@ class DoctorPortalController {
           userId: patProf.userId,
           hospitalId: appointment.hospitalId,
           title: `Appointment ${targetStatus} (${appointment.referenceNumber})`,
-          message: `Dr. ${doctor.name} updated your appointment on ${appointment.date} at ${appointment.startTime} to ${targetStatus}.`,
-          type: targetStatus === 'CANCELLED' ? 'APPOINTMENT_CANCELLED' : 'GENERAL',
+          message: `${doctor.name} updated your appointment on ${appointment.date} at ${appointment.startTime} to ${targetStatus}.`,
+          type: 'GENERAL',
           link: '/patient-dashboard?tab=appointments'
         }).catch(() => {});
       }
@@ -403,12 +857,6 @@ class DoctorPortalController {
       // Broadcast update via Socket.IO
       const io = req.app.get('io');
       if (io) {
-        if (targetStatus === 'CANCELLED' && appointment.slotId) {
-          io.to(`hospital:${appointment.hospitalId}`).emit('slot_status_changed', {
-            slotId: appointment.slotId,
-            status: 'AVAILABLE'
-          });
-        }
         io.to(`hospital:${appointment.hospitalId}`).emit('appointment_status_changed', {
           appointmentId: appointment._id,
           referenceNumber: appointment.referenceNumber,

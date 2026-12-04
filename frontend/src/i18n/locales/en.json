@@ -928,7 +928,13 @@
       "stage1EmploymentLabel": "Stage 1: Hospital Employment Check",
       "stage2RegistrationLabel": "Stage 2: Medical Council Registration Check",
       "pendingHospitalConfirmation": "Pending hospital confirmation",
-      "otherCredentialDocument": "Specialty Fellowship / Other Certificate"
+      "otherCredentialDocument": "Specialty Fellowship / Other Certificate",
+      "cancelReasonRequired": "Please enter a cancellation reason (minimum 3 characters).",
+      "dutyStatusUpdated": "Duty availability updated.",
+      "cancelAppointmentTitle": "Cancel Appointment",
+      "cancelReasonLabel": "Reason for cancellation (sent to patient)",
+      "cancelReasonPlaceholder": "e.g. Emergency procedure conflict in OT",
+      "confirmCancelAppointmentBtn": "Confirm Cancellation & Release Slot"
     },
     "teleconsult": {
       "goodMorningWelcomeToYour": "Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?",
@@ -2301,7 +2307,11 @@
     "HTTP_409": "This record was modified concurrently or conflicts with existing state (HTTP 409).",
     "HTTP_422": "Submitted data could not be processed (HTTP 422). Please check your entries.",
     "HTTP_429": "Too many requests (HTTP 429). Please wait before trying again.",
-    "HTTP_503": "Service temporarily unavailable (HTTP 503). Cached emergency views remain active."
+    "HTTP_503": "Service temporarily unavailable (HTTP 503). Cached emergency views remain active.",
+    "TOO_EARLY_FOR_CONSULTATION": "Consultation can only start within 15 minutes before the scheduled start time.",
+    "SCHEDULE_CONFLICT_WITH_BOOKINGS": "Schedule changes conflict with existing booked appointments.",
+    "DOCTOR_OFF_DUTY": "Doctor is currently off duty for new bookings.",
+    "CANCELLATION_REASON_REQUIRED": "Please enter a valid cancellation reason."
   },
   "validation": {
     "requiredFields": "Please fill in all required fields.",

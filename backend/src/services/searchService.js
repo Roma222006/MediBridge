@@ -336,10 +336,13 @@ class SearchService {
       ? batchServices.map((s) => s._id)
       : null;
 
+    const offDutyDoctorIds = await Doctor.distinct('_id', { isOnDuty: false });
+
     const slotMatchStage = {
       hospitalId: { $in: hospitalIds },
       status: 'AVAILABLE',
-      date: { $gte: todayStr }
+      date: { $gte: todayStr },
+      ...(offDutyDoctorIds.length > 0 ? { doctorId: { $nin: offDutyDoctorIds } } : {})
     };
     if (matchingServiceIds && matchingServiceIds.length > 0 && (serviceQuery || specialty)) {
       slotMatchStage.serviceId = { $in: matchingServiceIds };
@@ -550,6 +553,9 @@ class SearchService {
         .lean()
     ]);
 
+    const offDutySet = new Set(
+      (doctors || []).filter((d) => d.isOnDuty === false).map((d) => d._id.toString())
+    );
     const cutoffMinutes = config.bookingCutoffMinutes;
     const nowMs = Date.now();
     const availMap = new Map();
@@ -557,6 +563,7 @@ class SearchService {
       if (!isSlotBookable(s.date, s.startTime, cutoffMinutes, nowMs)) continue;
       if (s.doctorId) {
         const docIdStr = s.doctorId.toString();
+        if (offDutySet.has(docIdStr)) continue;
         const isDocOnLeave = activeLeaves.some(
           (lv) =>
             lv.doctorId &&
@@ -617,17 +624,20 @@ class SearchService {
       return [];
     }
 
-    // Check active leave before returning slots if doctorId specified
+    // Check active leave or off-duty status before returning slots if doctorId specified
     if (doctorId && mongoose.Types.ObjectId.isValid(doctorId)) {
-      const activeLeave = await DoctorLeave.findOne({
-        hospitalId,
-        doctorId,
-        status: 'ACTIVE',
-        startDate: { $lte: date },
-        endDate: { $gte: date }
-      }).lean();
-      if (activeLeave) {
-        return [];
+      const [activeLeave, targetDoctor] = await Promise.all([
+        DoctorLeave.findOne({
+          hospitalId,
+          doctorId,
+          status: 'ACTIVE',
+          startDate: { $lte: date },
+          endDate: { $gte: date }
+        }).lean(),
+        Doctor.findById(doctorId).select('isActive isOnDuty').lean()
+      ]);
+      if (activeLeave || targetDoctor?.isActive === false || targetDoctor?.isOnDuty === false) {
+        return includeAll ? [] : [];
       }
     }
 
@@ -646,7 +656,7 @@ class SearchService {
     if (doctorId && mongoose.Types.ObjectId.isValid(doctorId)) filter.doctorId = doctorId;
 
     const slots = await Slot.find(filter)
-      .populate('doctorId', 'name specialty qualifications regNumber consultationFee verificationStatus')
+      .populate('doctorId', 'name specialty qualifications regNumber consultationFee verificationStatus isActive isOnDuty')
       .populate('serviceId', 'name specialty price category slotDurationMinutes')
       .sort({ startTime: 1 })
       .lean();
@@ -655,15 +665,21 @@ class SearchService {
     const nowMs = Date.now();
     if (!includeAll) {
       return slots
-        .filter((s) => isSlotBookable(s.date, s.startTime, cutoffMinutes, nowMs))
+        .filter(
+          (s) =>
+            isSlotBookable(s.date, s.startTime, cutoffMinutes, nowMs) &&
+            s.doctorId?.isOnDuty !== false &&
+            s.doctorId?.isActive !== false
+        )
         .map((s) => ({ ...s, isBookable: true }));
     }
 
     return slots.map((s) => {
       const bookableTime = isSlotBookable(s.date, s.startTime, cutoffMinutes, nowMs);
+      const docAvailable = s.doctorId?.isOnDuty !== false && s.doctorId?.isActive !== false;
       return {
         ...s,
-        isBookable: s.status === 'AVAILABLE' && bookableTime,
+        isBookable: s.status === 'AVAILABLE' && bookableTime && docAvailable,
         cutoffBlocked: s.status === 'AVAILABLE' && !bookableTime
       };
     });

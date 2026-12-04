@@ -194,6 +194,10 @@ const doctorSchema = new mongoose.Schema(
     isActive: {
       type: Boolean,
       default: true
+    },
+    isOnDuty: {
+      type: Boolean,
+      default: true
     }
   },
   {

@@ -107,6 +107,14 @@ function validateSlotAgainstDoctorSchedule({ doctor, slot, consultationMode = nu
       message: 'Selected doctor is currently inactive.'
     };
   }
+  if (doctor.isOnDuty === false) {
+    return {
+      valid: false,
+      code: 'DOCTOR_OFF_DUTY',
+      statusCode: 400,
+      message: 'Selected doctor is currently off duty for new bookings.'
+    };
+  }
 
   if (slot.type !== 'procedure_scan') {
     const requestedMode =

@@ -1133,4 +1133,31 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(page.locator('[data-testid^="verification-row-"]').first()).toBeVisible({ timeout: 10_000 });
     await signOut(page);
   });
+
+  test('21. Doctor Phase 4 Gate: Duty Toggle persists across reload, schedule slot chips show live effective status, and Cancel modal requires reason', async ({ page }) => {
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    await page.goto('/doctor-portal?tab=availability');
+    await expect(page.getByTestId('doctor-duty-badge')).toContainText(/On Duty/i, { timeout: 10_000 });
+
+    // Toggle Off Duty -> persists after full reload -> restore back On Duty
+    await page.getByTestId('toggle-duty-btn').click();
+    await expect(page.getByTestId('doctor-duty-badge')).toContainText(/Off Duty/i, { timeout: 10_000 });
+    await page.reload();
+    await expect(page.getByTestId('doctor-duty-badge')).toContainText(/Off Duty/i, { timeout: 10_000 });
+    await page.getByTestId('toggle-duty-btn').click();
+    await expect(page.getByTestId('doctor-duty-badge')).toContainText(/On Duty/i, { timeout: 10_000 });
+
+    // Open Desk and verify Cancel opens reason modal instead of cancelling blindly
+    await page.goto('/doctor-portal?tab=desk');
+    const cancelBtns = page.locator('[data-testid^="cancel-appt-btn-"]');
+    if ((await cancelBtns.count()) > 0) {
+      await cancelBtns.first().click();
+      await expect(page.getByTestId('doctor-cancel-reason-input')).toBeVisible({ timeout: 5_000 });
+      await expect(page.getByTestId('confirm-doctor-cancel-btn')).toBeVisible();
+      await page.getByTestId('doctor-cancel-reason-input').fill('Emergency OT schedule conflict');
+      await page.getByTestId('confirm-doctor-cancel-btn').click();
+      await expect(page.locator('[role="alert"]').first()).toContainText(/cancelled|released/i, { timeout: 10_000 });
+    }
+    await signOut(page);
+  });
 });

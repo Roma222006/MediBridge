@@ -1,7 +1,7 @@
 const Slot = require('../models/Slot');
 const Service = require('../models/Service');
 const DoctorLeave = require('../models/DoctorLeave');
-const { getTodayIST, addDaysToDateStr, timeToMinutes, minutesToTime, intervalsOverlap } = require('../utils/dateTime');
+const { getTodayIST, addDaysToDateStr, timeToMinutes, minutesToTime, intervalsOverlap, parseSlotStartTimestampMs } = require('../utils/dateTime');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
 
 const DEFAULT_SCHEDULE_CONFIG = {
@@ -171,6 +171,9 @@ async function generateSlotsForDoctor({
         intervalsOverlap(sl.startTime, sl.endTime, startTime, endTime)
       );
       if (overlapsExisting) continue;
+
+      const slotStartMs = parseSlotStartTimestampMs(dateStr, startTime);
+      if (Number.isFinite(slotStartMs) && slotStartMs <= Date.now()) continue;
 
       const slotType = alternateTeleconsult && windowCounter % 4 === 3
         ? 'consultation_tele'

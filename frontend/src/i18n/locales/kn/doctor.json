@@ -205,7 +205,13 @@
     "stage1EmploymentLabel": "ಹಂತ 1: ಆಸ್ಪತ್ರೆ ಉದ್ಯೋಗ ದೃಢೀಕರಣ",
     "stage2RegistrationLabel": "ಹಂತ 2: ವೈದ್ಯಕೀಯ ಮಂಡಳಿ ನೋಂದಣಿ ತಪಾಸಣೆ",
     "pendingHospitalConfirmation": "ಆಸ್ಪತ್ರೆಯ ದೃಢೀಕರಣ ಬಾಕಿಯಿದೆ",
-    "otherCredentialDocument": "ವಿಶೇಷ ತರಬೇತಿ / ಇತರ ಪ್ರಮಾಣಪತ್ರ"
+    "otherCredentialDocument": "ವಿಶೇಷ ತರಬೇತಿ / ಇತರ ಪ್ರಮಾಣಪತ್ರ",
+    "cancelReasonRequired": "ದಯವಿಟ್ಟು ರದ್ದುಗೊಳಿಸುವ ಕಾರಣವನ್ನು ನಮೂದಿಸಿ (ಕನಿಷ್ಠ 3 ಅಕ್ಷರಗಳು).",
+    "dutyStatusUpdated": "ಕರ್ತವ್ಯದ ಸ್ಥಿತಿ ನವೀಕರಿಸಲಾಗಿದೆ.",
+    "cancelAppointmentTitle": "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ರದ್ದುಗೊಳಿಸಿ",
+    "cancelReasonLabel": "ರದ್ದುಗೊಳಿಸುವ ಕಾರಣ (ರೋಗಿಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ)",
+    "cancelReasonPlaceholder": "ಉದಾ. ಶಸ್ತ್ರಚಿಕಿತ್ಸಾ ಕೊಠಡಿಯಲ್ಲಿ ತುರ್ತು ಕಾರ್ಯ",
+    "confirmCancelAppointmentBtn": "ರದ್ದತಿ ದೃಢೀಕರಿಸಿ ಸ್ಲಾಟ್ ಬಿಡುಗಡೆ ಮಾಡಿ"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "ಶುಭೋದಯ. ನಿಮ್ಮ MediBridge ಟೆಲಿಸಮಾಲೋಚನೆ ಸೆಷನ್‌ಗೆ ಸ್ವಾಗತ. ನಿಮಗೆ ನನ್ನ ಧ್ವನಿ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸುತ್ತಿದೆಯೇ ಮತ್ತು ವೀಡಿಯೊ ಕಾಣಿಸುತ್ತಿದೆಯೇ?",

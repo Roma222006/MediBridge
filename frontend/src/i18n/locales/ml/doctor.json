@@ -205,7 +205,13 @@
     "stage1EmploymentLabel": "ഘട്ടം 1: ആശുപത്രി തൊഴിൽ സ്ഥിരീകരണം",
     "stage2RegistrationLabel": "ഘട്ടം 2: മെഡിക്കൽ കൗൺസിൽ രജിസ്ട്രേഷൻ പരിശോധന",
     "pendingHospitalConfirmation": "ആശുപത്രി സ്ഥിരീകരണം തീർച്ചപ്പെടുത്തിയിട്ടില്ല",
-    "otherCredentialDocument": "സ്പെഷ്യാലിറ്റി ഫെല്ലോഷിപ്പ് / മറ്റ് സർട്ടിഫിക്കറ്റ്"
+    "otherCredentialDocument": "സ്പെഷ്യാലിറ്റി ഫെല്ലോഷിപ്പ് / മറ്റ് സർട്ടിഫിക്കറ്റ്",
+    "cancelReasonRequired": "ദയവായി റദ്ദാക്കാനുള്ള കാരണം നൽകുക (കുറഞ്ഞത് 3 അക്ഷരങ്ങൾ).",
+    "dutyStatusUpdated": "ഡ്യൂട്ടി നില അപ്‌ഡേറ്റ് ചെയ്തു.",
+    "cancelAppointmentTitle": "അപ്പോയിന്റ്മെന്റ് റദ്ദാക്കുക",
+    "cancelReasonLabel": "റദ്ദാക്കാനുള്ള കാരണം (രോഗിക്ക് അയയ്ക്കും)",
+    "cancelReasonPlaceholder": "ഉദാ. ഓപ്പറേഷൻ തിയേറ്ററിൽ അടിയന്തര ശസ്ത്രക്രിയ",
+    "confirmCancelAppointmentBtn": "റദ്ദാക്കൽ സ്ഥിരീകരിച്ച് സ്ലോട്ട് വിടുവിക്കുക"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "സുപ്രഭാതം. നിങ്ങളുടെ MediBridge ടെലികൺസൾട്ടേഷൻ സെഷനിലേക്ക് സ്വാഗതം. എന്നെ വ്യക്തമായി കേൾക്കാനും കാണാനും കഴിയുന്നുണ്ടോ?",

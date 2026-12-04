@@ -524,6 +524,13 @@ describe('Final Round Bug Fixes, Tenant Isolation & 100-Parallel Race Verificati
     expect(bookRes.status).toBe(201);
     const apptId = bookRes.body.data.appointment._id;
 
+    // Move appointment into active IST consultation start window for start-time guard check
+    const istNow = new Date(Date.now() + 5.5 * 3600 * 1000);
+    const activeDate = istNow.toISOString().split('T')[0];
+    const hh = String(istNow.getUTCHours()).padStart(2, '0');
+    const mm = String(istNow.getUTCMinutes()).padStart(2, '0');
+    await Appointment.findByIdAndUpdate(apptId, { date: activeDate, startTime: `${hh}:${mm}` });
+
     const docUserRecord = await User.findById(doc1.userId);
     const docToken = (await authService.generateTokens(docUserRecord)).accessToken;
 

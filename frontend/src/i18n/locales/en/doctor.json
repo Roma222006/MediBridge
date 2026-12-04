@@ -205,7 +205,13 @@
     "stage1EmploymentLabel": "Stage 1: Hospital Employment Check",
     "stage2RegistrationLabel": "Stage 2: Medical Council Registration Check",
     "pendingHospitalConfirmation": "Pending hospital confirmation",
-    "otherCredentialDocument": "Specialty Fellowship / Other Certificate"
+    "otherCredentialDocument": "Specialty Fellowship / Other Certificate",
+    "cancelReasonRequired": "Please enter a cancellation reason (minimum 3 characters).",
+    "dutyStatusUpdated": "Duty availability updated.",
+    "cancelAppointmentTitle": "Cancel Appointment",
+    "cancelReasonLabel": "Reason for cancellation (sent to patient)",
+    "cancelReasonPlaceholder": "e.g. Emergency procedure conflict in OT",
+    "confirmCancelAppointmentBtn": "Confirm Cancellation & Release Slot"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?",

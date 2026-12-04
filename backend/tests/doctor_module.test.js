@@ -158,14 +158,22 @@ beforeEach(async () => {
     price: 600
   });
 
-  const today = new Date().toISOString().split('T')[0];
+  const nowIstDate = new Date(Date.now() + 5.5 * 3600 * 1000);
+  const today = nowIstDate.toISOString().split('T')[0];
+  const curMin = nowIstDate.getUTCHours() * 60 + nowIstDate.getUTCMinutes();
+  const safeStartMin = Math.max(0, Math.min(23 * 60 + 25, curMin));
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const activeStart = `${pad2(Math.floor(safeStartMin / 60))}:${pad2(safeStartMin % 60)}`;
+  const safeEndMin = safeStartMin + 30;
+  const activeEnd = `${pad2(Math.floor(safeEndMin / 60))}:${pad2(safeEndMin % 60)}`;
+
   slotA = await Slot.create({
     hospitalId: hospitalA._id,
     serviceId: serviceA._id,
     doctorId: doctorA._id,
     date: today,
-    startTime: '10:00',
-    endTime: '10:30',
+    startTime: activeStart,
+    endTime: activeEnd,
     type: 'consultation_in_person',
     status: 'BOOKED'
   });
@@ -178,8 +186,8 @@ beforeEach(async () => {
     serviceId: serviceA._id,
     slotId: slotA._id,
     date: today,
-    startTime: '10:00',
-    endTime: '10:30',
+    startTime: activeStart,
+    endTime: activeEnd,
     type: 'consultation_in_person',
     consultationFee: 600,
     status: 'CHECKED_IN',
@@ -811,6 +819,174 @@ describe('MediBridge Doctor Module Verification Suite', () => {
       const docAFromQueue = saDocsRes.body.data.find((d) => d._id.toString() === doctorA._id.toString());
       expect(docAFromQueue.employmentStatusLabel).toBe('Pending hospital confirmation');
       expect(docAFromQueue.registrationStatusLabel).toBe('Pending registration check');
+    });
+
+    it('Phase 4 Gate: enforces start-time guard, requires idempotent cancel reason with slot release, guards booked schedule windows, marks past slots, and syncs Duty Toggle to Discover', async () => {
+      const OutboxEvent = require('../src/models/OutboxEvent');
+      const AuditLog = require('../src/models/AuditLog');
+      const Notification = require('../src/models/Notification');
+
+      // Ensure doctorA can accept bookings
+      await Doctor.findByIdAndUpdate(doctorA._id, {
+        verificationStatus: 'VERIFIED',
+        isActive: true,
+        isOnDuty: true,
+        availableDays: [0, 1, 2, 3, 4, 5, 6]
+      });
+
+      // 1. Future appointment (> 15m ahead) cannot start consultation early or jump to COMPLETED
+      const futDate = new Date(Date.now() + 2 * 86400 * 1000).toISOString().split('T')[0];
+      const futSlot = await Slot.create({
+        hospitalId: hospitalA._id,
+        serviceId: serviceA._id,
+        doctorId: doctorA._id,
+        date: futDate,
+        startTime: '10:00',
+        endTime: '10:30',
+        type: 'consultation_in_person',
+        status: 'AVAILABLE'
+      });
+
+      const bookFut = await request(app)
+        .post('/api/v1/bookings/confirm')
+        .set('Authorization', `Bearer ${patientToken}`)
+        .set('Idempotency-Key', `phase4-fut-${Date.now()}`)
+        .send({ slotId: futSlot._id, patientProfileId: patientProfile._id });
+      expect(bookFut.status).toBe(201);
+      const futApptId = bookFut.body.data.appointment._id;
+
+      const earlyStartRes = await request(app)
+        .patch(`/api/v1/doctor/appointments/${futApptId}/status`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ status: 'IN_CONSULTATION', version: 1 });
+      expect(earlyStartRes.status).toBe(422);
+      expect(earlyStartRes.body.error.code).toBe('TOO_EARLY_FOR_CONSULTATION');
+
+      const directCompleteRes = await request(app)
+        .patch(`/api/v1/doctor/appointments/${futApptId}/status`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ status: 'COMPLETED', version: 1 });
+      expect(directCompleteRes.status).toBe(422);
+
+      // 2. Schedule conflict guard: disabling morning session while futSlot (10:00) is BOOKED fails with 409 + count
+      const conflictRes = await request(app)
+        .patch('/api/v1/doctor/schedule-config')
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({
+          scheduleConfig: {
+            slotDurationMinutes: 30,
+            sessions: {
+              morning: { enabled: false, start: '09:00', end: '12:00' },
+              afternoon: { enabled: true, start: '12:00', end: '16:00' },
+              evening: { enabled: true, start: '16:00', end: '18:00' }
+            }
+          }
+        });
+      expect(conflictRes.status).toBe(409);
+      expect(conflictRes.body.error.code).toBe('SCHEDULE_CONFLICT_WITH_BOOKINGS');
+      expect(conflictRes.body.error.details.conflictingCount).toBeGreaterThanOrEqual(1);
+
+      // 3. Past slot status + Duty toggle hiding future AVAILABLE slots while keeping booked appointment intact
+      const pastDate = new Date(Date.now() - 86400 * 1000).toISOString().split('T')[0];
+      await Slot.create({
+        hospitalId: hospitalA._id,
+        serviceId: serviceA._id,
+        doctorId: doctorA._id,
+        date: pastDate,
+        startTime: '09:00',
+        endTime: '09:30',
+        type: 'consultation_in_person',
+        status: 'AVAILABLE'
+      });
+      const openFutSlot = await Slot.create({
+        hospitalId: hospitalA._id,
+        serviceId: serviceA._id,
+        doctorId: doctorA._id,
+        date: futDate,
+        startTime: '14:30',
+        endTime: '15:00',
+        type: 'consultation_in_person',
+        status: 'AVAILABLE'
+      });
+
+      const pastSlotsRes = await request(app)
+        .get(`/api/v1/doctor/slots?date=${pastDate}`)
+        .set('Authorization', `Bearer ${doctorAToken}`);
+      expect(pastSlotsRes.status).toBe(200);
+      expect(pastSlotsRes.body.data[0].isPast).toBe(true);
+      expect(pastSlotsRes.body.data[0].isBookable).toBe(false);
+      expect(pastSlotsRes.body.data[0].effectiveStatus).toBe('PAST');
+
+      // Duty toggle OFF hides openFutSlot from Discover slots & blocks booking with DOCTOR_OFF_DUTY
+      const offDutyRes = await request(app)
+        .patch('/api/v1/doctor/duty-status')
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ isOnDuty: false });
+      expect(offDutyRes.status).toBe(200);
+      expect(offDutyRes.body.data.isOnDuty).toBe(false);
+
+      const pubHiddenSlots = await request(app).get(
+        `/api/v1/search/slots?hospitalId=${hospitalA._id}&date=${futDate}`
+      );
+      expect(pubHiddenSlots.status).toBe(200);
+      expect(pubHiddenSlots.body.data.length).toBe(0);
+
+      const offDutyBookRes = await request(app)
+        .post('/api/v1/bookings/confirm')
+        .set('Authorization', `Bearer ${patientToken}`)
+        .set('Idempotency-Key', `phase4-offduty-${Date.now()}`)
+        .send({ slotId: openFutSlot._id, patientProfileId: patientProfile._id });
+      expect(offDutyBookRes.status).toBe(400);
+      expect(offDutyBookRes.body.error.code).toBe('DOCTOR_OFF_DUTY');
+
+      // Booked appointment stays intact while off duty
+      const futApptStillConfirmed = await Appointment.findById(futApptId).lean();
+      expect(futApptStillConfirmed.status).toBe('CONFIRMED');
+
+      // Toggle back ON restores slot visibility
+      const onDutyRes = await request(app)
+        .patch('/api/v1/doctor/duty-status')
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ isOnDuty: true });
+      expect(onDutyRes.status).toBe(200);
+      const pubRestoredSlots = await request(app).get(
+        `/api/v1/search/slots?hospitalId=${hospitalA._id}&date=${futDate}`
+      );
+      expect(pubRestoredSlots.body.data.some((s) => s._id.toString() === openFutSlot._id.toString())).toBe(true);
+
+      // 4. Doctor Cancel requires reason and honors idempotencyKey + releases slot
+      const noReasonCancel = await request(app)
+        .post(`/api/v1/doctor/appointments/${futApptId}/cancel`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ reason: '' });
+      expect(noReasonCancel.status).toBe(422);
+
+      const cancelIdemKey = `cancel-idem-${Date.now()}`;
+      const cancelRes1 = await request(app)
+        .post(`/api/v1/doctor/appointments/${futApptId}/cancel`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ reason: 'Unscheduled cardiac cath lab emergency', idempotencyKey: cancelIdemKey, version: 1 });
+      expect(cancelRes1.status).toBe(200);
+      expect(cancelRes1.body.data.status).toBe('CANCELLED');
+
+      const releasedSlot = await Slot.findById(futSlot._id).lean();
+      expect(releasedSlot.status).toBe('AVAILABLE');
+      expect(releasedSlot.bookedAppointmentId).toBeNull();
+
+      const outbox = await OutboxEvent.findOne({ aggregateId: futApptId.toString(), eventType: 'BOOKING_CANCELLED' }).lean();
+      expect(outbox).toBeTruthy();
+      const cancelAudit = await AuditLog.findOne({ resourceId: futApptId.toString(), eventType: 'DOCTOR_CANCELLED_APPOINTMENT' }).lean();
+      expect(cancelAudit).toBeTruthy();
+      const patNotif = await Notification.findOne({ userId: patientUser._id, type: 'APPOINTMENT_CANCELLED' }).lean();
+      expect(patNotif).toBeTruthy();
+
+      // Replay with same idempotency key succeeds without error or double mutation
+      const cancelRes2 = await request(app)
+        .post(`/api/v1/doctor/appointments/${futApptId}/cancel`)
+        .set('Authorization', `Bearer ${doctorAToken}`)
+        .send({ reason: 'Unscheduled cardiac cath lab emergency', idempotencyKey: cancelIdemKey });
+      expect(cancelRes2.status).toBe(200);
+      expect(cancelRes2.body.idempotent).toBe(true);
     });
   });
 });

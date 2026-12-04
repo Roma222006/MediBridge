@@ -88,6 +88,11 @@ export default function DoctorPortalPage() {
   // ==========================================================================
   const [confirmedCount, setConfirmedCount] = useState(0);
 
+  const [cancelModalAppt, setCancelModalAppt] = useState(null);
+  const [cancelReasonInput, setCancelReasonInput] = useState('');
+  const [cancelIdempotencyKey, setCancelIdempotencyKey] = useState('');
+  const [cancellingAppt, setCancellingAppt] = useState(false);
+
   const handleDoctorApptStatus = async (apt, nextStatus, labelText) => {
     try {
       await api.patch(`/doctor/appointments/${apt.id}/status`, {
@@ -99,6 +104,40 @@ export default function DoctorPortalPage() {
       setMsg({ type: 'success', text: labelText || `Updated ${apt.patient} to ${nextStatus}.` });
     } catch (err) {
       setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to update appointment status.' });
+    }
+  };
+
+  const handleConfirmDoctorCancel = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!cancelModalAppt) return;
+    if (cancelReasonInput.trim().length < 3) {
+      setMsg({ type: 'error', text: t('doctor.portal.cancelReasonRequired') });
+      return;
+    }
+    setCancellingAppt(true);
+    try {
+      const res = await api.post(`/doctor/appointments/${cancelModalAppt.id}/cancel`, {
+        reason: cancelReasonInput.trim(),
+        version: cancelModalAppt.version,
+        idempotencyKey: cancelIdempotencyKey
+      });
+      if (!res.data?.success) {
+        throw new Error(res.data?.error?.message || 'Unable to cancel appointment.');
+      }
+      await loadDoctorClinicalData();
+      setMsg({
+        type: 'success',
+        text: res.data?.message || `Cancelled appointment for ${cancelModalAppt.patient} and released slot.`
+      });
+      setCancelModalAppt(null);
+      setCancelReasonInput('');
+    } catch (err) {
+      setMsg({
+        type: 'error',
+        text: err.response?.data?.error?.message || err.message || 'Unable to cancel appointment.'
+      });
+    } finally {
+      setCancellingAppt(false);
     }
   };
 
@@ -115,6 +154,32 @@ export default function DoctorPortalPage() {
   // 3. AVAILABILITY & DUTY SCHEDULE (Loaded from /api/v1/doctor/leave-requests)
   // ==========================================================================
   const [isDoctorAvailable, setIsDoctorAvailable] = useState(true);
+  const [togglingDuty, setTogglingDuty] = useState(false);
+
+  const handleToggleDutyStatus = async () => {
+    if (togglingDuty) return;
+    setTogglingDuty(true);
+    try {
+      const nextDuty = !isDoctorAvailable;
+      const res = await api.patch('/doctor/duty-status', { isOnDuty: nextDuty });
+      if (!res.data?.success) {
+        throw new Error(res.data?.error?.message || 'Unable to update duty status.');
+      }
+      setIsDoctorAvailable(res.data.data?.isOnDuty !== false);
+      await loadDoctorClinicalData();
+      setMsg({
+        type: 'success',
+        text: res.data.message || t('doctor.portal.dutyStatusUpdated')
+      });
+    } catch (err) {
+      setMsg({
+        type: 'error',
+        text: err.response?.data?.error?.message || err.message || 'Unable to update duty status.'
+      });
+    } finally {
+      setTogglingDuty(false);
+    }
+  };
   const [leaveRequests, setLeaveRequests] = useState([]);
   const [doctorSlots, setDoctorSlots] = useState([]);
   const [slotInspectDate, setSlotInspectDate] = useState(() => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0]);
@@ -356,6 +421,9 @@ export default function DoctorPortalPage() {
       }
 
       if (cfgRes?.data?.success && cfgRes.data.data?.scheduleConfig) {
+        if (cfgRes.data.data.isOnDuty !== undefined) {
+          setIsDoctorAvailable(cfgRes.data.data.isOnDuty !== false);
+        }
         const sc = cfgRes.data.data.scheduleConfig;
         setScheduleCfgForm({
           slotDurationMinutes: sc.slotDurationMinutes || 30,
@@ -372,6 +440,9 @@ export default function DoctorPortalPage() {
       }
 
       if (slotsRes?.data?.success) {
+        if (slotsRes.data.isOnDuty !== undefined) {
+          setIsDoctorAvailable(slotsRes.data.isOnDuty !== false);
+        }
         setDoctorSlots(slotsRes.data.data || []);
       }
 
@@ -520,6 +591,9 @@ export default function DoctorPortalPage() {
         if (res.data?.success && res.data?.data && isMounted) {
           const doc = res.data.data;
           setDoctorSettings((prev) => applyDoctorProfile(doc, prev));
+          if (doc.isOnDuty !== undefined) {
+            setIsDoctorAvailable(doc.isOnDuty !== false);
+          }
           setDoctorProfileLoaded(true);
         }
       } catch (err) {
@@ -1071,8 +1145,13 @@ export default function DoctorPortalPage() {
                                 <button
                                   type="button"
                                   className="btn btn-sm btn-outline"
+                                  data-testid={`cancel-appt-btn-${apt.id}`}
                                   style={{ color: '#C44752', borderColor: '#C44752' }}
-                                  onClick={() => handleDoctorApptStatus(apt, 'CANCELLED', `Cancelled appointment for ${apt.patient} and released slot.`)}
+                                  onClick={() => {
+                                    setCancelModalAppt(apt);
+                                    setCancelReasonInput('');
+                                    setCancelIdempotencyKey(`doc-cancel-${apt.id}-${Date.now()}`);
+                                  }}
                                 >
                                   {t('common.actions.cancel')}
                                 </button>
@@ -1112,7 +1191,7 @@ export default function DoctorPortalPage() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.clinicalAvailabilityDutySchedule')} </h1>
-                <span className={`badge badge-pill ${isDoctorAvailable ? 'badge-success' : 'badge-danger'}`}>
+                <span className={`badge badge-pill ${isDoctorAvailable ? 'badge-success' : 'badge-danger'}`} data-testid="doctor-duty-badge">
                   {isDoctorAvailable ? t('doctor.portal.availableOnDuty') : t('doctor.portal.offDutyOnLeave')}
                 </span>
               </div>
@@ -1122,9 +1201,11 @@ export default function DoctorPortalPage() {
             <div style={{ display: 'flex', gap: '10px' }}>
               <button
                 type="button"
-                onClick={() => setIsDoctorAvailable(!isDoctorAvailable)}
+                disabled={togglingDuty}
+                data-testid="toggle-duty-btn"
+                onClick={handleToggleDutyStatus}
                 className="btn btn-sm btn-outline"
-              > {t('doctor.portal.toggleDutyStatus')} </button>
+              > {togglingDuty ? t('common.actions.loading') : t('doctor.portal.toggleDutyStatus')} </button>
               <button
                 type="button"
                 onClick={() => setShowLeaveModal(true)}
@@ -1222,21 +1303,31 @@ export default function DoctorPortalPage() {
               ))}
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }} data-testid="doctor-slots-grid">
               {doctorSlots.length === 0 ? (
                 <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
                   {t('common.actions.noDataAvailable')}
                 </span>
               ) : (
-                doctorSlots.map((sl) => (
-                  <span
-                    key={sl._id}
-                    className={`badge badge-pill ${sl.status === 'AVAILABLE' ? 'badge-success' : sl.status === 'BOOKED' ? 'badge-danger' : 'badge-neutral'}`}
-                    style={{ fontSize: '0.75rem', padding: '5px 10px' }}
-                  >
-                    {`${sl.startTime} - ${sl.endTime} (${sl.status})`}
-                  </span>
-                ))
+                doctorSlots.map((sl) => {
+                  const displayStatus = sl.effectiveStatus || sl.status;
+                  const badgeClass =
+                    displayStatus === 'AVAILABLE'
+                      ? 'badge-success'
+                      : displayStatus === 'BOOKED'
+                        ? 'badge-danger'
+                        : 'badge-neutral';
+                  return (
+                    <span
+                      key={sl._id}
+                      data-testid={`slot-chip-${sl._id}`}
+                      className={`badge badge-pill ${badgeClass}`}
+                      style={{ fontSize: '0.75rem', padding: '5px 10px' }}
+                    >
+                      {`${sl.startTime} - ${sl.endTime} (${displayStatus})`}
+                    </span>
+                  );
+                })
               )}
             </div>
           </div>
@@ -2969,6 +3060,58 @@ export default function DoctorPortalPage() {
               variant="primary"
               disabled={uploadingDoc}
             > {uploadingDoc ? t('doctor.portal.savingSettings') : t('doctor.portal.uploadCertificate')} </Button>
+          </form>
+        </Modal>
+      )}
+
+      {/* MODAL 5: DOCTOR CANCEL APPOINTMENT WITH REASON */}
+      {cancelModalAppt && (
+        <Modal
+          isOpen={Boolean(cancelModalAppt)}
+          onClose={() => {
+            setCancelModalAppt(null);
+            setCancelReasonInput('');
+          }}
+          title={`${t('doctor.portal.cancelAppointmentTitle')} • ${cancelModalAppt.patient}`}
+        >
+          <form onSubmit={handleConfirmDoctorCancel} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
+              {`${cancelModalAppt.date} • ${cancelModalAppt.time} (${cancelModalAppt.referenceNumber || ''})`}
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '700', marginBottom: '6px' }}>
+                {t('doctor.portal.cancelReasonLabel')}
+              </label>
+              <textarea
+                rows={3}
+                value={cancelReasonInput}
+                onChange={(e) => setCancelReasonInput(e.target.value)}
+                placeholder={t('doctor.portal.cancelReasonPlaceholder')}
+                required
+                data-testid="doctor-cancel-reason-input"
+                style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.875rem' }}
+              />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setCancelModalAppt(null);
+                  setCancelReasonInput('');
+                }}
+              >
+                {t('common.actions.cancel')}
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={cancellingAppt}
+                data-testid="confirm-doctor-cancel-btn"
+              >
+                {cancellingAppt ? t('common.actions.loading') : t('doctor.portal.confirmCancelAppointmentBtn')}
+              </Button>
+            </div>
           </form>
         </Modal>
       )}

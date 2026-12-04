@@ -205,7 +205,13 @@
     "stage1EmploymentLabel": "நிலை 1: மருத்துவமனை பணி உறுதிப்படுத்தல்",
     "stage2RegistrationLabel": "நிலை 2: மருத்துவ கவுன்சில் பதிவு சரிபார்ப்பு",
     "pendingHospitalConfirmation": "மருத்துவமனை உறுதிப்படுத்தல் நிலுவையில் உள்ளது",
-    "otherCredentialDocument": "சிறப்புப் பயிற்சி / பிற சான்றிதழ்"
+    "otherCredentialDocument": "சிறப்புப் பயிற்சி / பிற சான்றிதழ்",
+    "cancelReasonRequired": "ரத்து செய்வதற்கான காரணத்தை உள்ளிடவும் (குறைந்தது 3 எழுத்துக்கள்).",
+    "dutyStatusUpdated": "பணி நிலை புதுப்பிக்கப்பட்டது.",
+    "cancelAppointmentTitle": "சந்திப்பை ரத்து செய்",
+    "cancelReasonLabel": "ரத்து செய்வதற்கான காரணம் (நோயாளிக்கு அனுப்பப்படும்)",
+    "cancelReasonPlaceholder": "எ.கா. அறுவை சிகிச்சை அறையில் அவசர பணி",
+    "confirmCancelAppointmentBtn": "ரத்து செய்தலை உறுதிப்படுத்தி நேரத்தை விடுவிக்கவும்"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "காலை வணக்கம். உங்கள் MediBridge தொலைமருத்துவ ஆலோசனை அமர்வுக்கு நல்வரவு. என் குரலும் காட்சியும் தெளிவாகத் தெரிகிறதா?",

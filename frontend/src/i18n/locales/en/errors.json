@@ -76,5 +76,9 @@
   "CONSULT_MODE_UNAVAILABLE": "The selected consultation mode is not offered by this doctor.",
   "DOCTOR_INACTIVE": "Selected doctor is currently inactive.",
   "FILE_TOO_LARGE": "Uploaded file exceeds the 10 MB maximum size limit.",
-  "FILE_INTEGRITY_MISMATCH": "File integrity verification failed: SHA-256 checksum does not match stored record."
+  "FILE_INTEGRITY_MISMATCH": "File integrity verification failed: SHA-256 checksum does not match stored record.",
+  "TOO_EARLY_FOR_CONSULTATION": "Consultation can only start within 15 minutes before the scheduled start time.",
+  "SCHEDULE_CONFLICT_WITH_BOOKINGS": "Schedule changes conflict with existing booked appointments.",
+  "DOCTOR_OFF_DUTY": "Doctor is currently off duty for new bookings.",
+  "CANCELLATION_REASON_REQUIRED": "Please enter a valid cancellation reason."
 }

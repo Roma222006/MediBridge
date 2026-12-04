@@ -124,6 +124,13 @@ const appointmentSchema = new mongoose.Schema(
     version: {
       type: Number,
       default: 0
+    },
+    cancellationDetails: {
+      idempotencyKey: { type: String, default: null },
+      reason: { type: String, default: null },
+      cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+      cancelledByRole: { type: String, default: null },
+      cancelledAt: { type: Date, default: null }
     }
   },
   {
@@ -138,5 +145,9 @@ appointmentSchema.plugin(demoPlugin);
 appointmentSchema.index({ patientProfileId: 1, date: 1, status: 1 });
 appointmentSchema.index({ hospitalId: 1, date: 1, status: 1 });
 appointmentSchema.index({ doctorId: 1, date: 1, status: 1 });
+appointmentSchema.index(
+  { 'cancellationDetails.idempotencyKey': 1 },
+  { unique: true, partialFilterExpression: { 'cancellationDetails.idempotencyKey': { $type: 'string' } } }
+);
 
 module.exports = mongoose.model('Appointment', appointmentSchema);

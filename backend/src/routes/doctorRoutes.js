@@ -47,12 +47,16 @@ router.get('/schedule', (req, res, next) => doctorPortalController.getSchedule(r
 router.get('/slots', (req, res, next) => doctorPortalController.getSlots(req, res, next));
 router.get('/schedule-config', (req, res, next) => doctorPortalController.getScheduleConfig(req, res, next));
 router.patch('/schedule-config', (req, res, next) => doctorPortalController.updateScheduleConfig(req, res, next));
+router.patch('/duty-status', (req, res, next) => doctorPortalController.updateDutyStatus(req, res, next));
 router.post('/generate-slots', (req, res, next) => doctorPortalController.generateMySlots(req, res, next));
 router.post('/leave-request', (req, res, next) =>
   doctorPortalController.submitLeaveRequest(req, res, next)
 );
 router.get('/leave-requests', (req, res, next) =>
   doctorPortalController.getLeaveRequests(req, res, next)
+);
+router.post('/appointments/:id/cancel', (req, res, next) =>
+  doctorPortalController.cancelAppointment(req, res, next)
 );
 router.patch('/appointments/:id/status', (req, res, next) =>
   doctorPortalController.updateAppointmentStatus(req, res, next)
