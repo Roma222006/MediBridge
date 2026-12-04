@@ -325,7 +325,7 @@
     "permitCertifiedCasualtyEmergencyPhysicians": "108 ట్రామా సంఘటనల సమయంలో ధృవీకరించబడిన క్యాజువాలిటీ అత్యవసర వైద్యులకు రక్త వర్గం మరియు అలర్జీలను తక్షణమే యాక్సెస్ చేయడానికి అనుమతించండి",
     "healthDataPortabilityFhirExport": "ఆరోగ్య డేటా పోర్టబిలిటీ & FHIR ఎగుమతి",
     "downloadCompleteLongitudinalHealthRecords": "పూర్తి ఆరోగ్య రికార్డుల బండిల్‌ను JSONగా డౌన్‌లోడ్ చేయండి",
-    "healthRecordsBundleExportedIn": "ఆరోగ్య రికార్డుల బండిల్ ప్రామాణిక NDHM FHIR JSON ఫార్మాట్‌లో ఎగుమతి చేయబడింది.",
+    "healthRecordsBundleExportedIn": "ఆరోగ్య రికార్డుల బండిల్ ప్రామాణిక JSON ఫార్మాట్‌లో ఎగుమతి చేయబడింది.",
     "exportHealthBundle": "ఆరోగ్య బండిల్‌ను ఎగుమతి చేయండి",
     "preferencesSyncedWithActivePatient": "ప్రాధాన్యతలు సక్రియ రోగి ప్రొఫైల్‌తో సమకాలీకరించబడ్డాయి.",
     "resetDefaults": "డిఫాల్ట్‌లను రీసెట్ చేయండి",

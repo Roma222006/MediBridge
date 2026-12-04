@@ -15,12 +15,19 @@ const BANNED_CLAIMS = [
   'ABDM',
   'ABHA',
   'NABH',
+  'NDHM',
   'statutory',
   'Directorate',
   'Verified Doctor',
+  'Verified Medical Practitioner',
+  'Verified Active',
   'officially verified',
   'Zero server dependency',
-  'immutable'
+  'immutable',
+  'E2EE',
+  'cryptographically',
+  'trauma divert',
+  'SLA Enforced'
 ];
 
 const EXTENSIONS = ['.js', '.jsx', '.ts', '.tsx', '.css', '.json', '.html'];

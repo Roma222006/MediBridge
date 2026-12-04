@@ -325,7 +325,7 @@
     "permitCertifiedCasualtyEmergencyPhysicians": "108 ಟ್ರಾಮಾ ಘಟನೆಗಳ ಸಮಯದಲ್ಲಿ ಪ್ರಮಾಣೀಕೃತ ಕ್ಯಾಶುವಾಲಿಟಿ ತುರ್ತು ವೈದ್ಯರಿಗೆ ರಕ್ತದ ಗುಂಪು ಮತ್ತು ಅಲರ್ಜಿಗಳಿಗೆ ತಕ್ಷಣದ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ",
     "healthDataPortabilityFhirExport": "ಆರೋಗ್ಯ ಡೇಟಾ ಪೋರ್ಟಬಿಲಿಟಿ ಮತ್ತು FHIR ರಫ್ತು",
     "downloadCompleteLongitudinalHealthRecords": "ಸಂಪೂರ್ಣ ಆರೋಗ್ಯ ದಾಖಲೆಗಳ ಬಂಡಲ್ ಅನ್ನು JSON ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
-    "healthRecordsBundleExportedIn": "ಆರೋಗ್ಯ ದಾಖಲೆಗಳ ಬಂಡಲ್ ಅನ್ನು ಪ್ರಮಾಣಿತ NDHM FHIR JSON ಸ್ವರೂಪದಲ್ಲಿ ರಫ್ತು ಮಾಡಲಾಗಿದೆ.",
+    "healthRecordsBundleExportedIn": "ಆರೋಗ್ಯ ದಾಖಲೆಗಳ ಬಂಡಲ್ ಅನ್ನು ಪ್ರಮಾಣಿತ JSON ಸ್ವರೂಪದಲ್ಲಿ ರಫ್ತು ಮಾಡಲಾಗಿದೆ.",
     "exportHealthBundle": "ಆರೋಗ್ಯ ಬಂಡಲ್ ರಫ್ತು ಮಾಡಿ",
     "preferencesSyncedWithActivePatient": "ಆದ್ಯತೆಗಳನ್ನು ಸಕ್ರಿಯ ರೋಗಿ ಪ್ರೊಫೈಲ್‌ನೊಂದಿಗೆ ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ.",
     "resetDefaults": "ಡೀಫಾಲ್ಟ್‌ಗಳಿಗೆ ಮರುಹೊಂದಿಸಿ",

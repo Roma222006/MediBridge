@@ -317,9 +317,9 @@
     "hospitalTenant": "ആശുപത്രി ടെനന്റ്:",
     "formalJustificationReason": "ഔപചാരിക വിശദീകരണ കാരണം",
     "changeMetadataStateTransitions": "മാറ്റ മെറ്റാഡാറ്റയും നില മാറ്റങ്ങളും",
-    "cryptographicallySealedRecordAppendOnly": "അപ്പെൻഡ്-ഒൺലി സൂക്ഷിപ്പോടെ സംരക്ഷിച്ച ഓഡിറ്റ് ലോഗ് എൻട്രി.",
     "appendOnlyTransactionTrail": "അഡ്മിനിസ്ട്രേറ്റീവ്, ക്ലിനിക്കൽ, സുരക്ഷാ ഇവന്റുകൾ രേഖപ്പെടുത്തുന്ന അപ്പെൻഡ്-ഒൺലി ട്രാൻസാക്ഷൻ ലോഗ്.",
-    "loadingAuditTrail": "ഓഡിറ്റ് ട്രെയിൽ ലോഡ് ചെയ്യുന്നു..."
+    "loadingAuditTrail": "ഓഡിറ്റ് ട്രെയിൽ ലോഡ് ചെയ്യുന്നു...",
+    "sealedRecordAppendOnly": "അപ്പെൻഡ്-ഒൺലി സൂക്ഷിപ്പോടെ സംരക്ഷിച്ച ഓഡിറ്റ് ലോഗ് എൻട്രി."
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "പ്ലാറ്റ്‌ഫോം അവലോകന അളവുകൾ ലോഡ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.",

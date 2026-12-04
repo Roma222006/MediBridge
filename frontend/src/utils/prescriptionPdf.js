@@ -22,26 +22,24 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(...deepPlum);
-  doc.text('KOVAI MEDICAL CENTER AND HOSPITAL (KMCH)', 105, 16, { align: 'center' });
+  doc.text(doctor.hospitalName || 'Hospital Directory (demo)', 105, 16, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.2);
   doc.setTextColor(90, 85, 90);
-  doc.text('Avinashi Road, Civil Aerodrome Post, Coimbatore - 641014, Tamil Nadu, India', 105, 21, { align: 'center' });
-  doc.text('Phone: +91 422 4323800  |  Emergency Trauma Helpline: 108  |  Website: www.kmch-health.org', 105, 25.5, { align: 'center' });
-  doc.text('Demonstration Facility Record  |  Sample data only', 105, 30, { align: 'center' });
+  doc.text('Demonstration prescription (no digital signature)  |  Sample data only', 105, 22, { align: 'center' });
 
   // Divider Line
   doc.setDrawColor(...roseMagenta);
   doc.setLineWidth(0.6);
-  doc.line(14, 33, 196, 33);
+  doc.line(14, 28, 196, 28);
 
   // 3. DOCTOR & PRESCRIPTION METADATA
-  const docName = doctor.fullName || 'Dr. M. Revathi';
-  const docQual = doctor.qualifications || 'MBBS, MD (Gen Med), DM (Cardiology), FACC';
-  const docReg = doctor.regNumber || 'TNMC/2018/09283';
-  const docCouncil = doctor.councilName || 'Tamil Nadu Medical Council';
-  const docDept = doctor.department || 'Department of Cardiology (OPD Room 204)';
+  const docName = doctor.fullName || 'Attending Clinician';
+  const docQual = doctor.qualifications || '';
+  const docReg = doctor.regNumber || 'Pending registration check';
+  const docCouncil = doctor.councilName || '';
+  const docDept = doctor.department || '';
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
@@ -169,15 +167,12 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.2);
   doc.setTextColor(...deepPlum);
-  doc.text('Physician Advice & Lifestyle Instructions:', 18, y + 5.5);
+  doc.text('Clinician Notes:', 18, y + 5.5);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(...charcoal);
-  doc.text('1. Strictly follow low-sodium cardiac diet (table salt < 5g/day). Avoid fried snacks and saturated fats.', 18, y + 10.5);
-  doc.text('2. Daily moderate aerobic physical activity: 30 minutes brisk walking in early morning.', 18, y + 15);
-  doc.text('3. Monitor blood pressure twice weekly at rest and maintain home BP record log.', 18, y + 19.5);
-  doc.text('4. Review in Cardiology OPD after 4 weeks with Fasting Lipid Profile & Resting 12-Lead ECG.', 18, y + 24);
+  doc.text(rx.notes || 'Saved to patient vault as a demonstration record.', 18, y + 11.5);
 
   // 8. EMERGENCY PROTOCOL
   y += 32;
@@ -189,11 +184,11 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
   doc.setTextColor(196, 71, 82);
-  doc.text('EMERGENCY RED FLAG PROTOCOL:', 18, y + 4.5);
+  doc.text('EMERGENCY NOTICE:', 18, y + 4.5);
   doc.setFont('helvetica', 'normal');
-  doc.text('In case of acute chest discomfort radiating to left arm, severe breathlessness or syncope, dial 108 or report immediately to KMCH Emergency Center.', 18, y + 8);
+  doc.text('In case of acute symptoms or medical emergency, proceed to the nearest trauma center or dial 108 / 112.', 18, y + 8);
 
-  // 9. DOCTOR DIGITAL SIGNATURE & VERIFICATION
+  // 9. DEMONSTRATION NOTICE (NO DIGITAL SIGNATURE)
   y += 15;
   doc.setDrawColor(...softGrey);
   doc.line(14, y, 196, y);
@@ -202,7 +197,7 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.8);
   doc.setTextColor(...deepPlum);
-  doc.text('Digitally Authenticated By Attending Physician:', 125, y);
+  doc.text('Demonstration prescription (no digital signature):', 125, y);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
@@ -213,17 +208,17 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setFontSize(7.3);
   doc.setTextColor(90, 90, 90);
   doc.text(`${docQual}`, 125, y + 8.5);
-  doc.text(`State Council Reg No: ${docReg}`, 125, y + 12);
+  doc.text(`Reg No: ${docReg}`, 125, y + 12);
   doc.text(`Timestamp: ${new Date().toLocaleDateString('en-GB')} at ${new Date().toLocaleTimeString()}`, 125, y + 15.5);
 
-  // Security & Legal Notice
+  // Notice
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(6.8);
   doc.setTextColor(130, 125, 130);
-  doc.text('This is a verified computer-generated e-Prescription compliant with the National Digital Health Mission (NDHM) guidelines.', 14, 280);
-  doc.text('MediBridge Integrated Healthcare Coordination Platform  |  Official Document  |  Valid across all licensed pharmacies in India', 14, 284);
+  doc.text('Demonstration prescription (no digital signature). Sample output stored in demonstration health vault.', 14, 280);
+  doc.text('MediBridge Healthcare Coordination Platform  |  Demonstration Record', 14, 284);
 
   const cleanName = (rx.patientName || 'Patient').replace(/[^a-zA-Z0-9]/g, '_');
-  const filename = `${rx.rxNumber || 'RX-202611'}_${cleanName}_KMCH.pdf`;
+  const filename = `${rx.rxNumber || 'RX-DEMO'}_${cleanName}.pdf`;
   doc.save(filename);
 }

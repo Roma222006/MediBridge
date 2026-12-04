@@ -508,7 +508,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#DCFCE7', color: '#15803D', fontSize: '0.75rem', fontWeight: '700' }}>
                 <ShieldCheck size={16} />
-                <span>{t('superAdmin.superAdminAuditLogs.cryptographicallySealedRecordAppendOnly')}</span>
+                <span>{t('superAdmin.superAdminAuditLogs.sealedRecordAppendOnly')}</span>
               </div>
             </div>
           </div>

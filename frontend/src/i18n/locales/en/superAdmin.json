@@ -317,9 +317,9 @@
     "hospitalTenant": "HOSPITAL TENANT:",
     "formalJustificationReason": "FORMAL JUSTIFICATION REASON",
     "changeMetadataStateTransitions": "CHANGE METADATA & STATE TRANSITIONS",
-    "cryptographicallySealedRecordAppendOnly": "Sealed audit log entry stored with append-only retention.",
     "appendOnlyTransactionTrail": "Append-only transaction log recording administrative, clinical, and security events.",
-    "loadingAuditTrail": "Loading audit trail..."
+    "loadingAuditTrail": "Loading audit trail...",
+    "sealedRecordAppendOnly": "Sealed audit log entry stored with append-only retention."
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "Failed to load platform overview metrics.",

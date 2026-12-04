@@ -325,7 +325,7 @@
     "permitCertifiedCasualtyEmergencyPhysicians": "108 ट्रॉमा घटनाओं के दौरान प्रमाणित कैज़ुअल्टी आपातकालीन चिकित्सकों को रक्त समूह और एलर्जी तक तत्काल पहुँच की अनुमति दें",
     "healthDataPortabilityFhirExport": "स्वास्थ्य डेटा पोर्टेबिलिटी एवं FHIR निर्यात",
     "downloadCompleteLongitudinalHealthRecords": "संपूर्ण स्वास्थ्य रिकॉर्ड बंडल JSON के रूप में डाउनलोड करें",
-    "healthRecordsBundleExportedIn": "स्वास्थ्य रिकॉर्ड बंडल मानक NDHM FHIR JSON प्रारूप में निर्यात किया गया।",
+    "healthRecordsBundleExportedIn": "स्वास्थ्य रिकॉर्ड बंडल मानक JSON प्रारूप में निर्यात किया गया।",
     "exportHealthBundle": "स्वास्थ्य बंडल निर्यात करें",
     "preferencesSyncedWithActivePatient": "प्राथमिकताएँ सक्रिय रोगी प्रोफ़ाइल के साथ सिंक हो गई हैं।",
     "resetDefaults": "डिफ़ॉल्ट रीसेट करें",

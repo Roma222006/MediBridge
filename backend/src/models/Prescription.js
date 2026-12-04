@@ -52,7 +52,7 @@ const prescriptionSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      default: 'Signed & Sent to Vault'
+      default: 'Saved to patient vault'
     },
     medications: [
       {

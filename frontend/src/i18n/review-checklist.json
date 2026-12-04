@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedAt": "2026-12-02T08:43:38.512Z",
   "notes": "Medical, emergency (108/112), medication, and consent translations MUST be reviewed by a qualified native-speaking reviewer.",
-  "totalItems": 205,
+  "totalItems": 204,
   "items": [
     {
       "key": "common.titles.emergency",
@@ -745,13 +745,13 @@
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Patient with severe cardiac trauma diverted to KMCH Casualty. Trauma ICU team on alert.",
+      "en": "Emergency escalation alert routed to receiving hospital team.",
       "translations": {
-        "ta": "தீவிர இதய அதிர்ச்சி நோயாளி KMCH அவசரப் பிரிவுக்குத் திசைமாற்றப்பட்டார். அதிர்ச்சி ICU குழு தயார் நிலையில் உள்ளது.",
-        "hi": "गंभीर हृदय आघात वाले रोगी को KMCH कैज़ुअल्टी में डायवर्ट किया गया। ट्रॉमा ICU टीम अलर्ट पर।",
-        "te": "తీవ్రమైన గుండె గాయంతో ఉన్న రోగి KMCH క్యాజువాలిటీకి మళ్లించబడ్డారు. ట్రామా ICU బృందం అప్రమత్తంగా ఉంది.",
-        "kn": "ತೀವ್ರ ಹೃದಯ ಟ್ರಾಮಾ ಹೊಂದಿರುವ ರೋಗಿಯನ್ನು KMCH ಕ್ಯಾಶುವಾಲಿಟಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. ಟ್ರಾಮಾ ICU ತಂಡ ಎಚ್ಚರಿಕೆಯಲ್ಲಿದೆ.",
-        "ml": "ഗുരുതരമായ ഹൃദയ ട്രോമയുള്ള രോഗിയെ KMCH കാഷ്വാലിറ്റിയിലേക്ക് വഴിതിരിച്ചുവിട്ടു. ട്രോമ ICU ടീം ജാഗ്രതയിലാണ്."
+        "ta": "அவசர சிகிச்சை எச்சரிக்கை பெறும் மருத்துவமனை குழுவிற்கு அனுப்பப்பட்டது.",
+        "hi": "आपातकालीन अलर्ट प्राप्तकर्ता अस्पताल टीम को भेजा गया।",
+        "te": "అత్యవసర హెచ్చరిక స్వీకరించే ఆసుపత్రి బృందానికి పంపబడింది.",
+        "kn": "ತುರ್ತು ಎಚ್ಚರಿಕೆಯನ್ನು ಸ್ವೀಕರಿಸುವ ಆಸ್ಪತ್ರೆ ತಂಡಕ್ಕೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+        "ml": "അടിയന്തര മുന്നറിയിപ്പ് സ്വീകരിക്കുന്ന ആശുപത്രി ടീമിന് അയച്ചു."
       }
     },
     {
@@ -905,18 +905,18 @@
       }
     },
     {
-      "key": "doctor.portal.certifiedEPrescriptionsCryptographicallyBound",
+      "key": "doctor.portal.ePrescriptionsVaultSummary",
       "category": "medication_and_prescription",
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Certified e-Prescriptions cryptographically bound and synced with patient private health vaults.",
+      "en": "Demonstration prescriptions saved to patient health vaults.",
       "translations": {
-        "ta": "சான்றளிக்கப்பட்ட மின்-மருந்துச்சீட்டுகள் குறியாக்க ரீதியாக இணைக்கப்பட்டு நோயாளரின் தனிப்பட்ட சுகாதாரப் பெட்டகத்துடன் ஒத்திசைக்கப்பட்டுள்ளன.",
-        "hi": "प्रमाणित ई-प्रिस्क्रिप्शन क्रिप्टोग्राफ़िक रूप से बद्ध हैं और रोगी के निजी स्वास्थ्य वॉल्ट के साथ सिंक किए गए हैं।",
-        "te": "ధృవీకరించబడిన ఇ-ప్రిస్క్రిప్షన్లు క్రిప్టోగ్రాఫిక్‌గా బంధించబడి రోగి ప్రైవేట్ హెల్త్ వాల్ట్‌లతో సమకాలీకరించబడ్డాయి.",
-        "kn": "ಪ್ರಮಾಣೀಕೃತ ಇ-ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ಗಳನ್ನು ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಆಗಿ ಬಂಧಿಸಲಾಗಿದೆ ಮತ್ತು ರೋಗಿಯ ಖಾಸಗಿ ಆರೋಗ್ಯ ವಾಲ್ಟ್‌ಗಳೊಂದಿಗೆ ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ.",
-        "ml": "ക്രിപ്റ്റോഗ്രാഫിക്കലായി ബന്ധിപ്പിച്ചതും രോഗിയുടെ സ്വകാര്യ ഹെൽത്ത് വോൾട്ടുകളുമായി സമന്വയിപ്പിച്ചതുമായ സർട്ടിഫൈഡ് ഇ-കുറിപ്പടികൾ."
+        "ta": "நோயாளி சுகாதாரப் பெட்டகத்தில் சேமிக்கப்பட்ட மாதிரி மருந்துச்சீட்டுகள்.",
+        "hi": "रोगी के स्वास्थ्य वॉल्ट में सहेजे गए प्रदर्शन नुस्खे।",
+        "te": "రోగి ఆరోగ్య వాల్ట్‌లో సేవ్ చేసిన డెమో ప్రిస్క్రిప్షన్లు.",
+        "kn": "ರೋಗಿಯ ಆರೋಗ್ಯ ವಾಲ್ಟ್‌ನಲ್ಲಿ ಉಳಿಸಿದ ಪ್ರದರ್ಶನ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ಗಳು.",
+        "ml": "രോഗിയുടെ ഹെൽത്ത് വോൾട്ടിൽ സംരക്ഷിച്ച ഡെമോ കുറിപ്പടികൾ."
       }
     },
     {
@@ -1040,18 +1040,18 @@
       }
     },
     {
-      "key": "doctor.portal.urgentHospitalTraumaDivertsDiagnostic",
+      "key": "doctor.portal.notificationsSubtitleClean",
       "category": "emergency",
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Urgent hospital trauma diverts, diagnostic report arrivals, and teleconsultation updates.",
+      "en": "Booking updates, referral alerts, and teleconsultation reminders.",
       "translations": {
-        "ta": "அவசர மருத்துவமனை அதிர்ச்சி திசைமாற்றங்கள், பரிசோதனை அறிக்கை வருகைகள் மற்றும் தொலைமருத்துவ ஆலோசனைப் புதுப்பிப்புகள்.",
-        "hi": "तत्काल अस्पताल ट्रॉमा डायवर्ट, नैदानिक रिपोर्ट आगमन और टेलीपरामर्श अपडेट।",
-        "te": "అత్యవసర ఆసుపత్రి ట్రామా మళ్లింపులు, రోగనిర్ధారణ నివేదిక రాకలు మరియు టెలికన్సల్టేషన్ నవీకరణలు.",
-        "kn": "ತುರ್ತು ಆಸ್ಪತ್ರೆ ಟ್ರಾಮಾ ಡೈವರ್ಟ್‌ಗಳು, ರೋಗನಿರ್ಣಯ ವರದಿಗಳ ಆಗಮನ ಮತ್ತು ಟೆಲಿಸಮಾಲೋಚನೆ ನವೀಕರಣಗಳು.",
-        "ml": "അടിയന്തര ആശുപത്രി ട്രോമ വഴിതിരിച്ചുവിടലുകൾ, രോഗനിർണ്ണയ റിപ്പോർട്ട് വരവുകൾ, ടെലികൺസൾട്ടേഷൻ അപ്ഡേറ്റുകൾ."
+        "ta": "முன்பதிவு புதுப்பிப்புகள், பரிந்துரை எச்சரிக்கைகள் மற்றும் தொலைமருத்துவ நினைவூட்டல்கள்.",
+        "hi": "बुकिंग अपडेट, रेफरल अलर्ट और टेलीपरामर्श अनुस्मारक।",
+        "te": "బుకింగ్ అప్‌డేట్‌లు, రెఫరల్ హెచ్చరికలు మరియు టెలికన్సల్టేషన్ రిమైండర్‌లు.",
+        "kn": "ಬುಕಿಂಗ್ ನವೀಕರಣಗಳು, ರೆಫರಲ್ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಟೆಲಿಕನ್ಸಲ್ಟೇಶನ್ ಜ್ಞಾಪನೆಗಳು.",
+        "ml": "ബുക്കിംഗ് അപ്‌ഡേറ്റുകൾ, റഫറൽ അലേർട്ടുകൾ, ടെലികൺസൾട്ടേഷൻ ഓർമ്മപ്പെടുത്തലുകൾ."
       }
     },
     {
@@ -2180,21 +2180,6 @@
       }
     },
     {
-      "key": "doctor.teleconsult.verifiedActive",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Verified Active",
-      "translations": {
-        "ta": "சரிபார்க்கப்பட்டு செயலில்",
-        "hi": "सत्यापित सक्रिय",
-        "te": "ధృవీకరించబడిన సక్రియం",
-        "kn": "ಪರಿಶೀಲಿಸಿದ ಸಕ್ರಿಯ",
-        "ml": "പരിശോധിച്ചുറപ്പിച്ച സജീവം"
-      }
-    },
-    {
       "key": "doctor.teleconsult.doctorSClinicalInstructions",
       "category": "clinical",
       "needsReview": true,
@@ -2930,7 +2915,7 @@
       }
     },
     {
-      "key": "superAdmin.superAdminAuditLogs.cryptographicallySealedRecordAppendOnly",
+      "key": "superAdmin.superAdminAuditLogs.sealedRecordAppendOnly",
       "category": "consent_and_legal",
       "needsReview": true,
       "verifiedBy": null,

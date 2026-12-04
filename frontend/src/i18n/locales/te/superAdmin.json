@@ -317,9 +317,9 @@
     "hospitalTenant": "ఆసుపత్రి టెనంట్:",
     "formalJustificationReason": "అధికారిక సమర్థన కారణం",
     "changeMetadataStateTransitions": "మార్పు మెటాడేటా & స్థితి పరివర్తనలు",
-    "cryptographicallySealedRecordAppendOnly": "అపెండ్-ఓన్లీ నిలుపుదలతో నిల్వ చేయబడిన ఆడిట్ లాగ్ ఎంట్రీ.",
     "appendOnlyTransactionTrail": "నిర్వాహక, క్లినికల్ మరియు భద్రతా సంఘటనలను నమోదు చేసే అపెండ్-ఓన్లీ లావాదేవీ లాగ్.",
-    "loadingAuditTrail": "ఆడిట్ ట్రెయిల్ లోడ్ అవుతోంది..."
+    "loadingAuditTrail": "ఆడిట్ ట్రెయిల్ లోడ్ అవుతోంది...",
+    "sealedRecordAppendOnly": "అపెండ్-ఓన్లీ నిలుపుదలతో నిల్వ చేయబడిన ఆడిట్ లాగ్ ఎంట్రీ."
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "వేదిక అవలోకన కొలమానాలను లోడ్ చేయడంలో విఫలమైంది.",

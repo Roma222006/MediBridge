@@ -285,8 +285,8 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
   doc.setFont('courier', 'normal');
   doc.setFontSize(6.5);
   doc.setTextColor(110, 105, 110);
-  const mockSha = `SHA256:${folId.toLowerCase()}a87f1c9940213bd8e5f201948ba28172c3d4e5f6`;
-  doc.text(`Cryptographic Audit Seal: ${mockSha}  |  Encounter Verified`, 14, yPos);
+  const mockSha = `REF-${folId.toLowerCase().slice(-8)}`;
+  doc.text(`Sample Reference: ${mockSha}  |  Demonstration Record`, 14, yPos);
 
   // Bottom Color Bar
   doc.setFillColor(...deepPlum);

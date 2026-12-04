@@ -325,7 +325,7 @@
     "permitCertifiedCasualtyEmergencyPhysicians": "108 அதிர்ச்சி நிகழ்வுகளின்போது சான்றளிக்கப்பட்ட அவசர மருத்துவர்களுக்கு இரத்த வகை மற்றும் ஒவ்வாமை விவரங்களை உடனடியாக அணுக அனுமதிக்கவும்",
     "healthDataPortabilityFhirExport": "சுகாதாரத் தரவுப் பெயர்வுத்திறன் & FHIR ஏற்றுமதி",
     "downloadCompleteLongitudinalHealthRecords": "முழுமையான சுகாதாரப் பதிவுத் தொகுப்பை JSON-ஆகப் பதிவிறக்கவும்",
-    "healthRecordsBundleExportedIn": "சுகாதாரப் பதிவுத் தொகுப்பு நிலையான NDHM FHIR JSON வடிவத்தில் ஏற்றுமதி செய்யப்பட்டது.",
+    "healthRecordsBundleExportedIn": "சுகாதாரப் பதிவுத் தொகுப்பு நிலையான JSON வடிவத்தில் ஏற்றுமதி செய்யப்பட்டது.",
     "exportHealthBundle": "சுகாதாரத் தொகுப்பை ஏற்றுமதி செய்க",
     "preferencesSyncedWithActivePatient": "விருப்பங்கள் செயலில் உள்ள நோயாளர் சுயவிவரத்துடன் ஒத்திசைக்கப்பட்டன.",
     "resetDefaults": "இயல்புநிலைகளை மீட்டமை",

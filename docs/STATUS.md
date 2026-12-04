@@ -44,8 +44,8 @@
 
 ## Frontend Build & Dev Server Status
 
-- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `7.93 s`; CSS `40.83 kB`, initial entry `index-7vJHCOPi.js` `206.61 kB`, lazy-split `patient-CnU1VERy.js` `24.15 kB`; `test:claims`: `0` banned claims across `181` files; `i18n:check`: `2490/2490` keys across all 6 locales; `lint:i18n`: `0` errors; `test:i18n`: passed).
-- **Branch**: `fix-patient-portal` (Phases 0–9 verified).
+- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `17.28 s`; CSS `40.83 kB`, initial entry `index-orCTEjGa.js` `206.61 kB`, lazy-split `patient-B9dDK3Bv.js` `24.14 kB`; `test:claims`: `0` banned claims across `181` files; `i18n:check`: `2472/2472` keys across all 6 locales; `lint:i18n`: `0` errors; `test:i18n`: passed).
+- **Branch**: `fix-doctor-portal` (Doctor Phase 0 & Phase 1 verified; Patient Phases 0–9 committed on `fix-patient-portal`).
 
 ---
 
@@ -63,6 +63,17 @@
 | **Phase 7: Data Consistency & Privacy** | **Done** | Canonicalized `"Dr. K. Sundaram"` across frontend/admin/PDF/seed (`terms.js`, `clinicalSummaryPdf.js`, `TeleconsultRoomPage.jsx`, `PatientDashboardPage.jsx`, 6 admin views, `seedDemoData.js`); replaced `KMCH-` UHIDs with neutral `MB-PAT-` platform ID (`formatPlatformPatientId`); minimized unstored Profile/Settings defaults (`Not provided`); formatted scheme codes (`formatSchemeList`), native language names (`formatLanguageName`), dates/times (`formatSlotDateTime`), and `₹` fees (`fromFee`) across 6 locales; stripped query PII/tokens & IPs in `requestLogger.js` and raw error dumps in `errorHandler.js`; Jest (`15/15` suites, `97/97` tests including `phase7_privacy_gate.test.js`), Playwright E2E (`20/20` passed), DB `seed:integrity` (`errorCount: 0`), `12` routes `0` console errors, `test:claims` (`0`), `i18n:check` (`2489/2489`), `lint:i18n` (`0`). |
 | **Phase 8: Languages & Lazy Loading** | **Done** | Lazy-loaded `en/patient.json` via `localeImporters` (`patient-CnU1VERy.js` `24.15 kB` split chunk; initial `index-DrdSI_nl.js` reduced to `206.75 kB`) and added `'patient'` namespace to `doctor`/`hospitalAdmin`/`superAdmin` in `PORTAL_NS_MAP`; fixed Tamil `"Self"` (`சுயம்`) in `ta/common.json`, `terms.js`, and `i18n.spec.js`; added `needsReview` + `isLanguagePendingReview()` in `languageConfig.js` and `header.draftTranslationNotice` banner across all 6 locales (`App.jsx`); refined narrow header responsive wrap rules in `main.css`; Jest (`15/15` suites, `97/97` tests), Playwright E2E (`21/21` passed including `i18n.spec.js` `5/5` & Test 17 Phase 8 Gate), DB `seed:integrity` (`errorCount: 0`), `12` routes `0` console errors, `test:claims` (`0`), `i18n:check` (`2490/2490`), `lint:i18n` (`0`), `test:i18n` (passed). |
 | **Phase 9: Design Polish** | **Done** | Standardized clinical visual tokens & 43 JSX components across patient/staff portals: clamped radii to `<= 8px` (`--radius-pill: 6px` in `tokens.css`, replaced `'9999px'`/`10px–28px` inline radii and `Header.jsx` avatar/button circles), enforced flat `1px solid var(--border)` with zero `box-shadow` (`--shadow-overlay: none`, removed CSS/inline card/button/modal shadows & hover shadow handlers), removed all 4 `linear-gradient` backgrounds (`AuthHospitalHero.jsx`, `LoginPage.jsx`, `RegisterPage.jsx`, `TeleconsultRoomPage.jsx`), and replaced inline `'✓'` checkmark with `lucide-react` `<Check />` in `DoctorVerificationView.jsx`; Jest (`15/15` suites, `97/97` tests), Playwright E2E (`22/22` passed including Test 18 Phase 9 computed style gate on `/login`, `/discover` & `/patient-dashboard`), DB `seed:integrity` (`errorCount: 0`), `12` routes `0` console errors, `test:claims` (`0`), `i18n:check` (`2490/2490`), `lint:i18n` (`0`), `test:i18n` (passed). |
+
+---
+
+## Doctor Portal Remediation Status (Branch: `fix-doctor-portal`)
+
+| Phase | Status | Verification Evidence |
+| :--- | :--- | :--- |
+| **Phase 0: Audit** | **Done** | [DOCTOR_FIX_AUDIT.md](file:///c:/Users/romar/Downloads/medibridge/docs/DOCTOR_FIX_AUDIT.md) completed answering mandatory items a)–e) and Phases 1–11 gap matrix via two-doctor live probe, DB consistency audit (`41/41` active bookings matched to `BOOKED` slots), and permission matrix probe. |
+| **Phase 1: Remove False Claims** | **Done** | Extended `frontend/scripts/check-claims.js` to ban `NDHM`, `Verified Medical Practitioner`, `Verified Active`, `E2EE`, `cryptographically`, `trauma divert`, `SLA Enforced` alongside existing terms (`0` violations across `181` source & 6-locale files); removed false verified badges, fake `TNMC-123456` / `SHA256` hash / certificates, fake teleconsult bitrate/E2EE/signed claims, `"Good Standing (NDHM)"`, `"1125+ Verified"`, `"Annual Leave Allowance"`, and NDHM PDF copy across `DoctorPortalPage.jsx`, `TeleconsultRoomPage.jsx`, `prescriptionPdf.js`, `clinicalSummaryPdf.js`, `Prescription.js`, `doctorPortalController.js`, and all 6 locales (`2472/2472` keys, `0` lint/claims errors); wired Credentials view to `/doctor/documents`; Jest (`15/15`, `97/97`), Playwright E2E (`22/22`), `seed:integrity` (`errorCount: 0`), and `9` Doctor Portal tabs (`0` console errors). |
+| **Phase 2: Remove Accept/Reject** | **Pending** | Next up: remove Pending Requests / Accept / Reject UI & `RESERVED -> CONFIRMED` doctor transitions. |
+| **Phases 3–10 & Demo Seed** | **Pending** | Planned in `docs/DOCTOR_FIX_AUDIT.md`. |
 
 ---
 

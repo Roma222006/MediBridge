@@ -167,8 +167,6 @@ export default function DoctorPortalPage() {
     eveningEnd: '20:00'
   });
 
-  const [leaveBalances, setLeaveBalances] = useState({ casual: 6, sick: 10, cme: 4 });
-
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const [leaveType, setLeaveType] = useState('Casual / Personal Leave');
   const [leaveStartDate, setLeaveStartDate] = useState(() => new Date(Date.now() + 86400000).toISOString().split('T')[0]);
@@ -222,7 +220,7 @@ export default function DoctorPortalPage() {
       patientAge: '42 / Female',
       date: '24 Nov 2026',
       diagnosis: 'Coronary Artery Disease & Essential Hypertension',
-      status: 'Signed & Sent to Vault',
+      status: 'Saved to patient vault',
       medications: [
         { name: 'Tab Atorvastatin', dose: '20mg', freq: '0-0-1 (Night)', duration: '30 Days' },
         { name: 'Tab Metoprolol Succinate', dose: '25mg', freq: '1-0-0 (Morning)', duration: '30 Days' },
@@ -236,7 +234,7 @@ export default function DoctorPortalPage() {
       patientAge: '55 / Male',
       date: '24 Nov 2026',
       diagnosis: 'Post-PTCA Drug-Eluting Stent Recovery',
-      status: 'Signed & Sent to Vault',
+      status: 'Saved to patient vault',
       medications: [
         { name: 'Tab Clopidogrel', dose: '75mg', freq: '1-0-0 (Morning)', duration: '30 Days' },
         { name: 'Tab Rosuvastatin', dose: '10mg', freq: '0-0-1 (Night)', duration: '30 Days' },
@@ -250,7 +248,7 @@ export default function DoctorPortalPage() {
       patientAge: '36 / Female',
       date: '23 Nov 2026',
       diagnosis: 'Paroxysmal Supraventricular Tachycardia (PSVT)',
-      status: 'Signed & Sent to Vault',
+      status: 'Saved to patient vault',
       medications: [
         { name: 'Tab Propranolol', dose: '20mg', freq: '1-0-1 (Twice Daily)', duration: '15 Days' },
         { name: 'Cap CoQ10', dose: '100mg', freq: '1-0-0 (Morning)', duration: '30 Days' }
@@ -263,7 +261,7 @@ export default function DoctorPortalPage() {
       patientAge: '61 / Male',
       date: '22 Nov 2026',
       diagnosis: 'Dilated Cardiomyopathy with Reduced Ejection Fraction',
-      status: 'Signed & Sent to Vault',
+      status: 'Saved to patient vault',
       medications: [
         { name: 'Tab Sacubitril / Valsartan', dose: '50mg', freq: '1-0-1 (Twice Daily)', duration: '30 Days' },
         { name: 'Tab Furosemide', dose: '20mg', freq: '1-0-0 (Morning)', duration: '15 Days' }
@@ -296,7 +294,7 @@ export default function DoctorPortalPage() {
     try {
       const todayStr = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
       const activeSlotDate = overrideSlotDate || slotInspectDate || todayStr;
-      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes, rxRes, followUpsRes] = await Promise.all([
+      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes, rxRes, followUpsRes, docsRes] = await Promise.all([
         api.get('/doctor/schedule?tab=all').catch(() => null),
         api.get('/doctor/leave-requests').catch(() => null),
         api.get('/referrals?type=outgoing').catch(() => null),
@@ -306,8 +304,12 @@ export default function DoctorPortalPage() {
         api.get('/doctor/schedule-config').catch(() => null),
         api.get('/doctor/slots', { params: { date: activeSlotDate } }).catch(() => null),
         api.get('/doctor/prescriptions').catch(() => null),
-        api.get('/doctor/followups').catch(() => null)
+        api.get('/doctor/followups').catch(() => null),
+        api.get('/doctor/documents').catch(() => null)
       ]);
+      if (docsRes?.data?.success && Array.isArray(docsRes.data.data)) {
+        setCredentialDocs(docsRes.data.data);
+      }
 
       if (followUpsRes?.data?.success && Array.isArray(followUpsRes.data.data)) {
         const realFollowUps = followUpsRes.data.data.map((f) => ({
@@ -427,7 +429,7 @@ export default function DoctorPortalPage() {
           patientAge: rx.patientAge || 'Adult',
           date: rx.date,
           diagnosis: rx.diagnosis,
-          status: rx.status || 'Signed & Sent to Vault',
+          status: rx.status || 'Saved to patient vault',
           medications: rx.medications || []
         }));
         setPrescriptionsList(dbRx);
@@ -487,6 +489,7 @@ export default function DoctorPortalPage() {
   // ==========================================================================
   const [notifFilter, setNotifFilter] = useState('all');
   const [notificationsList, setNotificationsList] = useState([]);
+  const [credentialDocs, setCredentialDocs] = useState([]);
 
   // ==========================================================================
   // 8. DOCTOR PROFILE & SETTINGS (Dynamically Isolated & Synced with Backend Profile)
@@ -523,9 +526,9 @@ export default function DoctorPortalPage() {
       whatsappLinks: true,
       emergencyTriageAlerts: true,
       twoFactorAuth: true,
-      experienceYears: '10+ Years',
-      verificationStatus: 'ACTIVE',
-      verificationBadgeText: 'Verified Active'
+      experienceYears: user?.experienceYears ? `${user.experienceYears}` : '',
+      verificationStatus: 'DEMO_NOT_VERIFIED',
+      verificationBadgeText: 'Demo, not verified'
     };
   });
 
@@ -554,10 +557,9 @@ export default function DoctorPortalPage() {
               teleconsultFee: doc.teleconsultFee ? String(doc.teleconsultFee) : prev.teleconsultFee || '500',
               officialEmail: doc.email || user?.email || prev.officialEmail,
               deskPhone: doc.phone || user?.phone || prev.deskPhone,
-              experienceYears: doc.experienceYears ? `${doc.experienceYears}+ Years` : (prev.experienceYears || '10+ Years'),
-              consultationsCount: doc.experienceYears ? `${Number(doc.experienceYears) * 125}+ Verified` : (prev.consultationsCount || 'Verified Consultations'),
-              verificationStatus: doc.verificationStatus || prev.verificationStatus || 'ACTIVE',
-              verificationBadgeText: doc.verificationBadgeText || 'Verified Active'
+              experienceYears: doc.experienceYears ? `${doc.experienceYears}` : '',
+              verificationStatus: doc.verificationStatus || 'DEMO_NOT_VERIFIED',
+              verificationBadgeText: doc.verificationBadgeText || 'Demo, not verified'
             };
             localStorage.setItem(storageKey, JSON.stringify(updated));
             return updated;
@@ -693,8 +695,9 @@ export default function DoctorPortalPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
                 <h1 style={{ margin: 0, fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.welcome')} {localizeDisplayName(doctorSettings.fullName)}
                 </h1>
-                <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <Check size={12} strokeWidth={2.5} /> {t('doctor.portal.approvedClinician')} </span>
+                <span className={`badge badge-pill ${doctorSettings.verificationStatus === 'VERIFIED' ? 'badge-success' : 'badge-neutral'}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  {doctorSettings.verificationBadgeText || 'Demo, not verified'}
+                </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-muted)' }}>
                 {translateTerm(doctorSettings.specialty)} {'•'} {localizeDisplayName(doctorSettings.hospitalName)} {'•'} {translateTerm(doctorSettings.department)}
@@ -1369,9 +1372,9 @@ export default function DoctorPortalPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.digitalPrescriptionsMedicationOrders')}{prescriptionsList.length})
                 </h1>
-                <span className="badge badge-pill badge-success">{t('doctor.portal.clinicianSigned')}</span>
+                <span className="badge badge-pill badge-neutral">{t('doctor.portal.clinicianSigned')}</span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.certifiedEPrescriptionsCryptographicallyBound')} </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.ePrescriptionsVaultSummary')} </p>
             </div>
 
             <button
@@ -1581,7 +1584,7 @@ export default function DoctorPortalPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.interHospitalSpecialtyReferrals')}{referralsList.length})
                 </h1>
-                <span className="badge badge-pill badge-primary">{t('doctor.portal.slaEnforced')}</span>
+                <span className="badge badge-pill badge-neutral">{t('doctor.portal.targetResponseTime')}</span>
               </div>
               <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.crossHospitalPatientHandoversWith')} </p>
             </div>
@@ -1671,7 +1674,7 @@ export default function DoctorPortalPage() {
                 </h1>
                 <span className="badge badge-pill badge-danger">{t('doctor.portal.realTimeFeed')}</span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.urgentHospitalTraumaDivertsDiagnostic')} </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.notificationsSubtitleClean')} </p>
             </div>
 
             <button
@@ -1796,7 +1799,9 @@ export default function DoctorPortalPage() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.doctorCredentialsVerification')} </h1>
-                <span className="badge badge-pill badge-success">{t('doctor.portal.verifiedMedicalPractitioner')}</span>
+                <span className={`badge badge-pill ${doctorSettings.verificationStatus === 'VERIFIED' ? 'badge-success' : 'badge-neutral'}`}>
+                  {doctorSettings.verificationBadgeText || 'Demo, not verified'}
+                </span>
               </div>
               <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.medicalCouncilCertificationsUniversityDegree')} </p>
             </div>
@@ -1807,9 +1812,9 @@ export default function DoctorPortalPage() {
             > {t('doctor.portal.uploadCredentialDocument')} </button>
           </div>
 
-          {/* Stepper Progress Bar (Screen 6) */}
+          {/* Stepper Progress Bar (Derived strictly from server status) */}
           <div className="ref-stepper" style={{ backgroundColor: '#FFFFFF', padding: '20px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-            <div className="ref-step done">
+            <div className={`ref-step ${doctorSettings.regNumber ? 'done' : 'pending'}`}>
               <div className="ref-step-circle">
                 <Check size={16} strokeWidth={2.5} />
               </div>
@@ -1817,7 +1822,7 @@ export default function DoctorPortalPage() {
               <div className="ref-step-line" />
             </div>
 
-            <div className="ref-step done">
+            <div className={`ref-step ${credentialDocs.length > 0 ? 'done' : 'pending'}`}>
               <div className="ref-step-circle">
                 <Check size={16} strokeWidth={2.5} />
               </div>
@@ -1825,89 +1830,101 @@ export default function DoctorPortalPage() {
               <div className="ref-step-line" />
             </div>
 
-            <div className="ref-step done">
+            <div className={`ref-step ${['UNDER_REVIEW', 'VERIFIED'].includes(doctorSettings.verificationStatus) ? 'done' : 'pending'}`}>
               <div className="ref-step-circle">
                 <Check size={16} strokeWidth={2.5} />
               </div>
-              <span className="ref-step-label">{t('doctor.portal.councilVerified')}</span>
+              <span className="ref-step-label">{t('doctor.portal.employmentStageLabel')}</span>
               <div className="ref-step-line" />
             </div>
 
-            <div className="ref-step done">
+            <div className={`ref-step ${doctorSettings.verificationStatus === 'VERIFIED' ? 'done' : 'pending'}`}>
               <div className="ref-step-circle">
                 <Check size={16} strokeWidth={2.5} />
               </div>
-              <span className="ref-step-label">{t('doctor.portal.verifiedPrivileged')}</span>
+              <span className="ref-step-label">{t('doctor.portal.registrationStageLabel')}</span>
             </div>
           </div>
 
           {/* Verification Details & Documents Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px' }}>
-            {/* Card 1: Official Verification Details */}
+            {/* Card 1: Verification Details from Server */}
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '24px' }}>
               <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('doctor.portal.medicalCouncilVerificationDetails')} </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.875rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.registrationNumber')}</span>
-                  <span style={{ fontFamily: 'monospace', fontWeight: '800', color: 'var(--color-heading)' }} lang="en">{'TNMC-123456'}</span>
+                  <span style={{ fontFamily: 'monospace', fontWeight: '800', color: 'var(--color-heading)' }} lang="en">{doctorSettings.regNumber || '—'}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.registeredCouncil')}</span>
-                  <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{t('doctor.portal.tnMedicalCouncil')}</span>
+                  <span style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{doctorSettings.councilName || '—'}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.recognizedQualifications')}</span>
-                  <span style={{ fontWeight: '600' }} lang="en">{'MBBS, MD (Gen Med), DM (Cardiology), FACC'}</span>
+                  <span style={{ fontWeight: '600' }} lang="en">{doctorSettings.qualifications || '—'}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.clinicalVerificationStatus')}</span>
-                  <span className="badge badge-pill badge-success">{t('doctor.portal.verifiedActive')}</span>
+                  <span className={`badge badge-pill ${doctorSettings.verificationStatus === 'VERIFIED' ? 'badge-success' : 'badge-neutral'}`}>
+                    {doctorSettings.verificationBadgeText || 'Demo, not verified'}
+                  </span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.verificationHash')}</span>
-                  <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--color-primary)' }} lang="en">{'SHA256: 8a7c6e5d4b3a2f1e...'}</span>
-                </div>
+                {credentialDocs[0]?.sha256 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #FAF6F7', paddingBottom: '8px' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>{t('doctor.portal.verificationHash')}</span>
+                    <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--color-primary)' }} lang="en">{`SHA256: ${String(credentialDocs[0].sha256).slice(0, 16)}...`}</span>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Card 2: Uploaded Certificates Table */}
+            {/* Card 2: Uploaded Certificates from Server */}
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '24px' }}>
               <h3 style={{ margin: '0 0 16px 0', fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}> {t('doctor.portal.uploadedCertificatesAccreditationLetters')} </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {[
-                  { name: 'Medical Registration Certificate (TNMC)', date: 'Verified 2024', file: 'TNMC_Registration_Certificate.pdf' },
-                  { name: 'MBBS Degree Certificate', date: 'MGR University Verified', file: 'Degree_Certificate_MBBS.pdf' },
-                  { name: 'DM (Cardiology) Specialization Certificate', date: 'Verified Specialty', file: 'Specialization_DM_Cardio.pdf' },
-                  { name: 'Hospital Clinical Privileges Accreditation Letter', date: 'KMCH Hospital Privilege 2026', file: 'KMCH_Clinical_Privileges.pdf' }
-                ].map((doc, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      padding: '10px 14px',
-                      borderRadius: '8px',
-                      backgroundColor: '#FAF6F7',
-                      border: '1px solid var(--border)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center'
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontWeight: '700', fontSize: '0.8125rem', color: 'var(--color-heading)' }}>
-                        {doc.name}
+                {credentialDocs.length === 0 ? (
+                  <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>{t('common.actions.noRecordsFound')}</p>
+                ) : (
+                  credentialDocs.map((doc) => (
+                    <div
+                      key={doc.id}
+                      style={{
+                        padding: '10px 14px',
+                        borderRadius: '8px',
+                        backgroundColor: '#FAF6F7',
+                        border: '1px solid var(--border)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: '700', fontSize: '0.8125rem', color: 'var(--color-heading)' }}>
+                          {doc.fileName}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>
+                          {doc.type} {'•'} {doc.uploadedAt ? formatDate(doc.uploadedAt) : ''}
+                        </div>
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>
-                        {'•'} {doc.date}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const res = await api.get(`/doctor/documents/${doc.id}/download-url`);
+                            if (res.data?.data?.downloadUrl) {
+                              window.open(res.data.data.downloadUrl, '_blank', 'noopener,noreferrer');
+                            }
+                          } catch (err) {
+                            setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to download file.' });
+                          }
+                        }}
+                        className="btn btn-sm btn-outline"
+                        style={{ fontSize: '0.75rem', padding: '4px 10px' }}
+                      > {t('doctor.portal.download')} </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setMsg({ type: 'success', text: `Downloading verified file "${doc.file}"...` })}
-                      className="btn btn-sm btn-outline"
-                      style={{ fontSize: '0.75rem', padding: '4px 10px' }}
-                    > {t('doctor.portal.download')} </button>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -1977,7 +1994,7 @@ export default function DoctorPortalPage() {
                     {localizeDisplayName(doctorSettings.fullName)}
                   </h1>
                   <span className="badge badge-pill badge-primary">{t('doctor.portal.consultantSpecialist')}</span>
-                  <span className="badge badge-pill badge-success">{doctorSettings.verificationBadgeText || 'Verified Active'}</span>
+                  <span className={`badge badge-pill ${doctorSettings.verificationStatus === 'VERIFIED' ? 'badge-success' : 'badge-neutral'}`}>{doctorSettings.verificationBadgeText || 'Demo, not verified'}</span>
                 </div>
                 <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--color-heading)', fontWeight: '600' }}>
                   {translateTerm(doctorSettings.specialty)} {doctorSettings.subSpecialty ? `(${translateTerm(doctorSettings.subSpecialty)})` : ''} {'•'} {localizeDisplayName(doctorSettings.hospitalName)}
@@ -2010,7 +2027,7 @@ export default function DoctorPortalPage() {
               </div>
               <div>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.clinicalExperience')}</span>
-                <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>{doctorSettings.experienceYears || '10+ Years'}</div>
+                <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>{doctorSettings.experienceYears ? `${doctorSettings.experienceYears} yrs` : '—'}</div>
               </div>
             </div>
 
@@ -2019,18 +2036,18 @@ export default function DoctorPortalPage() {
                 <UserCheck size={20} />
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.consultations')}</span>
-                <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>{doctorSettings.consultationsCount || 'Verified Consultations'}</div>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.confirmedAppointments')}</span>
+                <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}>{confirmedCount}</div>
               </div>
             </div>
 
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '8px', padding: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-pale-rose)', color: 'var(--status-success-solid)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'var(--color-pale-rose)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.councilStanding')}</span>
-                <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--status-success-solid)' }}>{t('doctor.portal.goodStandingNdhm')}</div>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.clinicalVerificationStatus')}</span>
+                <div style={{ fontSize: '0.9375rem', fontWeight: '800', color: 'var(--color-heading)' }}>{doctorSettings.verificationBadgeText || 'Demo, not verified'}</div>
               </div>
             </div>
 
@@ -2338,7 +2355,7 @@ export default function DoctorPortalPage() {
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '8px', border: '1px solid var(--border)' }}>
                     <div>
-                      <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.k108EmergencyDivertCasualtyBroadcasts')}</div>
+                      <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.emergencyTriageNotificationsLabel')}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.mandatoryEmergencyAlertsForInbound')}</div>
                     </div>
                     <span className="badge badge-pill badge-primary">{t('doctor.portal.active')}</span>
@@ -2371,29 +2388,6 @@ export default function DoctorPortalPage() {
           maxWidth="640px"
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {/* Leave allowance summary */}
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                backgroundColor: 'var(--color-pale-rose)',
-                padding: '12px 16px',
-                borderRadius: '8px',
-                border: '1px solid var(--border)'
-              }}
-            >
-              <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>{t('doctor.portal.annualLeaveAllowance')}</span>
-                <div style={{ display: 'flex', gap: '12px', marginTop: '4px' }}>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('doctor.portal.casual')} <strong style={{ color: 'var(--color-primary)' }}>{leaveBalances.casual}</strong> {t('doctor.portal.days')} </span>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('doctor.portal.sick')} <strong style={{ color: 'var(--color-primary)' }}>{leaveBalances.sick}</strong> {t('doctor.portal.days')} </span>
-                  <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('doctor.portal.cme')} <strong style={{ color: 'var(--color-primary)' }}>{leaveBalances.cme}</strong> {t('doctor.portal.days')} </span>
-                </div>
-              </div>
-              <span className="badge badge-pill badge-primary">{t('doctor.portal.kmchMedicalStaff')}</span>
-            </div>
-
             <form
               onSubmit={handleRequestLeave}
               style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
@@ -2407,9 +2401,9 @@ export default function DoctorPortalPage() {
                   style={{ width: '100%', height: '42px', borderRadius: '8px' }}
                   required
                 >
-                  <option value="Casual / Personal Leave">{t('doctor.portal.casualPersonalLeaveRemaining')} {leaveBalances.casual} {t('doctor.portal.days2')}</option>
-                  <option value="Sick / Medical Leave">{t('doctor.portal.sickMedicalLeaveRemaining')} {leaveBalances.sick} {t('doctor.portal.days2')}</option>
-                  <option value="CME Conference Leave">{t('doctor.portal.cmeAcademicConferenceLeaveRemaining')} {leaveBalances.cme} {t('doctor.portal.days2')}</option>
+                  <option value="Casual / Personal Leave">{t('doctor.portal.casualPersonalLeaveLabel')}</option>
+                  <option value="Sick / Medical Leave">{t('doctor.portal.sickMedicalLeaveLabel')}</option>
+                  <option value="CME Conference Leave">{t('doctor.portal.cmeAcademicConferenceLeaveLabel')}</option>
                   <option value="Academic & Clinical Training">{t('doctor.portal.academicClinicalTrainingDuty')}</option>
                   <option value="Emergency Personal Leave">{t('doctor.portal.emergencyPersonalLeave')}</option>
                 </select>
@@ -2745,7 +2739,7 @@ export default function DoctorPortalPage() {
                         { name: 'Tab Ecosprin', dose: '75mg', freq: '0-1-0 (After Lunch)', duration: '30 Days' }
                       ]
                     };
-                    let savedRx = { id: `rx-${Date.now()}`, ...newRxPayload, status: 'Signed & Sent to Vault' };
+                    let savedRx = { id: `rx-${Date.now()}`, ...newRxPayload, status: 'Saved to patient vault' };
                     try {
                       const createdRxRes = await api.post('/doctor/prescriptions', newRxPayload);
                       if (createdRxRes.data?.data) {
@@ -2762,7 +2756,7 @@ export default function DoctorPortalPage() {
                     setActiveDeskPatient(null);
                     setMsg({
                       type: 'success',
-                      text: `Consultation completed for ${activeDeskPatient.patient}. Medical prescription issued and certified PDF downloaded.`
+                      text: `Consultation completed for ${activeDeskPatient.patient}. Demonstration prescription saved to patient vault.`
                     });
                   }}
                 > {t('doctor.portal.completeVisitIssueRx')} </Button>
@@ -2909,7 +2903,7 @@ export default function DoctorPortalPage() {
                     patientAge: created?.patientAge || payload.patientAge,
                     date: created?.date || payload.date,
                     diagnosis: created?.diagnosis || payload.diagnosis,
-                    status: created?.status || 'Signed & Sent to Vault',
+                    status: created?.status || 'Saved to patient vault',
                     medications: created?.medications || payload.medications
                   },
                   ...prev
@@ -2955,7 +2949,7 @@ export default function DoctorPortalPage() {
                 required
               />
             </div>
-            <Button type="submit" variant="primary">{t('doctor.portal.signTransmitEPrescription')}</Button>
+            <Button type="submit" variant="primary">{t('doctor.portal.saveToPatientVaultBtn')}</Button>
           </form>
         </Modal>
       )}

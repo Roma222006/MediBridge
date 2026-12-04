@@ -1003,7 +1003,7 @@ class DoctorPortalController {
         patientAge: patientAge || 'Adult',
         date: cleanDate,
         diagnosis: String(diagnosis).trim(),
-        status: 'Signed & Sent to Vault',
+        status: 'Saved to patient vault',
         medications: Array.isArray(medications) ? medications : []
       });
       res.status(201).json({ success: true, data: created });

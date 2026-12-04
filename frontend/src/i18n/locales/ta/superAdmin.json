@@ -317,9 +317,9 @@
     "hospitalTenant": "மருத்துவமனை நிறுவனம்:",
     "formalJustificationReason": "முறையான விளக்கக் காரணம்",
     "changeMetadataStateTransitions": "மாற்ற மேல்தரவு & நிலை மாற்றங்கள்",
-    "cryptographicallySealedRecordAppendOnly": "இணைப்பு-மட்டும் தக்கவைப்புடன் சேமிக்கப்பட்ட தணிக்கைப் பதிவு.",
     "appendOnlyTransactionTrail": "நிர்வாக, மருத்துவ மற்றும் பாதுகாப்பு நிகழ்வுகளைப் பதிவு செய்யும் இணைப்பு-மட்டும் பரிவர்த்தனைப் பதிவு.",
-    "loadingAuditTrail": "தணிக்கைப் பதிவு ஏற்றப்படுகிறது..."
+    "loadingAuditTrail": "தணிக்கைப் பதிவு ஏற்றப்படுகிறது...",
+    "sealedRecordAppendOnly": "இணைப்பு-மட்டும் தக்கவைப்புடன் சேமிக்கப்பட்ட தணிக்கைப் பதிவு."
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "தள மேலோட்ட அளவீடுகளை ஏற்ற முடியவில்லை.",

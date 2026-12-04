@@ -317,9 +317,9 @@
     "hospitalTenant": "अस्पताल टेनेंट:",
     "formalJustificationReason": "औपचारिक औचित्य कारण",
     "changeMetadataStateTransitions": "परिवर्तन मेटाडेटा एवं स्थिति संक्रमण",
-    "cryptographicallySealedRecordAppendOnly": "अपेंड-ओनली प्रतिधारण के साथ सहेजी गई ऑडिट लॉग प्रविष्टि।",
     "appendOnlyTransactionTrail": "प्रशासनिक, नैदानिक और सुरक्षा घटनाओं को रिकॉर्ड करने वाला अपेंड-ओनली लेन-देन लॉग।",
-    "loadingAuditTrail": "ऑडिट ट्रेल लोड हो रहा है..."
+    "loadingAuditTrail": "ऑडिट ट्रेल लोड हो रहा है...",
+    "sealedRecordAppendOnly": "अपेंड-ओनली प्रतिधारण के साथ सहेजी गई ऑडिट लॉग प्रविष्टि।"
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "प्लेटफ़ॉर्म अवलोकन मीट्रिक लोड करने में विफल।",

@@ -317,9 +317,9 @@
     "hospitalTenant": "ಆಸ್ಪತ್ರೆ ಟೆನೆಂಟ್:",
     "formalJustificationReason": "ಔಪಚಾರಿಕ ಸಮರ್ಥನೆ ಕಾರಣ",
     "changeMetadataStateTransitions": "ಬದಲಾವಣೆ ಮೆಟಾಡೇಟಾ ಮತ್ತು ಸ್ಥಿತಿ ಪರಿವರ್ತನೆಗಳು",
-    "cryptographicallySealedRecordAppendOnly": "ಅಪೆಂಡ್-ಮಾತ್ರ ಧಾರಣದೊಂದಿಗೆ ಸಂಗ್ರಹಿಸಿದ ಆಡಿಟ್ ಲಾಗ್ ನಮೂದು.",
     "appendOnlyTransactionTrail": "ಆಡಳಿತ, ಕ್ಲಿನಿಕಲ್ ಮತ್ತು ಭದ್ರತಾ ಘಟನೆಗಳನ್ನು ದಾಖಲಿಸುವ ಅಪೆಂಡ್-ಮಾತ್ರ ವಹಿವಾಟು ಲಾಗ್.",
-    "loadingAuditTrail": "ಆಡಿಟ್ ಟ್ರೇಲ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ..."
+    "loadingAuditTrail": "ಆಡಿಟ್ ಟ್ರೇಲ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
+    "sealedRecordAppendOnly": "ಅಪೆಂಡ್-ಮಾತ್ರ ಧಾರಣದೊಂದಿಗೆ ಸಂಗ್ರಹಿಸಿದ ಆಡಿಟ್ ಲಾಗ್ ನಮೂದು."
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "ವೇದಿಕೆ ಅವಲೋಕನ ಮೆಟ್ರಿಕ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",

@@ -25,7 +25,6 @@ import {
   Lock,
   Plus,
   Trash2,
-  Activity,
   HeartPulse,
   User,
   Stethoscope,
@@ -403,7 +402,7 @@ export default function TeleconsultRoomPage() {
       <div style={{ textAlign: 'center', padding: '80px 20px', minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ width: '40px', height: '40px', border: '3px solid var(--border)', borderTopColor: 'var(--color-primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', marginBottom: '16px' }} />
         <h3 style={{ color: 'var(--color-heading)', margin: '0 0 6px 0' }}>{t('doctor.teleconsult.establishingWebrtcTeleconsultationBridge')}</h3>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>{t('doctor.teleconsult.securingEndToEndEncrypted')}</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>{t('doctor.teleconsult.connectingSessionBridge')}</p>
       </div>
     );
   }
@@ -445,9 +444,9 @@ export default function TeleconsultRoomPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <h1 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.teleconsult.teleconsultationRoom')} {sessionData?.referenceNumber || 'TC-202611-8841'}
               </h1>
-              <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--status-success-solid)' }} />
-                <span>{t('doctor.teleconsult.webrtcLive')}</span>
+              <span className="badge badge-pill badge-neutral" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: remoteConnected ? 'var(--status-success-solid)' : '#B77A32' }} />
+                <span>{remoteConnected ? 'Peer Connected' : 'Teleconsult Session'}</span>
               </span>
             </div>
             <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.teleconsult.consultationWith')} <strong lang="en">{sessionData?.participantName}</strong> {'•'} <span lang="en">{sessionData?.hospitalName}</span>
@@ -529,7 +528,7 @@ export default function TeleconsultRoomPage() {
               justifyContent: 'space-between'
             }}
           >
-            {/* Top Bar inside Video: Participant & E2EE Badge */}
+            {/* Top Bar inside Video: Participant & Session Badge */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '6px', backdropFilter: 'blur(4px)' }}>
                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: remoteConnected ? '#477B67' : '#F59E0B' }} />
@@ -542,7 +541,7 @@ export default function TeleconsultRoomPage() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: '6px', backdropFilter: 'blur(4px)', color: '#FFFFFF', fontSize: '0.7rem' }}>
                 <ShieldCheck size={13} style={{ color: 'var(--color-primary)' }} />
-                <span>{t('doctor.teleconsult.e2eeHdWebrtc')}</span>
+                <span>{t('doctor.teleconsult.teleconsultSessionLabel')}</span>
               </div>
             </div>
 
@@ -595,11 +594,7 @@ export default function TeleconsultRoomPage() {
                     {peerName || sessionData?.participantName}
                   </div>
                   <div style={{ fontSize: '0.8125rem', color: '#E8E3E5', marginTop: '4px' }}>
-                    {peerName ? t('doctor.teleconsult.webrtcSignalNegotiatedBullConnecting') : t('doctor.teleconsult.waitingForAttendeeToJoin')}
-                  </div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '12px', padding: '4px 12px', borderRadius: '6px', backgroundColor: 'rgba(255,255,255,0.1)', fontSize: '0.75rem' }}>
-                    <Activity size={14} style={{ color: '#477B67' }} />
-                    <span>{t('doctor.teleconsult.videoTelemetry', { bitrate: '2.4 Mbps', latency: '18ms', resolution: 'HD 1080p' })}</span>
+                    {peerName ? 'Peer joined session' : t('doctor.teleconsult.waitingForAttendeeToJoin')}
                   </div>
                 </div>
               )}
@@ -896,7 +891,7 @@ export default function TeleconsultRoomPage() {
               <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.teleconsult.physicianAssessmentProgressNotes')} </span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '700' }}> {t('doctor.teleconsult.autoSavedClinicianSigned')} </span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '700' }}> {saveStatus === 'Saved' ? 'Draft cached locally' : 'Unsaved'} </span>
                 </div>
 
                 <textarea
@@ -978,7 +973,7 @@ export default function TeleconsultRoomPage() {
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('doctor.teleconsult.status')}</span>
-                      <span className="badge badge-pill badge-success">{t('doctor.teleconsult.verifiedActive')}</span>
+                      <span className="badge badge-pill badge-neutral">{sessionData?.doctorVerificationBadge || 'Demo, not verified'}</span>
                     </div>
                   </div>
                 </div>
@@ -1028,7 +1023,7 @@ export default function TeleconsultRoomPage() {
                           department: 'Department of Cardiology (Room 204)'
                         }
                       );
-                      setActionMsg({ type: 'success', text: t('doctor.teleconsult.downloadedOfficialMedicalPrescriptionPdf') });
+                      setActionMsg({ type: 'success', text: 'Downloaded demonstration prescription PDF.' });
                     }}
                     className="btn btn-sm btn-outline"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
@@ -1131,12 +1126,12 @@ export default function TeleconsultRoomPage() {
                 {isDoctor && (
                   <button
                     type="button"
-                    onClick={() => setActionMsg({ type: 'success', text: t('doctor.teleconsult.digitalPrescriptionSignedAndTransferred') })}
+                    onClick={() => setActionMsg({ type: 'success', text: t('doctor.teleconsult.demoPrescriptionSavedNotice') })}
                     className="btn btn-sm btn-primary"
                     style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '6px' }}
                   >
                     <Send size={14} />
-                    <span>{t('doctor.teleconsult.signTransmitRxToPatient')}</span>
+                    <span>{t('doctor.teleconsult.saveShareRxToPatient')}</span>
                   </button>
                 )}
               </div>
@@ -1147,7 +1142,7 @@ export default function TeleconsultRoomPage() {
               <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: '320px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                   <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.teleconsult.inConsultationSecureMessaging')} </span>
-                  <span className="badge badge-pill badge-success">{t('doctor.teleconsult.encrypted')}</span>
+                  <span className="badge badge-pill badge-neutral">{t('doctor.teleconsult.teleconsultSessionLabel')}</span>
                 </div>
 
                 <div

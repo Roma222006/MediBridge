@@ -325,7 +325,7 @@
     "permitCertifiedCasualtyEmergencyPhysicians": "Permit certified casualty emergency physicians immediate access to blood group and allergies during 108 trauma events",
     "healthDataPortabilityFhirExport": "Health Data Portability & FHIR Export",
     "downloadCompleteLongitudinalHealthRecords": "Download complete health records bundle as JSON",
-    "healthRecordsBundleExportedIn": "Health records bundle exported in standard NDHM FHIR JSON format.",
+    "healthRecordsBundleExportedIn": "Health records bundle exported in standard JSON format.",
     "exportHealthBundle": "Export Health Bundle",
     "preferencesSyncedWithActivePatient": "Preferences synced with active patient profile.",
     "resetDefaults": "Reset Defaults",
