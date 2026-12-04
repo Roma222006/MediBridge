@@ -333,7 +333,7 @@ export default function HospitalSettingsView({ onToast }) {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
             <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.nabh5thEditionFullAccreditation')} </div>
+              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.hospitalQualityAccreditation')} </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.nationalAccreditationBoardForHospitals')} </div>
               <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.certifiedActive')} </span>
             </div>
@@ -345,7 +345,7 @@ export default function HospitalSettingsView({ onToast }) {
             </div>
 
             <div style={{ padding: '14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.ayushmanBharatPmJayAbdm')} </div>
+              <div style={{ fontWeight: '800', fontSize: '0.875rem', color: 'var(--color-heading)', marginBottom: '4px' }}> {t('admin.hospitalSettings.ayushmanBharatPmJayScheme')} </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.nationalHealthAuthorityAyushmanBharat')} </div>
               <span style={{ display: 'inline-block', marginTop: '8px', padding: '2px 8px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: '700', backgroundColor: '#DCFCE7', color: '#15803D' }}> {t('admin.hospitalSettings.onlineSynced')} </span>
             </div>

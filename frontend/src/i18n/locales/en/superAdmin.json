@@ -4,7 +4,6 @@
     "aSpecificReasonIsRequired": "A specific reason is required to reject an institutional application.",
     "pleaseSpecifyWhatDocumentsOr": "Please specify what documents or clarifications are needed.",
     "hospitalApprovalsEmpanelment": "Hospital Approvals & Empanelment",
-    "statutoryRegulatoryReviewDocumentVerification": "Statutory regulatory review, document verification, and accreditation approval workflow.",
     "refreshQueue": "Refresh Queue",
     "totalApplications": "TOTAL APPLICATIONS",
     "pendingReview": "PENDING REVIEW",
@@ -48,11 +47,12 @@
     "mandatoryRegulatoryRejectionReason": "Mandatory Regulatory Rejection Reason *",
     "specifyWhyThisHospitalCannot": "Specify why this hospital cannot be empanelled (e.g., lapsed Clinical Establishments Act license, missing NOC)...",
     "specificAdditionalDocumentsOrClarifications": "Specific Additional Documents or Clarifications Required *",
-    "specifyTheExactStatutoryDocuments": "Specify the exact statutory documents or physical verification items required from the hospital admin...",
     "empanelmentActivation": "Empanelment Activation:",
     "approvingThisHospitalWillGrant": "Approving this hospital will grant operational credentials, enable live bed telemetry broadcast, and activate OPD doctor roster scheduling for this facility.",
     "cancel": "Cancel",
-    "submitting": "Submitting..."
+    "submitting": "Submitting...",
+    "platformDocumentReviewApproval": "Platform document review and hospital onboarding workflow.",
+    "specifyRequiredVerificationDocuments": "Specify required documents or checks requested from the hospital admin."
   },
   "hospitalManagement": {
     "failedToLoadHospitalsList": "Failed to load hospitals list.",
@@ -255,7 +255,6 @@
     "configureRolePermissionMatrix": "Configure Role-Permission Matrix",
     "inspectLiveMicroserviceHealthLatency": "Inspect Live Microservice Health & Latency",
     "openTriageResolveOperationalIncidents": "Open, Triage & Resolve Operational Incidents",
-    "inspectImmutablePlatformAuditTrail": "Inspect Immutable Platform Audit Trail",
     "generateStatewideHealthcareReportsCsv": "Generate Statewide Healthcare Reports & CSV",
     "configureGovernanceSecurityPolicies": "Configure Governance & Security Policies",
     "failedToLoadRolePermissions": "Failed to load role permissions matrix.",
@@ -271,14 +270,14 @@
     "enforcing": "Enforcing...",
     "saveEnforcePermissions": "Save & Enforce Permissions",
     "backendSecurityProtocol": "Backend Security Protocol:",
-    "permissionMatrixUpdatesAreValidated": "Permission matrix updates are validated on the server. Unauthorized role elevation or attempting to strip core platform permissions is automatically rejected and logged in the immutable audit trail."
+    "permissionMatrixUpdatesAreValidated": "Permission matrix updates are validated on the server. Unauthorized role elevation attempts are rejected and logged.",
+    "inspectPlatformAuditTrail": "Inspect Platform Audit Trail"
   },
   "superAdminAuditLogs": {
     "failedToLoadPlatformAudit": "Failed to load platform audit trail.",
     "platformAuditLogsExportedTo": "Platform audit logs exported to CSV.",
     "failedToExportAuditLogs": "Failed to export audit logs.",
     "platformWideAuditLogs": "Platform-Wide Audit Logs",
-    "tamperEvidentImmutableTransactionTrail": "Tamper-evident, immutable transaction trail recording all administrative, clinical, and security actions.",
     "exportCsv": "Export CSV",
     "refresh": "Refresh",
     "searchByActionEventType": "Search by action, event type, resource, or justification...",
@@ -302,7 +301,6 @@
     "resourceTarget": "RESOURCE TARGET",
     "status": "STATUS",
     "inspect": "INSPECT",
-    "loadingImmutableAuditTrail": "Loading immutable audit trail...",
     "noAuditRecordsMatchThe": "No audit records match the selected filters.",
     "id": "ID:",
     "inspect2": "Inspect",
@@ -319,7 +317,9 @@
     "hospitalTenant": "HOSPITAL TENANT:",
     "formalJustificationReason": "FORMAL JUSTIFICATION REASON",
     "changeMetadataStateTransitions": "CHANGE METADATA & STATE TRANSITIONS",
-    "cryptographicallySealedRecordAppendOnly": "Cryptographically sealed record. Append-only retention enforced under DPDP Act 2023."
+    "cryptographicallySealedRecordAppendOnly": "Sealed audit log entry stored with append-only retention.",
+    "appendOnlyTransactionTrail": "Append-only transaction log recording administrative, clinical, and security events.",
+    "loadingAuditTrail": "Loading audit trail..."
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "Failed to load platform overview metrics.",
@@ -330,7 +330,6 @@
     "registeredHospitals": "Registered Hospitals",
     "approvedEmpanelled": "Approved & Empanelled",
     "pendingApprovals": "Pending Approvals",
-    "requiresDirectorateReview": "Requires Directorate Review",
     "totalPlatformUsers": "Total Platform Users",
     "patients": "Patients •",
     "doctors": "Doctors",
@@ -354,10 +353,11 @@
     "license": "• License:",
     "review": "Review",
     "recentPlatformEvents": "Recent Platform Events",
-    "liveImmutableAuditRecordAcross": "Live immutable audit record across institutional tenants",
     "viewAuditLogs": "View Audit Logs",
     "noRecentPlatformActivitiesRecorded": "No recent platform activities recorded.",
-    "actor": "Actor:"
+    "actor": "Actor:",
+    "requiresPlatformReview": "Requires Platform Review",
+    "liveAppendOnlyAuditRecord": "Live append-only audit log across platform tenants"
   },
   "superAdminNotification": {
     "platformNotifications": "Platform Notifications",
@@ -441,7 +441,7 @@
     "enabled": "Enabled",
     "disabled": "Disabled",
     "justificationReasonForModification": "JUSTIFICATION / REASON FOR MODIFICATION",
-    "eGDirectorateDirectiveCbe": "e.g. Directorate directive CBE/2026/SEC"
+    "eGConfigChangeReason": "e.g. Scheduled platform configuration update"
   },
   "userManagement": {
     "failedToLoadPlatformUser": "Failed to load platform user accounts.",
@@ -489,11 +489,11 @@
     "status2": "STATUS",
     "suspensionReason": "Suspension Reason:",
     "privacyNotice": "Privacy Notice:",
-    "inComplianceWithTheDigital": "In compliance with the Digital Personal Data Protection (DPDP) Act 2023, patient medical notes and Health Vault records are isolated from the administrative console and can never be read through user administration.",
+    "inComplianceWithTheDigital": "Patient medical notes and Health Vault records are isolated from administrative consoles and remain accessible only to patients and consented clinicians.",
     "suspendUserAccount": "Suspend User Account",
     "reactivateUserAccount": "Reactivate User Account",
     "role3": "• Role:",
-    "suspendingThisAccountWillImmediately": "Suspending this account will immediately revoke all active JWT refresh token sessions. The user will be blocked from logging in until reactivated. This action will be permanently recorded in the immutable platform audit trail.",
+    "suspendingThisAccountWillImmediately": "Suspending this account will immediately revoke all active JWT refresh token sessions. The user will receive a 403 Account Suspended error on their next request.",
     "mandatoryAdministrativeReason": "Mandatory Administrative Reason *",
     "stateReasonForSuspensionE": "State reason for suspension (e.g. Credential irregularity, security investigation, or requested by hospital authority)...",
     "areYouSureYouWant": "Are you sure you want to reactivate the account for",

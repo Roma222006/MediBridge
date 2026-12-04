@@ -18,7 +18,6 @@
     "opdConsultationSlotsForNext": "அடுத்த வாரத்திற்கான OPD ஆலோசனை நேரங்கள் MediBridge வலையமைப்பில் ஒளிபரப்பப்பட்டுள்ளன.",
     "doctorProfilePracticeSettingsAnd": "மருத்துவர் சுயவிவரம், மருத்துவப் பயிற்சி அமைப்புகள் மற்றும் ஆலோசனைச் சான்றுகள் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டன!",
     "welcome": "நல்வரவு,",
-    "verifiedDoctor": "சரிபார்க்கப்பட்ட மருத்துவர்",
     "requestLeave": "விடுப்பு கோருக",
     "dispatchReferral": "பரிந்துரை அனுப்புக",
     "todaySAppointments": "இன்றைய நேர ஒதுக்கீடுகள்",
@@ -61,7 +60,6 @@
     "reasonJustification": "காரணம் & விளக்கம்",
     "approvalStatus": "ஒப்புதல் நிலை",
     "digitalPrescriptionsMedicationOrders": "டிஜிட்டல் மருந்துச்சீட்டுகள் & மருந்து ஆர்டர்கள் (",
-    "abdmSigned": "ABDM கையொப்பமிடப்பட்டது",
     "certifiedEPrescriptionsCryptographicallyBound": "சான்றளிக்கப்பட்ட மின்-மருந்துச்சீட்டுகள் குறியாக்க ரீதியாக இணைக்கப்பட்டு நோயாளரின் தனிப்பட்ட சுகாதாரப் பெட்டகத்துடன் ஒத்திசைக்கப்பட்டுள்ளன.",
     "writeNewPrescription": "+ புதிய மருந்துச்சீட்டு எழுது",
     "rxReference": "மருந்துச்சீட்டு எண்",
@@ -78,7 +76,7 @@
     "markCompleted": "நிறைவடைந்ததாகக் குறி",
     "interHospitalSpecialtyReferrals": "மருத்துவமனைகளுக்கு இடையேயான சிறப்புப் பரிந்துரைகள் (",
     "slaEnforced": "SLA அமல்படுத்தப்பட்டது",
-    "crossHospitalPatientHandoversWith": "சட்டப்பூர்வத் தீர்வு நேரக் கண்காணிப்புடன் மருத்துவமனைகளுக்கு இடையேயான நோயாளர் கையளிப்புகள்.",
+    "crossHospitalPatientHandoversWith": "இலக்கு பதில் நேரக் கண்காணிப்புடன் மருத்துவமனை இடையிலான நோயாளர் பரிந்துரைகள்.",
     "dispatchReferral2": "+ பரிந்துரை அனுப்பு",
     "referralNo": "பரிந்துரை எண்",
     "referringFacility": "பரிந்துரைக்கும் மருத்துவ வசதி",
@@ -155,7 +153,6 @@
     "criticalDiagnosticLabPanicValue": "நெருக்கடியான ஆய்வகப் பரிசோதனை மதிப்பு உயர்வு எச்சரிக்கைகள்",
     "immediatePushNotificationWhenHigh": "அதிக ஆபத்துள்ள ஆய்வக அறிக்கைகள் (Troponin-I, Serum K+) உறுதி செய்யப்படும்போது உடனடி அறிவிப்பு",
     "k108EmergencyDivertCasualtyBroadcasts": "108 அவசர திசைமாற்ற அவசரப் பிரிவு ஒளிபரப்புகள்",
-    "mandatoryStatutoryAlertsForInbound": "உள்வரும் நிலை 1 இதய அதிர்ச்சி வகைப்படுத்தலுக்கான கட்டாயச் சட்டப்பூர்வ எச்சரிக்கைகள் (மருத்துவமனைக் கொள்கை: எப்போதும் செயலில்)",
     "active": "செயலில் உள்ளது",
     "requestOutOfOfficeLeave": "பணி-விலகல் விடுப்பு கோருக",
     "annualLeaveAllowance": "வருடாந்திர விடுப்பு அனுமதி",
@@ -214,7 +211,10 @@
     "documentUploadedForHospitalCredential": "மருத்துவமனைச் சான்றிதழ் சரிபார்ப்புக்காக ஆவணம் பதிவேற்றப்பட்டது.",
     "uploadCertificate": "சான்றிதழைப் பதிவேற்று",
     "tnMedicalCouncil": "தமிழ்நாடு மருத்துவ கவுன்சில்",
-    "opdToken": "OPD டோக்கன் #{{num}}"
+    "opdToken": "OPD டோக்கன் #{{num}}",
+    "approvedClinician": "மாதிரி மருத்துவர் சுயவிவரம்",
+    "clinicianSigned": "மருத்துவர் பதிவு செய்தது",
+    "mandatoryEmergencyAlertsForInbound": "உள்வரும் அவசரப் பரிமாற்றங்களுக்கான முன்னுரிமை அவசர எச்சரிக்கைகள்"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "காலை வணக்கம். உங்கள் MediBridge தொலைமருத்துவ ஆலோசனை அமர்வுக்கு நல்வரவு. என் குரலும் காட்சியும் தெளிவாகத் தெரிகிறதா?",
@@ -223,7 +223,7 @@
     "theAttendingPhysicianHasConcluded": "சிகிச்சை அளிக்கும் மருத்துவர் இந்த மருத்துவ அமர்வை நிறைவு செய்துள்ளார்.",
     "clinicalConsultationNotesCommittedAnd": "மருத்துவ ஆலோசனைக் குறிப்புகள் பதிவு செய்யப்பட்டு ஒத்திசைக்கப்பட்டன.",
     "establishingWebrtcTeleconsultationBridge": "WebRTC தொலைமருத்துவ இணைப்பு நிறுவப்படுகிறது...",
-    "securingEndToEndEncrypted": "முழுமையாக குறியாக்கப்பட்ட DTLS-SRTP ஊடகத் தடத்தைப் பாதுகாக்கிறது",
+    "securingEndToEndEncrypted": "மறையாக்கப்பட்ட DTLS-SRTP ஊடக சேனலை இணைக்கிறது",
     "teleconsultationRoom": "தொலைமருத்துவ ஆலோசனை அறை:",
     "consultationWith": "ஆலோசனை:",
     "elapsed": "கடந்த நேரம்:",
@@ -252,7 +252,6 @@
     "patientVault": "நோயாளர் பெட்டகம்",
     "myRecords": "எனது பதிவுகள்",
     "physicianAssessmentProgressNotes": "மருத்துவர் மதிப்பீடு & முன்னேற்றக் குறிப்புகள்",
-    "autoSavedDpdpSigned": "தானாகச் சேமிக்கப்பட்டது • DPDP கையொப்பமிடப்பட்டது",
     "flagForPhysicalExaminationFollow": "நேரடி உடல் பரிசோதனைத் தொடர் கண்காணிப்புக்குக் குறி (KMCH OPD பிரிவு)",
     "commitClinicalNotes": "மருத்துவக் குறிப்புகளைப் பதிவு செய்",
     "consultantInterventionalCardiologist": "ஆலோசனை தலையீட்டு இதயவியல் நிபுணர்",
@@ -290,6 +289,7 @@
     "view": "பார்க்க",
     "webrtcLive": "WebRTC நேரலை",
     "e2eeHdWebrtc": "E2EE 1080p HD • WebRTC",
-    "videoTelemetry": "பிட்ரேட்: {{bitrate}} • தாமதம்: {{latency}} • {{resolution}}"
+    "videoTelemetry": "பிட்ரேட்: {{bitrate}} • தாமதம்: {{latency}} • {{resolution}}",
+    "autoSavedClinicianSigned": "தானாகச் சேமிக்கப்பட்டது • மருத்துவர் பதிவு"
   }
 }

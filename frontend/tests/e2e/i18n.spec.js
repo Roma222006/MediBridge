@@ -138,7 +138,7 @@ test.describe.serial('MediBridge Multilingual (i18n) End-to-End Verification', (
     await selectLanguage(page, 'ta');
     const legalToggle = page.locator('footer button').first();
     await legalToggle.click();
-    await expect(page.locator('footer')).toContainText('DPDP Act 2023 Consent & Privacy Notice');
+    await expect(page.locator('footer')).toContainText('Consent & Privacy Notice');
 
     // Live switch preservation test on /register: typed input + no full navigation reload
     await page.goto('/register');

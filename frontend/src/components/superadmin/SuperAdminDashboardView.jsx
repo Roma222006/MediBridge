@@ -195,7 +195,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           <div style={{ fontSize: '2rem', fontWeight: '800', color: '#B77A32', lineHeight: '1.1' }}>
             {metrics.pendingApprovals}
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}> {t('superAdmin.superAdminDashboard.requiresDirectorateReview')} </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)', marginTop: '6px' }}> {t('superAdmin.superAdminDashboard.requiresPlatformReview')} </div>
         </div>
 
         {/* 3. Total Registered Users */}
@@ -526,7 +526,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
             <div>
               <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading, #702B59)' }}> {t('superAdmin.superAdminDashboard.recentPlatformEvents')} </h2>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.liveImmutableAuditRecordAcross')} </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.liveAppendOnlyAuditRecord')} </span>
             </div>
             <button
               type="button"

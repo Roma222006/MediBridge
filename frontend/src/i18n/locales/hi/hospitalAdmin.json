@@ -10,7 +10,6 @@
     "viewAppointments": "अपॉइंटमेंट देखें",
     "updateBedCapacity": "बेड क्षमता अपडेट करें",
     "totalDoctors": "कुल डॉक्टर",
-    "verifiedDoctors": "सत्यापित डॉक्टर",
     "todaySAppointments": "आज के अपॉइंटमेंट",
     "pendingRequests": "लंबित अनुरोध",
     "availableGeneralBeds": "उपलब्ध सामान्य बेड",
@@ -69,7 +68,8 @@
     "verification2": "• सत्यापन:",
     "uploadedCredentialDocumentsIntegrityHashes": "अपलोड किए गए क्रेडेंशियल दस्तावेज़ एवं अखंडता हैश",
     "sha256": "SHA-256:",
-    "close": "बंद करें"
+    "close": "बंद करें",
+    "approvedDoctors": "स्वीकृत डॉक्टर"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "अपॉइंटमेंट की पुष्टि हो गई और स्लॉट लॉक कर दिया गया। रोगी को सूचना भेज दी गई है।",
@@ -118,7 +118,7 @@
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "अस्पताल संचालन ऑडिट ट्रेल CSV में निर्यात किया गया।",
     "hospitalOperationsAuditTrailSecurity": "अस्पताल संचालन ऑडिट ट्रेल एवं सुरक्षा बही",
-    "tamperEvidentSystemActivityLedger": "CERT-In स्वास्थ्य साइबर-सुरक्षा मानकों और DPDP अधिनियम 2023 के अनुरूप छेड़छाड़-रोधी सिस्टम गतिविधि बही।",
+    "tamperEvidentSystemActivityLedger": "प्रशासनिक और शेड्यूलिंग कार्यों के लिए अपेंड-ओनली सिस्टम गतिविधि लॉग।",
     "exportAuditTrailCsv": "ऑडिट ट्रेल निर्यात करें (CSV)",
     "loggedAuditEvents": "लॉग की गई ऑडिट घटनाएँ",
     "doctorCredentialEvents": "डॉक्टर क्रेडेंशियल घटनाएँ",
@@ -144,8 +144,8 @@
     "terminalOrigin": "टर्मिनल / स्रोत",
     "eventSummary": "घटना सारांश",
     "cryptographicHashSignature": "क्रिप्टोग्राफ़िक हैश हस्ताक्षर",
-    "immutableAppendOnlyRecordVerified": "तमिलनाडु राज्य स्वास्थ्य बही के विरुद्ध सत्यापित अपरिवर्तनीय रिकॉर्ड।",
-    "close": "बंद करें"
+    "close": "बंद करें",
+    "appendOnlyRecordVerified": "MongoDB में संग्रहीत अपेंड-ओनली ऑडिट रिकॉर्ड।"
   },
   "bedManagement": {
     "occupiedAndReservedBedsCannot": "भरे हुए और आरक्षित बेड कुल निर्धारित क्षमता से अधिक नहीं हो सकते।",
@@ -473,15 +473,15 @@
     "doctorDelayReplacementAlerts": "डॉक्टर विलंब एवं प्रतिस्थापन अलर्ट",
     "immediatelyNotifiesPatientIfTheir": "यदि उनके डॉक्टर आपातकालीन सर्जरी में हैं तो रोगी को तुरंत सूचित करता है।",
     "hospitalAccreditationGovernmentQualityCertifications": "अस्पताल मान्यता एवं सरकारी गुणवत्ता प्रमाणपत्र",
-    "nabh5thEditionFullAccreditation": "NABH 5वाँ संस्करण पूर्ण मान्यता",
     "nationalAccreditationBoardForHospitals": "राष्ट्रीय अस्पताल एवं स्वास्थ्य सेवा प्रदाता प्रत्यायन बोर्ड। दिसंबर 2028 तक वैध।",
     "certifiedActive": "✓ प्रमाणित सक्रिय",
     "tamilNaduCmchisEmpanelled": "तमिलनाडु CMCHIS पैनलबद्ध",
     "chiefMinisterSComprehensiveHealth": "कैशलेस उपचार प्रदान करने वाली मुख्यमंत्री व्यापक स्वास्थ्य बीमा योजना।",
     "empanelledProvider": "✓ पैनलबद्ध प्रदाता",
-    "ayushmanBharatPmJayAbdm": "आयुष्मान भारत (PM-JAY) ABDM",
     "nationalHealthAuthorityAyushmanBharat": "राष्ट्रीय स्वास्थ्य प्राधिकरण आयुष्मान भारत डिजिटल मिशन के अनुरूप।",
-    "onlineSynced": "✓ ऑनलाइन एवं सिंक"
+    "onlineSynced": "✓ ऑनलाइन एवं सिंक",
+    "hospitalQualityAccreditation": "अस्पताल गुणवत्ता मान्यता",
+    "ayushmanBharatPmJayScheme": "आयुष्मान भारत (PM-JAY) योजना"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "डॉक्टर अवकाश अनुरोध स्वीकृत। बाह्य रोगी स्लॉट रोके गए और कवरिंग डॉक्टर नियुक्त किए गए।",

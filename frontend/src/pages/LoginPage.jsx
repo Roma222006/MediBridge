@@ -518,11 +518,6 @@ export default function LoginPage() {
           </div>
           )}
         </div>
-
-        {/* Footer */}
-        <div style={{ marginTop: '12px', textAlign: 'center', fontSize: '0.65rem', color: 'var(--text-muted, #702B59)' }}>
-          {t('auth.dpdpFooter')}
-        </div>
       </div>
     </div>
   );

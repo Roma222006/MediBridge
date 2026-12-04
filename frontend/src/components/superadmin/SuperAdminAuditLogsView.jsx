@@ -101,7 +101,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
               color: 'var(--color-heading, #702B59)'
             }}
           > {t('superAdmin.superAdminAuditLogs.platformWideAuditLogs')} </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminAuditLogs.tamperEvidentImmutableTransactionTrail')} </p>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminAuditLogs.appendOnlyTransactionTrail')} </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -273,7 +273,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminAuditLogs.loadingImmutableAuditTrail')} </td>
+                  <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminAuditLogs.loadingAuditTrail')} </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>

@@ -740,7 +740,7 @@ export default function DoctorPortalPage() {
                 <h1 style={{ margin: 0, fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.welcome')} {localizeDisplayName(doctorSettings.fullName)}
                 </h1>
                 <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <Check size={12} strokeWidth={2.5} /> {t('doctor.portal.verifiedDoctor')} </span>
+                  <Check size={12} strokeWidth={2.5} /> {t('doctor.portal.approvedClinician')} </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-muted)' }}>
                 {translateTerm(doctorSettings.specialty)} {'•'} {localizeDisplayName(doctorSettings.hospitalName)} {'•'} {translateTerm(doctorSettings.department)}
@@ -1423,7 +1423,7 @@ export default function DoctorPortalPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.portal.digitalPrescriptionsMedicationOrders')}{prescriptionsList.length})
                 </h1>
-                <span className="badge badge-pill badge-success">{t('doctor.portal.abdmSigned')}</span>
+                <span className="badge badge-pill badge-success">{t('doctor.portal.clinicianSigned')}</span>
               </div>
               <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('doctor.portal.certifiedEPrescriptionsCryptographicallyBound')} </p>
             </div>
@@ -2398,7 +2398,7 @@ export default function DoctorPortalPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px', border: '1px solid var(--border)' }}>
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>{t('doctor.portal.k108EmergencyDivertCasualtyBroadcasts')}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.mandatoryStatutoryAlertsForInbound')}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('doctor.portal.mandatoryEmergencyAlertsForInbound')}</div>
                     </div>
                     <span className="badge badge-pill badge-primary">{t('doctor.portal.active')}</span>
                   </div>

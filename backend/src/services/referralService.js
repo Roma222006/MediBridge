@@ -358,7 +358,7 @@ class ReferralService {
 
     let alternatives = alternativeHospitalIds;
     if (!alternatives || alternatives.length === 0) {
-      // Automatically suggest up to 3 alternative verified hospitals
+      // Automatically suggest up to 3 alternative network hospitals
       const altHospitals = await Hospital.find({
         _id: { $ne: receivingHospitalId },
         isVerified: true

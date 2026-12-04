@@ -4,7 +4,6 @@
     "aSpecificReasonIsRequired": "సంస్థాగత దరఖాస్తును తిరస్కరించడానికి నిర్దిష్ట కారణం అవసరం.",
     "pleaseSpecifyWhatDocumentsOr": "ఏ పత్రాలు లేదా వివరణలు అవసరమో దయచేసి పేర్కొనండి.",
     "hospitalApprovalsEmpanelment": "ఆసుపత్రి ఆమోదాలు & ఎంపానెల్‌మెంట్",
-    "statutoryRegulatoryReviewDocumentVerification": "చట్టబద్ధమైన నియంత్రణ సమీక్ష, పత్రాల ధృవీకరణ మరియు అక్రిడిటేషన్ ఆమోద వర్క్‌ఫ్లో.",
     "refreshQueue": "క్యూను రిఫ్రెష్ చేయండి",
     "totalApplications": "మొత్తం దరఖాస్తులు",
     "pendingReview": "సమీక్ష పెండింగ్‌లో ఉంది",
@@ -48,11 +47,12 @@
     "mandatoryRegulatoryRejectionReason": "తప్పనిసరి నియంత్రణ తిరస్కరణ కారణం *",
     "specifyWhyThisHospitalCannot": "ఈ ఆసుపత్రిని ఎందుకు ఎంపానెల్ చేయలేమో పేర్కొనండి (ఉదా. గడువు ముగిసిన క్లినికల్ ఎస్టాబ్లిష్‌మెంట్స్ చట్టం లైసెన్స్, NOC లేకపోవడం)...",
     "specificAdditionalDocumentsOrClarifications": "నిర్దిష్ట అదనపు పత్రాలు లేదా వివరణలు అవసరం *",
-    "specifyTheExactStatutoryDocuments": "ఆసుపత్రి నిర్వాహకుని నుండి అవసరమైన ఖచ్చితమైన చట్టబద్ధమైన పత్రాలు లేదా భౌతిక ధృవీకరణ అంశాలను పేర్కొనండి...",
     "empanelmentActivation": "ఎంపానెల్‌మెంట్ క్రియాశీలత:",
     "approvingThisHospitalWillGrant": "ఈ ఆసుపత్రిని ఆమోదించడం వలన కార్యాచరణ ఆధారాలు మంజూరు చేయబడతాయి, లైవ్ పడక టెలిమెట్రీ ప్రసారం ప్రారంభించబడుతుంది మరియు ఈ సౌకర్యం కోసం OPD వైద్యుల రోస్టర్ షెడ్యూలింగ్ సక్రియం అవుతుంది.",
     "cancel": "రద్దు చేయండి",
-    "submitting": "సమర్పిస్తోంది..."
+    "submitting": "సమర్పిస్తోంది...",
+    "platformDocumentReviewApproval": "ప్లాట్‌ఫారమ్ డాక్యుమెంట్ సమీక్ష మరియు ఆసుపత్రి ఆన్‌బోర్డింగ్ వర్క్‌ఫ్లో.",
+    "specifyRequiredVerificationDocuments": "ఆసుపత్రి నిర్వాహకుడి నుండి అవసరమైన పత్రాలు లేదా తనిఖీలను పేర్కొనండి."
   },
   "hospitalManagement": {
     "failedToLoadHospitalsList": "ఆసుపత్రుల జాబితాను లోడ్ చేయడంలో విఫలమైంది.",
@@ -255,7 +255,6 @@
     "configureRolePermissionMatrix": "పాత్ర-అనుమతి మ్యాట్రిక్స్‌ను కాన్ఫిగర్ చేయండి",
     "inspectLiveMicroserviceHealthLatency": "లైవ్ మైక్రోసర్వీస్ ఆరోగ్యం & లేటెన్సీని తనిఖీ చేయండి",
     "openTriageResolveOperationalIncidents": "కార్యాచరణ సంఘటనలను తెరవండి, ట్రయాజ్ చేయండి & పరిష్కరించండి",
-    "inspectImmutablePlatformAuditTrail": "మార్చలేని వేదిక ఆడిట్ ట్రయల్‌ను తనిఖీ చేయండి",
     "generateStatewideHealthcareReportsCsv": "రాష్ట్రవ్యాప్త ఆరోగ్య సంరక్షణ నివేదికలు & CSVని రూపొందించండి",
     "configureGovernanceSecurityPolicies": "పాలన & భద్రతా విధానాలను కాన్ఫిగర్ చేయండి",
     "failedToLoadRolePermissions": "పాత్ర అనుమతుల మ్యాట్రిక్స్‌ను లోడ్ చేయడంలో విఫలమైంది.",
@@ -271,14 +270,14 @@
     "enforcing": "అమలు చేస్తోంది...",
     "saveEnforcePermissions": "అనుమతులను సేవ్ చేసి అమలు చేయండి",
     "backendSecurityProtocol": "బ్యాకెండ్ భద్రతా ప్రోటోకాల్:",
-    "permissionMatrixUpdatesAreValidated": "అనుమతి మ్యాట్రిక్స్ నవీకరణలు సర్వర్‌లో ధృవీకరించబడతాయి. అనధికారిక పాత్ర పెంపు లేదా కోర్ వేదిక అనుమతులను తొలగించే ప్రయత్నం స్వయంచాలకంగా తిరస్కరించబడుతుంది మరియు మార్చలేని ఆడిట్ ట్రయల్‌లో లాగ్ చేయబడుతుంది."
+    "permissionMatrixUpdatesAreValidated": "అనుమతి మ్యాట్రిక్స్ నవీకరణలు సర్వర్‌లో ధృవీకరించబడతాయి. అనధికార పాత్ర పెంపు ప్రయత్నాలు తిరస్కరించబడతాయి మరియు లాగ్ చేయబడతాయి.",
+    "inspectPlatformAuditTrail": "ప్లాట్‌ఫారమ్ ఆడిట్ ట్రెయిల్‌ను తనిఖీ చేయండి"
   },
   "superAdminAuditLogs": {
     "failedToLoadPlatformAudit": "వేదిక ఆడిట్ ట్రయల్‌ను లోడ్ చేయడంలో విఫలమైంది.",
     "platformAuditLogsExportedTo": "వేదిక ఆడిట్ లాగ్‌లు CSVకి ఎగుమతి చేయబడ్డాయి.",
     "failedToExportAuditLogs": "ఆడిట్ లాగ్‌లను ఎగుమతి చేయడంలో విఫలమైంది.",
     "platformWideAuditLogs": "వేదిక-వ్యాప్త ఆడిట్ లాగ్‌లు",
-    "tamperEvidentImmutableTransactionTrail": "అన్ని పరిపాలనా, క్లినికల్ మరియు భద్రతా చర్యలను రికార్డు చేసే ట్యాంపర్-రహిత, మార్చలేని లావాదేవీ ట్రయల్.",
     "exportCsv": "CSV ఎగుమతి చేయండి",
     "refresh": "రిఫ్రెష్ చేయండి",
     "searchByActionEventType": "చర్య, సంఘటన రకం, వనరు లేదా సమర్థన ద్వారా శోధించండి...",
@@ -302,7 +301,6 @@
     "resourceTarget": "వనరు లక్ష్యం",
     "status": "స్థితి",
     "inspect": "తనిఖీ చేయండి",
-    "loadingImmutableAuditTrail": "మార్చలేని ఆడిట్ ట్రయల్ లోడ్ అవుతోంది...",
     "noAuditRecordsMatchThe": "ఎంచుకున్న ఫిల్టర్లకు సరిపోలే ఆడిట్ రికార్డులు ఏవీ లేవు.",
     "id": "ID:",
     "inspect2": "తనిఖీ చేయండి",
@@ -319,7 +317,9 @@
     "hospitalTenant": "ఆసుపత్రి టెనంట్:",
     "formalJustificationReason": "అధికారిక సమర్థన కారణం",
     "changeMetadataStateTransitions": "మార్పు మెటాడేటా & స్థితి పరివర్తనలు",
-    "cryptographicallySealedRecordAppendOnly": "క్రిప్టోగ్రాఫిక్‌గా సీల్ చేయబడిన రికార్డు. DPDP చట్టం 2023 కింద అపెండ్-ఓన్లీ నిలుపుదల అమలు చేయబడింది."
+    "cryptographicallySealedRecordAppendOnly": "అపెండ్-ఓన్లీ నిలుపుదలతో నిల్వ చేయబడిన ఆడిట్ లాగ్ ఎంట్రీ.",
+    "appendOnlyTransactionTrail": "నిర్వాహక, క్లినికల్ మరియు భద్రతా సంఘటనలను నమోదు చేసే అపెండ్-ఓన్లీ లావాదేవీ లాగ్.",
+    "loadingAuditTrail": "ఆడిట్ ట్రెయిల్ లోడ్ అవుతోంది..."
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "వేదిక అవలోకన కొలమానాలను లోడ్ చేయడంలో విఫలమైంది.",
@@ -330,7 +330,6 @@
     "registeredHospitals": "నమోదైన ఆసుపత్రులు",
     "approvedEmpanelled": "ఆమోదించబడింది & ఎంపానెల్ చేయబడింది",
     "pendingApprovals": "పెండింగ్ ఆమోదాలు",
-    "requiresDirectorateReview": "డైరెక్టరేట్ సమీక్ష అవసరం",
     "totalPlatformUsers": "మొత్తం వేదిక వినియోగదారులు",
     "patients": "రోగులు •",
     "doctors": "వైద్యులు",
@@ -354,10 +353,11 @@
     "license": "• లైసెన్స్:",
     "review": "సమీక్షించండి",
     "recentPlatformEvents": "ఇటీవలి వేదిక సంఘటనలు",
-    "liveImmutableAuditRecordAcross": "సంస్థాగత టెనంట్ల అంతటా లైవ్ మార్చలేని ఆడిట్ రికార్డు",
     "viewAuditLogs": "ఆడిట్ లాగ్‌లను చూడండి",
     "noRecentPlatformActivitiesRecorded": "ఇటీవలి వేదిక కార్యకలాపాలు ఏవీ నమోదు కాలేదు.",
-    "actor": "కర్త:"
+    "actor": "కర్త:",
+    "requiresPlatformReview": "ప్లాట్‌ఫారమ్ సమీక్ష అవసరం",
+    "liveAppendOnlyAuditRecord": "ప్లాట్‌ఫారమ్ టెనెంట్లలో లైవ్ అపెండ్-ఓన్లీ ఆడిట్ లాగ్"
   },
   "superAdminNotification": {
     "platformNotifications": "వేదిక నోటిఫికేషన్లు",
@@ -441,7 +441,7 @@
     "enabled": "ప్రారంభించబడింది",
     "disabled": "నిలిపివేయబడింది",
     "justificationReasonForModification": "మార్పు కోసం సమర్థన / కారణం",
-    "eGDirectorateDirectiveCbe": "ఉదా. డైరెక్టరేట్ ఆదేశం CBE/2026/SEC"
+    "eGConfigChangeReason": "ఉదా. షెడ్యూల్ చేసిన ప్లాట్‌ఫారమ్ కాన్ఫిగరేషన్ నవీకరణ"
   },
   "userManagement": {
     "failedToLoadPlatformUser": "వేదిక వినియోగదారు ఖాతాలను లోడ్ చేయడంలో విఫలమైంది.",
@@ -489,11 +489,11 @@
     "status2": "స్థితి",
     "suspensionReason": "సస్పెన్షన్ కారణం:",
     "privacyNotice": "గోప్యతా గమనిక:",
-    "inComplianceWithTheDigital": "డిజిటల్ వ్యక్తిగత డేటా రక్షణ (DPDP) చట్టం 2023కి అనుగుణంగా, రోగి వైద్య గమనికలు మరియు హెల్త్ వాల్ట్ రికార్డులు పరిపాలనా కన్సోల్ నుండి వేరుగా ఉంచబడతాయి మరియు వినియోగదారు పరిపాలన ద్వారా ఎప్పటికీ చదవబడవు.",
+    "inComplianceWithTheDigital": "రోగి వైద్య గమనికలు మరియు హెల్త్ వాల్ట్ రికార్డులు నిర్వాహక కన్సోల్‌ల నుండి వేరు చేయబడ్డాయి మరియు రోగులకు, సమ్మతి పొందిన వైద్యులకు మాత్రమే అందుబాటులో ఉంటాయి.",
     "suspendUserAccount": "వినియోగదారు ఖాతాను సస్పెండ్ చేయండి",
     "reactivateUserAccount": "వినియోగదారు ఖాతాను పునఃప్రారంభించండి",
     "role3": "• పాత్ర:",
-    "suspendingThisAccountWillImmediately": "ఈ ఖాతాను సస్పెండ్ చేయడం వలన అన్ని సక్రియ JWT రిఫ్రెష్ టోకెన్ సెషన్లు వెంటనే రద్దు చేయబడతాయి. పునఃప్రారంభించే వరకు వినియోగదారు లాగిన్ అవ్వకుండా నిరోధించబడతారు. ఈ చర్య మార్చలేని వేదిక ఆడిట్ ట్రయల్‌లో శాశ్వతంగా నమోదు చేయబడుతుంది.",
+    "suspendingThisAccountWillImmediately": "ఈ ఖాతాను సస్పెండ్ చేయడం వల్ల యాక్టివ్ JWT రిఫ్రెష్ టోకెన్ సెషన్‌లన్నీ వెంటనే రద్దవుతాయి. తదుపరి అభ్యర్థనలో 403 Account Suspended లోపం కనిపిస్తుంది.",
     "mandatoryAdministrativeReason": "తప్పనిసరి పరిపాలనా కారణం *",
     "stateReasonForSuspensionE": "సస్పెన్షన్‌కు కారణం తెలపండి (ఉదా. అర్హతల అవకతవక, భద్రతా దర్యాప్తు లేదా ఆసుపత్రి అధికారి అభ్యర్థన)...",
     "areYouSureYouWant": "మీరు ఖచ్చితంగా దీని కోసం ఖాతాను పునఃప్రారంభించాలనుకుంటున్నారా",

@@ -10,7 +10,6 @@
     "viewAppointments": "நேர ஒதுக்கீடுகளைப் பார்க்க",
     "updateBedCapacity": "படுக்கை கொள்ளளவைப் புதுப்பி",
     "totalDoctors": "மொத்த மருத்துவர்கள்",
-    "verifiedDoctors": "சரிபார்க்கப்பட்ட மருத்துவர்கள்",
     "todaySAppointments": "இன்றைய நேர ஒதுக்கீடுகள்",
     "pendingRequests": "நிலுவைக் கோரிக்கைகள்",
     "availableGeneralBeds": "காலியாக உள்ள பொதுப் படுக்கைகள்",
@@ -69,7 +68,8 @@
     "verification2": "• சரிபார்ப்பு:",
     "uploadedCredentialDocumentsIntegrityHashes": "பதிவேற்றப்பட்ட சான்றிதழ் ஆவணங்கள் & ஒருமைப்பாடு ஹாஷ்கள்",
     "sha256": "SHA-256:",
-    "close": "மூடு"
+    "close": "மூடு",
+    "approvedDoctors": "அங்கீகரிக்கப்பட்ட மருத்துவர்கள்"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "நேர ஒதுக்கீடு உறுதி செய்யப்பட்டு நேரம் பூட்டப்பட்டது. நோயாளருக்கு அறிவிப்பு அனுப்பப்பட்டது.",
@@ -118,7 +118,7 @@
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "மருத்துவமனை செயல்பாட்டுத் தணிக்கைத் தடம் CSV-க்கு ஏற்றுமதி செய்யப்பட்டது.",
     "hospitalOperationsAuditTrailSecurity": "மருத்துவமனை செயல்பாட்டுத் தணிக்கைத் தடம் & பாதுகாப்புப் பதிவேடு",
-    "tamperEvidentSystemActivityLedger": "CERT-In சுகாதார சைபர் பாதுகாப்பு நடவடிக்கைகள் மற்றும் DPDP சட்டம் 2023 ஆகியவற்றுடன் இணக்கமான சேதப்படுத்த முடியாத கணினி செயல்பாட்டுப் பதிவேடு.",
+    "tamperEvidentSystemActivityLedger": "நிர்வாக மற்றும் நேர அட்டவணைச் செயல்பாடுகளுக்கான இணைப்பு-மட்டும் கணினி செயல்பாட்டுப் பதிவு.",
     "exportAuditTrailCsv": "தணிக்கைத் தடத்தை ஏற்றுமதி செய் (CSV)",
     "loggedAuditEvents": "பதிவான தணிக்கை நிகழ்வுகள்",
     "doctorCredentialEvents": "மருத்துவர் சான்றிதழ் நிகழ்வுகள்",
@@ -144,8 +144,8 @@
     "terminalOrigin": "முனையம் / தோற்றம்",
     "eventSummary": "நிகழ்வு சுருக்கம்",
     "cryptographicHashSignature": "குறியாக்க ஹாஷ் கையொப்பம்",
-    "immutableAppendOnlyRecordVerified": "தமிழ்நாடு மாநில சுகாதாரப் பதிவேட்டில் சரிபார்க்கப்பட்ட மாற்ற முடியாத இணைப்பு-மட்டும் பதிவு.",
-    "close": "மூடு"
+    "close": "மூடு",
+    "appendOnlyRecordVerified": "MongoDB-இல் சேமிக்கப்பட்ட இணைப்பு-மட்டும் தணிக்கைப் பதிவு."
   },
   "bedManagement": {
     "occupiedAndReservedBedsCannot": "பயன்படுத்தப்பட்ட மற்றும் ஒதுக்கப்பட்ட படுக்கைகள் மொத்த உள்ளமைக்கப்பட்ட கொள்ளளவை விட அதிகமாக இருக்கக்கூடாது.",
@@ -473,15 +473,15 @@
     "doctorDelayReplacementAlerts": "மருத்துவர் தாமதம் & மாற்று எச்சரிக்கைகள்",
     "immediatelyNotifiesPatientIfTheir": "நோயாளரின் மருத்துவர் அவசர அறுவை சிகிச்சையில் இருந்தால் உடனே தெரிவிக்கும்.",
     "hospitalAccreditationGovernmentQualityCertifications": "மருத்துவமனை அங்கீகாரம் & அரசுத் தரச் சான்றிதழ்கள்",
-    "nabh5thEditionFullAccreditation": "NABH 5-ஆம் பதிப்பு முழு அங்கீகாரம்",
     "nationalAccreditationBoardForHospitals": "மருத்துவமனைகள் மற்றும் சுகாதார வழங்குநர்களுக்கான தேசிய அங்கீகார வாரியம். டிசம்பர் 2028 வரை செல்லுபடியாகும்.",
     "certifiedActive": "✓ சான்றளிக்கப்பட்டு செயலில்",
     "tamilNaduCmchisEmpanelled": "தமிழ்நாடு CMCHIS இணைக்கப்பட்டது",
     "chiefMinisterSComprehensiveHealth": "பணமில்லாச் சிகிச்சை வழங்கும் முதலமைச்சரின் விரிவான மருத்துவக் காப்பீட்டுத் திட்டம்.",
     "empanelledProvider": "✓ இணைக்கப்பட்ட வழங்குநர்",
-    "ayushmanBharatPmJayAbdm": "ஆயுஷ்மான் பாரத் (PM-JAY) ABDM",
     "nationalHealthAuthorityAyushmanBharat": "தேசிய சுகாதார ஆணையத்தின் ஆயுஷ்மான் பாரத் டிஜிட்டல் இயக்கத்துடன் இணக்கமானது.",
-    "onlineSynced": "✓ ஆன்லைனில் & ஒத்திசைக்கப்பட்டது"
+    "onlineSynced": "✓ ஆன்லைனில் & ஒத்திசைக்கப்பட்டது",
+    "hospitalQualityAccreditation": "மருத்துவமனை தரச் சான்றிதழ்",
+    "ayushmanBharatPmJayScheme": "ஆயுஷ்மான் பாரத் (PM-JAY) திட்டம்"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "மருத்துவர் விடுப்புக் கோரிக்கைக்கு ஒப்புதல் அளிக்கப்பட்டது. புறநோயாளர் நேரங்கள் இடைநிறுத்தப்பட்டுப் பொறுப்பேற்கும் மருத்துவர் ஒதுக்கப்பட்டார்.",

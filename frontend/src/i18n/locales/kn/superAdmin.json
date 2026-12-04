@@ -4,7 +4,6 @@
     "aSpecificReasonIsRequired": "ಸಾಂಸ್ಥಿಕ ಅರ್ಜಿಯನ್ನು ತಿರಸ್ಕರಿಸಲು ನಿರ್ದಿಷ್ಟ ಕಾರಣದ ಅಗತ್ಯವಿದೆ.",
     "pleaseSpecifyWhatDocumentsOr": "ಯಾವ ದಾಖಲೆಗಳು ಅಥವಾ ಸ್ಪಷ್ಟೀಕರಣಗಳು ಅಗತ್ಯವಿದೆ ಎಂಬುದನ್ನು ದಯವಿಟ್ಟು ನಿರ್ದಿಷ್ಟಪಡಿಸಿ.",
     "hospitalApprovalsEmpanelment": "ಆಸ್ಪತ್ರೆ ಅನುಮೋದನೆಗಳು ಮತ್ತು ಎಂಪ್ಯಾನೆಲ್‌ಮೆಂಟ್",
-    "statutoryRegulatoryReviewDocumentVerification": "ಶಾಸನಬದ್ಧ ನಿಯಂತ್ರಣ ಪರಿಶೀಲನೆ, ದಾಖಲೆ ದೃಢೀಕರಣ ಮತ್ತು ಮಾನ್ಯತೆ ಅನುಮೋದನೆ ಕಾರ್ಯವಿಧಾನ.",
     "refreshQueue": "ಸರತಿಯನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ",
     "totalApplications": "ಒಟ್ಟು ಅರ್ಜಿಗಳು",
     "pendingReview": "ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ",
@@ -48,11 +47,12 @@
     "mandatoryRegulatoryRejectionReason": "ಕಡ್ಡಾಯ ನಿಯಂತ್ರಣ ತಿರಸ್ಕರಣೆ ಕಾರಣ *",
     "specifyWhyThisHospitalCannot": "ಈ ಆಸ್ಪತ್ರೆಯನ್ನು ಏಕೆ ಎಂಪ್ಯಾನೆಲ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ ಎಂಬುದನ್ನು ನಿರ್ದಿಷ್ಟಪಡಿಸಿ (ಉದಾ., ಅವಧಿ ಮೀರಿದ ಕ್ಲಿನಿಕಲ್ ಸಂಸ್ಥೆಗಳ ಕಾಯ್ದೆ ಪರವಾನಗಿ, NOC ಇಲ್ಲದಿರುವುದು)...",
     "specificAdditionalDocumentsOrClarifications": "ನಿರ್ದಿಷ್ಟ ಹೆಚ್ಚುವರಿ ದಾಖಲೆಗಳು ಅಥವಾ ಸ್ಪಷ್ಟೀಕರಣಗಳು ಅಗತ್ಯವಿದೆ *",
-    "specifyTheExactStatutoryDocuments": "ಆಸ್ಪತ್ರೆ ಆಡಳಿತಾಧಿಕಾರಿಯಿಂದ ಅಗತ್ಯವಿರುವ ನಿಖರವಾದ ಶಾಸನಬದ್ಧ ದಾಖಲೆಗಳು ಅಥವಾ ಭೌತಿಕ ಪರಿಶೀಲನೆ ಅಂಶಗಳನ್ನು ನಿರ್ದಿಷ್ಟಪಡಿಸಿ...",
     "empanelmentActivation": "ಎಂಪ್ಯಾನೆಲ್‌ಮೆಂಟ್ ಸಕ್ರಿಯಗೊಳಿಸುವಿಕೆ:",
     "approvingThisHospitalWillGrant": "ಈ ಆಸ್ಪತ್ರೆಯನ್ನು ಅನುಮೋದಿಸುವುದರಿಂದ ಕಾರ್ಯಾಚರಣೆಯ ಪ್ರಮಾಣಪತ್ರಗಳನ್ನು ನೀಡಲಾಗುತ್ತದೆ, ನೈಜ-ಸಮಯದ ಹಾಸಿಗೆ ಟೆಲಿಮೆಟ್ರಿ ಪ್ರಸಾರವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಈ ಸೌಲಭ್ಯಕ್ಕಾಗಿ OPD ವೈದ್ಯರ ರೋಸ್ಟರ್ ವೇಳಾಪಟ್ಟಿಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗುತ್ತದೆ.",
     "cancel": "ರದ್ದುಮಾಡಿ",
-    "submitting": "ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ..."
+    "submitting": "ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...",
+    "platformDocumentReviewApproval": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ದಾಖಲೆ ಪರಿಶೀಲನೆ ಮತ್ತು ಆಸ್ಪತ್ರೆ ಆನ್‌ಬೋರ್ಡಿಂಗ್ ಪ್ರಕ್ರಿಯೆ.",
+    "specifyRequiredVerificationDocuments": "ಆಸ್ಪತ್ರೆ ನಿರ್ವಾಹಕರಿಂದ ಅಗತ್ಯವಿರುವ ದಾಖಲೆಗಳು ಅಥವಾ ಪರಿಶೀಲನೆಗಳನ್ನು ಸೂಚಿಸಿ."
   },
   "hospitalManagement": {
     "failedToLoadHospitalsList": "ಆಸ್ಪತ್ರೆಗಳ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",
@@ -255,7 +255,6 @@
     "configureRolePermissionMatrix": "ಪಾತ್ರ-ಅನುಮತಿ ಮ್ಯಾಟ್ರಿಕ್ಸ್ ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ",
     "inspectLiveMicroserviceHealthLatency": "ನೈಜ-ಸಮಯದ ಮೈಕ್ರೋಸರ್ವಿಸ್ ಆರೋಗ್ಯ ಮತ್ತು ಲೇಟೆನ್ಸಿಯನ್ನು ಪರಿಶೀಲಿಸಿ",
     "openTriageResolveOperationalIncidents": "ಕಾರ್ಯಾಚರಣೆ ಘಟನೆಗಳನ್ನು ತೆರೆಯಿರಿ, ಟ್ರಯಾಜ್ ಮಾಡಿ ಮತ್ತು ಪರಿಹರಿಸಿ",
-    "inspectImmutablePlatformAuditTrail": "ಬದಲಾಯಿಸಲಾಗದ ವೇದಿಕೆ ಆಡಿಟ್ ಟ್ರಯಲ್ ಅನ್ನು ಪರಿಶೀಲಿಸಿ",
     "generateStatewideHealthcareReportsCsv": "ರಾಜ್ಯವ್ಯಾಪಿ ಆರೋಗ್ಯ ಸೇವೆ ವರದಿಗಳು ಮತ್ತು CSV ರಚಿಸಿ",
     "configureGovernanceSecurityPolicies": "ಆಡಳಿತ ಮತ್ತು ಭದ್ರತಾ ನೀತಿಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ",
     "failedToLoadRolePermissions": "ಪಾತ್ರ ಅನುಮತಿಗಳ ಮ್ಯಾಟ್ರಿಕ್ಸ್ ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",
@@ -271,14 +270,14 @@
     "enforcing": "ಜಾರಿಗೊಳಿಸಲಾಗುತ್ತಿದೆ...",
     "saveEnforcePermissions": "ಅನುಮತಿಗಳನ್ನು ಉಳಿಸಿ ಮತ್ತು ಜಾರಿಗೊಳಿಸಿ",
     "backendSecurityProtocol": "ಬ್ಯಾಕೆಂಡ್ ಭದ್ರತಾ ಪ್ರೋಟೋಕಾಲ್:",
-    "permissionMatrixUpdatesAreValidated": "ಅನುಮತಿ ಮ್ಯಾಟ್ರಿಕ್ಸ್ ನವೀಕರಣಗಳನ್ನು ಸರ್ವರ್‌ನಲ್ಲಿ ಮೌಲ್ಯೀಕರಿಸಲಾಗುತ್ತದೆ. ಅನಧಿಕೃತ ಪಾತ್ರ ಉನ್ನತೀಕರಣ ಅಥವಾ ಕೋರ್ ವೇದಿಕೆ ಅನುಮತಿಗಳನ್ನು ತೆಗೆದುಹಾಕುವ ಪ್ರಯತ್ನವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಬದಲಾಯಿಸಲಾಗದ ಆಡಿಟ್ ಟ್ರಯಲ್‌ನಲ್ಲಿ ದಾಖಲಿಸಲಾಗುತ್ತದೆ."
+    "permissionMatrixUpdatesAreValidated": "ಅನುಮತಿ ಮ್ಯಾಟ್ರಿಕ್ಸ್ ನವೀಕರಣಗಳನ್ನು ಸರ್ವರ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ. ಅನಧಿಕೃತ ಪಾತ್ರ ಉನ್ನತೀಕರಣ ಪ್ರಯತ್ನಗಳನ್ನು ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಲಾಗ್ ಮಾಡಲಾಗುತ್ತದೆ.",
+    "inspectPlatformAuditTrail": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಆಡಿಟ್ ಟ್ರೇಲ್ ಪರಿಶೀಲಿಸಿ"
   },
   "superAdminAuditLogs": {
     "failedToLoadPlatformAudit": "ವೇದಿಕೆ ಆಡಿಟ್ ಟ್ರಯಲ್ ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",
     "platformAuditLogsExportedTo": "ವೇದಿಕೆ ಆಡಿಟ್ ಲಾಗ್‌ಗಳನ್ನು CSV ಗೆ ರಫ್ತು ಮಾಡಲಾಗಿದೆ.",
     "failedToExportAuditLogs": "ಆಡಿಟ್ ಲಾಗ್‌ಗಳನ್ನು ರಫ್ತು ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",
     "platformWideAuditLogs": "ವೇದಿಕೆ-ವ್ಯಾಪಿ ಆಡಿಟ್ ಲಾಗ್‌ಗಳು",
-    "tamperEvidentImmutableTransactionTrail": "ಎಲ್ಲಾ ಆಡಳಿತಾತ್ಮಕ, ಕ್ಲಿನಿಕಲ್ ಮತ್ತು ಭದ್ರತಾ ಕ್ರಿಯೆಗಳನ್ನು ದಾಖಲಿಸುವ ಟ್ಯಾಂಪರ್-ಎವಿಡೆಂಟ್, ಬದಲಾಯಿಸಲಾಗದ ವಹಿವಾಟು ಟ್ರಯಲ್.",
     "exportCsv": "CSV ರಫ್ತು ಮಾಡಿ",
     "refresh": "ರಿಫ್ರೆಶ್ ಮಾಡಿ",
     "searchByActionEventType": "ಕ್ರಿಯೆ, ಘಟನೆ ಪ್ರಕಾರ, ಸಂಪನ್ಮೂಲ ಅಥವಾ ಸಮರ್ಥನೆಯ ಮೂಲಕ ಹುಡುಕಿ...",
@@ -302,7 +301,6 @@
     "resourceTarget": "ಸಂಪನ್ಮೂಲ ಗುರಿ",
     "status": "ಸ್ಥಿತಿ",
     "inspect": "ಪರಿಶೀಲಿಸಿ",
-    "loadingImmutableAuditTrail": "ಬದಲಾಯಿಸಲಾಗದ ಆಡಿಟ್ ಟ್ರಯಲ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
     "noAuditRecordsMatchThe": "ಆಯ್ಕೆಮಾಡಿದ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಯಾವುದೇ ಆಡಿಟ್ ದಾಖಲೆಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.",
     "id": "ID:",
     "inspect2": "ಪರಿಶೀಲಿಸಿ",
@@ -319,7 +317,9 @@
     "hospitalTenant": "ಆಸ್ಪತ್ರೆ ಟೆನೆಂಟ್:",
     "formalJustificationReason": "ಔಪಚಾರಿಕ ಸಮರ್ಥನೆ ಕಾರಣ",
     "changeMetadataStateTransitions": "ಬದಲಾವಣೆ ಮೆಟಾಡೇಟಾ ಮತ್ತು ಸ್ಥಿತಿ ಪರಿವರ್ತನೆಗಳು",
-    "cryptographicallySealedRecordAppendOnly": "ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಆಗಿ ಮೊಹರು ಮಾಡಲಾದ ದಾಖಲೆ. DPDP ಕಾಯ್ದೆ 2023 ರ ಅಡಿಯಲ್ಲಿ ಅಪೆಂಡ್-ಮಾತ್ರ ಧಾರಣವನ್ನು ಜಾರಿಗೊಳಿಸಲಾಗಿದೆ."
+    "cryptographicallySealedRecordAppendOnly": "ಅಪೆಂಡ್-ಮಾತ್ರ ಧಾರಣದೊಂದಿಗೆ ಸಂಗ್ರಹಿಸಿದ ಆಡಿಟ್ ಲಾಗ್ ನಮೂದು.",
+    "appendOnlyTransactionTrail": "ಆಡಳಿತ, ಕ್ಲಿನಿಕಲ್ ಮತ್ತು ಭದ್ರತಾ ಘಟನೆಗಳನ್ನು ದಾಖಲಿಸುವ ಅಪೆಂಡ್-ಮಾತ್ರ ವಹಿವಾಟು ಲಾಗ್.",
+    "loadingAuditTrail": "ಆಡಿಟ್ ಟ್ರೇಲ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ..."
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "ವೇದಿಕೆ ಅವಲೋಕನ ಮೆಟ್ರಿಕ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",
@@ -330,7 +330,6 @@
     "registeredHospitals": "ನೋಂದಾಯಿತ ಆಸ್ಪತ್ರೆಗಳು",
     "approvedEmpanelled": "ಅನುಮೋದಿತ ಮತ್ತು ಎಂಪ್ಯಾನೆಲ್ ಮಾಡಿದ",
     "pendingApprovals": "ಬಾಕಿ ಇರುವ ಅನುಮೋದನೆಗಳು",
-    "requiresDirectorateReview": "ನಿರ್ದೇಶನಾಲಯದ ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ",
     "totalPlatformUsers": "ಒಟ್ಟು ವೇದಿಕೆ ಬಳಕೆದಾರರು",
     "patients": "ರೋಗಿಗಳು •",
     "doctors": "ವೈದ್ಯರು",
@@ -354,10 +353,11 @@
     "license": "• ಪರವಾನಗಿ:",
     "review": "ಪರಿಶೀಲಿಸಿ",
     "recentPlatformEvents": "ಇತ್ತೀಚಿನ ವೇದಿಕೆ ಘಟನೆಗಳು",
-    "liveImmutableAuditRecordAcross": "ಸಾಂಸ್ಥಿಕ ಟೆನೆಂಟ್‌ಗಳಾದ್ಯಂತ ಲೈವ್ ಬದಲಾಯಿಸಲಾಗದ ಆಡಿಟ್ ದಾಖಲೆ",
     "viewAuditLogs": "ಆಡಿಟ್ ಲಾಗ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
     "noRecentPlatformActivitiesRecorded": "ಯಾವುದೇ ಇತ್ತೀಚಿನ ವೇದಿಕೆ ಚಟುವಟಿಕೆಗಳು ದಾಖಲಾಗಿಲ್ಲ.",
-    "actor": "ಕರ್ತವ್ಯನಿರ್ವಹಿಸಿದವರು:"
+    "actor": "ಕರ್ತವ್ಯನಿರ್ವಹಿಸಿದವರು:",
+    "requiresPlatformReview": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ",
+    "liveAppendOnlyAuditRecord": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಟೆನೆಂಟ್‌ಗಳಲ್ಲಿ ಲೈವ್ ಅಪೆಂಡ್-ಮಾತ್ರ ಆಡಿಟ್ ಲಾಗ್"
   },
   "superAdminNotification": {
     "platformNotifications": "ವೇದಿಕೆ ಅಧಿಸೂಚನೆಗಳು",
@@ -441,7 +441,7 @@
     "enabled": "ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
     "disabled": "ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
     "justificationReasonForModification": "ಬದಲಾವಣೆಗೆ ಸಮರ್ಥನೆ / ಕಾರಣ",
-    "eGDirectorateDirectiveCbe": "ಉದಾ. ನಿರ್ದೇಶನಾಲಯದ ಆದೇಶ CBE/2026/SEC"
+    "eGConfigChangeReason": "ಉದಾ. ನಿಗದಿತ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಕಾನ್ಫಿಗರೇಶನ್ ನವೀಕರಣ"
   },
   "userManagement": {
     "failedToLoadPlatformUser": "ವೇದಿಕೆ ಬಳಕೆದಾರರ ಖಾತೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",
@@ -489,11 +489,11 @@
     "status2": "ಸ್ಥಿತಿ",
     "suspensionReason": "ಅಮಾನತು ಕಾರಣ:",
     "privacyNotice": "ಗೌಪ್ಯತೆ ಸೂಚನೆ:",
-    "inComplianceWithTheDigital": "ಡಿಜಿಟಲ್ ವೈಯಕ್ತಿಕ ದತ್ತಾಂಶ ಸಂರಕ್ಷಣೆ (DPDP) ಕಾಯ್ದೆ 2023 ರ ಅನುಸರಣೆಯಲ್ಲಿ, ರೋಗಿಗಳ ವೈದ್ಯಕೀಯ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಆರೋಗ್ಯ ವಾಲ್ಟ್ ದಾಖಲೆಗಳನ್ನು ಆಡಳಿತಾತ್ಮಕ ಕನ್ಸೋಲ್‌ನಿಂದ ಪ್ರತ್ಯೇಕಿಸಲಾಗಿದೆ ಮತ್ತು ಬಳಕೆದಾರರ ಆಡಳಿತದ ಮೂಲಕ ಅವುಗಳನ್ನು ಎಂದಿಗೂ ಓದಲಾಗುವುದಿಲ್ಲ.",
+    "inComplianceWithTheDigital": "ರೋಗಿಗಳ ವೈದ್ಯಕೀಯ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಹೆಲ್ತ್ ವಾಲ್ಟ್ ದಾಖಲೆಗಳು ಆಡಳಿತ ಕನ್ಸೋಲ್‌ಗಳಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿವೆ ಮತ್ತು ರೋಗಿಗಳು ಹಾಗೂ ಸಮ್ಮತಿ ಪಡೆದ ವೈದ್ಯರಿಗೆ ಮಾತ್ರ ಲಭ್ಯವಿವೆ.",
     "suspendUserAccount": "ಬಳಕೆದಾರ ಖಾತೆಯನ್ನು ಅಮಾನತುಗೊಳಿಸಿ",
     "reactivateUserAccount": "ಬಳಕೆದಾರ ಖಾತೆಯನ್ನು ಮರುಸಕ್ರಿಯಗೊಳಿಸಿ",
     "role3": "• ಪಾತ್ರ:",
-    "suspendingThisAccountWillImmediately": "ಈ ಖಾತೆಯನ್ನು ಅಮಾನತುಗೊಳಿಸುವುದರಿಂದ ಎಲ್ಲಾ ಸಕ್ರಿಯ JWT ರಿಫ್ರೆಶ್ ಟೋಕನ್ ಸೆಷನ್‌ಗಳನ್ನು ತಕ್ಷಣವೇ ರದ್ದುಗೊಳಿಸಲಾಗುತ್ತದೆ. ಮರುಸಕ್ರಿಯಗೊಳಿಸುವವರೆಗೆ ಬಳಕೆದಾರರನ್ನು ಲಾಗಿನ್ ಆಗುವುದರಿಂದ ನಿರ್ಬಂಧಿಸಲಾಗುತ್ತದೆ. ಈ ಕ್ರಿಯೆಯನ್ನು ಬದಲಾಯಿಸಲಾಗದ ವೇದಿಕೆ ಆಡಿಟ್ ಟ್ರಯಲ್‌ನಲ್ಲಿ ಶಾಶ್ವತವಾಗಿ ದಾಖಲಿಸಲಾಗುತ್ತದೆ.",
+    "suspendingThisAccountWillImmediately": "ಈ ಖಾತೆಯನ್ನು ಅಮಾನತುಗೊಳಿಸುವುದರಿಂದ ಸಕ್ರಿಯ JWT ರಿಫ್ರೆಶ್ ಟೋಕನ್ ಸೆಷನ್‌ಗಳೆಲ್ಲವೂ ತಕ್ಷಣ ರದ್ದಾಗುತ್ತವೆ. ಮುಂದಿನ ವಿನಂತಿಯಲ್ಲಿ 403 Account Suspended ದೋಷ ಕಾಣಿಸುತ್ತದೆ.",
     "mandatoryAdministrativeReason": "ಕಡ್ಡಾಯ ಆಡಳಿತಾತ್ಮಕ ಕಾರಣ *",
     "stateReasonForSuspensionE": "ಅಮಾನತುಗೊಳಿಸಲು ಕಾರಣವನ್ನು ತಿಳಿಸಿ (ಉದಾ. ಪ್ರಮಾಣಪತ್ರ ಅಕ್ರಮ, ಭದ್ರತಾ ತನಿಖೆ, ಅಥವಾ ಆಸ್ಪತ್ರೆ ಪ್ರಾಧಿಕಾರದ ವಿನಂತಿ)...",
     "areYouSureYouWant": "ಇವರಿಗಾಗಿ ಖಾತೆಯನ್ನು ಮರುಸಕ್ರಿಯಗೊಳಿಸಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ",

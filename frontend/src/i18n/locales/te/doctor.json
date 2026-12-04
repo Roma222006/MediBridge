@@ -18,7 +18,6 @@
     "opdConsultationSlotsForNext": "వచ్చే వారం OPD సంప్రదింపు స్లాట్‌లు MediBridge నెట్‌వర్క్ అంతటా ప్రసారం చేయబడ్డాయి.",
     "doctorProfilePracticeSettingsAnd": "వైద్యుల ప్రొఫైల్, ప్రాక్టీస్ సెట్టింగ్‌లు మరియు సంప్రదింపు ఆధారాలు విజయవంతంగా నవీకరించబడ్డాయి!",
     "welcome": "స్వాగతం,",
-    "verifiedDoctor": "ధృవీకరించబడిన వైద్యుడు",
     "requestLeave": "సెలవు అభ్యర్థించండి",
     "dispatchReferral": "రిఫరల్ పంపండి",
     "todaySAppointments": "నేటి అపాయింట్‌మెంట్లు",
@@ -61,7 +60,6 @@
     "reasonJustification": "కారణం & సమర్థన",
     "approvalStatus": "ఆమోద స్థితి",
     "digitalPrescriptionsMedicationOrders": "డిజిటల్ ప్రిస్క్రిప్షన్లు & మందుల ఆర్డర్లు (",
-    "abdmSigned": "ABDM సంతకం చేయబడింది",
     "certifiedEPrescriptionsCryptographicallyBound": "ధృవీకరించబడిన ఇ-ప్రిస్క్రిప్షన్లు క్రిప్టోగ్రాఫిక్‌గా బంధించబడి రోగి ప్రైవేట్ హెల్త్ వాల్ట్‌లతో సమకాలీకరించబడ్డాయి.",
     "writeNewPrescription": "+ కొత్త ప్రిస్క్రిప్షన్ రాయండి",
     "rxReference": "Rx రిఫరెన్స్",
@@ -78,7 +76,7 @@
     "markCompleted": "పూర్తయినట్లు గుర్తించండి",
     "interHospitalSpecialtyReferrals": "అంతర్-ఆసుపత్రి స్పెషాలిటీ రిఫరల్స్ (",
     "slaEnforced": "SLA అమలులో ఉంది",
-    "crossHospitalPatientHandoversWith": "చట్టబద్ధమైన టర్న్‌అరౌండ్ సమయ ట్రాకింగ్‌తో క్రాస్-ఆసుపత్రి రోగి హ్యాండోవర్లు.",
+    "crossHospitalPatientHandoversWith": "లక్ష్య ప్రతిస్పందన సమయ ట్రాకింగ్‌తో ఆసుపత్రుల మధ్య రోగి బదిలీలు.",
     "dispatchReferral2": "+ రిఫరల్ పంపండి",
     "referralNo": "రిఫరల్ సంఖ్య",
     "referringFacility": "రిఫర్ చేసిన సౌకర్యం",
@@ -155,7 +153,6 @@
     "criticalDiagnosticLabPanicValue": "క్లిష్టమైన రోగనిర్ధారణ ల్యాబ్ ప్యానిక్ విలువ పెంపుదలలు",
     "immediatePushNotificationWhenHigh": "అధిక-ప్రమాదకర ప్రయోగశాల నివేదికలు (ట్రోపోనిన్-I, సీరం K+) ధృవీకరించబడినప్పుడు తక్షణ పుష్ నోటిఫికేషన్",
     "k108EmergencyDivertCasualtyBroadcasts": "108 అత్యవసర మళ్లింపు క్యాజువాలిటీ ప్రసారాలు",
-    "mandatoryStatutoryAlertsForInbound": "వస్తున్న లెవల్ 1 కార్డియాక్ ట్రామా ట్రయాజ్ కోసం తప్పనిసరి చట్టబద్ధమైన అలర్ట్‌లు (ఆసుపత్రి విధానం: ఎల్లప్పుడూ సక్రియం)",
     "active": "సక్రియం",
     "requestOutOfOfficeLeave": "ఆఫీసులో లేని సెలవును అభ్యర్థించండి",
     "annualLeaveAllowance": "వార్షిక సెలవు కేటాయింపు",
@@ -214,7 +211,10 @@
     "documentUploadedForHospitalCredential": "ఆసుపత్రి అర్హత ధృవీకరణ కోసం పత్రం అప్‌లోడ్ చేయబడింది.",
     "uploadCertificate": "ధృవపత్రాన్ని అప్‌లోడ్ చేయండి",
     "tnMedicalCouncil": "తమిళనాడు మెడికల్ కౌన్సిల్",
-    "opdToken": "OPD టోకెన్ #{{num}}"
+    "opdToken": "OPD టోకెన్ #{{num}}",
+    "approvedClinician": "డెమో వైద్యుని ప్రొఫైల్",
+    "clinicianSigned": "వైద్యుడు నమోదు చేసినది",
+    "mandatoryEmergencyAlertsForInbound": "వచ్చే అత్యవసర బదిలీల కోసం ప్రాధాన్యత హెచ్చరికలు"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "శుభోదయం. మీ MediBridge టెలికన్సల్టేషన్ సెషన్‌కు స్వాగతం. మీరు నన్ను సరిగ్గా వినగలుగుతున్నారా మరియు చూడగలుగుతున్నారా?",
@@ -223,7 +223,7 @@
     "theAttendingPhysicianHasConcluded": "సంరక్షించే వైద్యుడు ఈ క్లినికల్ సెషన్‌ను ముగించారు.",
     "clinicalConsultationNotesCommittedAnd": "క్లినికల్ సంప్రదింపు గమనికలు నమోదు చేయబడ్డాయి మరియు సమకాలీకరించబడ్డాయి.",
     "establishingWebrtcTeleconsultationBridge": "WebRTC టెలికన్సల్టేషన్ బ్రిడ్జ్‌ను ఏర్పాటు చేస్తోంది...",
-    "securingEndToEndEncrypted": "ఎండ్-టు-ఎండ్ ఎన్క్రిప్ట్ చేసిన DTLS-SRTP మీడియా ఛానెల్‌ను సురక్షితం చేస్తోంది",
+    "securingEndToEndEncrypted": "ఎన్‌క్రిప్టెడ్ DTLS-SRTP మీడియా ఛానెల్‌ని కనెక్ట్ చేస్తోంది",
     "teleconsultationRoom": "టెలికన్సల్టేషన్ గది:",
     "consultationWith": "వీరితో సంప్రదింపు",
     "elapsed": "గడిచిన సమయం:",
@@ -252,7 +252,6 @@
     "patientVault": "రోగి వాల్ట్",
     "myRecords": "నా రికార్డులు",
     "physicianAssessmentProgressNotes": "వైద్యుని మూల్యాంకనం & పురోగతి గమనికలు",
-    "autoSavedDpdpSigned": "స్వయంచాలకంగా సేవ్ చేయబడింది • DPDP సంతకం చేయబడింది",
     "flagForPhysicalExaminationFollow": "శారీరక పరీక్ష ఫాలో-అప్ కోసం గుర్తించండి (KMCH OPD బ్లాక్)",
     "commitClinicalNotes": "క్లినికల్ గమనికలను నమోదు చేయండి",
     "consultantInterventionalCardiologist": "కన్సల్టెంట్ ఇంటర్వెన్షనల్ కార్డియాలజిస్ట్",
@@ -290,6 +289,7 @@
     "view": "చూడండి",
     "webrtcLive": "WebRTC లైవ్",
     "e2eeHdWebrtc": "E2EE 1080p HD • WebRTC",
-    "videoTelemetry": "బిట్‌రేట్: {{bitrate}} • జాప్యం: {{latency}} • {{resolution}}"
+    "videoTelemetry": "బిట్‌రేట్: {{bitrate}} • జాప్యం: {{latency}} • {{resolution}}",
+    "autoSavedClinicianSigned": "స్వయంగా సేవ్ చేయబడింది • వైద్యుడు నమోదు"
   }
 }

@@ -961,11 +961,6 @@ export default function RegisterPage() {
             </Link>
           </div>
         </div>
-
-        {/* Footer */}
-        <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '0.7rem', color: 'var(--text-muted, #702B59)' }}>
-          {t('auth.dpdpFooter')}
-        </div>
       </div>
     </div>
   );

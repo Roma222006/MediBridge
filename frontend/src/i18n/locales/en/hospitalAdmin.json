@@ -10,7 +10,6 @@
     "viewAppointments": "View Appointments",
     "updateBedCapacity": "Update Bed Capacity",
     "totalDoctors": "Total Doctors",
-    "verifiedDoctors": "Verified Doctors",
     "todaySAppointments": "Today's Appointments",
     "pendingRequests": "Pending Requests",
     "availableGeneralBeds": "Available General Beds",
@@ -69,7 +68,8 @@
     "verification2": "• Verification:",
     "uploadedCredentialDocumentsIntegrityHashes": "Uploaded Credential Documents & Integrity Hashes",
     "sha256": "SHA-256:",
-    "close": "Close"
+    "close": "Close",
+    "approvedDoctors": "Approved Doctors"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "Appointment confirmed and slot locked. Notification sent to patient.",
@@ -118,7 +118,7 @@
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "Hospital operations audit trail exported to CSV.",
     "hospitalOperationsAuditTrailSecurity": "Hospital Operations Audit Trail & Security Ledger",
-    "tamperEvidentSystemActivityLedger": "Tamper-evident system activity ledger compliant with CERT-In health cyber-security safeguards and DPDP Act 2023.",
+    "tamperEvidentSystemActivityLedger": "Append-only system activity log for administrative and scheduling operations.",
     "exportAuditTrailCsv": "Export Audit Trail (CSV)",
     "loggedAuditEvents": "Logged Audit Events",
     "doctorCredentialEvents": "Doctor Credential Events",
@@ -144,8 +144,8 @@
     "terminalOrigin": "Terminal / Origin",
     "eventSummary": "Event Summary",
     "cryptographicHashSignature": "Cryptographic Hash Signature",
-    "immutableAppendOnlyRecordVerified": "Immutable append-only record verified against Tamil Nadu State Health Ledger.",
-    "close": "Close"
+    "close": "Close",
+    "appendOnlyRecordVerified": "Append-only audit record stored in MongoDB."
   },
   "bedManagement": {
     "occupiedAndReservedBedsCannot": "Occupied and reserved beds cannot exceed total configured capacity.",
@@ -473,15 +473,15 @@
     "doctorDelayReplacementAlerts": "Doctor Delay & Replacement Alerts",
     "immediatelyNotifiesPatientIfTheir": "Immediately notifies patient if their doctor is in emergency surgery.",
     "hospitalAccreditationGovernmentQualityCertifications": "Hospital Accreditation & Government Quality Certifications",
-    "nabh5thEditionFullAccreditation": "NABH 5th Edition Full Accreditation",
     "nationalAccreditationBoardForHospitals": "National Accreditation Board for Hospitals & Healthcare Providers. Valid through December 2028.",
     "certifiedActive": "✓ Certified Active",
     "tamilNaduCmchisEmpanelled": "Tamil Nadu CMCHIS Empanelled",
     "chiefMinisterSComprehensiveHealth": "Chief Minister's Comprehensive Health Insurance Scheme providing cashless treatment.",
     "empanelledProvider": "✓ Empanelled Provider",
-    "ayushmanBharatPmJayAbdm": "Ayushman Bharat (PM-JAY) ABDM",
     "nationalHealthAuthorityAyushmanBharat": "National Health Authority Ayushman Bharat Digital Mission compliant.",
-    "onlineSynced": "✓ Online & Synced"
+    "onlineSynced": "✓ Online & Synced",
+    "hospitalQualityAccreditation": "Hospital Facility Accreditation",
+    "ayushmanBharatPmJayScheme": "Ayushman Bharat (PM-JAY) Scheme"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "Doctor leave request approved. Outpatient slots paused and covering doctor assigned.",

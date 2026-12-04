@@ -136,7 +136,7 @@ export default function HospitalApprovalsView({ onToast }) {
               color: 'var(--color-heading, #702B59)'
             }}
           > {t('superAdmin.hospitalApprovals.hospitalApprovalsEmpanelment')} </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.hospitalApprovals.statutoryRegulatoryReviewDocumentVerification')} </p>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.hospitalApprovals.platformDocumentReviewApproval')} </p>
         </div>
 
         <button
@@ -610,7 +610,7 @@ export default function HospitalApprovalsView({ onToast }) {
                     rows={3}
                     value={decisionComments}
                     onChange={(e) => setDecisionComments(e.target.value)}
-                    placeholder={t('superAdmin.hospitalApprovals.specifyTheExactStatutoryDocuments')}
+                    placeholder={t('superAdmin.hospitalApprovals.specifyRequiredVerificationDocuments')}
                     required
                     style={{
                       width: '100%',

@@ -18,7 +18,6 @@
     "opdConsultationSlotsForNext": "OPD consultation slots for next week have been broadcast across MediBridge network.",
     "doctorProfilePracticeSettingsAnd": "Doctor profile, practice settings, and consultation credentials updated successfully!",
     "welcome": "Welcome,",
-    "verifiedDoctor": "Verified Doctor",
     "requestLeave": "Request Leave",
     "dispatchReferral": "Dispatch Referral",
     "todaySAppointments": "Today's Appointments",
@@ -61,7 +60,6 @@
     "reasonJustification": "Reason & Justification",
     "approvalStatus": "Approval Status",
     "digitalPrescriptionsMedicationOrders": "Digital Prescriptions & Medication Orders (",
-    "abdmSigned": "ABDM Signed",
     "certifiedEPrescriptionsCryptographicallyBound": "Certified e-Prescriptions cryptographically bound and synced with patient private health vaults.",
     "writeNewPrescription": "+ Write New Prescription",
     "rxReference": "Rx Reference",
@@ -78,7 +76,7 @@
     "markCompleted": "Mark Completed",
     "interHospitalSpecialtyReferrals": "Inter-Hospital Specialty Referrals (",
     "slaEnforced": "SLA Enforced",
-    "crossHospitalPatientHandoversWith": "Cross-hospital patient handovers with statutory turnaround time tracking.",
+    "crossHospitalPatientHandoversWith": "Inter-hospital patient handovers with target response time tracking.",
     "dispatchReferral2": "+ Dispatch Referral",
     "referralNo": "Referral No",
     "referringFacility": "Referring Facility",
@@ -155,7 +153,6 @@
     "criticalDiagnosticLabPanicValue": "Critical Diagnostic Lab Panic Value Escalations",
     "immediatePushNotificationWhenHigh": "Immediate push notification when high-risk laboratory reports (Troponin-I, Serum K+) are validated",
     "k108EmergencyDivertCasualtyBroadcasts": "108 Emergency Divert Casualty Broadcasts",
-    "mandatoryStatutoryAlertsForInbound": "Mandatory statutory alerts for inbound Level 1 cardiac trauma triage (Hospital Policy: Always Active)",
     "active": "Active",
     "requestOutOfOfficeLeave": "Request Out-of-Office Leave",
     "annualLeaveAllowance": "Annual Leave Allowance",
@@ -214,7 +211,10 @@
     "documentUploadedForHospitalCredential": "Document uploaded for hospital credential verification.",
     "uploadCertificate": "Upload Certificate",
     "tnMedicalCouncil": "Tamil Nadu Medical Council",
-    "opdToken": "OPD Token #{{num}}"
+    "opdToken": "OPD Token #{{num}}",
+    "approvedClinician": "Demo Clinician Profile",
+    "clinicianSigned": "Clinician Recorded",
+    "mandatoryEmergencyAlertsForInbound": "Priority emergency alerts for inbound casualty transfers"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?",
@@ -223,7 +223,7 @@
     "theAttendingPhysicianHasConcluded": "The attending physician has concluded this clinical session.",
     "clinicalConsultationNotesCommittedAnd": "Clinical consultation notes committed and synchronized.",
     "establishingWebrtcTeleconsultationBridge": "Establishing WebRTC Teleconsultation Bridge...",
-    "securingEndToEndEncrypted": "Securing end-to-end encrypted DTLS-SRTP media channel",
+    "securingEndToEndEncrypted": "Connecting encrypted DTLS-SRTP media channel",
     "teleconsultationRoom": "Teleconsultation Room:",
     "consultationWith": "Consultation with",
     "elapsed": "Elapsed:",
@@ -252,7 +252,6 @@
     "patientVault": "Patient Vault",
     "myRecords": "My Records",
     "physicianAssessmentProgressNotes": "Physician Assessment & Progress Notes",
-    "autoSavedDpdpSigned": "Auto-saved • DPDP Signed",
     "flagForPhysicalExaminationFollow": "Flag for Physical Examination Follow-up (KMCH OPD Block)",
     "commitClinicalNotes": "Commit Clinical Notes",
     "consultantInterventionalCardiologist": "Consultant Interventional Cardiologist",
@@ -290,6 +289,7 @@
     "view": "View",
     "webrtcLive": "WebRTC Live",
     "e2eeHdWebrtc": "E2EE 1080p HD • WebRTC",
-    "videoTelemetry": "Bitrate: {{bitrate}} • Latency: {{latency}} • {{resolution}}"
+    "videoTelemetry": "Bitrate: {{bitrate}} • Latency: {{latency}} • {{resolution}}",
+    "autoSavedClinicianSigned": "Auto-saved • Clinician Recorded"
   }
 }

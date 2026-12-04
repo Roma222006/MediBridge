@@ -1334,7 +1334,7 @@ async function seedDemoData(options = {}) {
     createdAppts++;
   }
 
-  // Generate multi-session (Morning, Afternoon, Evening) available slots for every active verified doctor
+  // Generate multi-session (Morning, Afternoon, Evening) available slots for every active doctor
   const slotBulkOps = [];
   for (const dItem of doctorsList) {
     if (dItem.hospDoc.approvalStatus !== 'APPROVED' || dItem.hospDoc.accountStatus !== 'ACTIVE') continue;

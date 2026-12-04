@@ -404,7 +404,7 @@ export default function AuditLogsView({ onToast }) {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#15803D', fontWeight: '700' }}>
-              <ShieldCheck size={16} /> {t('admin.auditLogs.immutableAppendOnlyRecordVerified')} </div>
+              <ShieldCheck size={16} /> {t('admin.auditLogs.appendOnlyRecordVerified')} </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
               <button

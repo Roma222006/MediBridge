@@ -87,21 +87,21 @@
     "liveBadge": "Live",
     "bedSocketNotice": "Real-time broadcast active.",
     "bedSocketTitle": "Bed Capacity Socket",
-    "dpdpTitle": "DPDP Act 2023",
-    "dpdpNotice": "Active consent enforcement enabled.",
     "viewProfileTooltip": "Click to view profile & settings",
     "userProfileAria": "User Profile Navigation",
     "logout": "Logout",
     "logoutAria": "Logout from session",
     "signIn": "Sign In",
-    "currentPortalAria": "Current Portal"
+    "currentPortalAria": "Current Portal",
+    "consentTitle": "Consent Control",
+    "consentNotice": "Active consent enforcement enabled."
   },
   "footer": {
     "platformTitle": "MediBridge Healthcare Coordination Platform",
-    "networkSubtitle": "State Health Network & Facility Registry",
+    "networkSubtitle": "Hospital Directory (demo)",
     "copyright": "© 2026 MediBridge Healthcare Systems. All rights reserved.",
-    "safetyLabel": "Clinical Safety & Statutory Notice:",
-    "safetyBody": "MediBridge coordinates logistics and verifies facility, specialist and bed availability. MediBridge does not provide clinical diagnosis, medical counseling, or autonomous prescriptions. In life-threatening emergencies, proceed directly to the nearest verified trauma center or dial 108 / 112 immediately.",
+    "safetyLabel": "Notice:",
+    "safetyBody": "MediBridge shows hospital-reported facility, specialist and bed availability. MediBridge does not provide clinical diagnosis, medical counseling, or autonomous prescriptions. In life-threatening emergencies, proceed directly to the nearest trauma center or dial 108 / 112 immediately.",
     "demoBadge": "Demonstration environment - Synthetic data"
   },
   "actions": {

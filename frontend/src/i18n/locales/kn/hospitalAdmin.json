@@ -10,7 +10,6 @@
     "viewAppointments": "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
     "updateBedCapacity": "ಹಾಸಿಗೆ ಸಾಮರ್ಥ್ಯ ನವೀಕರಿಸಿ",
     "totalDoctors": "ಒಟ್ಟು ವೈದ್ಯರು",
-    "verifiedDoctors": "ಪರಿಶೀಲಿಸಿದ ವೈದ್ಯರು",
     "todaySAppointments": "ಇಂದಿನ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳು",
     "pendingRequests": "ಬಾಕಿ ಇರುವ ವಿನಂತಿಗಳು",
     "availableGeneralBeds": "ಲಭ್ಯವಿರುವ ಸಾಮಾನ್ಯ ಹಾಸಿಗೆಗಳು",
@@ -69,7 +68,8 @@
     "verification2": "• ಪರಿಶೀಲನೆ:",
     "uploadedCredentialDocumentsIntegrityHashes": "ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಪ್ರಮಾಣಪತ್ರ ದಾಖಲೆಗಳು ಮತ್ತು ಸಮಗ್ರತೆ ಹ್ಯಾಶ್‌ಗಳು",
     "sha256": "SHA-256:",
-    "close": "ಮುಚ್ಚಿ"
+    "close": "ಮುಚ್ಚಿ",
+    "approvedDoctors": "ಅನುಮೋದಿತ ವೈದ್ಯರು"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಸ್ಲಾಟ್ ಲಾಕ್ ಆಗಿದೆ. ರೋಗಿಗೆ ಅಧಿಸೂಚನೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
@@ -118,7 +118,7 @@
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "ಆಸ್ಪತ್ರೆ ಕಾರ್ಯಾಚರಣೆಗಳ ಆಡಿಟ್ ಟ್ರಯಲ್ ಅನ್ನು CSV ಗೆ ರಫ್ತು ಮಾಡಲಾಗಿದೆ.",
     "hospitalOperationsAuditTrailSecurity": "ಆಸ್ಪತ್ರೆ ಕಾರ್ಯಾಚರಣೆಗಳ ಆಡಿಟ್ ಟ್ರಯಲ್ ಮತ್ತು ಭದ್ರತಾ ಲೆಡ್ಜರ್",
-    "tamperEvidentSystemActivityLedger": "CERT-In ಆರೋಗ್ಯ ಸೈಬರ್-ಭದ್ರತಾ ಸುರಕ್ಷತೆಗಳು ಮತ್ತು DPDP ಕಾಯ್ದೆ 2023 ಕ್ಕೆ ಅನುಗುಣವಾದ ಟ್ಯಾಂಪರ್-ಎವಿಡೆಂಟ್ ಸಿಸ್ಟಮ್ ಚಟುವಟಿಕೆ ಲೆಡ್ಜರ್.",
+    "tamperEvidentSystemActivityLedger": "ಆಡಳಿತ ಮತ್ತು ವೇಳಾಪಟ್ಟಿ ಕಾರ್ಯಾಚರಣೆಗಳಿಗಾಗಿ ಅಪೆಂಡ್-ಮಾತ್ರ ಸಿಸ್ಟಮ್ ಚಟುವಟಿಕೆ ಲಾಗ್.",
     "exportAuditTrailCsv": "ಆಡಿಟ್ ಟ್ರಯಲ್ ರಫ್ತು ಮಾಡಿ (CSV)",
     "loggedAuditEvents": "ದಾಖಲಾದ ಆಡಿಟ್ ಘಟನೆಗಳು",
     "doctorCredentialEvents": "ವೈದ್ಯರ ಪ್ರಮಾಣಪತ್ರ ಘಟನೆಗಳು",
@@ -144,8 +144,8 @@
     "terminalOrigin": "ಟರ್ಮಿನಲ್ / ಮೂಲ",
     "eventSummary": "ಘಟನೆಯ ಸಾರಾಂಶ",
     "cryptographicHashSignature": "ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಹ್ಯಾಶ್ ಸಹಿ",
-    "immutableAppendOnlyRecordVerified": "ತಮಿಳುನಾಡು ರಾಜ್ಯ ಆರೋಗ್ಯ ಲೆಡ್ಜರ್‌ಗೆ ವಿರುದ್ಧವಾಗಿ ಪರಿಶೀಲಿಸಲಾದ ಬದಲಾಯಿಸಲಾಗದ ಅಪೆಂಡ್-ಮಾತ್ರ ದಾಖಲೆ.",
-    "close": "ಮುಚ್ಚಿ"
+    "close": "ಮುಚ್ಚಿ",
+    "appendOnlyRecordVerified": "MongoDB ನಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾದ ಅಪೆಂಡ್-ಮಾತ್ರ ಆಡಿಟ್ ದಾಖಲೆ."
   },
   "bedManagement": {
     "occupiedAndReservedBedsCannot": "ಭರ್ತಿಯಾದ ಮತ್ತು ಮೀಸಲಿಟ್ಟ ಹಾಸಿಗೆಗಳು ಒಟ್ಟು ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ ಸಾಮರ್ಥ್ಯವನ್ನು ಮೀರುವಂತಿಲ್ಲ.",
@@ -473,15 +473,15 @@
     "doctorDelayReplacementAlerts": "ವೈದ್ಯರ ವಿಳಂಬ ಮತ್ತು ಬದಲಿ ಎಚ್ಚರಿಕೆಗಳು",
     "immediatelyNotifiesPatientIfTheir": "ತಮ್ಮ ವೈದ್ಯರು ತುರ್ತು ಶಸ್ತ್ರಚಿಕಿತ್ಸೆಯಲ್ಲಿದ್ದರೆ ರೋಗಿಗೆ ತಕ್ಷಣ ತಿಳಿಸುತ್ತದೆ.",
     "hospitalAccreditationGovernmentQualityCertifications": "ಆಸ್ಪತ್ರೆ ಮಾನ್ಯತೆ ಮತ್ತು ಸರ್ಕಾರಿ ಗುಣಮಟ್ಟ ಪ್ರಮಾಣಪತ್ರಗಳು",
-    "nabh5thEditionFullAccreditation": "NABH 5ನೇ ಆವೃತ್ತಿ ಪೂರ್ಣ ಮಾನ್ಯತೆ",
     "nationalAccreditationBoardForHospitals": "ರಾಷ್ಟ್ರೀಯ ಆಸ್ಪತ್ರೆಗಳು ಮತ್ತು ಆರೋಗ್ಯ ಪೂರೈಕೆದಾರರ ಮಾನ್ಯತೆ ಮಂಡಳಿ. ಡಿಸೆಂಬರ್ 2028 ರವರೆಗೆ ಮಾನ್ಯವಾಗಿದೆ.",
     "certifiedActive": "✓ ಪ್ರಮಾಣೀಕೃತ ಸಕ್ರಿಯ",
     "tamilNaduCmchisEmpanelled": "ತಮಿಳುನಾಡು CMCHIS ಎಂಪ್ಯಾನೆಲ್ ಮಾಡಲಾಗಿದೆ",
     "chiefMinisterSComprehensiveHealth": "ನಗದು ರಹಿತ ಚಿಕಿತ್ಸೆಯನ್ನು ಒದಗಿಸುವ ಮುಖ್ಯಮಂತ್ರಿಗಳ ಸಮಗ್ರ ಆರೋಗ್ಯ ವಿಮಾ ಯೋಜನೆ.",
     "empanelledProvider": "✓ ಎಂಪ್ಯಾನೆಲ್ ಮಾಡಿದ ಪೂರೈಕೆದಾರರು",
-    "ayushmanBharatPmJayAbdm": "ಆಯುಷ್ಮಾನ್ ಭಾರತ್ (PM-JAY) ABDM",
     "nationalHealthAuthorityAyushmanBharat": "ರಾಷ್ಟ್ರೀಯ ಆರೋಗ್ಯ ಪ್ರಾಧಿಕಾರ ಆಯುಷ್ಮಾನ್ ಭಾರತ್ ಡಿಜಿಟಲ್ ಮಿಷನ್ ಅನುಸರಣೆ.",
-    "onlineSynced": "✓ ಆನ್‌ಲೈನ್ ಮತ್ತು ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ"
+    "onlineSynced": "✓ ಆನ್‌ಲೈನ್ ಮತ್ತು ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ",
+    "hospitalQualityAccreditation": "ಆಸ್ಪತ್ರೆ ಗುಣಮಟ್ಟ ಮಾನ್ಯತೆ",
+    "ayushmanBharatPmJayScheme": "ಆಯುಷ್ಮಾನ್ ಭಾರತ್ (PM-JAY) ಯೋಜನೆ"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "ವೈದ್ಯರ ರಜೆ ವಿನಂತಿಯನ್ನು ಅನುಮೋದಿಸಲಾಗಿದೆ. ಹೊರರೋಗಿ ಸ್ಲಾಟ್‌ಗಳನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಕವರ್ ಮಾಡುವ ವೈದ್ಯರನ್ನು ನಿಯೋಜಿಸಲಾಗಿದೆ.",

@@ -64,7 +64,7 @@ const PERMISSION_CATALOG = [
   { id: 'roles.manage_matrix', labelKey: 'superAdmin.roleManagement.configureRolePermissionMatrix', role: 'super_admin' },
   { id: 'monitoring.view_telemetry', labelKey: 'superAdmin.roleManagement.inspectLiveMicroserviceHealthLatency', role: 'super_admin' },
   { id: 'incidents.manage', labelKey: 'superAdmin.roleManagement.openTriageResolveOperationalIncidents', role: 'super_admin' },
-  { id: 'audit.view_platform_chain', labelKey: 'superAdmin.roleManagement.inspectImmutablePlatformAuditTrail', role: 'super_admin' },
+  { id: 'audit.view_platform_chain', labelKey: 'superAdmin.roleManagement.inspectPlatformAuditTrail', role: 'super_admin' },
   { id: 'reports.generate_statewide', labelKey: 'superAdmin.roleManagement.generateStatewideHealthcareReportsCsv', role: 'super_admin' },
   { id: 'system.configure_settings', labelKey: 'superAdmin.roleManagement.configureGovernanceSecurityPolicies', role: 'super_admin' }
 ];
@@ -199,7 +199,7 @@ export default function RoleManagementView({ onToast }) {
           { id: 'patient', name: 'Patient', icon: UserCheck, desc: 'Citizens & health vault managers' },
           { id: 'doctor', name: 'Clinical Doctor', icon: Stethoscope, desc: 'OPD & teleconsult specialists' },
           { id: 'hospital_admin', name: 'Hospital Admin', icon: Building2, desc: 'Facility & bed telemetry coordinators' },
-          { id: 'super_admin', name: 'Super Admin', icon: ShieldCheck, desc: 'State Directorate platform governance' }
+          { id: 'super_admin', name: 'Super Admin', icon: ShieldCheck, desc: 'Platform-wide governance & oversight' }
         ].map((r) => {
           const Icon = r.icon;
           const isSelected = activeRole === r.id;

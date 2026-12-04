@@ -10,7 +10,6 @@
     "viewAppointments": "అపాయింట్‌మెంట్లను చూడండి",
     "updateBedCapacity": "పడక సామర్థ్యాన్ని నవీకరించండి",
     "totalDoctors": "మొత్తం వైద్యులు",
-    "verifiedDoctors": "ధృవీకరించబడిన వైద్యులు",
     "todaySAppointments": "నేటి అపాయింట్‌మెంట్లు",
     "pendingRequests": "పెండింగ్ అభ్యర్థనలు",
     "availableGeneralBeds": "అందుబాటులో ఉన్న సాధారణ పడకలు",
@@ -69,7 +68,8 @@
     "verification2": "• ధృవీకరణ:",
     "uploadedCredentialDocumentsIntegrityHashes": "అప్‌లోడ్ చేసిన అర్హత పత్రాలు & సమగ్రత హ్యాష్‌లు",
     "sha256": "SHA-256:",
-    "close": "మూసివేయండి"
+    "close": "మూసివేయండి",
+    "approvedDoctors": "ఆమోదించబడిన వైద్యులు"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "అపాయింట్‌మెంట్ నిర్ధారించబడింది మరియు స్లాట్ లాక్ చేయబడింది. రోగికి నోటిఫికేషన్ పంపబడింది.",
@@ -118,7 +118,7 @@
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "ఆసుపత్రి కార్యకలాపాల ఆడిట్ ట్రయల్ CSVకి ఎగుమతి చేయబడింది.",
     "hospitalOperationsAuditTrailSecurity": "ఆసుపత్రి కార్యకలాపాల ఆడిట్ ట్రయల్ & భద్రతా లెడ్జర్",
-    "tamperEvidentSystemActivityLedger": "CERT-In ఆరోగ్య సైబర్-భద్రతా రక్షణలు మరియు DPDP చట్టం 2023కి అనుగుణంగా ట్యాంపర్-రహిత సిస్టమ్ కార్యకలాపాల లెడ్జర్.",
+    "tamperEvidentSystemActivityLedger": "నిర్వాహక మరియు షెడ్యూలింగ్ కార్యకలాపాల కోసం అపెండ్-ఓన్లీ సిస్టమ్ కార్యాచరణ లాగ్.",
     "exportAuditTrailCsv": "ఆడిట్ ట్రయల్‌ను ఎగుమతి చేయండి (CSV)",
     "loggedAuditEvents": "లాగ్ చేసిన ఆడిట్ సంఘటనలు",
     "doctorCredentialEvents": "వైద్యుల అర్హత సంఘటనలు",
@@ -144,8 +144,8 @@
     "terminalOrigin": "టెర్మినల్ / మూలం",
     "eventSummary": "సంఘటన సారాంశం",
     "cryptographicHashSignature": "క్రిప్టోగ్రాఫిక్ హ్యాష్ సంతకం",
-    "immutableAppendOnlyRecordVerified": "తమిళనాడు రాష్ట్ర ఆరోగ్య లెడ్జర్‌తో ధృవీకరించబడిన మార్చలేని అపెండ్-ఓన్లీ రికార్డు.",
-    "close": "మూసివేయండి"
+    "close": "మూసివేయండి",
+    "appendOnlyRecordVerified": "MongoDBలో నిల్వ చేయబడిన అపెండ్-ఓన్లీ ఆడిట్ రికార్డు."
   },
   "bedManagement": {
     "occupiedAndReservedBedsCannot": "నిండిన మరియు రిజర్వ్ చేసిన పడకలు మొత్తం కాన్ఫిగర్ చేసిన సామర్థ్యాన్ని మించరాదు.",
@@ -473,15 +473,15 @@
     "doctorDelayReplacementAlerts": "వైద్యుల ఆలస్యం & ప్రత్యామ్నాయ అలర్ట్‌లు",
     "immediatelyNotifiesPatientIfTheir": "తమ వైద్యుడు అత్యవసర శస్త్రచికిత్సలో ఉంటే రోగికి వెంటనే తెలియజేస్తుంది.",
     "hospitalAccreditationGovernmentQualityCertifications": "ఆసుపత్రి అక్రిడిటేషన్ & ప్రభుత్వ నాణ్యత ధృవపత్రాలు",
-    "nabh5thEditionFullAccreditation": "NABH 5వ ఎడిషన్ పూర్తి అక్రిడిటేషన్",
     "nationalAccreditationBoardForHospitals": "నేషనల్ అక్రిడిటేషన్ బోర్డ్ ఫర్ హాస్పిటల్స్ & హెల్త్‌కేర్ ప్రొవైడర్స్. డిసెంబర్ 2028 వరకు చెల్లుబాటు అవుతుంది.",
     "certifiedActive": "✓ ధృవీకరించబడిన సక్రియం",
     "tamilNaduCmchisEmpanelled": "తమిళనాడు CMCHIS ఎంపానెల్ చేయబడింది",
     "chiefMinisterSComprehensiveHealth": "నగదు రహిత చికిత్సను అందించే ముఖ్యమంత్రి సమగ్ర ఆరోగ్య బీమా పథకం.",
     "empanelledProvider": "✓ ఎంపానెల్ చేయబడిన ప్రొవైడర్",
-    "ayushmanBharatPmJayAbdm": "ఆయుష్మాన్ భారత్ (PM-JAY) ABDM",
     "nationalHealthAuthorityAyushmanBharat": "నేషనల్ హెల్త్ అథారిటీ ఆయుష్మాన్ భారత్ డిజిటల్ మిషన్‌కు అనుగుణంగా ఉంది.",
-    "onlineSynced": "✓ ఆన్‌లైన్ & సమకాలీకరించబడింది"
+    "onlineSynced": "✓ ఆన్‌లైన్ & సమకాలీకరించబడింది",
+    "hospitalQualityAccreditation": "ఆసుపత్రి నాణ్యత గుర్తింపు",
+    "ayushmanBharatPmJayScheme": "ఆయుష్మాన్ భారత్ (PM-JAY) పథకం"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "వైద్యుల సెలవు అభ్యర్థన ఆమోదించబడింది. అవుట్‌పేషెంట్ స్లాట్‌లు ఆపబడ్డాయి మరియు కవరింగ్ వైద్యుడు నియమించబడ్డారు.",

@@ -29,7 +29,7 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
   doc.setFontSize(8);
   doc.setTextColor(90, 85, 90);
   doc.text('Avinashi Road, Civil Aerodrome Post, Coimbatore - 641014, Tamil Nadu, India', 105, 20, { align: 'center' });
-  doc.text('NABH Accredited Tertiary Center  |  Emergency Trauma Helpline: 108  |  MediBridge Connected', 105, 24.5, { align: 'center' });
+  doc.text('Demonstration Clinical Summary  |  Emergency Helpline: 108  |  MediBridge', 105, 24.5, { align: 'center' });
 
   // Divider Line
   doc.setDrawColor(...roseMagenta);
@@ -51,7 +51,7 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
   const specialty = followup.specialty || 'Interventional Cardiology';
   const encDate = followup.date || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const encTime = followup.time || '10:30 AM';
-  const modeText = followup.mode === 'teleconsult' ? 'HD Video Teleconsultation' : 'In-Person OPD Visit';
+  const modeText = followup.mode === 'teleconsult' ? 'Video Teleconsultation' : 'In-Person OPD Visit';
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
@@ -80,8 +80,7 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
   const dobText = activeProfile.dateOfBirth ? new Date(activeProfile.dateOfBirth).toLocaleDateString() : '14 Aug 1998';
   doc.text(`DOB / Age: ${dobText} (28 Yrs)`, 18, 60);
   doc.text(`Gender: ${activeProfile.gender || 'Female'}  |  Blood: ${activeProfile.bloodGroup || 'O+'}`, 105, 60);
-  doc.text(`ABHA ID: ${activeProfile.abhaId || activeProfile.abhaNumber || '91-4528-9031-7721'}`, 18, 66);
-  doc.text(`Insurance: ${activeProfile.insurance || 'Star Health Family Optima (#SH-884192)'}`, 105, 66);
+  doc.text(`Insurance: ${activeProfile.insurance || 'None Listed'}`, 18, 66);
 
   // 6. ATTENDING PHYSICIAN BOX
   doc.setFillColor(...paleRose);
@@ -262,7 +261,7 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
     yPos += 5.5;
   });
 
-  // 12. STATUTORY DPDP 2023 & NDHM COMPLIANCE FOOTER
+  // 12. ENCOUNTER SUMMARY FOOTER
   yPos += 10;
   doc.setDrawColor(...softGrey);
   doc.line(14, yPos, 196, yPos);
@@ -271,15 +270,15 @@ export async function generateClinicalSummaryPDF(followup = {}, user = {}, activ
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
   doc.setTextColor(...deepPlum);
-  doc.text('DIGITALLY CERTIFIED HEALTH ENCOUNTER RECORD', 14, yPos);
+  doc.text('SYNTHETIC HEALTH ENCOUNTER RECORD (DEMO)', 14, yPos);
   doc.text(`ATTENDING PHYSICIAN: ${docName}`, 196, yPos, { align: 'right' });
 
   yPos += 4;
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(90, 85, 90);
-  doc.text('Protected under Digital Personal Data Protection (DPDP) Act 2023 & Ayushman Bharat Digital Mission (ABDM).', 14, yPos);
-  doc.text('Tamil Nadu Medical Council Registered Practitioner', 196, yPos, { align: 'right' });
+  doc.text('Generated from MediBridge Demonstration Environment — Confirm clinical instructions directly with your hospital.', 14, yPos);
+  doc.text('Demo Practitioner Record (Not Verified)', 196, yPos, { align: 'right' });
 
   yPos += 4;
   doc.setFont('courier', 'normal');

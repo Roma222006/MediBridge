@@ -29,7 +29,7 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setTextColor(90, 85, 90);
   doc.text('Avinashi Road, Civil Aerodrome Post, Coimbatore - 641014, Tamil Nadu, India', 105, 21, { align: 'center' });
   doc.text('Phone: +91 422 4323800  |  Emergency Trauma Helpline: 108  |  Website: www.kmch-health.org', 105, 25.5, { align: 'center' });
-  doc.text('Accreditation: NABH (Hospital) & NABL (Diagnostics)  |  State License: LIC-TN-CBE-001', 105, 30, { align: 'center' });
+  doc.text('Demonstration Facility Record  |  Sample data only', 105, 30, { align: 'center' });
 
   // Divider Line
   doc.setDrawColor(...roseMagenta);

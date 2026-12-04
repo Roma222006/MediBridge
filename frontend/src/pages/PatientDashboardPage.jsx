@@ -193,7 +193,6 @@ const DEFAULT_FAMILY_MEMBERS = [
     dateOfBirth: '1998-08-14',
     gender: 'Female',
     bloodGroup: 'O+',
-    abhaId: '91-4528-9031-7721',
     insurance: 'Star Health Family Optima (#SH-884192)',
     conditions: 'None Reported',
     emergencyContact: '+91 98421 55678',
@@ -208,7 +207,6 @@ const DEFAULT_FAMILY_MEMBERS = [
     dateOfBirth: '1964-03-02',
     gender: 'Male',
     bloodGroup: 'B+',
-    abhaId: '91-6210-4491-3320',
     insurance: 'Chief Minister Comprehensive (CMCHIS-90218)',
     conditions: 'Type-2 Diabetes, Hypertension (Grade 1)',
     emergencyContact: '+91 94431 82910',
@@ -223,7 +221,6 @@ const DEFAULT_FAMILY_MEMBERS = [
     dateOfBirth: '2020-01-12',
     gender: 'Female',
     bloodGroup: 'O+',
-    abhaId: '91-7731-8812-4011',
     insurance: 'Star Health Family Floater Dependent',
     conditions: 'Penicillin Sensitivity (Allergy Alert)',
     emergencyContact: 'Roma R (Mother)',
@@ -238,7 +235,6 @@ const DEFAULT_FAMILY_MEMBERS = [
     dateOfBirth: '1995-09-22',
     gender: 'Male',
     bloodGroup: 'A+',
-    abhaId: '91-3829-1140-5592',
     insurance: 'United India Corporate Health (#UII-55102)',
     conditions: 'Seasonal Asthma',
     emergencyContact: '+91 98421 55678',
@@ -281,7 +277,6 @@ export default function PatientDashboardPage() {
         dateOfBirth: p.dateOfBirth ? p.dateOfBirth.slice(0, 10) : '1998-08-14',
         gender: p.gender ? (p.gender.charAt(0).toUpperCase() + p.gender.slice(1)) : 'Female',
         bloodGroup: p.bloodGroup || 'O+',
-        abhaId: p.abhaNumber || `91-4528-9031-${Math.abs(p.fullName.split('').reduce((a, b) => a + b.charCodeAt(0), 1000)) % 9000 + 1000}`,
         insurance: p.insurance?.policyNumber ? `${p.insurance.provider || 'Health Insurance'} (${p.insurance.policyNumber})` : 'Star Health Family Optima (#SH-884192)',
         conditions: p.conditions || 'None Reported',
         emergencyContact: p.emergencyContact?.phone || p.phone || user?.phone || '+91 98421 55678',
@@ -307,7 +302,6 @@ export default function PatientDashboardPage() {
         dateOfBirth: '1998-08-14',
         gender: 'Female',
         bloodGroup: 'O+',
-        abhaId: '91-4528-9031-7721',
         insurance: 'Star Health Family Optima (#SH-884192)',
         conditions: 'None Reported',
         emergencyContact: user.phone || '+91 98421 55678',
@@ -369,7 +363,6 @@ export default function PatientDashboardPage() {
   const [newProfileGender, setNewProfileGender] = useState('Female');
   const [newProfileBlood, setNewProfileBlood] = useState('O+');
   const [newProfileRelationship, setNewProfileRelationship] = useState('Child');
-  const [newProfileAbha, setNewProfileAbha] = useState('');
   const [newProfileInsurance, setNewProfileInsurance] = useState('');
   const [newProfileConditions, setNewProfileConditions] = useState('');
   const [newProfilePhone, setNewProfilePhone] = useState('');
@@ -581,29 +574,27 @@ export default function PatientDashboardPage() {
           window.open(`${baseOrigin}${dlUrl}`, '_blank', 'noopener,noreferrer');
           setMsg({
             type: 'success',
-            text: `Downloading "${record.title}"... (SHA-256 Checksum Verified, DPDP 2023 Compliant)`
+            text: `Downloading "${record.title}"...`
           });
           return;
         }
       } catch {
-        // Seeded metadata-only records fall back cleanly to verified clinical summary export
+        // Seeded metadata-only records fall back cleanly to summary export
       }
     }
     setMsg({
       type: 'success',
-      text: `Downloading "${record.title}"... (SHA-256 Checksum Verified, DPDP 2023 Compliant)`
+      text: `Downloading "${record.title}"...`
     });
     const blob = new Blob([
-      `MEDIBRIDGE DIGITAL HEALTH VAULT - CLINICAL SUMMARY\n` +
+      `MEDIBRIDGE HEALTH VAULT - RECORD SUMMARY (DEMO)\n` +
       `====================================================\n` +
       `Title: ${record.title}\n` +
       `Category: ${record.category}\n` +
       `Facility: ${record.hospitalName || 'KMCH'}\n` +
       `Physician: ${record.doctorName || 'Attending Specialist'}\n` +
       `Uploaded: ${formatDate(record.createdAt, { lng: 'en' })}\n` +
-      `SHA-256 Hash: ${record.sha256Hash || record.sha256 || 'Verified'}\n` +
-      `Integrity: 100% VERIFIED BY ABDM & DPDP 2023\n\n` +
-      `Findings:\n${record.summary || 'Clinical record integrity confirmed.'}\n`
+      `SHA-256 Hash: ${record.sha256Hash || record.sha256 || 'Recorded'}\n`
     ], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1019,7 +1010,6 @@ export default function PatientDashboardPage() {
         bloodGroup: newProfileBlood || 'Unknown',
         relationship: (newProfileRelationship || 'other').toLowerCase(),
         phone: newProfilePhone || user?.phone,
-        abhaNumber: newProfileAbha.trim() || undefined,
         conditions: newProfileConditions.trim() || '',
         insurance: newProfileInsurance.trim()
           ? { provider: newProfileInsurance.trim(), policyNumber: newProfileInsurance.trim(), schemeType: 'private' }
@@ -1040,7 +1030,6 @@ export default function PatientDashboardPage() {
       });
       setShowAddProfileModal(false);
       setNewProfileName('');
-      setNewProfileAbha('');
       setNewProfileInsurance('');
       setNewProfileConditions('');
       setNewProfilePhone('');
@@ -1786,12 +1775,8 @@ export default function PatientDashboardPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.privateHealthVault')}{allVaultRecords.length})
                 </h1>
-                <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <ShieldCheck size={13} />
-                  <span>{t('patient.dashboard.dpdp2023Verified')}</span>
-                </span>
               </div>
-              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.endToEndEncryptedMedical')} </p>
+              <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.privateVaultSubtitle')} </p>
             </div>
             <Button variant="primary" onClick={() => setShowUploadModal(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <Upload size={16} />
@@ -1804,21 +1789,37 @@ export default function PatientDashboardPage() {
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.totalDiagnosticFiles')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>{allVaultRecords.length} {t('patient.dashboard.documents')}</div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>{t('patient.dashboard.aes256Encrypted')}</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>{t('patient.dashboard.privateStorageLabel')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.storageConsumption')}</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>{t('patient.dashboard.storageUsage', { used: formatNumber(3.4), total: formatNumber(100) })}</div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>{t('patient.dashboard.activeAbdmLocker')}</span>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
+                {t('patient.dashboard.storageUsage', {
+                  used: formatNumber(
+                    Number((allVaultRecords.reduce((sum, r) => sum + (Number(r.fileSizeBytes || r.fileSize) || 0), 0) / (1024 * 1024)).toFixed(2))
+                  ),
+                  total: formatNumber(100)
+                })}
+              </div>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.profileVaultQuota')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.integrityVerification')}</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>{t('patient.dashboard.k100Validated')}</div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>{t('patient.dashboard.zeroTamperAlerts')}</span>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
+                {allVaultRecords.filter((r) => Boolean(r.sha256Hash || r.sha256)).length} / {allVaultRecords.length}
+              </div>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.checksumsComputedLabel')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.authorizedHospitalAccess')}</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }} lang="en">{'KMCH'} {'•'} {'PSG'}</div>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.activeConsentsTile')}</span>
+              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
+                {(() => {
+                  const activeConsents = consents.filter((c) => c.status === 'ACTIVE');
+                  if (activeConsents.length === 0) return t('patient.dashboard.noActiveConsents');
+                  const names = [...new Set(activeConsents.map((c) => c.grantedToHospitalId?.name || c.grantedToDoctorId?.name).filter(Boolean))];
+                  return names.length > 0 ? names.slice(0, 2).join(' • ') : `${activeConsents.length}`;
+                })()}
+              </div>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.revocableAnyTime')}</span>
             </div>
           </div>
@@ -2022,12 +2023,7 @@ export default function PatientDashboardPage() {
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.completedMilestones')}</span>
               <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
                 {followupsList.filter(f => f.status === 'Completed').length} {t('patient.dashboard.completed')} </div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>{t('patient.dashboard.fullRecoveryRecorded')}</span>
-            </div>
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.carePlanAdherence')}</span>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--status-success-solid)', marginTop: '4px' }}> {t('patient.dashboard.k94Compliance')} </div>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.medicationsVitalsLogged')}</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>{t('patient.dashboard.completedConsultationsCount')}</span>
             </div>
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 20px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}>{t('patient.dashboard.nextScheduledReview')}</span>
@@ -2357,13 +2353,6 @@ export default function PatientDashboardPage() {
                   {/* Dependent Details List */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid var(--border)', paddingTop: '12px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.abhaHealthId')}</span>
-                      <span style={{ fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
-                        {member.abhaId || '91-4528-9031-7721'}
-                      </span>
-                    </div>
-
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem' }}>
                       <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.dateOfBirth')}</span>
                       <span style={{ fontWeight: '600', color: 'var(--color-heading)' }}>
                         {member.dateOfBirth} ({member.gender})
@@ -2442,7 +2431,7 @@ export default function PatientDashboardPage() {
           <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)' }}>
             <h2 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.interHospitalSpecialtyReferrals')}{referrals.length || 1})
             </h2>
-            <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.clinicalHandoversWithStatutorySla')} </p>
+            <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.clinicalHandoversWithTargetSla')} </p>
           </div>
 
           <div className="table-container">
@@ -2546,10 +2535,6 @@ export default function PatientDashboardPage() {
                   <span className="badge badge-pill badge-primary">
                     {activeProfile?.relationship || 'Self'}
                   </span>
-                  <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                    <ShieldCheck size={13} />
-                    <span>{t('patient.dashboard.dpdpVerified')}</span>
-                  </span>
                 </div>
                 <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.primaryPatientId')} <strong style={{ color: 'var(--color-heading)' }}>KMCH-{String(Math.abs((settingsName || 'Patient').split('').reduce((a, b) => a + b.charCodeAt(0), 100000))).slice(0, 6)}</strong> {t('patient.dashboard.registeredMember')} </p>
               </div>
@@ -2617,32 +2602,6 @@ export default function PatientDashboardPage() {
               </div>
             </div>
 
-            {/* ABHA & Digital Health Locker Card */}
-            <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '22px 24px', boxShadow: 'var(--shadow-card)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-                <ShieldCheck size={20} style={{ color: 'var(--color-primary)' }} />
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.digitalHealthAbha')} </h3>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.875rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.abhaNumber')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }}>
-                    {activeProfile?.abhaNumber || activeProfile?.abhaId || '91-4528-9031-7721'}
-                  </strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid var(--border)' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.abhaAddress')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }} lang="en">
-                    {`${(settingsName || user?.fullName || 'patient').toLowerCase().replace(/\s+/g, '')}@abdm`}
-                  </strong>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.insuranceCoverage')}</span>
-                  <strong style={{ color: 'var(--color-heading)' }} lang="en">{'Star Health Family Optima'}</strong>
-                </div>
-              </div>
-            </div>
-
             {/* Emergency Contact Card */}
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: '16px', padding: '22px 24px', boxShadow: 'var(--shadow-card)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
@@ -2659,7 +2618,7 @@ export default function PatientDashboardPage() {
                   <strong style={{ color: 'var(--color-heading)' }}>{settingsEmergencyPhone}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.statutoryAmbulance')}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{t('patient.dashboard.emergencyAmbulanceLabel')}</span>
                   <span className="badge badge-pill badge-danger">{t('patient.dashboard.dial108Emergency')}</span>
                 </div>
               </div>
@@ -2692,10 +2651,6 @@ export default function PatientDashboardPage() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <h1 style={{ margin: 0, fontSize: '1.375rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.accountSettingsPreferences')} </h1>
-                <span className="badge badge-pill badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <ShieldCheck size={13} />
-                  <span>{t('patient.dashboard.dpdp2023Compliant')}</span>
-                </span>
               </div>
               <p style={{ margin: '4px 0 0 0', fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.configureYourPersonalProfileDetails')} </p>
             </div>
@@ -2789,11 +2744,6 @@ export default function PatientDashboardPage() {
                   <div style={{ padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', fontWeight: '700' }}>{t('patient.dashboard.residentialAddress')}</span>
                     <strong style={{ fontSize: '0.9375rem', color: 'var(--color-heading)' }}>{settingsAddress}</strong>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', backgroundColor: 'var(--color-blush-pink)', borderRadius: '10px' }}>
-                    <ShieldCheck size={16} style={{ color: 'var(--color-primary)' }} />
-                    <span style={{ fontSize: '0.8125rem', color: 'var(--color-heading)', fontWeight: '600' }}> {t('patient.dashboard.identityAndHealthDemographicsAre')} </span>
                   </div>
                 </div>
               ) : (
@@ -2943,44 +2893,6 @@ export default function PatientDashboardPage() {
               )}
             </div>
 
-            {/* Section 2: Digital Health & ABHA Credentials */}
-            <div
-              className="card"
-              style={{
-                backgroundColor: '#FFFFFF',
-                border: '1px solid var(--border)',
-                borderRadius: '16px',
-                padding: '24px 28px',
-                boxShadow: 'var(--shadow-card)'
-              }}
-            >
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k2DigitalHealthAbhaNha')} </h3>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-                <div style={{ padding: '16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                  <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}> {t('patient.dashboard.ayushmanBharatHealthAccountAbha')} </div>
-                  <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }}>
-                    {activeProfile?.abhaNumber || activeProfile?.abhaId || (user ? `91-${Math.abs(user.email.split('').reduce((a, b) => a + b.charCodeAt(0), 1000)) % 9000 + 1000}-4528-7721` : '91-4528-9031-7721')}
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
-                    <CheckCircle size={14} style={{ color: 'var(--status-success-solid)' }} />
-                    <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '600' }}>{t('patient.dashboard.nhaGatewayLinked')}</span>
-                  </div>
-                </div>
-
-                <div style={{ padding: '16px', backgroundColor: '#FAF6F7', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                  <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700' }}> {t('patient.dashboard.abhaAddressHandle')} </div>
-                  <div style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)', marginTop: '4px' }} lang="en">
-                    {`${(settingsName || user?.fullName || 'patient').toLowerCase().replace(/\s+/g, '')}@abdm`}
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
-                    <ShieldCheck size={14} style={{ color: 'var(--color-primary)' }} />
-                    <span style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: '600' }}>{t('patient.dashboard.directHealthDataLocker')}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             {/* Section 3: Notification & Communication Channels */}
             <div
               className="card"
@@ -3037,7 +2949,7 @@ export default function PatientDashboardPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: 'var(--color-pale-rose)', borderRadius: '12px' }}>
                   <div>
                     <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}> {t('patient.dashboard.emergency108AmbulanceStatusBroadcasts')} </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.statutoryEmergencyAlertsDuringLevel')} </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('patient.dashboard.emergencyAlertsDuringIncidents')} </div>
                   </div>
                   <span className="badge badge-pill badge-primary">{t('patient.dashboard.active')}</span>
                 </div>
@@ -3089,7 +3001,7 @@ export default function PatientDashboardPage() {
               </div>
             </div>
 
-            {/* Section 5: DPDP 2023 Statutory Privacy & Consents */}
+            {/* Section 5: Privacy & Consents */}
             <div
               className="card"
               style={{
@@ -3100,7 +3012,7 @@ export default function PatientDashboardPage() {
                 boxShadow: 'var(--shadow-card)'
               }}
             >
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k5PrivacyDpdpAct2023')} </h3>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('patient.dashboard.k4PrivacyAndConsents')} </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', backgroundColor: '#FAF6F7', borderRadius: '12px' }}>
@@ -3125,7 +3037,7 @@ export default function PatientDashboardPage() {
                     type="button"
                     onClick={() => {
                       setMsg({ type: 'success', text: t('patient.dashboard.healthRecordsBundleExportedIn') });
-                      const blob = new Blob([JSON.stringify({ patient: settingsName, abha: activeProfile?.abhaId, records: allVaultRecords }, null, 2)], { type: 'application/json' });
+                      const blob = new Blob([JSON.stringify({ patient: settingsName, records: allVaultRecords }, null, 2)], { type: 'application/json' });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement('a');
                       a.href = url;
@@ -3390,16 +3302,6 @@ export default function PatientDashboardPage() {
                   <option value="AB-">{t('patient.dashboard.abNegativeAb')}</option>
                 </select>
               </div>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', marginBottom: '4px' }}> {t('patient.dashboard.abhaHealthIdNumberOptional')} </label>
-              <Input
-                type="text"
-                value={newProfileAbha}
-                onChange={(e) => setNewProfileAbha(e.target.value)}
-                placeholder="e.g. 91-7731-8812-4011"
-              />
             </div>
 
             <div>

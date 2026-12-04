@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-12-02T08:43:38.512Z",
-  "notes": "All medical, emergency (108/112), medication, and DPDP consent translations MUST be reviewed and signed off by a qualified native-speaking clinician/reviewer before production clinical demo.",
-  "totalItems": 353,
+  "notes": "Medical, emergency (108/112), medication, and consent translations MUST be reviewed by a qualified native-speaking reviewer.",
+  "totalItems": 205,
   "items": [
     {
       "key": "common.titles.emergency",
@@ -125,33 +125,33 @@
       }
     },
     {
-      "key": "common.header.dpdpTitle",
+      "key": "common.header.consentTitle",
       "category": "consent_and_legal",
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "DPDP Act 2023",
+      "en": "Consent Control",
       "translations": {
-        "ta": "DPDP சட்டம் 2023",
-        "hi": "DPDP अधिनियम 2023",
-        "te": "DPDP చట్టం 2023",
-        "kn": "DPDP ಕಾಯ್ದೆ 2023",
-        "ml": "DPDP നിയമം 2023"
+        "ta": "ஒப்புதல் கட்டுப்பாடு",
+        "hi": "सहमति नियंत्रण",
+        "te": "సమ్మతి నియంత్రణ",
+        "kn": "ಸಮ್ಮತಿ ನಿಯಂತ್ರಣ",
+        "ml": "സമ്മത നിയന്ത്രണം"
       }
     },
     {
-      "key": "common.header.dpdpNotice",
+      "key": "common.header.consentNotice",
       "category": "consent_and_legal",
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
       "en": "Active consent enforcement enabled.",
       "translations": {
-        "ta": "செயலில் உள்ள ஒப்புதல் அமலாக்கம் இயக்கப்பட்டுள்ளது.",
-        "hi": "सक्रिय सहमति प्रवर्तन सक्षम है।",
-        "te": "సక్రియ సమ్మతి అమలు ప్రారంభించబడింది.",
-        "kn": "ಸಕ್ರಿಯ ಸಮ್ಮತಿ ಜಾರಿ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
-        "ml": "സജീവ സമ്മത നിർവ്വഹണം പ്രവർത്തനക്ഷമമാണ്."
+        "ta": "செயல்பாட்டில் உள்ள ஒப்புதல் கட்டுப்பாடு இயக்கப்பட்டது.",
+        "hi": "सक्रिय सहमति नियंत्रण सक्षम है।",
+        "te": "యాక్టివ్ సమ్మతి నియంత్రణ ప్రారంభించబడింది.",
+        "kn": "ಸಕ್ರಿಯ ಸಮ್ಮತಿ ನಿಯಂತ್ರಣ ಸಕ್ರಿಯವಾಗಿದೆ.",
+        "ml": "സജീവ സമ്മത നിയന്ത്രണം പ്രവർത്തനക്ഷമമാക്കി."
       }
     },
     {
@@ -160,43 +160,13 @@
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "MediBridge coordinates logistics and verifies facility, specialist and bed availability. MediBridge does not provide clinical diagnosis, medical counseling, or autonomous prescriptions. In life-threatening emergencies, proceed directly to the nearest verified trauma center or dial 108 / 112 immediately.",
+      "en": "MediBridge shows hospital-reported facility, specialist and bed availability. MediBridge does not provide clinical diagnosis, medical counseling, or autonomous prescriptions. In life-threatening emergencies, proceed directly to the nearest trauma center or dial 108 / 112 immediately.",
       "translations": {
-        "ta": "MediBridge தளவாடங்களை ஒருங்கிணைத்து மருத்துவ வசதி, நிபுணர்கள் மற்றும் படுக்கை இருப்பைச் சரிபார்க்கிறது. MediBridge மருத்துவ நோயறிதல், மருத்துவ ஆலோசனை அல்லது தன்னிச்சையான மருந்துச்சீட்டுகளை வழங்காது. உயிருக்கு ஆபத்தான அவசர நிலைகளில், உடனடியாக அருகிலுள்ள அங்கீகரிக்கப்பட்ட அதிர்ச்சி சிகிச்சை மையத்திற்குச் செல்லவும் அல்லது 108 / 112 எண்ணை உடனே அழைக்கவும்.",
-        "hi": "MediBridge समन्वय व्यवस्था का संचालन करता है तथा चिकित्सा सुविधा, विशेषज्ञ और बेड की उपलब्धता को सत्यापित करता है। MediBridge चिकित्सकीय निदान, चिकित्सा परामर्श या स्वायत्त प्रिस्क्रिप्शन प्रदान नहीं करता है। जीवन-घातक आपात स्थितियों में, सीधे निकटतम सत्यापित ट्रॉमा सेंटर जाएँ या तुरंत 108 / 112 डायल करें।",
-        "te": "MediBridge లాజిస్టిక్స్‌ను సమన్వయం చేస్తుంది మరియు సౌకర్యం, నిపుణులు మరియు పడకల లభ్యతను ధృవీకరిస్తుంది. MediBridge క్లినికల్ రోగనిర్ధారణ, వైద్య సలహా లేదా స్వయంప్రతిపత్త ప్రిస్క్రిప్షన్లను అందించదు. ప్రాణాంతక అత్యవసర పరిస్థితుల్లో, వెంటనే సమీపంలోని ధృవీకరించబడిన ట్రామా కేంద్రానికి వెళ్లండి లేదా 108 / 112కు డయల్ చేయండి.",
-        "kn": "MediBridge ಲಾಜಿಸ್ಟಿಕ್ಸ್ ಅನ್ನು ಸಮನ್ವಯಗೊಳಿಸುತ್ತದೆ ಮತ್ತು ಸೌಲಭ್ಯ, ತಜ್ಞ ವೈದ್ಯರು ಹಾಗೂ ಹಾಸಿಗೆಯ ಲಭ್ಯತೆಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ. MediBridge ವೈದ್ಯಕೀಯ ರೋಗನಿರ್ಣಯ, ವೈದ್ಯಕೀಯ ಸಲಹೆ ಅಥವಾ ಸ್ವಯಂಚಾಲಿತ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ಗಳನ್ನು ಒದಗಿಸುವುದಿಲ್ಲ. ಜೀವಕ್ಕೆ ಅಪಾಯಕಾರಿಯಾದ ತುರ್ತು ಸಂದರ್ಭಗಳಲ್ಲಿ, ತಕ್ಷಣವೇ ಹತ್ತಿರದ ಪರಿಶೀಲಿಸಿದ ಟ್ರಾಮಾ ಕೇಂದ್ರಕ್ಕೆ ತೆರಳಿ ಅಥವಾ 108 / 112 ಗೆ ಕರೆ ಮಾಡಿ.",
-        "ml": "MediBridge ലോജിസ്റ്റിക്സ് ഏകോപിപ്പിക്കുകയും ആശുപത്രി സൗകര്യങ്ങൾ, സ്പെഷ്യലിസ്റ്റുകൾ, കിടക്ക ലഭ്യത എന്നിവ പരിശോധിച്ചുറപ്പിക്കുകയും ചെയ്യുന്നു. MediBridge ക്ലിനിക്കൽ രോഗനിർണ്ണയമോ വൈദ്യോപദേശമോ സ്വയംനിയന്ത്രിത കുറിപ്പടികളോ നൽകുന്നില്ല. ജീവന് ഭീഷണിയായ അടിയന്തര സാഹചര്യങ്ങളിൽ ഉടൻ അടുത്തുള്ള അംഗീകൃത ട്രോമ സെന്ററിലേക്ക് പോകുകയോ 108 / 112 വിളിക്കുകയോ ചെയ്യുക."
-      }
-    },
-    {
-      "key": "common.status.CRITICAL",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Critical",
-      "translations": {
-        "ta": "நெருக்கடி நிலை",
-        "hi": "गंभीर",
-        "te": "క్లిష్టమైనది",
-        "kn": "ಗಂಭೀರ",
-        "ml": "ഗുരുതരം"
-      }
-    },
-    {
-      "key": "auth.dpdpFooter",
-      "category": "consent_and_legal",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Protected under Digital Personal Data Protection (DPDP) Act 2023 • Tamil Nadu Health Systems",
-      "translations": {
-        "ta": "டிஜிட்டல் தனிப்பட்ட தரவுப் பாதுகாப்பு (DPDP) சட்டம் 2023-இன் கீழ் பாதுகாக்கப்பட்டது • தமிழ்நாடு சுகாதார அமைப்புகள்",
-        "hi": "डिजिटल व्यक्तिगत डेटा संरक्षण (DPDP) अधिनियम 2023 के अंतर्गत सुरक्षित • तमिलनाडु स्वास्थ्य प्रणाली",
-        "te": "డిజిటల్ వ్యక్తిగత డేటా రక్షణ (DPDP) చట్టం 2023 కింద రక్షించబడింది • తమిళనాడు ఆరోగ్య వ్యవస్థలు",
-        "kn": "ಡಿಜಿಟಲ್ ವೈಯಕ್ತಿಕ ದತ್ತಾಂಶ ಸಂರಕ್ಷಣೆ (DPDP) ಕಾಯ್ದೆ 2023 ರ ಅಡಿಯಲ್ಲಿ ರಕ್ಷಿಸಲಾಗಿದೆ • ತಮಿಳುನಾಡು ಆರೋಗ್ಯ ವ್ಯವಸ್ಥೆಗಳು",
-        "ml": "ഡിജിറ്റൽ വ്യക്തിഗത ഡാറ്റാ സംരക്ഷണ (DPDP) നിയമം 2023 പ്രകാരം സംരക്ഷിക്കപ്പെട്ടത് • തമിഴ്‌നാട് ഹെൽത്ത് സിസ്റ്റംസ്"
+        "ta": "மருத்துவமனைகள் தெரிவிக்கும் வசதிகள், நிபுணர்கள் மற்றும் படுக்கை இருப்பை MediBridge காட்டுகிறது. MediBridge மருத்துவ நோயறிதல், மருத்துவ ஆலோசனை அல்லது தன்னாட்சி மருந்துச் சீட்டுகளை வழங்காது. உயிருக்கு ஆபத்தான அவசரநிலைகளில், உடனடியாக அருகிலுள்ள அவசர சிகிச்சை மையத்திற்குச் செல்லவும் அல்லது 108 / 112 அழைக்கவும்.",
+        "hi": "MediBridge अस्पतालों द्वारा रिपोर्ट की गई सुविधा, विशेषज्ञ और बेड उपलब्धता दिखाता है। MediBridge चिकित्सा निदान, चिकित्सा परामर्श या स्वायत्त प्रिस्क्रिप्शन प्रदान नहीं करता है। जीवन-घातक आपात स्थिति में, तुरंत निकटतम ट्रॉमा सेंटर जाएं या 108 / 112 पर कॉल करें।",
+        "te": "ఆసుపత్రులు నివేదించిన సౌకర్యం, నిపుణులు మరియు పడకల లభ్యతను MediBridge చూపుతుంది. MediBridge వైద్య నిర్ధారణ, వైద్య సలహా లేదా స్వయంచాలక ప్రిస్క్రిప్షన్లను అందించదు. ప్రాణాపాయ అత్యవసర పరిస్థితుల్లో, వెంటనే సమీప ట్రామా కేంద్రానికి వెళ్లండి లేదా 108 / 112కు డయల్ చేయండి.",
+        "kn": "ಆಸ್ಪತ್ರೆಗಳು ವರದಿ ಮಾಡಿದ ಸೌಲಭ್ಯ, ತಜ್ಞರು ಮತ್ತು ಹಾಸಿಗೆ ಲಭ್ಯತೆಯನ್ನು MediBridge ತೋರಿಸುತ್ತದೆ. MediBridge ವೈದ್ಯಕೀಯ ರೋಗನಿರ್ಣಯ, ವೈದ್ಯಕೀಯ ಸಲಹೆ ಅಥವಾ ಸ್ವಾಯತ್ತ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ. ಪ್ರಾಣಾಪಾಯದ ತುರ್ತು ಸಂದರ್ಭಗಳಲ್ಲಿ, ತಕ್ಷಣ ಹತ್ತಿರದ ಟ್ರಾಮಾ ಕೇಂದ್ರಕ್ಕೆ ತೆರಳಿ ಅಥವಾ 108 / 112ಗೆ ಕರೆ ಮಾಡಿ.",
+        "ml": "ആശുപത്രികൾ റിപ്പോർട്ട് ചെയ്യുന്ന സൗകര്യം, വിദഗ്ദ്ധർ, കിടക്ക ലഭ്യത എന്നിവ MediBridge കാണിക്കുന്നു. MediBridge ക്ലിനിക്കൽ രോഗനിർണ്ണയം, മെഡിക്കൽ കൗൺസലിംഗ് അല്ലെങ്കിൽ സ്വയംഭരണ കുറിപ്പടികൾ നൽകുന്നില്ല. ജീവന് ഭീഷണിയായ അടിയന്തര സാഹചര്യങ്ങളിൽ, ഉടൻ അടുത്തുള്ള ട്രോമ സെന്ററിൽ പോവുകയോ 108 / 112 വിളിക്കുകയോ ചെയ്യുക."
       }
     },
     {
@@ -205,13 +175,13 @@
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Facility operations and 108 emergency bed capacity broadcasting require verification by the State Health Directorate.",
+      "en": "Facility details and 108 emergency bed capacity updates require review by the platform administrator.",
       "translations": {
-        "ta": "மருத்துவ வசதி செயல்பாடுகள் மற்றும் 108 அவசரப் படுக்கை கொள்ளளவு ஒளிபரப்புக்கு மாநில சுகாதார இயக்குநரகத்தின் சரிபார்ப்பு தேவை.",
-        "hi": "सुविधा संचालन और 108 आपातकालीन बेड क्षमता प्रसारण के लिए राज्य स्वास्थ्य निदेशालय द्वारा सत्यापन आवश्यक है।",
-        "te": "సౌకర్యాల కార్యకలాపాలు మరియు 108 అత్యవసర పడక సామర్థ్య ప్రసారానికి రాష్ట్ర ఆరోగ్య డైరెక్టరేట్ ద్వారా ధృవీకరణ అవసరం.",
-        "kn": "ಸೌಲಭ್ಯದ ಕಾರ್ಯಾಚರಣೆಗಳು ಮತ್ತು 108 ತುರ್ತು ಹಾಸಿಗೆ ಸಾಮರ್ಥ್ಯದ ಪ್ರಸಾರಕ್ಕೆ ರಾಜ್ಯ ಆರೋಗ್ಯ ನಿರ್ದೇಶನಾಲಯದ ಪರಿಶೀಲನೆಯ ಅಗತ್ಯವಿದೆ.",
-        "ml": "സൗകര്യ പ്രവർത്തനങ്ങൾക്കും 108 അടിയന്തര കിടക്ക ശേഷി പ്രക്ഷേപണത്തിനും സംസ്ഥാന ആരോഗ്യ ഡയറക്ടറേറ്റിന്റെ പരിശോധന ആവശ്യമാണ്."
+        "ta": "மருத்துவமனை விவரங்கள் மற்றும் 108 அவசர படுக்கை இருப்பு புதுப்பிப்புகளுக்கு தள நிர்வாகியின் மதிப்பாய்வு தேவை.",
+        "hi": "सुविधा विवरण और 108 आपातकालीन बेड अपडेट के लिए प्लेटफ़ॉर्म व्यवस्थापक की समीक्षा आवश्यक है।",
+        "te": "సౌకర్యం వివరాలు మరియు 108 అత్యవసర పడకల నవీకరణలకు ప్లాట్‌ఫారమ్ నిర్వాహకుల సమీక్ష అవసరం.",
+        "kn": "ಸೌಲಭ್ಯ ವಿವರಗಳು ಮತ್ತು 108 ತುರ್ತು ಹಾಸಿಗೆ ನವೀಕರಣಗಳಿಗೆ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ನಿರ್ವಾಹಕರ ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ.",
+        "ml": "സൗകര്യ വിശദാംശങ്ങൾക്കും 108 അടിയന്തര ബെഡ് അപ്‌ഡേറ്റുകൾക്കും പ്ലാറ്റ്‌ഫോം അഡ്മിനിസ്ട്രേറ്ററുടെ അവലോകനം ആവശ്യമാണ്."
       }
     },
     {
@@ -257,381 +227,6 @@
         "te": "ICU ({{count}} ఖాళీగా ఉన్నాయి)",
         "kn": "ICU ({{count}} ಖಾಲಿ ಇವೆ)",
         "ml": "ICU ({{count}} ലഭ്യം)"
-      }
-    },
-    {
-      "key": "patient.emergency.title",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency Mode & Trauma Dispatch",
-      "translations": {
-        "ta": "அவசர நிலை & அதிர்ச்சி சிகிச்சை அனுப்புதல்",
-        "hi": "आपातकालीन मोड एवं ट्रॉमा डिस्पैच",
-        "te": "అత్యవసర మోడ్ & ట్రామా డిస్పాచ్",
-        "kn": "ತುರ್ತು ಮೋಡ್ ಮತ್ತು ಟ್ರಾಮಾ ರವಾನೆ",
-        "ml": "അടിയന്തര മോഡും ട്രോമ ഡിസ്‌പാച്ചും"
-      }
-    },
-    {
-      "key": "patient.emergency.subtitle",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Zero-auth critical access: triage routing, nearest trauma centers, and immediate 112 / 108 emergency response",
-      "translations": {
-        "ta": "உள்நுழைவற்ற உடனடி அணுகல்: முன்னுரிமை வழிப்படுத்தல், அருகிலுள்ள அதிர்ச்சி சிகிச்சை மையங்கள் மற்றும் உடனடி 112 / 108 அவசர உதவி",
-        "hi": "बिना लॉगिन त्वरित पहुँच: ट्रायज रूटिंग, निकटतम ट्रॉमा सेंटर और तत्काल 112 / 108 आपातकालीन सहायता",
-        "te": "జీరో-ఆథ్ క్లిష్టమైన యాక్సెస్: ట్రయాజ్ రూటింగ్, సమీపంలోని ట్రామా కేంద్రాలు మరియు తక్షణ 112 / 108 అత్యవసర స్పందన",
-        "kn": "ಲಾಗ್-ಇನ್ ರಹಿತ ತುರ್ತು ಪ್ರವೇಶ: ಟ್ರಯಾಜ್ ಮಾರ್ಗದರ್ಶನ, ಹತ್ತಿರದ ಟ್ರಾಮಾ ಕೇಂದ್ರಗಳು ಮತ್ತು ತಕ್ಷಣದ 112 / 108 ತುರ್ತು ಸ್ಪಂದನೆ",
-        "ml": "ലോഗിൻ ആവശ്യമില്ലാത്ത അടിയന്തര ആക്‌സസ്: ട്രയാജ് റൂട്ടിംഗ്, അടുത്തുള്ള ട്രോമ സെന്ററുകൾ, ഉടനടി 112 / 108 അടിയന്തര പ്രതികരണം"
-      }
-    },
-    {
-      "key": "patient.emergency.breadcrumbPlatform",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Platform",
-      "translations": {
-        "ta": "தளம்",
-        "hi": "प्लेटफ़ॉर्म",
-        "te": "వేదిక",
-        "kn": "ವೇದಿಕೆ",
-        "ml": "പ്ലാറ്റ്‌ഫോം"
-      }
-    },
-    {
-      "key": "patient.emergency.breadcrumbMode",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency Mode",
-      "translations": {
-        "ta": "அவசர நிலை",
-        "hi": "आपातकालीन मोड",
-        "te": "అత్యవసర మోడ్",
-        "kn": "ತುರ್ತು ಮೋಡ್",
-        "ml": "അടിയന്തര മോഡ്"
-      }
-    },
-    {
-      "key": "patient.emergency.bannerEyebrow",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Life-Threatening Medical Emergency",
-      "translations": {
-        "ta": "உயிருக்கு ஆபத்தான மருத்துவ அவசர நிலை",
-        "hi": "जीवन-घातक चिकित्सा आपातकाल",
-        "te": "ప్రాణాంతక వైద్య అత్యవసర పరిస్థితి",
-        "kn": "ಜೀವಕ್ಕೆ ಅಪಾಯಕಾರಿಯಾದ ವೈದ್ಯಕೀಯ ತುರ್ತು ಪರಿಸ್ಥಿತಿ",
-        "ml": "ജീവന് ഭീഷണിയായ മെഡിക്കൽ അടിയന്തരാവസ്ഥ"
-      }
-    },
-    {
-      "key": "patient.emergency.bannerTitle",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Dial 112 / 108 (Toll Free)",
-      "translations": {
-        "ta": "112 / 108 அழைக்கவும் (கட்டணமில்லா)",
-        "hi": "112 / 108 डायल करें (टोल-फ़्री)",
-        "te": "112 / 108 కు డయల్ చేయండి (టోల్ ఫ్రీ)",
-        "kn": "112 / 108 ಗೆ ಕರೆ ಮಾಡಿ (ಟೋಲ್ ಫ್ರೀ)",
-        "ml": "112 / 108 വിളിക്കുക (ടോൾ ഫ്രീ)"
-      }
-    },
-    {
-      "key": "patient.emergency.bannerSubtitle",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Ambulance & Emergency Response Service • Zero server dependency • Instant dispatch",
-      "translations": {
-        "ta": "ஆம்புலன்ஸ் & அவசர உதவி சேவை • சர்வர் சார்பற்றது • உடனடி அனுப்புதல்",
-        "hi": "एम्बुलेंस एवं आपातकालीन प्रतिक्रिया सेवा • शून्य सर्वर निर्भरता • तत्काल डिस्पैच",
-        "te": "అంబులెన్స్ & అత్యవసర స్పందన సేవ • జీరో సర్వర్ ఆధారం • తక్షణ డిస్పాచ్",
-        "kn": "ಆಂಬ್ಯುಲೆನ್ಸ್ ಮತ್ತು ತುರ್ತು ಸ್ಪಂದನಾ ಸೇವೆ • ಶೂನ್ಯ ಸರ್ವರ್ ಅವಲಂಬನೆ • ತಕ್ಷಣದ ರವಾನೆ",
-        "ml": "ആംബുലൻസ് & അടിയന്തര പ്രതികരണ സേവനം • സെർവർ ആശ്രിതത്വമില്ല • തൽക്ഷണ ഡിസ്‌പാച്ച്"
-      }
-    },
-    {
-      "key": "patient.emergency.dialNowBtn",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Tap to Dial 112 Now",
-      "translations": {
-        "ta": "112-ஐ உடனே அழைக்கத் தட்டவும்",
-        "hi": "अभी 112 डायल करने के लिए टैप करें",
-        "te": "ఇప్పుడే 112 కు డయల్ చేయడానికి నొక్కండి",
-        "kn": "ಈಗಲೇ 112 ಗೆ ಕರೆ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
-        "ml": "ഇപ്പോൾ 112 വിളിക്കാൻ ടാപ്പ് ചെയ്യുക"
-      }
-    },
-    {
-      "key": "patient.emergency.offlineAlertTitle",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Offline Emergency Mode Active:",
-      "translations": {
-        "ta": "ஆஃப்லைன் அவசர நிலை செயலில் உள்ளது:",
-        "hi": "ऑफ़लाइन आपातकालीन मोड सक्रिय:",
-        "te": "ఆఫ్‌లైన్ అత్యవసర మోడ్ సక్రియంగా ఉంది:",
-        "kn": "ಆಫ್‌ಲೈನ್ ತುರ್ತು ಮೋಡ್ ಸಕ್ರಿಯವಾಗಿದೆ:",
-        "ml": "ഓഫ്‌ലൈൻ അടിയന്തര മോഡ് സജീവമാണ്:"
-      }
-    },
-    {
-      "key": "patient.emergency.offlineAlertBody",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "You are currently disconnected from the network. Displaying local cached emergency facilities.",
-      "translations": {
-        "ta": "நீங்கள் தற்போது இணையத் தொடர்பில் இல்லை. உள்ளூரில் சேமிக்கப்பட்ட அவசர மருத்துவ வசதிகள் காட்டப்படுகின்றன.",
-        "hi": "आप वर्तमान में नेटवर्क से डिस्कनेक्ट हैं। स्थानीय रूप से कैश की गई आपातकालीन सुविधाएँ प्रदर्शित की जा रही हैं।",
-        "te": "మీరు ప్రస్తుతం నెట్‌వర్క్ నుండి డిస్‌కనెక్ట్ అయ్యారు. స్థానికంగా క్యాష్ చేయబడిన అత్యవసర సౌకర్యాలను చూపుతోంది.",
-        "kn": "ನೀವು ಪ್ರಸ್ತುತ ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದ್ದೀರಿ. ಸ್ಥಳೀಯವಾಗಿ ಸಂಗ್ರಹಿಸಲಾದ ತುರ್ತು ಸೌಲಭ್ಯಗಳನ್ನು ಪ್ರದರ್ಶಿಸಲಾಗುತ್ತಿದೆ.",
-        "ml": "നിങ്ങൾ നിലവിൽ നെറ്റ്‌വർക്കിൽ നിന്ന് വിച്ഛേദിക്കപ്പെട്ടിരിക്കുന്നു. ലോക്കലായി കാഷ് ചെയ്ത അടിയന്തര സൗകര്യങ്ങൾ പ്രദർശിപ്പിക്കുന്നു."
-      }
-    },
-    {
-      "key": "patient.emergency.offlineDisclaimer",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Offline cached data. Confirm directly with casualty upon arrival.",
-      "translations": {
-        "ta": "ஆஃப்லைன் சேமிக்கப்பட்ட தரவு. மருத்துவமனைக்குச் சென்றவுடன் அவசரப் பிரிவில் நேரடியாக உறுதிப்படுத்தவும்.",
-        "hi": "ऑफ़लाइन कैश किया गया डेटा। आगमन पर सीधे कैज़ुअल्टी विभाग से पुष्टि करें।",
-        "te": "ఆఫ్‌లైన్ క్యాష్ చేసిన డేటా. చేరుకున్న తర్వాత క్యాజువాలిటీతో నేరుగా నిర్ధారించండి.",
-        "kn": "ಆಫ್‌ಲೈನ್ ಸಂಗ್ರಹಿತ ಡೇಟಾ. ಆಗಮಿಸಿದ ನಂತರ ನೇರವಾಗಿ ಕ್ಯಾಶುವಾಲಿಟಿ ವಿಭಾಗದೊಂದಿಗೆ ದೃಢೀಕರಿಸಿ.",
-        "ml": "ഓഫ്‌ലൈൻ കാഷ് ചെയ്ത ഡാറ്റ. എത്തുമ്പോൾ കാഷ്വാലിറ്റിയുമായി നേരിട്ട് സ്ഥിരീകരിക്കുക."
-      }
-    },
-    {
-      "key": "patient.emergency.centersHeading",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Nearest Trauma & Casualty Centers",
-      "translations": {
-        "ta": "அருகிலுள்ள அதிர்ச்சி & அவசர சிகிச்சை மையங்கள்",
-        "hi": "निकटतम ट्रॉमा एवं कैज़ुअल्टी केंद्र",
-        "te": "సమీపంలోని ట్రామా & క్యాజువాలిటీ కేంద్రాలు",
-        "kn": "ಹತ್ತಿರದ ಟ್ರಾಮಾ ಮತ್ತು ಕ್ಯಾಶುವಾಲಿಟಿ ಕೇಂದ್ರಗಳು",
-        "ml": "അടുത്തുള്ള ട്രോമ & കാഷ്വാലിറ്റി സെന്ററുകൾ"
-      }
-    },
-    {
-      "key": "patient.emergency.centersSubheading",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "No login, patient profile, or payment required. Immediate public admission.",
-      "translations": {
-        "ta": "உள்நுழைவு, நோயாளர் சுயவிவரம் அல்லது கட்டணம் தேவையில்லை. உடனடி பொது அனுமதி.",
-        "hi": "किसी लॉगिन, रोगी प्रोफ़ाइल या भुगतान की आवश्यकता नहीं। तत्काल सार्वजनिक भर्ती।",
-        "te": "లాగిన్, రోగి ప్రొఫైల్ లేదా చెల్లింపు అవసరం లేదు. తక్షణ ప్రజా ప్రవేశం.",
-        "kn": "ಯಾವುದೇ ಲಾಗಿನ್, ರೋಗಿ ಪ್ರೊಫೈಲ್ ಅಥವಾ ಪಾವತಿಯ ಅಗತ್ಯವಿಲ್ಲ. ತಕ್ಷಣದ ಸಾರ್ವಜನಿಕ ದಾಖಲಾತಿ.",
-        "ml": "ലോഗിൻ, രോഗി പ്രൊഫൈൽ, അല്ലെങ്കിൽ പണമടയ്ക്കൽ എന്നിവ ആവശ്യമില്ല. ഉടനടി പൊതുപ്രവേശനം."
-      }
-    },
-    {
-      "key": "patient.emergency.selectDistrict",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Select District:",
-      "translations": {
-        "ta": "மாவட்டத்தைத் தேர்ந்தெடுக்கவும்:",
-        "hi": "जिला चुनें:",
-        "te": "జిల్లాను ఎంచుకోండి:",
-        "kn": "ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ:",
-        "ml": "ജില്ല തിരഞ്ഞെടുക്കുക:"
-      }
-    },
-    {
-      "key": "patient.emergency.filterAria",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Filter emergency facilities by district",
-      "translations": {
-        "ta": "மாவட்ட வாரியாக அவசர மருத்துவ வசதிகளை வடிகட்டுக",
-        "hi": "जिले के अनुसार आपातकालीन सुविधाएँ फ़िल्टर करें",
-        "te": "జిల్లా వారీగా అత్యవసర సౌకర్యాలను ఫిల్టర్ చేయండి",
-        "kn": "ಜಿಲ್ಲೆಯ ಪ್ರಕಾರ ತುರ್ತು ಸೌಲಭ್ಯಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ",
-        "ml": "ജില്ല അനുസരിച്ച് അടിയന്തര സൗകര്യങ്ങൾ ഫിൽട്ടർ ചെയ്യുക"
-      }
-    },
-    {
-      "key": "patient.emergency.districtDefault",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Coimbatore (GPS Default)",
-      "translations": {
-        "ta": "கோயம்புத்தூர் (GPS இயல்புநிலை)",
-        "hi": "कोयंबटूर (GPS डिफ़ॉल्ट)",
-        "te": "కోయంబత్తూరు (GPS డిఫాల్ట్)",
-        "kn": "ಕೊಯಮತ್ತೂರು (GPS ಡೀಫಾಲ್ಟ್)",
-        "ml": "കോയമ്പത്തൂർ (GPS സ്ഥിരസ്ഥിതി)"
-      }
-    },
-    {
-      "key": "patient.emergency.districtPollachi",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Pollachi / Rural Taluk",
-      "translations": {
-        "ta": "பொள்ளாச்சி / ஊரக தாலுகா",
-        "hi": "पोल्लाची / ग्रामीण तालुका",
-        "te": "పొల్లాచ్చి / గ్రామీణ తాలూకా",
-        "kn": "ಪೊಲ್ಲಾಚಿ / ಗ್ರಾಮೀಣ ತಾಲೂಕು",
-        "ml": "പൊള്ളാച്ചി / ഗ്രാമീണ താലൂക്ക്"
-      }
-    },
-    {
-      "key": "patient.emergency.locating",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Locating nearest trauma centers...",
-      "translations": {
-        "ta": "அருகிலுள்ள அதிர்ச்சி சிகிச்சை மையங்கள் கண்டறியப்படுகின்றன...",
-        "hi": "निकटतम ट्रॉमा सेंटर खोजे जा रहे हैं...",
-        "te": "సమీపంలోని ట్రామా కేంద్రాలను గుర్తిస్తోంది...",
-        "kn": "ಹತ್ತಿರದ ಟ್ರಾಮಾ ಕೇಂದ್ರಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಲಾಗುತ್ತಿದೆ...",
-        "ml": "അടുത്തുള്ള ട്രോമ സെന്ററുകൾ കണ്ടെത്തുന്നു..."
-      }
-    },
-    {
-      "key": "patient.emergency.kmAway",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "{{distance}} km away",
-      "translations": {
-        "ta": "{{distance}} km தொலைவில்",
-        "hi": "{{distance}} km दूर",
-        "te": "{{distance}} km దూరంలో",
-        "kn": "{{distance}} km ದೂರದಲ್ಲಿ",
-        "ml": "{{distance}} km അകലെ"
-      }
-    },
-    {
-      "key": "patient.emergency.callCasualty",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Call Casualty: {{phone}}",
-      "translations": {
-        "ta": "அவசரப் பிரிவை அழைக்க: {{phone}}",
-        "hi": "कैज़ुअल्टी को कॉल करें: {{phone}}",
-        "te": "క్యాజువాలిటీకి కాల్ చేయండి: {{phone}}",
-        "kn": "ಕ್ಯಾಶುವಾಲಿಟಿಗೆ ಕರೆ ಮಾಡಿ: {{phone}}",
-        "ml": "കാഷ്വാലിറ്റിയിൽ വിളിക്കുക: {{phone}}"
-      }
-    },
-    {
-      "key": "patient.emergency.icuReported",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "ICU Beds Reported",
-      "translations": {
-        "ta": "அறிவிக்கப்பட்ட ICU படுக்கைகள்",
-        "hi": "रिपोर्ट किए गए ICU बेड",
-        "te": "నివేదించబడిన ICU పడకలు",
-        "kn": "ವರದಿಯಾದ ICU ಹಾಸಿಗೆಗಳು",
-        "ml": "റിപ്പോർട്ട് ചെയ്ത ICU കിടക്കകൾ"
-      }
-    },
-    {
-      "key": "patient.emergency.generalReported",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "General Beds Reported",
-      "translations": {
-        "ta": "அறிவிக்கப்பட்ட பொதுப் படுக்கைகள்",
-        "hi": "रिपोर्ट किए गए सामान्य बेड",
-        "te": "నివేదించబడిన సాధారణ పడకలు",
-        "kn": "ವರದಿಯಾದ ಸಾಮಾನ್ಯ ಹಾಸಿಗೆಗಳು",
-        "ml": "റിപ്പോർട്ട് ചെയ്ത ജനറൽ കിടക്കകൾ"
-      }
-    },
-    {
-      "key": "patient.emergency.openCount",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "{{count}} Open",
-      "translations": {
-        "ta": "{{count}} காலி",
-        "hi": "{{count}} उपलब्ध",
-        "te": "{{count}} ఖాళీగా ఉన్నాయి",
-        "kn": "{{count}} ಖಾಲಿ",
-        "ml": "{{count}} ലഭ്യം"
-      }
-    },
-    {
-      "key": "patient.emergency.reportedCapacityLabel",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Reported Capacity:",
-      "translations": {
-        "ta": "அறிவிக்கப்பட்ட கொள்ளளவு:",
-        "hi": "रिपोर्ट की गई क्षमता:",
-        "te": "నివేదించబడిన సామర్థ్యం:",
-        "kn": "ವರದಿಯಾದ ಸಾಮರ್ಥ್ಯ:",
-        "ml": "റിപ്പോർട്ട് ചെയ്ത ശേഷി:"
-      }
-    },
-    {
-      "key": "patient.emergency.defaultDisclaimer",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Self-reported by facility. Confirm availability with casualty upon arrival.",
-      "translations": {
-        "ta": "மருத்துவமனையால் சுயமாக அறிவிக்கப்பட்டது. வருகையின்போது அவசரப் பிரிவில் இருப்பை உறுதிப்படுத்தவும்.",
-        "hi": "सुविधा द्वारा स्वयं-रिपोर्ट किया गया। आगमन पर कैज़ुअल्टी से उपलब्धता की पुष्टि करें।",
-        "te": "సౌకర్యం ద్వారా స్వీయ-నివేదించబడింది. చేరుకున్న తర్వాత క్యాజువాలిటీతో లభ్యతను నిర్ధారించండి.",
-        "kn": "ಸೌಲಭ್ಯದಿಂದ ಸ್ವಯಂ-ವರದಿ ಮಾಡಲಾಗಿದೆ. ಆಗಮಿಸಿದ ನಂತರ ಕ್ಯಾಶುವಾಲಿಟಿ ವಿಭಾಗದೊಂದಿಗೆ ಲಭ್ಯತೆಯನ್ನು ದೃಢೀಕರಿಸಿ.",
-        "ml": "ആശുപത്രി സ്വയം റിപ്പോർട്ട് ചെയ്തത്. എത്തുമ്പോൾ കാഷ്വാലിറ്റിയുമായി ലഭ്യത സ്ഥിരീകരിക്കുക."
       }
     },
     {
@@ -710,36 +305,6 @@
       }
     },
     {
-      "key": "patient.dashboard.dpdp2023Verified",
-      "category": "consent_and_legal",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "DPDP 2023 Verified",
-      "translations": {
-        "ta": "DPDP 2023 சரிபார்க்கப்பட்டது",
-        "hi": "DPDP 2023 सत्यापित",
-        "te": "DPDP 2023 ధృవీకరించబడింది",
-        "kn": "DPDP 2023 ಪರಿಶೀಲಿತ",
-        "ml": "DPDP 2023 പരിശോധിച്ചുറപ്പിച്ചത്"
-      }
-    },
-    {
-      "key": "patient.dashboard.endToEndEncryptedMedical",
-      "category": "consent_and_legal",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "End-to-end encrypted medical files with SHA-256 integrity verification and consent tracking.",
-      "translations": {
-        "ta": "SHA-256 ஒருமைப்பாடு சரிபார்ப்பு மற்றும் ஒப்புதல் கண்காணிப்புடன் முழுமையாக குறியாக்கப்பட்ட மருத்துவக் கோப்புகள்.",
-        "hi": "SHA-256 अखंडता सत्यापन और सहमति ट्रैकिंग के साथ एंड-टू-एंड एन्क्रिप्टेड मेडिकल फ़ाइलें।",
-        "te": "SHA-256 సమగ్రత ధృవీకరణ మరియు సమ్మతి ట్రాకింగ్‌తో ఎండ్-టు-ఎండ్ ఎన్క్రిప్ట్ చేసిన వైద్య ఫైళ్లు.",
-        "kn": "SHA-256 ಸಮಗ್ರತೆ ಪರಿಶೀಲನೆ ಮತ್ತು ಸಮ್ಮತಿ ಟ್ರ್ಯಾಕಿಂಗ್‌ನೊಂದಿಗೆ ಎಂಡ್-ಟು-ಎಂಡ್ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ವೈದ್ಯಕೀಯ ಫೈಲ್‌ಗಳು.",
-        "ml": "SHA-256 സമഗ്രത പരിശോധനയും സമ്മത ട്രാക്കിംഗും ഉള്ള എൻഡ്-ടു-എൻഡ് എൻക്രിപ്റ്റ് ചെയ്ത മെഡിക്കൽ ഫയലുകൾ."
-      }
-    },
-    {
       "key": "patient.dashboard.prescriptions",
       "category": "medication_and_prescription",
       "needsReview": true,
@@ -770,33 +335,18 @@
       }
     },
     {
-      "key": "patient.dashboard.medicationsVitalsLogged",
-      "category": "medication_and_prescription",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Medications & vitals logged",
-      "translations": {
-        "ta": "மருந்துகள் & முக்கிய அளவீடுகள் பதிவு செய்யப்பட்டன",
-        "hi": "दवाइयाँ एवं वाइटल्स दर्ज किए गए",
-        "te": "మందులు & వైటల్స్ లాగ్ చేయబడ్డాయి",
-        "kn": "ಔಷಧಿಗಳು ಮತ್ತು ವೈಟಲ್ಸ್ ದಾಖಲಿಸಲಾಗಿದೆ",
-        "ml": "മരുന്നുകളും വൈറ്റൽസും രേഖപ്പെടുത്തി"
-      }
-    },
-    {
       "key": "patient.dashboard.teleconsultationHdVideo",
       "category": "clinical",
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Teleconsultation (HD Video)",
+      "en": "Video Teleconsultation",
       "translations": {
-        "ta": "தொலைமருத்துவ ஆலோசனை (HD வீடியோ)",
-        "hi": "टेलीपरामर्श (HD वीडियो)",
-        "te": "టెలికన్సల్టేషన్ (HD వీడియో)",
-        "kn": "ಟೆಲಿಸಮಾಲೋಚನೆ (HD ವೀಡಿಯೊ)",
-        "ml": "ടെലികൺസൾട്ടേഷൻ (HD വീഡിയോ)"
+        "ta": "வீடியோ தொலைமருத்துவ ஆலோசனை",
+        "hi": "वीडियो टेली-परामर्श",
+        "te": "వీడియో టెలికన్సల్టేషన్",
+        "kn": "ವೀಡಿಯೊ ಟೆಲಿಸಮಾಲೋಚನೆ",
+        "ml": "വീഡിയോ ടെലികൺസൾട്ടേഷൻ"
       }
     },
     {
@@ -860,18 +410,18 @@
       }
     },
     {
-      "key": "patient.dashboard.clinicalHandoversWithStatutorySla",
+      "key": "patient.dashboard.clinicalHandoversWithTargetSla",
       "category": "clinical",
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Clinical handovers with statutory SLA response tracking",
+      "en": "Inter-hospital referrals with target response time tracking",
       "translations": {
-        "ta": "சட்டப்பூர்வ SLA பதில் கண்காணிப்புடன் மருத்துவக் கையளிப்புகள்",
-        "hi": "वैधानिक SLA प्रतिक्रिया ट्रैकिंग के साथ क्लिनिकल हैंडओवर",
-        "te": "చట్టబద్ధమైన SLA ప్రతిస్పందన ట్రాకింగ్‌తో క్లినికల్ హ్యాండోవర్లు",
-        "kn": "ಶಾಸನಬದ್ಧ SLA ಸ್ಪಂದನೆ ಟ್ರ್ಯಾಕಿಂಗ್‌ನೊಂದಿಗೆ ವೈದ್ಯಕೀಯ ಹಸ್ತಾಂತರಗಳು",
-        "ml": "നിയമപരമായ SLA പ്രതികരണ ട്രാക്കിംഗോട് കൂടിയ ക്ലിനിക്കൽ കൈമാറ്റങ്ങൾ"
+        "ta": "இலக்கு பதில் நேரக் கண்காணிப்புடன் மருத்துவமனை இடையிலான பரிந்துரைகள்",
+        "hi": "लक्ष्य प्रतिक्रिया समय ट्रैकिंग के साथ अंतर-अस्पताल रेफरल",
+        "te": "లక్ష్య ప్రతిస్పందన సమయ ట్రాకింగ్‌తో ఆసుపత్రుల మధ్య రిఫరల్స్",
+        "kn": "ಗುರಿ ಪ್ರತಿಕ್ರಿಯೆ ಸಮಯದ ಟ್ರ್ಯಾಕಿಂಗ್‌ನೊಂದಿಗೆ ಅಂತರ-ಆಸ್ಪತ್ರೆ ರೆಫರಲ್‌ಗಳು",
+        "ml": "ലക്ഷ്യ പ്രതികരണ സമയ ട്രാക്കിംഗോടുകൂടിയ ഇന്റർ-ഹോസ്പിറ്റൽ റഫറലുകൾ"
       }
     },
     {
@@ -887,21 +437,6 @@
         "te": "రిఫరల్ సంఖ్య",
         "kn": "ರೆಫರಲ್ ಸಂಖ್ಯೆ",
         "ml": "റഫറൽ നമ്പർ"
-      }
-    },
-    {
-      "key": "patient.dashboard.dpdpVerified",
-      "category": "consent_and_legal",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "DPDP Verified",
-      "translations": {
-        "ta": "DPDP சரிபார்க்கப்பட்டது",
-        "hi": "DPDP सत्यापित",
-        "te": "DPDP ధృవీకరించబడింది",
-        "kn": "DPDP ಪರಿಶೀಲಿತ",
-        "ml": "DPDP പരിശോധിച്ചുറപ്പിച്ചത്"
       }
     },
     {
@@ -950,21 +485,6 @@
       }
     },
     {
-      "key": "patient.dashboard.statutoryAmbulance",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Statutory Ambulance",
-      "translations": {
-        "ta": "சட்டப்பூர்வ ஆம்புலன்ஸ்",
-        "hi": "वैधानिक एम्बुलेंस",
-        "te": "చట్టబద్ధమైన అంబులెన్స్",
-        "kn": "ಶಾಸನಬದ್ಧ ಆಂಬ್ಯುಲೆನ್ಸ್",
-        "ml": "നിയമപരമായ ആംബുലൻസ്"
-      }
-    },
-    {
       "key": "patient.dashboard.dial108Emergency",
       "category": "emergency",
       "needsReview": true,
@@ -977,36 +497,6 @@
         "te": "108 అత్యవసరానికి డయల్ చేయండి",
         "kn": "108 ತುರ್ತು ಕರೆ ಮಾಡಿ",
         "ml": "108 അടിയന്തര സേവനത്തിൽ വിളിക്കുക"
-      }
-    },
-    {
-      "key": "patient.dashboard.dpdp2023Compliant",
-      "category": "consent_and_legal",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "DPDP 2023 Compliant",
-      "translations": {
-        "ta": "DPDP 2023 இணக்கமானது",
-        "hi": "DPDP 2023 अनुरूप",
-        "te": "DPDP 2023 అనుగుణంగా",
-        "kn": "DPDP 2023 ಅನುಸರಣೆ",
-        "ml": "DPDP 2023 അനുസൃതം"
-      }
-    },
-    {
-      "key": "patient.dashboard.identityAndHealthDemographicsAre",
-      "category": "consent_and_legal",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Identity and health demographics are cryptographically verified under the DPDP Act 2023.",
-      "translations": {
-        "ta": "DPDP சட்டம் 2023-இன் கீழ் அடையாளம் மற்றும் சுகாதாரத் தரவுகள் குறியாக்க முறையில் சரிபார்க்கப்பட்டுள்ளன.",
-        "hi": "DPDP अधिनियम 2023 के तहत पहचान और स्वास्थ्य जनसांख्यिकी क्रिप्टोग्राफ़िक रूप से सत्यापित हैं।",
-        "te": "గుర్తింపు మరియు ఆరోగ్య జనాభా వివరాలు DPDP చట్టం 2023 కింద క్రిప్టోగ్రాఫిక్‌గా ధృవీకరించబడ్డాయి.",
-        "kn": "DPDP ಕಾಯ್ದೆ 2023 ರ ಅಡಿಯಲ್ಲಿ ಗುರುತು ಮತ್ತು ಆರೋಗ್ಯ ಜನಸಂಖ್ಯಾ ವಿವರಗಳನ್ನು ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಆಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.",
-        "ml": "DPDP നിയമം 2023 പ്രകാരം തിരിച്ചറിയലും ആരോഗ്യ ജനസംഖ്യാ വിവരങ്ങളും ക്രിപ്റ്റോഗ്രാഫിക്കലായി പരിശോധിച്ചുറപ്പിച്ചതാണ്."
       }
     },
     {
@@ -1085,33 +575,18 @@
       }
     },
     {
-      "key": "patient.dashboard.statutoryEmergencyAlertsDuringLevel",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Statutory emergency alerts during Level 1 trauma incidents (Always Enabled)",
-      "translations": {
-        "ta": "நிலை 1 அதிர்ச்சி நிகழ்வுகளின் போது சட்டப்பூர்வ அவசர எச்சரிக்கைகள் (எப்போதும் இயக்கப்பட்டது)",
-        "hi": "स्तर 1 ट्रॉमा घटनाओं के दौरान वैधानिक आपातकालीन अलर्ट (हमेशा सक्षम)",
-        "te": "లెవల్ 1 ట్రామా సంఘటనల సమయంలో చట్టబద్ధమైన అత్యవసర అలర్ట్‌లు (ఎల్లప్పుడూ సక్రియం)",
-        "kn": "ಹಂತ 1 ಟ್ರಾಮಾ ಘಟನೆಗಳ ಸಮಯದಲ್ಲಿ ಶಾಸನಬದ್ಧ ತುರ್ತು ಎಚ್ಚರಿಕೆಗಳು (ಯಾವಾಗಲೂ ಸಕ್ರಿಯ)",
-        "ml": "ലെവൽ 1 ട്രോമ സംഭവങ്ങളിലെ നിയമപരമായ അടിയന്തര മുന്നറിയിപ്പുകൾ (എപ്പോഴും സജീവം)"
-      }
-    },
-    {
-      "key": "patient.dashboard.k5PrivacyDpdpAct2023",
+      "key": "patient.dashboard.k4PrivacyAndConsents",
       "category": "consent_and_legal",
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "5. Privacy & DPDP Act 2023 Consents",
+      "en": "4. Privacy & Consents",
       "translations": {
-        "ta": "5. தனியுரிமை & DPDP சட்டம் 2023 ஒப்புதல்கள்",
-        "hi": "5. गोपनीयता एवं DPDP अधिनियम 2023 सहमतियाँ",
-        "te": "5. గోప్యత & DPDP చట్టం 2023 సమ్మతులు",
-        "kn": "5. ಗೌಪ್ಯತೆ ಮತ್ತು DPDP ಕಾಯ್ದೆ 2023 ಸಮ್ಮತಿಗಳು",
-        "ml": "5. സ്വകാര്യതയും DPDP നിയമം 2023 സമ്മതങ്ങളും"
+        "ta": "4. தனியுரிமை & ஒப்புதல்கள்",
+        "hi": "4. गोपनीयता और सहमतियाँ",
+        "te": "4. గోప్యత & సమ్మతులు",
+        "kn": "4. ಗೌಪ್ಯತೆ ಮತ್ತು ಸಮ್ಮತಿಗಳು",
+        "ml": "4. സ്വകാര്യതയും സമ്മതങ്ങളും"
       }
     },
     {
@@ -1150,13 +625,13 @@
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Download complete longitudinal health records bundle under DPDP Act 2023 Section 12",
+      "en": "Download complete health records bundle as JSON",
       "translations": {
-        "ta": "DPDP சட்டம் 2023 பிரிவு 12-இன் கீழ் முழுமையான சுகாதாரப் பதிவுத் தொகுப்பைப் பதிவிறக்கவும்",
-        "hi": "DPDP अधिनियम 2023 धारा 12 के तहत संपूर्ण दीर्घकालिक स्वास्थ्य रिकॉर्ड बंडल डाउनलोड करें",
-        "te": "DPDP చట్టం 2023 సెక్షన్ 12 కింద పూర్తి దీర్ఘకాలిక ఆరోగ్య రికార్డుల బండిల్‌ను డౌన్‌లోడ్ చేయండి",
-        "kn": "DPDP ಕಾಯ್ದೆ 2023 ವಿಭಾಗ 12 ರ ಅಡಿಯಲ್ಲಿ ಸಂಪೂರ್ಣ ದೀರ್ಘಕಾಲೀನ ಆರೋಗ್ಯ ದಾಖಲೆಗಳ ಬಂಡಲ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
-        "ml": "DPDP നിയമം 2023 സെക്ഷൻ 12 പ്രകാരം സമ്പൂർണ്ണ ആരോഗ്യ രേഖകളുടെ ബണ്ടിൽ ഡൗൺലോഡ് ചെയ്യുക"
+        "ta": "முழுமையான சுகாதாரப் பதிவுத் தொகுப்பை JSON-ஆகப் பதிவிறக்கவும்",
+        "hi": "संपूर्ण स्वास्थ्य रिकॉर्ड बंडल JSON के रूप में डाउनलोड करें",
+        "te": "పూర్తి ఆరోగ్య రికార్డుల బండిల్‌ను JSONగా డౌన్‌లోడ్ చేయండి",
+        "kn": "ಸಂಪೂರ್ಣ ಆರೋಗ್ಯ ದಾಖಲೆಗಳ ಬಂಡಲ್ ಅನ್ನು JSON ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+        "ml": "സമ്പൂർണ്ണ ആരോഗ്യ രേഖകളുടെ ബണ്ടിൽ JSON ആയി ഡൗൺലോഡ് ചെയ്യുക"
       }
     },
     {
@@ -1790,18 +1265,18 @@
       }
     },
     {
-      "key": "doctor.portal.mandatoryStatutoryAlertsForInbound",
+      "key": "doctor.portal.mandatoryEmergencyAlertsForInbound",
       "category": "emergency",
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Mandatory statutory alerts for inbound Level 1 cardiac trauma triage (Hospital Policy: Always Active)",
+      "en": "Priority emergency alerts for inbound casualty transfers",
       "translations": {
-        "ta": "உள்வரும் நிலை 1 இதய அதிர்ச்சி வகைப்படுத்தலுக்கான கட்டாயச் சட்டப்பூர்வ எச்சரிக்கைகள் (மருத்துவமனைக் கொள்கை: எப்போதும் செயலில்)",
-        "hi": "आने वाले स्तर 1 कार्डियक ट्रॉमा ट्रायज के लिए अनिवार्य वैधानिक अलर्ट (अस्पताल नीति: हमेशा सक्रिय)",
-        "te": "వస్తున్న లెవల్ 1 కార్డియాక్ ట్రామా ట్రయాజ్ కోసం తప్పనిసరి చట్టబద్ధమైన అలర్ట్‌లు (ఆసుపత్రి విధానం: ఎల్లప్పుడూ సక్రియం)",
-        "kn": "ಬರುತ್ತಿರುವ ಹಂತ 1 ಹೃದಯ ಟ್ರಾಮಾ ಟ್ರಯಾಜ್‌ಗಾಗಿ ಕಡ್ಡಾಯ ಶಾಸನಬದ್ಧ ಎಚ್ಚರಿಕೆಗಳು (ಆಸ್ಪತ್ರೆ ನೀತಿ: ಯಾವಾಗಲೂ ಸಕ್ರಿಯ)",
-        "ml": "വരുന്ന ലെവൽ 1 കാർഡിയാക് ട്രോമ ട്രയാജിനുള്ള നിർബന്ധിത നിയമപരമായ മുന്നറിയിപ്പുകൾ (ആശുപത്രി നയം: എപ്പോഴും സജീവം)"
+        "ta": "உள்வரும் அவசரப் பரிமாற்றங்களுக்கான முன்னுரிமை அவசர எச்சரிக்கைகள்",
+        "hi": "आवक आपातकालीन स्थानांतरण के लिए प्राथमिकता अलर्ट",
+        "te": "వచ్చే అత్యవసర బదిలీల కోసం ప్రాధాన్యత హెచ్చరికలు",
+        "kn": "ಒಳಬರುವ ತುರ್ತು ವರ್ಗಾವಣೆಗಳಿಗೆ ಆದ್ಯತೆಯ ಎಚ್ಚರಿಕೆಗಳು",
+        "ml": "അടിയന്തര കൈമാറ്റങ്ങൾക്കുള്ള മുൻഗണനാ അലർട്ടുകൾ"
       }
     },
     {
@@ -2140,13 +1615,13 @@
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Securing end-to-end encrypted DTLS-SRTP media channel",
+      "en": "Connecting encrypted DTLS-SRTP media channel",
       "translations": {
-        "ta": "முழுமையாக குறியாக்கப்பட்ட DTLS-SRTP ஊடகத் தடத்தைப் பாதுகாக்கிறது",
-        "hi": "एंड-टू-एंड एन्क्रिप्टेड DTLS-SRTP मीडिया चैनल सुरक्षित किया जा रहा है",
-        "te": "ఎండ్-టు-ఎండ్ ఎన్క్రిప్ట్ చేసిన DTLS-SRTP మీడియా ఛానెల్‌ను సురక్షితం చేస్తోంది",
-        "kn": "ಎಂಡ್-ಟು-ಎಂಡ್ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ DTLS-SRTP ಮೀಡಿಯಾ ಚಾನಲ್ ಅನ್ನು ಸುರಕ್ಷಿತಗೊಳಿಸಲಾಗುತ್ತಿದೆ",
-        "ml": "എൻഡ്-ടു-എൻഡ് എൻക്രിപ്റ്റ് ചെയ്ത DTLS-SRTP മീഡിയ ചാനൽ സുരക്ഷിതമാക്കുന്നു"
+        "ta": "மறையாக்கப்பட்ட DTLS-SRTP ஊடக சேனலை இணைக்கிறது",
+        "hi": "एन्क्रिप्टेड DTLS-SRTP मीडिया चैनल कनेक्ट हो रहा है",
+        "te": "ఎన్‌క్రిప్టెడ్ DTLS-SRTP మీడియా ఛానెల్‌ని కనెక్ట్ చేస్తోంది",
+        "kn": "ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ DTLS-SRTP ಮಾಧ್ಯಮ ಚಾನಲ್ ಸಂಪರ್ಕಿಸುತ್ತಿದೆ",
+        "ml": "എൻക്രിപ്റ്റ് ചെയ്ത DTLS-SRTP മീഡിയ ചാനൽ കണക്റ്റുചെയ്യുന്നു"
       }
     },
     {
@@ -2570,18 +2045,18 @@
       }
     },
     {
-      "key": "doctor.teleconsult.autoSavedDpdpSigned",
+      "key": "doctor.teleconsult.autoSavedClinicianSigned",
       "category": "consent_and_legal",
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Auto-saved • DPDP Signed",
+      "en": "Auto-saved • Clinician Recorded",
       "translations": {
-        "ta": "தானாகச் சேமிக்கப்பட்டது • DPDP கையொப்பமிடப்பட்டது",
-        "hi": "स्वतः सहेजा गया • DPDP हस्ताक्षरित",
-        "te": "స్వయంచాలకంగా సేవ్ చేయబడింది • DPDP సంతకం చేయబడింది",
-        "kn": "ಸ್ವಯಂ-ಉಳಿಸಲಾಗಿದೆ • DPDP ಸಹಿ ಮಾಡಲಾಗಿದೆ",
-        "ml": "സ്വയമേവ സേവ് ചെയ്തു • DPDP ഒപ്പിട്ടത്"
+        "ta": "தானாகச் சேமிக்கப்பட்டது • மருத்துவர் பதிவு",
+        "hi": "स्वतः सहेजा गया • चिकित्सक दर्ज",
+        "te": "స్వయంగా సేవ్ చేయబడింది • వైద్యుడు నమోదు",
+        "kn": "ಸ್ವಯಂ-ಉಳಿಸಲಾಗಿದೆ • ವೈದ್ಯರ ದಾಖಲೆ",
+        "ml": "സ്വയമേവ സേവ് ചെയ്തു • ഡോക്ടർ രേഖ"
       }
     },
     {
@@ -3110,1701 +2585,6 @@
       }
     },
     {
-      "key": "admin.console.level1TraumaCenter",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "• Level 1 Trauma Center",
-      "translations": {
-        "ta": "• நிலை 1 அதிர்ச்சி சிகிச்சை மையம்",
-        "hi": "• स्तर 1 ट्रॉमा सेंटर",
-        "te": "• లెవల్ 1 ట్రామా సెంటర్",
-        "kn": "• ಹಂತ 1 ಟ್ರಾಮಾ ಕೇಂದ್ರ",
-        "ml": "• ലെവൽ 1 ട്രോമ സെന്റർ"
-      }
-    },
-    {
-      "key": "admin.console.availableIcuBeds",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Available ICU Beds",
-      "translations": {
-        "ta": "காலியாக உள்ள ICU படுக்கைகள்",
-        "hi": "उपलब्ध ICU बेड",
-        "te": "అందుబాటులో ఉన్న ICU పడకలు",
-        "kn": "ಲಭ್ಯವಿರುವ ICU ಹಾಸಿಗೆಗಳು",
-        "ml": "ലഭ്യമായ ICU കിടക്കകൾ"
-      }
-    },
-    {
-      "key": "admin.appointmentManagement.teleconsultations",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Teleconsultations",
-      "translations": {
-        "ta": "தொலைமருத்துவ ஆலோசனைகள்",
-        "hi": "टेलीपरामर्श",
-        "te": "టెలికన్సల్టేషన్లు",
-        "kn": "ಟೆಲಿಸಮಾಲೋಚನೆಗಳು",
-        "ml": "ടെലികൺസൾട്ടേഷനുകൾ"
-      }
-    },
-    {
-      "key": "admin.appointmentManagement.onlineVideoTeleconsult",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Online Video Teleconsult",
-      "translations": {
-        "ta": "ஆன்லைன் வீடியோ தொலைமருத்துவம்",
-        "hi": "ऑनलाइन वीडियो टेलीपरामर्श",
-        "te": "ఆన్‌లైన్ వీడియో టెలికన్సల్ట్",
-        "kn": "ಆನ್‌ಲೈನ್ ವೀಡಿಯೊ ಟೆಲಿಸಮಾಲೋಚನೆ",
-        "ml": "ഓൺലൈൻ വീഡിയോ ടെലികൺസൾട്ട്"
-      }
-    },
-    {
-      "key": "admin.auditLogs.tamperEvidentSystemActivityLedger",
-      "category": "consent_and_legal",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Tamper-evident system activity ledger compliant with CERT-In health cyber-security safeguards and DPDP Act 2023.",
-      "translations": {
-        "ta": "CERT-In சுகாதார சைபர் பாதுகாப்பு நடவடிக்கைகள் மற்றும் DPDP சட்டம் 2023 ஆகியவற்றுடன் இணக்கமான சேதப்படுத்த முடியாத கணினி செயல்பாட்டுப் பதிவேடு.",
-        "hi": "CERT-In स्वास्थ्य साइबर-सुरक्षा मानकों और DPDP अधिनियम 2023 के अनुरूप छेड़छाड़-रोधी सिस्टम गतिविधि बही।",
-        "te": "CERT-In ఆరోగ్య సైబర్-భద్రతా రక్షణలు మరియు DPDP చట్టం 2023కి అనుగుణంగా ట్యాంపర్-రహిత సిస్టమ్ కార్యకలాపాల లెడ్జర్.",
-        "kn": "CERT-In ಆರೋಗ್ಯ ಸೈಬರ್-ಭದ್ರತಾ ಸುರಕ್ಷತೆಗಳು ಮತ್ತು DPDP ಕಾಯ್ದೆ 2023 ಕ್ಕೆ ಅನುಗುಣವಾದ ಟ್ಯಾಂಪರ್-ಎವಿಡೆಂಟ್ ಸಿಸ್ಟಮ್ ಚಟುವಟಿಕೆ ಲೆಡ್ಜರ್.",
-        "ml": "CERT-In ആരോഗ്യ സൈബർ-സുരക്ഷാ മാനദണ്ഡങ്ങൾക്കും DPDP നിയമം 2023-നും അനുസൃതമായ കൃത്രിമത്വം കാണിക്കാത്ത സിസ്റ്റം പ്രവർത്തന ലെഡ്ജർ."
-      }
-    },
-    {
-      "key": "admin.auditLogs.bedEmergency",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Bed & Emergency",
-      "translations": {
-        "ta": "படுக்கை & அவசர நிலை",
-        "hi": "बेड एवं आपातकाल",
-        "te": "పడక & అత్యవసరం",
-        "kn": "ಹಾಸಿಗೆ ಮತ್ತು ತುರ್ತು ಸೇವೆ",
-        "ml": "കിടക്കയും അടിയന്തര സേവനവും"
-      }
-    },
-    {
-      "key": "admin.auditLogs.referrals",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Referrals",
-      "translations": {
-        "ta": "பரிந்துரைகள்",
-        "hi": "रेफ़रल",
-        "te": "రిఫరల్స్",
-        "kn": "ರೆಫರಲ್‌ಗಳು",
-        "ml": "റഫറലുകൾ"
-      }
-    },
-    {
-      "key": "admin.bedManagement.hospitalBedCriticalCareCapacity",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Hospital Bed & Critical Care Capacity Management",
-      "translations": {
-        "ta": "மருத்துவமனைப் படுக்கை & தீவிர சிகிச்சை கொள்ளளவு மேலாண்மை",
-        "hi": "अस्पताल बेड एवं क्रिटिकल केयर क्षमता प्रबंधन",
-        "te": "ఆసుపత్రి పడక & క్రిటికల్ కేర్ సామర్థ్య నిర్వహణ",
-        "kn": "ಆಸ್ಪತ್ರೆ ಹಾಸಿಗೆ ಮತ್ತು ತೀವ್ರ ನಿಗಾ ಸಾಮರ್ಥ್ಯ ನಿರ್ವಹಣೆ",
-        "ml": "ആശുപത്രി കിടക്ക & തീവ്രപരിചരണ ശേഷി മാനേജ്‌മെന്റ്"
-      }
-    },
-    {
-      "key": "admin.bedManagement.liveWardOccupancyRegisterIcu",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Live ward occupancy register, ICU critical care reserves, and emergency 108 ambulance dispatch synchronization.",
-      "translations": {
-        "ta": "நேரடி வார்டு பயன்பாட்டுப் பதிவேடு, ICU தீவிர சிகிச்சை ஒதுக்கீடுகள் மற்றும் அவசர 108 ஆம்புலன்ஸ் அனுப்புதல் ஒத்திசைவு.",
-        "hi": "लाइव वार्ड अधिभोग रजिस्टर, ICU क्रिटिकल केयर आरक्षित बेड और आपातकालीन 108 एम्बुलेंस डिस्पैच समन्वय।",
-        "te": "లైవ్ వార్డు ఆక్యుపెన్సీ రిజిస్టర్, ICU క్రిటికల్ కేర్ రిజర్వ్‌లు మరియు అత్యవసర 108 అంబులెన్స్ డిస్పాచ్ సమన్వయం.",
-        "kn": "ನೈಜ-ಸಮಯದ ವಾರ್ಡ್ ಭರ್ತಿ ನೋಂದಣಿ, ICU ತೀವ್ರ ನಿಗಾ ಮೀಸಲು ಮತ್ತು ತುರ್ತು 108 ಆಂಬ್ಯುಲೆನ್ಸ್ ರವಾನೆ ಸಮನ್ವಯ.",
-        "ml": "തത്സമയ വാർഡ് ഒക്യുപൻസി രജിസ്റ്റർ, ICU തീവ്രപരിചരണ കരുതൽ, അടിയന്തര 108 ആംബുലൻസ് ഡിസ്‌പാച്ച് സമന്വയം."
-      }
-    },
-    {
-      "key": "admin.bedManagement.broadcastTo108Network",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Broadcast to 108 Network",
-      "translations": {
-        "ta": "108 வலையமைப்பிற்கு ஒளிபரப்பு",
-        "hi": "108 नेटवर्क पर प्रसारित करें",
-        "te": "108 నెట్‌వర్క్‌కు ప్రసారం చేయండి",
-        "kn": "108 ಜಾಲಕ್ಕೆ ಪ್ರಸಾರ ಮಾಡಿ",
-        "ml": "108 ശൃംഖലയിലേക്ക് പ്രക്ഷേപണം ചെയ്യുക"
-      }
-    },
-    {
-      "key": "admin.bedManagement.availableIcuBeds",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Available ICU Beds",
-      "translations": {
-        "ta": "காலியாக உள்ள ICU படுக்கைகள்",
-        "hi": "उपलब्ध ICU बेड",
-        "te": "అందుబాటులో ఉన్న ICU పడకలు",
-        "kn": "ಲಭ್ಯವಿರುವ ICU ಹಾಸಿಗೆಗಳು",
-        "ml": "ലഭ്യമായ ICU കിടക്കകൾ"
-      }
-    },
-    {
-      "key": "admin.bedManagement.reserved108",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Reserved 108",
-      "translations": {
-        "ta": "108-க்கு ஒதுக்கப்பட்டது",
-        "hi": "108 हेतु आरक्षित",
-        "te": "108 రిజర్వ్ చేయబడినవి",
-        "kn": "108 ಮೀಸಲು",
-        "ml": "108-നായി റിസർവ് ചെയ്തത്"
-      }
-    },
-    {
-      "key": "admin.bedManagement.reservedFor108",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Reserved for 108",
-      "translations": {
-        "ta": "108-க்கு ஒதுக்கப்பட்டவை",
-        "hi": "108 के लिए आरक्षित",
-        "te": "108 కోసం రిజర్వ్ చేసినవి",
-        "kn": "108 ಗಾಗಿ ಮೀಸಲಿಡಲಾಗಿದೆ",
-        "ml": "108-നായി റിസർവ് ചെയ്തത്"
-      }
-    },
-    {
-      "key": "admin.cancellationReplacement.clinicalReplacementCoverageMarkedAs",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Clinical replacement coverage marked as Completed.",
-      "translations": {
-        "ta": "மருத்துவ மாற்றுப் பொறுப்பு நிறைவடைந்ததாகக் குறிக்கப்பட்டது.",
-        "hi": "क्लिनिकल प्रतिस्थापन कवरेज को पूर्ण के रूप में चिह्नित किया गया।",
-        "te": "క్లినికల్ ప్రత్యామ్నాయ కవరేజ్ పూర్తయినట్లు గుర్తించబడింది.",
-        "kn": "ಕ್ಲಿನಿಕಲ್ ಬದಲಿ ಕವರೇಜ್ ಅನ್ನು ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.",
-        "ml": "ക്ലിനിക്കൽ പകരക്കാരൻ കവറേജ് പൂർത്തിയായതായി അടയാളപ്പെടുത്തി."
-      }
-    },
-    {
-      "key": "admin.cancellationReplacement.coordinateDoctorEmergencyAbsencesMatch",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Coordinate doctor emergency absences, match replacement specialists, and view active coverage pairings.",
-      "translations": {
-        "ta": "மருத்துவரின் அவசர விடுப்புகளை ஒருங்கிணைக்கவும், மாற்று நிபுணர்களைப் பொருத்தவும் மற்றும் செயலில் உள்ள பொறுப்பு இணைப்புகளைப் பார்க்கவும்.",
-        "hi": "डॉक्टर की आपातकालीन अनुपस्थिति का समन्वय करें, प्रतिस्थापन विशेषज्ञों का मिलान करें और सक्रिय कवरेज जोड़ियाँ देखें।",
-        "te": "వైద్యుల అత్యవసర గైర్హాజరులను సమన్వయం చేయండి, ప్రత్యామ్నాయ నిపుణులను జత చేయండి మరియు సక్రియ కవరేజ్ జతలను చూడండి.",
-        "kn": "ವೈದ್ಯರ ತುರ್ತು ಗೈರುಹಾಜರಿಗಳನ್ನು ಸಮನ್ವಯಗೊಳಿಸಿ, ಬದಲಿ ತಜ್ಞರನ್ನು ಹೊಂದಿಸಿ ಮತ್ತು ಸಕ್ರಿಯ ಕವರೇಜ್ ಜೋಡಣೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ.",
-        "ml": "ഡോക്ടർമാരുടെ അടിയന്തര അസാന്നിധ്യങ്ങൾ ഏകോപിപ്പിക്കുക, പകരക്കാരൻ സ്പെഷ്യലിസ്റ്റുകളെ പൊരുത്തപ്പെടുത്തുക, സജീവ കവറേജ് ജോഡികൾ കാണുക."
-      }
-    },
-    {
-      "key": "admin.departmentManagement.clinicalDepartmentManagement",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Clinical Department Management",
-      "translations": {
-        "ta": "மருத்துவத் துறை மேலாண்மை",
-        "hi": "क्लिनिकल विभाग प्रबंधन",
-        "te": "క్లినికల్ విభాగాల నిర్వహణ",
-        "kn": "ಕ್ಲಿನಿಕಲ್ ವಿಭಾಗ ನಿರ್ವಹಣೆ",
-        "ml": "ക്ലിനിക്കൽ വിഭാഗം മാനേജ്‌മെന്റ്"
-      }
-    },
-    {
-      "key": "admin.departmentManagement.overseeClinicalSpecialtyDivisionsAssign",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Oversee clinical specialty divisions, assign Heads of Departments (HOD), and track bed allocations.",
-      "translations": {
-        "ta": "மருத்துவ சிறப்புப் பிரிவுகளைக் கண்காணிக்கவும், துறைத் தலைவர்களை (HOD) நியமிக்கவும் மற்றும் படுக்கை ஒதுக்கீடுகளைப் பின்தொடரவும்.",
-        "hi": "क्लिनिकल विशेषज्ञता प्रभागों की निगरानी करें, विभागाध्यक्ष (HOD) नियुक्त करें और बेड आवंटन ट्रैक करें।",
-        "te": "క్లినికల్ స్పెషాలిటీ విభాగాలను పర్యవేక్షించండి, విభాగాధిపతులను (HOD) నియమించండి మరియు పడకల కేటాయింపులను ట్రాక్ చేయండి.",
-        "kn": "ಕ್ಲಿನಿಕಲ್ ವಿಶೇಷ ವಿಭಾಗಗಳನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ, ವಿಭಾಗದ ಮುಖ್ಯಸ್ಥರನ್ನು (HOD) ನಿಯೋಜಿಸಿ ಮತ್ತು ಹಾಸಿಗೆ ಹಂಚಿಕೆಗಳನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ.",
-        "ml": "ക്ലിനിക്കൽ സ്പെഷ്യാലിറ്റി വിഭാഗങ്ങൾക്ക് മേൽനോട്ടം വഹിക്കുക, വകുപ്പ് മേധാവികളെ (HOD) നിയമിക്കുക, കിടക്ക വിഹിതം ട്രാക്ക് ചെയ്യുക."
-      }
-    },
-    {
-      "key": "admin.departmentManagement.criticalCareIcuBeds",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Critical Care ICU Beds",
-      "translations": {
-        "ta": "தீவிர சிகிச்சை ICU படுக்கைகள்",
-        "hi": "क्रिटिकल केयर ICU बेड",
-        "te": "క్రిటికల్ కేర్ ICU పడకలు",
-        "kn": "ತೀವ್ರ ನಿಗಾ ICU ಹಾಸಿಗೆಗಳು",
-        "ml": "തീവ്രപരിചരണ ICU കിടക്കകൾ"
-      }
-    },
-    {
-      "key": "admin.departmentManagement.icuBeds",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "ICU Beds",
-      "translations": {
-        "ta": "ICU படுக்கைகள்",
-        "hi": "ICU बेड",
-        "te": "ICU పడకలు",
-        "kn": "ICU ಹಾಸಿಗೆಗಳು",
-        "ml": "ICU കിടക്കകൾ"
-      }
-    },
-    {
-      "key": "admin.departmentManagement.addNewClinicalDepartment",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Add New Clinical Department",
-      "translations": {
-        "ta": "புதிய மருத்துவத் துறையைச் சேர்",
-        "hi": "नया क्लिनिकल विभाग जोड़ें",
-        "te": "కొత్త క్లినికల్ విభాగాన్ని జోడించండి",
-        "kn": "ಹೊಸ ಕ್ಲಿನಿಕಲ್ ವಿಭಾಗವನ್ನು ಸೇರಿಸಿ",
-        "ml": "പുതിയ ക്ലിനിക്കൽ വിഭാഗം ചേർക്കുക"
-      }
-    },
-    {
-      "key": "admin.diagnosticServices.equipmentOperationalStatusUpdatedAnd",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Equipment operational status updated and broadcasted to triage.",
-      "translations": {
-        "ta": "உபகரண செயல்பாட்டு நிலை புதுப்பிக்கப்பட்டு அவசரப் பிரிவுக்கு ஒளிபரப்பப்பட்டது.",
-        "hi": "उपकरण संचालन स्थिति अपडेट की गई और ट्रायज में प्रसारित की गई।",
-        "te": "పరికరాల కార్యాచరణ స్థితి నవీకరించబడింది మరియు ట్రయాజ్‌కు ప్రసారం చేయబడింది.",
-        "kn": "ಉಪಕರಣದ ಕಾರ್ಯಾಚರಣೆ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಟ್ರಯಾಜ್‌ಗೆ ಪ್ರಸಾರ ಮಾಡಲಾಗಿದೆ.",
-        "ml": "ഉപകരണത്തിന്റെ പ്രവർത്തന നില അപ്ഡേറ്റ് ചെയ്യുകയും ട്രയാജിലേക്ക് പ്രക്ഷേപണം ചെയ്യുകയും ചെയ്തു."
-      }
-    },
-    {
-      "key": "admin.diagnosticServices.manageDiagnosticScanEquipmentDaily",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Manage diagnostic scan equipment, daily scan slot capacities, equipment calibration, and emergency scan readiness.",
-      "translations": {
-        "ta": "பரிசோதனை ஸ்கேன் கருவிகள், தினசரி ஸ்கேன் கொள்ளளவுகள், கருவி அளவுத்திருத்தம் மற்றும் அவசர ஸ்கேன் தயார்நிலையை நிர்வகிக்கவும்.",
-        "hi": "नैदानिक स्कैन उपकरण, दैनिक स्कैन स्लॉट क्षमता, उपकरण अंशांकन और आपातकालीन स्कैन तत्परता प्रबंधित करें।",
-        "te": "రోగనిర్ధారణ స్కాన్ పరికరాలు, రోజువారీ స్కాన్ స్లాట్ సామర్థ్యాలు, పరికరాల కాలిబ్రేషన్ మరియు అత్యవసర స్కాన్ సంసిద్ధతను నిర్వహించండి.",
-        "kn": "ರೋಗನಿರ್ಣಯ ಸ್ಕ್ಯಾನ್ ಉಪಕರಣಗಳು, ದೈನಂದಿನ ಸ್ಕ್ಯಾನ್ ಸ್ಲಾಟ್ ಸಾಮರ್ಥ್ಯಗಳು, ಉಪಕರಣ ಕ್ಯಾಲಿಬ್ರೇಶನ್ ಮತ್ತು ತುರ್ತು ಸ್ಕ್ಯಾನ್ ಸನ್ನದ್ಧತೆಯನ್ನು ನಿರ್ವಹಿಸಿ.",
-        "ml": "രോഗനിർണ്ണയ സ്കാൻ ഉപകരണങ്ങൾ, പ്രതിദിന സ്കാൻ സ്ലോട്ട് ശേഷി, ഉപകരണ കാലിബ്രേഷൻ, അടിയന്തര സ്കാൻ സജ്ജത എന്നിവ കൈകാര്യം ചെയ്യുക."
-      }
-    },
-    {
-      "key": "admin.doctorAvailability.teleconsultationWebrtc",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Teleconsultation (WebRTC)",
-      "translations": {
-        "ta": "தொலைமருத்துவ ஆலோசனை (WebRTC)",
-        "hi": "टेलीपरामर्श (WebRTC)",
-        "te": "టెలికన్సల్టేషన్ (WebRTC)",
-        "kn": "ಟೆಲಿಸಮಾಲೋಚನೆ (WebRTC)",
-        "ml": "ടെലികൺസൾട്ടേഷൻ (WebRTC)"
-      }
-    },
-    {
-      "key": "admin.facilityManagement.ambulanceVehicleDispatchStatusUpdated",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Ambulance vehicle dispatch status updated.",
-      "translations": {
-        "ta": "ஆம்புலன்ஸ் வாகன அனுப்புதல் நிலை புதுப்பிக்கப்பட்டது.",
-        "hi": "एम्बुलेंस वाहन डिस्पैच स्थिति अपडेट की गई।",
-        "te": "అంబులెన్స్ వాహన డిస్పాచ్ స్థితి నవీకరించబడింది.",
-        "kn": "ಆಂಬ್ಯುಲೆನ್ಸ್ ವಾಹನ ರವಾನೆ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ.",
-        "ml": "ആംബുലൻസ് വാഹന ഡിസ്‌പാച്ച് നില അപ്ഡേറ്റ് ചെയ്തു."
-      }
-    },
-    {
-      "key": "admin.facilityManagement.hospitalFacilitiesEmergencyOperationalReadiness",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Hospital Facilities & Emergency Operational Readiness",
-      "translations": {
-        "ta": "மருத்துவமனை வசதிகள் & அவசரச் செயல்பாட்டுத் தயார்நிலை",
-        "hi": "अस्पताल सुविधाएँ एवं आपातकालीन संचालन तत्परता",
-        "te": "ఆసుపత్రి సౌకర్యాలు & అత్యవసర కార్యాచరణ సంసిద్ధత",
-        "kn": "ಆಸ್ಪತ್ರೆ ಸೌಲಭ್ಯಗಳು ಮತ್ತು ತುರ್ತು ಕಾರ್ಯಾಚರಣೆ ಸನ್ನದ್ಧತೆ",
-        "ml": "ആശുപത്രി സൗകര്യങ്ങളും അടിയന്തര പ്രവർത്തന സജ്ജതയും"
-      }
-    },
-    {
-      "key": "admin.facilityManagement.realTimeTrackingOfOperation",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Real-time tracking of Operation Theatres, Blood Bank reserves, and 108 Emergency Ambulance Fleet.",
-      "translations": {
-        "ta": "அறுவை சிகிச்சை அரங்குகள், இரத்த வங்கி இருப்புகள் மற்றும் 108 அவசர ஆம்புலன்ஸ் தொகுப்பின் நிகழ்நேரக் கண்காணிப்பு.",
-        "hi": "ऑपरेशन थिएटर, ब्लड बैंक भंडार और 108 आपातकालीन एम्बुलेंस बेड़े की रीयल-टाइम ट्रैकिंग।",
-        "te": "ఆపరేషన్ థియేటర్లు, బ్లడ్ బ్యాంక్ నిల్వలు మరియు 108 అత్యవసర అంబులెన్స్ ఫ్లీట్ యొక్క రియల్-టైమ్ ట్రాకింగ్.",
-        "kn": "ಶಸ್ತ್ರಚಿಕಿತ್ಸಾ ಕೊಠಡಿಗಳು, ರಕ್ತ ನಿಧಿ ಮೀಸಲು ಮತ್ತು 108 ತುರ್ತು ಆಂಬ್ಯುಲೆನ್ಸ್ ಪಡೆಯ ನೈಜ-ಸಮಯದ ಟ್ರ್ಯಾಕಿಂಗ್.",
-        "ml": "ഓപ്പറേഷൻ തിയേറ്ററുകൾ, ബ്ലഡ് ബാങ്ക് ശേഖരം, 108 അടിയന്തര ആംബുലൻസ് ഫ്ലീറ്റ് എന്നിവയുടെ തത്സമയ ട്രാക്കിംഗ്."
-      }
-    },
-    {
-      "key": "admin.hospitalProfile.manageHospitalRegistrationCredentialsEmergency",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Manage hospital registration credentials, emergency contact routing, facilities, and insurance affiliations.",
-      "translations": {
-        "ta": "மருத்துவமனை பதிவுச் சான்றுகள், அவசரத் தொடர்பு வழிப்படுத்தல், வசதிகள் மற்றும் காப்பீட்டு இணைப்புகளை நிர்வகிக்கவும்.",
-        "hi": "अस्पताल पंजीकरण क्रेडेंशियल, आपातकालीन संपर्क रूटिंग, सुविधाएँ और बीमा संबद्धताएँ प्रबंधित करें।",
-        "te": "ఆసుపత్రి నమోదు ఆధారాలు, అత్యవసర సంప్రదింపు రూటింగ్, సౌకర్యాలు మరియు బీమా అనుబంధాలను నిర్వహించండి.",
-        "kn": "ಆಸ್ಪತ್ರೆ ನೋಂದಣಿ ಪ್ರಮಾಣಪತ್ರಗಳು, ತುರ್ತು ಸಂಪರ್ಕ ಮಾರ್ಗದರ್ಶನ, ಸೌಲಭ್ಯಗಳು ಮತ್ತು ವಿಮಾ ಸಂಯೋಜನೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.",
-        "ml": "ആശുപത്രി രജിസ്ട്രേഷൻ യോഗ്യതാപത്രങ്ങൾ, അടിയന്തര കോൺടാക്റ്റ് റൂട്ടിംഗ്, സൗകര്യങ്ങൾ, ഇൻഷുറൻസ് അഫിലിയേഷനുകൾ എന്നിവ കൈകാര്യം ചെയ്യുക."
-      }
-    },
-    {
-      "key": "admin.hospitalProfile.traumaTierLevel",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Trauma Tier Level",
-      "translations": {
-        "ta": "அதிர்ச்சி சிகிச்சை நிலை",
-        "hi": "ट्रॉमा स्तर श्रेणी",
-        "te": "ట్రామా శ్రేణి స్థాయి",
-        "kn": "ಟ್ರಾಮಾ ಶ್ರೇಣಿ ಹಂತ",
-        "ml": "ട്രോമ ടയർ ലെവൽ"
-      }
-    },
-    {
-      "key": "admin.hospitalProfile.level1ComprehensiveTraumaCenter",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Level 1 Comprehensive Trauma Center",
-      "translations": {
-        "ta": "நிலை 1 விரிவான அதிர்ச்சி சிகிச்சை மையம்",
-        "hi": "स्तर 1 व्यापक ट्रॉमा केंद्र",
-        "te": "లెవల్ 1 సమగ్ర ట్రామా కేంద్రం",
-        "kn": "ಹಂತ 1 ಸಮಗ್ರ ಟ್ರಾಮಾ ಕೇಂದ್ರ",
-        "ml": "ലെവൽ 1 സമഗ്ര ട്രോമ സെന്റർ"
-      }
-    },
-    {
-      "key": "admin.hospitalProfile.level2MajorTraumaCenter",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Level 2 Major Trauma Center",
-      "translations": {
-        "ta": "நிலை 2 பெரிய அதிர்ச்சி சிகிச்சை மையம்",
-        "hi": "स्तर 2 प्रमुख ट्रॉमा केंद्र",
-        "te": "లెవల్ 2 ప్రధాన ట్రామా కేంద్రం",
-        "kn": "ಹಂತ 2 ಪ್ರಮುಖ ಟ್ರಾಮಾ ಕೇಂದ್ರ",
-        "ml": "ലെവൽ 2 മേജർ ട്രോമ സെന്റർ"
-      }
-    },
-    {
-      "key": "admin.hospitalProfile.level3GeneralTraumaFacility",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Level 3 General Trauma Facility",
-      "translations": {
-        "ta": "நிலை 3 பொது அதிர்ச்சி சிகிச்சை வசதி",
-        "hi": "स्तर 3 सामान्य ट्रॉमा सुविधा",
-        "te": "లెవల్ 3 సాధారణ ట్రామా సౌకర్యం",
-        "kn": "ಹಂತ 3 ಸಾಮಾನ್ಯ ಟ್ರಾಮಾ ಸೌಲಭ್ಯ",
-        "ml": "ലെവൽ 3 ജനറൽ ട്രോമ സൗകര്യം"
-      }
-    },
-    {
-      "key": "admin.hospitalProfile.addressEmergencyDispatchRouting",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Address & Emergency Dispatch Routing",
-      "translations": {
-        "ta": "முகவரி & அவசர அனுப்புதல் வழிப்படுத்தல்",
-        "hi": "पता एवं आपातकालीन डिस्पैच रूटिंग",
-        "te": "చిరునామా & అత్యవసర డిస్పాచ్ రూటింగ్",
-        "kn": "ವಿಳಾಸ ಮತ್ತು ತುರ್ತು ರವಾನೆ ಮಾರ್ಗದರ್ಶನ",
-        "ml": "വിലാസവും അടിയന്തര ഡിസ്‌പാച്ച് റൂട്ടിംഗും"
-      }
-    },
-    {
-      "key": "admin.hospitalProfile.emergency108Hotline",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency 108 Hotline",
-      "translations": {
-        "ta": "அவசர 108 நேரடி எண்",
-        "hi": "आपातकालीन 108 हॉटलाइन",
-        "te": "అత్యవసర 108 హాట్‌లైన్",
-        "kn": "ತುರ್ತು 108 ಹಾಟ್‌ಲೈನ್",
-        "ml": "അടിയന്തര 108 ഹോട്ട്‌ലൈൻ"
-      }
-    },
-    {
-      "key": "admin.hospitalProfile.institutionalClinicalCapabilities",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Institutional Clinical Capabilities",
-      "translations": {
-        "ta": "நிறுவன மருத்துவத் திறன்கள்",
-        "hi": "संस्थागत क्लिनिकल क्षमताएँ",
-        "te": "సంస్థాగత క్లినికల్ సామర్థ్యాలు",
-        "kn": "ಸಾಂಸ್ಥಿಕ ಕ್ಲಿನಿಕಲ್ ಸಾಮರ್ಥ್ಯಗಳು",
-        "ml": "സ്ഥാപന ക്ലിനിക്കൽ ശേഷികൾ"
-      }
-    },
-    {
-      "key": "admin.hospitalProfile.licensedBloodBank",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Licensed Blood Bank",
-      "translations": {
-        "ta": "உரிமம் பெற்ற இரத்த வங்கி",
-        "hi": "लाइसेंस प्राप्त ब्लड बैंक",
-        "te": "లైసెన్స్ పొందిన బ్లడ్ బ్యాంక్",
-        "kn": "ಪರವಾನಗಿ ಪಡೆದ ರಕ್ತ ನಿಧಿ",
-        "ml": "ലൈസൻസുള്ള ബ്ലഡ് ബാങ്ക്"
-      }
-    },
-    {
-      "key": "admin.hospitalProfile.levelIiiNicu",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Level III NICU",
-      "translations": {
-        "ta": "நிலை III NICU",
-        "hi": "स्तर III NICU",
-        "te": "లెవల్ III NICU",
-        "kn": "ಹಂತ III NICU",
-        "ml": "ലെവൽ III NICU"
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.configureClinicTimingsPatientBooking",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Configure clinic timings, patient booking rules, 108 emergency safeguards, and SMS notification preferences.",
-      "translations": {
-        "ta": "சிகிச்சை நேரங்கள், நோயாளர் முன்பதிவு விதிகள், 108 அவசரப் பாதுகாப்புகள் மற்றும் SMS அறிவிப்பு விருப்பங்களை உள்ளமைக்கவும்.",
-        "hi": "क्लिनिक समय, रोगी बुकिंग नियम, 108 आपातकालीन सुरक्षा उपाय और SMS सूचना प्राथमिकताएँ कॉन्फ़िगर करें।",
-        "te": "క్లినిక్ సమయాలు, రోగి బుకింగ్ నియమాలు, 108 అత్యవసర రక్షణలు మరియు SMS నోటిఫికేషన్ ప్రాధాన్యతలను కాన్ఫిగర్ చేయండి.",
-        "kn": "ಕ್ಲಿನಿಕ್ ಸಮಯಗಳು, ರೋಗಿ ಬುಕಿಂಗ್ ನಿಯಮಗಳು, 108 ತುರ್ತು ಸುರಕ್ಷತೆಗಳು ಮತ್ತು SMS ಅಧಿಸೂಚನೆ ಆದ್ಯತೆಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ.",
-        "ml": "ക്ലിനിക് സമയങ്ങൾ, രോഗി ബുക്കിംഗ് നിയമങ്ങൾ, 108 അടിയന്തര സുരക്ഷാ സംവിധാനങ്ങൾ, SMS അറിയിപ്പ് മുൻഗണനകൾ എന്നിവ ക്രമീകരിക്കുക."
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.emergency108DirectHotline",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency 108 Direct Hotline",
-      "translations": {
-        "ta": "அவசர 108 நேரடி உதவி எண்",
-        "hi": "आपातकालीन 108 प्रत्यक्ष हॉटलाइन",
-        "te": "అత్యవసర 108 డైరెక్ట్ హాట్‌లైన్",
-        "kn": "ತುರ್ತು 108 ನೇರ ಹಾಟ್‌ಲೈನ್",
-        "ml": "അടിയന്തര 108 നേരിട്ടുള്ള ഹോട്ട്‌ലൈൻ"
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.connectedDirectlyTo108Ambulance",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Connected directly to 108 ambulance dispatch and emergency triage.",
-      "translations": {
-        "ta": "108 ஆம்புலன்ஸ் அனுப்புதல் மற்றும் அவசர வகைப்படுத்தலுடன் நேரடியாக இணைக்கப்பட்டது.",
-        "hi": "108 एम्बुलेंस डिस्पैच और आपातकालीन ट्रायज से सीधे जुड़ा हुआ।",
-        "te": "108 అంబులెన్స్ డిస్పాచ్ మరియు అత్యవసర ట్రయాజ్‌కు నేరుగా కనెక్ట్ చేయబడింది.",
-        "kn": "108 ಆಂಬ್ಯುಲೆನ್ಸ್ ರವಾನೆ ಮತ್ತು ತುರ್ತು ಟ್ರಯಾಜ್‌ಗೆ ನೇರವಾಗಿ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ.",
-        "ml": "108 ആംബുലൻസ് ഡിസ്‌പാച്ചിലേക്കും അടിയന്തര ട്രയാജിലേക്കും നേരിട്ട് ബന്ധിപ്പിച്ചിരിക്കുന്നു."
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.ensuresAdequateDoctorTimeFor",
-      "category": "medication_and_prescription",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Ensures adequate doctor time for patient history examination and prescription.",
-      "translations": {
-        "ta": "நோயாளர் வரலாற்றைப் பரிசோதித்து மருந்துச்சீட்டு வழங்கப் போதிய மருத்துவர் நேரத்தை உறுதி செய்கிறது.",
-        "hi": "रोगी के इतिहास की जाँच और प्रिस्क्रिप्शन के लिए पर्याप्त डॉक्टर समय सुनिश्चित करता है।",
-        "te": "రోగి చరిత్ర పరీక్ష మరియు ప్రిస్క్రిప్షన్ కోసం వైద్యునికి తగినంత సమయం ఉండేలా చూస్తుంది.",
-        "kn": "ರೋಗಿಯ ಇತಿಹಾಸ ಪರೀಕ್ಷೆ ಮತ್ತು ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ಗಾಗಿ ವೈದ್ಯರಿಗೆ ಸಾಕಷ್ಟು ಸಮಯವನ್ನು ಖಚಿತಪಡಿಸುತ್ತದೆ.",
-        "ml": "രോഗിയുടെ ചരിത്രം പരിശോധിക്കുന്നതിനും കുറിപ്പടി നൽകുന്നതിനും ഡോക്ടർക്ക് മതിയായ സമയം ഉറപ്പാക്കുന്നു."
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.emergency108IcuSafetyBuffers",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency 108 & ICU Safety Buffers",
-      "translations": {
-        "ta": "அவசர 108 & ICU பாதுகாப்பு இருப்புகள்",
-        "hi": "आपातकालीन 108 एवं ICU सुरक्षा बफ़र",
-        "te": "అత్యవసర 108 & ICU భద్రతా బఫర్లు",
-        "kn": "ತುರ್ತು 108 ಮತ್ತು ICU ಸುರಕ್ಷತಾ ಬಫರ್‌ಗಳು",
-        "ml": "അടിയന്തര 108 & ICU സുരക്ഷാ ബഫറുകൾ"
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.reservedCriticalCareIcuBeds",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Reserved Critical Care (ICU) Beds",
-      "translations": {
-        "ta": "ஒதுக்கப்பட்ட தீவிர சிகிச்சை (ICU) படுக்கைகள்",
-        "hi": "आरक्षित क्रिटिकल केयर (ICU) बेड",
-        "te": "రిజర్వ్ చేయబడిన క్రిటికల్ కేర్ (ICU) పడకలు",
-        "kn": "ಮೀಸಲಿಟ್ಟ ತೀವ್ರ ನಿಗಾ (ICU) ಹಾಸಿಗೆಗಳು",
-        "ml": "റിസർവ് ചെയ്ത തീവ്രപരിചരണ (ICU) കിടക്കകൾ"
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.k3BedsStandardEmergencyIcu",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "3 Beds (Standard Emergency ICU Hold)",
-      "translations": {
-        "ta": "3 படுக்கைகள் (நிலையான அவசர ICU இருப்பு)",
-        "hi": "3 बेड (मानक आपातकालीन ICU होल्ड)",
-        "te": "3 పడకలు (ప్రామాణిక అత్యవసర ICU హోల్డ్)",
-        "kn": "3 ಹಾಸಿಗೆಗಳು (ಪ್ರಮಾಣಿತ ತುರ್ತು ICU ಹಿಡಿತ)",
-        "ml": "3 കിടക്കകൾ (സ്റ്റാൻഡേർഡ് എമർജൻസി ICU ഹോൾഡ്)"
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.k5BedsHighTraumaReadiness",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "5 Beds (High Trauma Readiness)",
-      "translations": {
-        "ta": "5 படுக்கைகள் (உயர் அதிர்ச்சித் தயார்நிலை)",
-        "hi": "5 बेड (उच्च ट्रॉमा तत्परता)",
-        "te": "5 పడకలు (అధిక ట్రామా సంసిద్ధత)",
-        "kn": "5 ಹಾಸಿಗೆಗಳು (ಹೆಚ್ಚಿನ ಟ್ರಾಮಾ ಸನ್ನದ್ಧತೆ)",
-        "ml": "5 കിടക്കകൾ (ഉയർന്ന ട്രോമ സജ്ജത)"
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.autoAlert108AmbulanceDispatch",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Auto-Alert 108 Ambulance Dispatch Network",
-      "translations": {
-        "ta": "108 ஆம்புலன்ஸ் அனுப்புதல் வலையமைப்புக்குத் தானியங்கி எச்சரிக்கை",
-        "hi": "108 एम्बुलेंस डिस्पैच नेटवर्क को स्वतः अलर्ट करें",
-        "te": "108 అంబులెన్స్ డిస్పాచ్ నెట్‌వర్క్‌కు ఆటో-అలర్ట్",
-        "kn": "108 ಆಂಬ್ಯುಲೆನ್ಸ್ ರವಾನೆ ಜಾಲಕ್ಕೆ ಸ್ವಯಂ-ಎಚ್ಚರಿಕೆ",
-        "ml": "108 ആംബുലൻസ് ഡിസ്‌പാച്ച് ശൃംഖലയ്ക്ക് സ്വയമേവ മുന്നറിയിപ്പ് നൽകുക"
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.automaticallyInforms108ControllersIf",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Automatically informs 108 controllers if ICU availability dips below the safe reserve.",
-      "translations": {
-        "ta": "ICU இருப்பு பாதுகாப்பான அளவை விடக் குறையும்போது 108 கட்டுப்பாட்டாளர்களுக்குத் தானாகத் தெரிவிக்கும்.",
-        "hi": "यदि ICU उपलब्धता सुरक्षित रिज़र्व से कम हो जाती है, तो यह स्वतः 108 नियंत्रकों को सूचित करता है।",
-        "te": "ICU లభ్యత సురక్షిత రిజర్వ్ కంటే తగ్గితే స్వయంచాలకంగా 108 కంట్రోలర్లకు తెలియజేస్తుంది.",
-        "kn": "ICU ಲಭ್ಯತೆಯು ಸುರಕ್ಷಿತ ಮೀಸಲುಗಿಂತ ಕಡಿಮೆಯಾದರೆ 108 ನಿಯಂತ್ರಕರಿಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ತಿಳಿಸುತ್ತದೆ.",
-        "ml": "ICU ലഭ്യത സുരക്ഷിത കരുതൽ ശേഖരത്തേക്കാൾ കുറയുകയാണെങ്കിൽ 108 കൺട്രോളർമാരെ സ്വയമേവ അറിയിക്കുന്നു."
-      }
-    },
-    {
-      "key": "admin.hospitalSettings.immediatelyNotifiesPatientIfTheir",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Immediately notifies patient if their doctor is in emergency surgery.",
-      "translations": {
-        "ta": "நோயாளரின் மருத்துவர் அவசர அறுவை சிகிச்சையில் இருந்தால் உடனே தெரிவிக்கும்.",
-        "hi": "यदि उनके डॉक्टर आपातकालीन सर्जरी में हैं तो रोगी को तुरंत सूचित करता है।",
-        "te": "తమ వైద్యుడు అత్యవసర శస్త్రచికిత్సలో ఉంటే రోగికి వెంటనే తెలియజేస్తుంది.",
-        "kn": "ತಮ್ಮ ವೈದ್ಯರು ತುರ್ತು ಶಸ್ತ್ರಚಿಕಿತ್ಸೆಯಲ್ಲಿದ್ದರೆ ರೋಗಿಗೆ ತಕ್ಷಣ ತಿಳಿಸುತ್ತದೆ.",
-        "ml": "തങ്ങളുടെ ഡോക്ടർ അടിയന്തര ശസ്ത്രക്രിയയിലാണെങ്കിൽ രോഗിയെ ഉടനടി അറിയിക്കുന്നു."
-      }
-    },
-    {
-      "key": "admin.leaveManagement.emergency",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency:",
-      "translations": {
-        "ta": "அவசர உதவி:",
-        "hi": "आपातकाल:",
-        "te": "అత్యవసరం:",
-        "kn": "ತುರ್ತು:",
-        "ml": "അടിയന്തര നമ്പർ:"
-      }
-    },
-    {
-      "key": "admin.leaveManagement.toTakeOverPendingConsultations",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "to take over pending consultations and clinical triage.",
-      "translations": {
-        "ta": "காலகட்டத்தில் கிடைக்கும் சான்றளிக்கப்பட்ட நிபுணரைத் தேர்ந்தெடுக்கவும்.",
-        "hi": "लंबित परामर्शों और क्लिनिकल ट्रायज को संभालने के लिए।",
-        "te": "పెండింగ్ సంప్రదింపులు మరియు క్లినికల్ ట్రయాజ్‌ను స్వీకరించడానికి.",
-        "kn": "ಬಾಕಿ ಇರುವ ಸಮಾಲೋಚನೆಗಳು ಮತ್ತು ಕ್ಲಿನಿಕಲ್ ಟ್ರಯಾಜ್ ಅನ್ನು ವಹಿಸಿಕೊಳ್ಳಲು.",
-        "ml": "തീർപ്പുകൽപ്പിക്കാത്ത കൺസൾട്ടേഷനുകളും ക്ലിനിക്കൽ ട്രയാജും ഏറ്റെടുക്കുന്നതിന്."
-      }
-    },
-    {
-      "key": "admin.leaveManagement.eGCriticalPatientCaseload",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "e.g. Critical patient caseload in ICU during this period, or lack of covering specialist...",
-      "translations": {
-        "ta": "எ.கா. இந்தக் காலகட்டத்தில் ICU-வில் தீவிர நோயாளர் எண்ணிக்கை அதிகம், அல்லது பொறுப்பேற்கும் நிபுணர் இல்லாமை...",
-        "hi": "जैसे: इस अवधि के दौरान ICU में गंभीर रोगियों की अधिक संख्या, या कवरिंग विशेषज्ञ की अनुपलब्धता...",
-        "te": "ఉదా. ఈ కాలంలో ICUలో క్లిష్టమైన రోగుల భారం, లేదా కవరింగ్ నిపుణుడు లేకపోవడం...",
-        "kn": "ಉದಾ. ಈ ಅವಧಿಯಲ್ಲಿ ICU ನಲ್ಲಿ ಗಂಭೀರ ರೋಗಿಗಳ ಸಂಖ್ಯೆ ಹೆಚ್ಚು ಇರುವುದು, ಅಥವಾ ಕವರ್ ಮಾಡುವ ತಜ್ಞರ ಕೊರತೆ...",
-        "ml": "ഉദാ. ഈ കാലയളവിൽ ICU-വിലെ ഗുരുതര രോഗികളുടെ എണ്ണം, അല്ലെങ്കിൽ പകരക്കാരൻ സ്പെഷ്യലിസ്റ്റിന്റെ അഭാവം..."
-      }
-    },
-    {
-      "key": "admin.notifications.emergency108AcuteTraumaInbound",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency 108 Acute Trauma Inbound Dispatch",
-      "translations": {
-        "ta": "அவசர 108 தீவிர அதிர்ச்சி உள்வரும் அனுப்புதல்",
-        "hi": "आपातकालीन 108 तीव्र ट्रॉमा आगमन डिस्पैच",
-        "te": "అత్యవసర 108 తీవ్రమైన ట్రామా ఇన్‌బౌండ్ డిస్పాచ్",
-        "kn": "ತುರ್ತು 108 ತೀವ್ರ ಟ್ರಾಮಾ ಒಳಬರುವ ರವಾನೆ",
-        "ml": "അടിയന്തര 108 അക്യൂട്ട് ട്രോമ ഇൻബൗണ്ട് ഡിസ്‌പാച്ച്"
-      }
-    },
-    {
-      "key": "admin.notifications.ambulanceAls02EnRoute",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Ambulance ALS-02 en route from Pollachi Road with acute multi-trauma patient. Triage Bay 2 requested.",
-      "translations": {
-        "ta": "ஆம்புலன்ஸ் ALS-02 பொள்ளாச்சி சாலையிலிருந்து தீவிர பல-அதிர்ச்சி நோயாளருடன் வருகிறது. அவசரப் பிரிவு 2 கோரப்பட்டது.",
-        "hi": "गंभीर मल्टी-ट्रॉमा रोगी के साथ एम्बुलेंस ALS-02 पोल्लाची रोड से आ रही है। ट्रायज बे 2 का अनुरोध किया गया।",
-        "te": "తీవ్రమైన మల్టీ-ట్రామా రోగితో అంబులెన్స్ ALS-02 పొల్లాచ్చి రోడ్డు నుండి వస్తోంది. ట్రయాజ్ బే 2 అభ్యర్థించబడింది.",
-        "kn": "ತೀವ್ರ ಮಲ್ಟಿ-ಟ್ರಾಮಾ ರೋಗಿಯೊಂದಿಗೆ ಆಂಬ್ಯುಲೆನ್ಸ್ ALS-02 ಪೊಲ್ಲಾಚಿ ರಸ್ತೆಯಿಂದ ಮಾರ್ಗದಲ್ಲಿದೆ. ಟ್ರಯಾಜ್ ಬೇ 2 ವಿನಂತಿಸಲಾಗಿದೆ.",
-        "ml": "ഗുരുതര മൾട്ടി-ട്രോമ രോഗിയുമായി ആംബുലൻസ് ALS-02 പൊള്ളാച്ചി റോഡിൽ നിന്ന് വരുന്നു. ട്രയാജ് ബേ 2 ആവശ്യപ്പെട്ടു."
-      }
-    },
-    {
-      "key": "admin.notifications.patientKarthikST104",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Patient Karthik S (T-104) successfully matched with Dr. Prakash R following emergency OT call.",
-      "translations": {
-        "ta": "அவசர OT அழைப்பைத் தொடர்ந்து நோயாளி கார்த்திக் எஸ் (T-104) டாக்டர் பிரகாஷ் ஆர் உடன் வெற்றிகரமாகப் பொருத்தப்பட்டார்.",
-        "hi": "आपातकालीन OT कॉल के बाद रोगी कार्तिक एस. (T-104) का मिलान डॉ. प्रकाश आर. के साथ सफलतापूर्वक किया गया।",
-        "te": "అత్యవసర OT కాల్ తర్వాత రోగి కార్తీక్ ఎస్ (T-104) డా. ప్రకాష్ ఆర్‌తో విజయవంతంగా జత చేయబడ్డారు.",
-        "kn": "ತುರ್ತು OT ಕರೆಯ ನಂತರ ರೋಗಿ ಕಾರ್ತಿಕ್ ಎಸ್ (T-104) ಅವರನ್ನು ಡಾ. ಪ್ರಕಾಶ್ ಆರ್ ಅವರೊಂದಿಗೆ ಯಶಸ್ವಿಯಾಗಿ ಹೊಂದಿಸಲಾಗಿದೆ.",
-        "ml": "അടിയന്തര OT കോളിനെ തുടർന്ന് രോഗി കാർത്തിക് എസ് (T-104) ഡോ. പ്രകാശ് ആർ-മായി വിജയകരമായി ബന്ധിപ്പിച്ചു."
-      }
-    },
-    {
-      "key": "admin.notifications.icuBedCapacityThresholdAlert",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "ICU Bed Capacity Threshold Alert",
-      "translations": {
-        "ta": "ICU படுக்கை கொள்ளளவு வரம்பு எச்சரிக்கை",
-        "hi": "ICU बेड क्षमता सीमा अलर्ट",
-        "te": "ICU పడక సామర్థ్య పరిమితి హెచ్చరిక",
-        "kn": "ICU ಹಾಸಿಗೆ ಸಾಮರ್ಥ್ಯ ಮಿತಿ ಎಚ್ಚರಿಕೆ",
-        "ml": "ICU കിടക്ക ശേഷി പരിധി മുന്നറിയിപ്പ്"
-      }
-    },
-    {
-      "key": "admin.notifications.icuAvailableBedsDippedTo",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "ICU available beds dipped to 5 beds. Emergency 3-bed reserve hold automatically activated.",
-      "translations": {
-        "ta": "ICU காலிப் படுக்கைகள் 5 படுக்கைகளாகக் குறைந்தன. அவசர 3-படுக்கை இருப்புத் தடுப்பு தானாகச் செயல்படுத்தப்பட்டது.",
-        "hi": "ICU उपलब्ध बेड घटकर 5 बेड रह गए। आपातकालीन 3-बेड रिज़र्व होल्ड स्वचालित रूप से सक्रिय।",
-        "te": "ICUలో అందుబాటులో ఉన్న పడకలు 5 పడకలకు తగ్గాయి. అత్యవసర 3-పడకల రిజర్వ్ హోల్డ్ స్వయంచాలకంగా సక్రియం చేయబడింది.",
-        "kn": "ICU ಲಭ್ಯವಿರುವ ಹಾಸಿಗೆಗಳು 5 ಹಾಸಿಗೆಗಳಿಗೆ ಇಳಿದಿವೆ. ತುರ್ತು 3-ಹಾಸಿಗೆಗಳ ಮೀಸಲು ಹಿಡಿತವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
-        "ml": "ICU ലഭ്യമായ കിടക്കകൾ 5 കിടക്കകളായി കുറഞ്ഞു. അടിയന്തര 3-കിടക്ക കരുതൽ ഹോൾഡ് സ്വയമേവ സജീവമാക്കി."
-      }
-    },
-    {
-      "key": "admin.notifications.realTimeCriticalAlertsDoctor",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Real-time critical alerts, doctor credential submissions, appointment cancellations, and facility thresholds.",
-      "translations": {
-        "ta": "நிகழ்நேர நெருக்கடி எச்சரிக்கைகள், மருத்துவர் சான்றிதழ் சமர்ப்பிப்புகள், நேர ஒதுக்கீடு ரத்துகள் மற்றும் வசதி வரம்புகள்.",
-        "hi": "रीयल-टाइम गंभीर अलर्ट, डॉक्टर क्रेडेंशियल सबमिशन, अपॉइंटमेंट रद्दीकरण और सुविधा सीमाएँ।",
-        "te": "రియల్-టైమ్ క్లిష్టమైన అలర్ట్‌లు, వైద్యుల అర్హత సమర్పణలు, అపాయింట్‌మెంట్ రద్దులు మరియు సౌకర్యాల పరిమితులు.",
-        "kn": "ನೈಜ-ಸಮಯದ ಗಂಭೀರ ಎಚ್ಚರಿಕೆಗಳು, ವೈದ್ಯರ ಪ್ರಮಾಣಪತ್ರ ಸಲ್ಲಿಕೆಗಳು, ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ರದ್ದತಿಗಳು ಮತ್ತು ಸೌಲಭ್ಯ ಮಿತಿಗಳು.",
-        "ml": "തത്സമയ ഗുരുതര മുന്നറിയിപ്പുകൾ, ഡോക്ടർ യോഗ്യതാപത്ര സമർപ്പണങ്ങൾ, അപ്പോയിന്റ്മെന്റ് റദ്ദാക്കലുകൾ, സൗകര്യ പരിധികൾ."
-      }
-    },
-    {
-      "key": "admin.notifications.critical108Alerts",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Critical 108 Alerts",
-      "translations": {
-        "ta": "நெருக்கடி 108 எச்சரிக்கைகள்",
-        "hi": "गंभीर 108 अलर्ट",
-        "te": "క్లిష్టమైన 108 అలర్ట్‌లు",
-        "kn": "ಗಂಭೀರ 108 ಎಚ್ಚರಿಕೆಗಳು",
-        "ml": "ഗുരുതര 108 മുന്നറിയിപ്പുകൾ"
-      }
-    },
-    {
-      "key": "admin.notifications.facilityWarnings",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Facility Warnings",
-      "translations": {
-        "ta": "வசதி எச்சரிக்கைகள்",
-        "hi": "सुविधा चेतावनियाँ",
-        "te": "సౌకర్య హెచ్చరికలు",
-        "kn": "ಸೌಲಭ್ಯ ಎಚ್ಚರಿಕೆಗಳು",
-        "ml": "സൗകര്യ മുന്നറിയിപ്പുകൾ"
-      }
-    },
-    {
-      "key": "admin.patientCheckin.receptionDeskPatientCheckIn",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Reception Desk Patient Check-in & Triage",
-      "translations": {
-        "ta": "வரவேற்பறை நோயாளர் வருகைப் பதிவு & வகைப்படுத்தல்",
-        "hi": "रिसेप्शन डेस्क रोगी चेक-इन एवं ट्रायज",
-        "te": "రిసెప్షన్ డెస్క్ రోగి చెక్-ఇన్ & ట్రయాజ్",
-        "kn": "ರಿಸೆಪ್ಷನ್ ಡೆಸ್ಕ್ ರೋಗಿ ಚೆಕ್-ಇನ್ ಮತ್ತು ಟ್ರಯಾಜ್",
-        "ml": "റിസപ്ഷൻ ഡെസ്ക് രോഗി ചെക്ക്-ഇന്നും ട്രയാജും"
-      }
-    },
-    {
-      "key": "admin.patientCheckin.triageVitals",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Triage Vitals",
-      "translations": {
-        "ta": "வகைப்படுத்தல் அளவீடுகள்",
-        "hi": "ट्रायज वाइटल्स",
-        "te": "ట్రయాజ్ వైటల్స్",
-        "kn": "ಟ್ರಯಾಜ್ ವೈಟಲ್ಸ್",
-        "ml": "ട്രയാജ് വൈറ്റലുകൾ"
-      }
-    },
-    {
-      "key": "admin.patientCheckin.pendingTriage",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Pending Triage",
-      "translations": {
-        "ta": "வகைப்படுத்தல் நிலுவை",
-        "hi": "ट्रायज लंबित",
-        "te": "ట్రయాజ్ పెండింగ్‌లో ఉంది",
-        "kn": "ಟ್ರಯಾಜ್ ಬಾಕಿ ಇದೆ",
-        "ml": "ട്രയാജ് കാത്തിരിക്കുന്നു"
-      }
-    },
-    {
-      "key": "admin.patientCheckin.checkInVitals",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Check In & Vitals",
-      "translations": {
-        "ta": "வருகை & அளவீடுகள் பதிவு",
-        "hi": "चेक-इन एवं वाइटल्स",
-        "te": "చెక్ ఇన్ & వైటల్స్",
-        "kn": "ಚೆಕ್ ಇನ್ ಮತ್ತು ವೈಟಲ್ಸ್",
-        "ml": "ചെക്ക് ഇന്നും വൈറ്റലുകളും"
-      }
-    },
-    {
-      "key": "admin.patientCheckin.bloodPressureMmhg",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Blood Pressure (mmHg)",
-      "translations": {
-        "ta": "இரத்த அழுத்தம் (mmHg)",
-        "hi": "रक्तचाप (mmHg)",
-        "te": "రక్తపోటు (mmHg)",
-        "kn": "ರಕ್ತದೊತ್ತಡ (mmHg)",
-        "ml": "രക്തസമ്മർദ്ദം (mmHg)"
-      }
-    },
-    {
-      "key": "admin.patientCheckin.spo2Oxygen",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "SpO2 Oxygen (%)",
-      "translations": {
-        "ta": "SpO2 ஆக்ஸிஜன் (%)",
-        "hi": "SpO2 ऑक्सीजन (%)",
-        "te": "SpO2 ఆక్సిజన్ (%)",
-        "kn": "SpO2 ಆಮ್ಲಜನಕ (%)",
-        "ml": "SpO2 ഓക്സിജൻ (%)"
-      }
-    },
-    {
-      "key": "admin.patientCoordination.stretcherTransitEmergency",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Stretcher Transit (Emergency)",
-      "translations": {
-        "ta": "ஸ்ட்ரெச்சர் போக்குவரத்து (அவசர நிலை)",
-        "hi": "स्ट्रेचर परिवहन (आपातकालीन)",
-        "te": "స్ట్రెచర్ రవాణా (అత్యవసరం)",
-        "kn": "ಸ್ಟ್ರೆಚರ್ ಸಾಗಣೆ (ತುರ್ತು)",
-        "ml": "സ്ട്രെച്ചർ ട്രാൻസിറ്റ് (അടിയന്തരം)"
-      }
-    },
-    {
-      "key": "admin.referralManagement.patientTransitConfirmedCaseHanded",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Patient transit confirmed. Case handed over to Emergency Trauma Triage.",
-      "translations": {
-        "ta": "நோயாளர் போக்குவரத்து உறுதி செய்யப்பட்டது. வழக்கு அவசர அதிர்ச்சி வகைப்படுத்தலிடம் ஒப்படைக்கப்பட்டது.",
-        "hi": "रोगी पारगमन की पुष्टि हुई। मामला आपातकालीन ट्रॉमा ट्रायज को सौंपा गया।",
-        "te": "రోగి రవాణా నిర్ధారించబడింది. కేసు అత్యవసర ట్రామా ట్రయాజ్‌కు అప్పగించబడింది.",
-        "kn": "ರೋಗಿ ಸಾಗಣೆ ದೃಢೀಕರಿಸಲಾಗಿದೆ. ಪ್ರಕರಣವನ್ನು ತುರ್ತು ಟ್ರಾಮಾ ಟ್ರಯಾಜ್‌ಗೆ ಹಸ್ತಾಂತರಿಸಲಾಗಿದೆ.",
-        "ml": "രോഗി കൈമാറ്റം സ്ഥിരീകരിച്ചു. കേസ് അടിയന്തര ട്രോമ ട്രയാജിന് കൈമാറി."
-      }
-    },
-    {
-      "key": "admin.referralManagement.crossHospitalRuralReferralManagement",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Cross-Hospital & Rural Referral Management",
-      "translations": {
-        "ta": "மருத்துவமனைகளுக்கு இடையேயான & ஊரகப் பரிந்துரை மேலாண்மை",
-        "hi": "अंतर-अस्पताल एवं ग्रामीण रेफ़रल प्रबंधन",
-        "te": "క్రాస్-ఆసుపత్రి & గ్రామీణ రిఫరల్ నిర్వహణ",
-        "kn": "ಅಂತರ್-ಆಸ್ಪತ್ರೆ ಮತ್ತು ಗ್ರಾಮೀಣ ರೆಫರಲ್ ನಿರ್ವಹಣೆ",
-        "ml": "അന്തർ-ആശുപത്രി, ഗ്രാമീണ റഫറൽ മാനേജ്‌മെന്റ്"
-      }
-    },
-    {
-      "key": "admin.referralManagement.coordinateRuralToCityReferrals",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Coordinate rural-to-city referrals, triage acute cases, reserve emergency beds, and monitor inbound ambulance transit.",
-      "translations": {
-        "ta": "ஊரகத்திலிருந்து நகரப் பரிந்துரைகளை ஒருங்கிணைக்கவும், தீவிர வழக்குகளை வகைப்படுத்தவும், அவசரப் படுக்கைகளை ஒதுக்கவும் மற்றும் உள்வரும் ஆம்புலன்ஸ் பயணத்தைக் கண்காணிக்கவும்.",
-        "hi": "ग्रामीण-से-शहर रेफ़रल का समन्वय करें, गंभीर मामलों का ट्रायज करें, आपातकालीन बेड आरक्षित करें और आने वाली एम्बुलेंस पारगमन की निगरानी करें।",
-        "te": "గ్రామీణ-నుండి-నగర రిఫరల్స్‌ను సమన్వయం చేయండి, తీవ్రమైన కేసులను ట్రయాజ్ చేయండి, అత్యవసర పడకలను రిజర్వ్ చేయండి మరియు వస్తున్న అంబులెన్స్ రవాణాను పర్యవేక్షించండి.",
-        "kn": "ಗ್ರಾಮೀಣ-ನಗರ ರೆಫರಲ್‌ಗಳನ್ನು ಸಮನ್ವಯಗೊಳಿಸಿ, ತೀವ್ರ ಪ್ರಕರಣಗಳನ್ನು ಟ್ರಯಾಜ್ ಮಾಡಿ, ತುರ್ತು ಹಾಸಿಗೆಗಳನ್ನು ಮೀಸಲಿಡಿ ಮತ್ತು ಒಳಬರುವ ಆಂಬ್ಯುಲೆನ್ಸ್ ಸಾಗಣೆಯನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ.",
-        "ml": "ഗ്രാമങ്ങളിൽ നിന്ന് നഗരങ്ങളിലേക്കുള്ള റഫറലുകൾ ഏകോപിപ്പിക്കുക, ഗുരുതര കേസുകൾ ട്രയാജ് ചെയ്യുക, അടിയന്തര കിടക്കകൾ റിസർവ് ചെയ്യുക, വരുന്ന ആംബുലൻസ് യാത്ര നിരീക്ഷിക്കുക."
-      }
-    },
-    {
-      "key": "admin.referralManagement.newReferralsAwaitingTriage",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "New Referrals Awaiting Triage",
-      "translations": {
-        "ta": "வகைப்படுத்தலுக்காகக் காத்திருக்கும் புதிய பரிந்துரைகள்",
-        "hi": "ट्रायज की प्रतीक्षा कर रहे नए रेफ़रल",
-        "te": "ట్రయాజ్ కోసం వేచి ఉన్న కొత్త రిఫరల్స్",
-        "kn": "ಟ್ರಯಾಜ್‌ಗಾಗಿ ಕಾಯುತ್ತಿರುವ ಹೊಸ ರೆಫರಲ್‌ಗಳು",
-        "ml": "ട്രയാജ് കാത്തിരിക്കുന്ന പുതിയ റഫറലുകൾ"
-      }
-    },
-    {
-      "key": "admin.referralManagement.searchReferralIdPatientReferring",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Search referral ID, patient, referring hospital, or clinical diagnosis...",
-      "translations": {
-        "ta": "பரிந்துரை ID, நோயாளர், பரிந்துரைக்கும் மருத்துவமனை அல்லது மருத்துவ நோயறிதலைத் தேடுக...",
-        "hi": "रेफ़रल ID, रोगी, संदर्भित अस्पताल या क्लिनिकल निदान खोजें...",
-        "te": "రిఫరల్ ID, రోగి, రిఫర్ చేసిన ఆసుపత్రి లేదా క్లినికల్ రోగనిర్ధారణను శోధించండి...",
-        "kn": "ರೆಫರಲ್ ID, ರೋಗಿ, ರೆಫರ್ ಮಾಡುವ ಆಸ್ಪತ್ರೆ ಅಥವಾ ಕ್ಲಿನಿಕಲ್ ರೋಗನಿರ್ಣಯವನ್ನು ಹುಡುಕಿ...",
-        "ml": "റഫറൽ ഐഡി, രോഗി, റഫർ ചെയ്യുന്ന ആശുപത്രി, അല്ലെങ്കിൽ ക്ലിനിക്കൽ രോഗനിർണ്ണയം തിരയുക..."
-      }
-    },
-    {
-      "key": "admin.referralManagement.allReferralStatuses",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "All Referral Statuses ▾",
-      "translations": {
-        "ta": "அனைத்துப் பரிந்துரை நிலைகளும் ▾",
-        "hi": "सभी रेफ़रल स्थितियाँ ▾",
-        "te": "అన్ని రిఫరల్ స్థితులు ▾",
-        "kn": "ಎಲ್ಲಾ ರೆಫರಲ್ ಸ್ಥಿತಿಗಳು ▾",
-        "ml": "എല്ലാ റഫറൽ നിലകളും ▾"
-      }
-    },
-    {
-      "key": "admin.referralManagement.receivedNew",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Received / New",
-      "translations": {
-        "ta": "பெறப்பட்டது / புதியது",
-        "hi": "प्राप्त / नया",
-        "te": "అందింది / కొత్తది",
-        "kn": "ಸ್ವೀಕರಿಸಲಾಗಿದೆ / ಹೊಸದು",
-        "ml": "ലഭിച്ചു / പുതിയത്"
-      }
-    },
-    {
-      "key": "admin.referralManagement.accepted",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Accepted",
-      "translations": {
-        "ta": "ஏற்றுக்கொள்ளப்பட்டது",
-        "hi": "स्वीकृत",
-        "te": "ఆమోదించబడింది",
-        "kn": "ಅಂಗೀಕರಿಸಲಾಗಿದೆ",
-        "ml": "സ്വീകരിച്ചു"
-      }
-    },
-    {
-      "key": "admin.referralManagement.patientArrived",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Patient Arrived",
-      "translations": {
-        "ta": "நோயாளர் வந்துவிட்டார்",
-        "hi": "रोगी पहुँच गया",
-        "te": "రోగి చేరుకున్నారు",
-        "kn": "ರೋಗಿ ಆಗಮಿಸಿದ್ದಾರೆ",
-        "ml": "രോഗി എത്തി"
-      }
-    },
-    {
-      "key": "admin.referralManagement.completed",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Completed",
-      "translations": {
-        "ta": "நிறைவடைந்தது",
-        "hi": "पूर्ण",
-        "te": "పూర్తయింది",
-        "kn": "ಪೂರ್ಣಗೊಂಡಿದೆ",
-        "ml": "പൂർത്തിയായി"
-      }
-    },
-    {
-      "key": "admin.referralManagement.allTriageTiers",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "All Triage Tiers ▾",
-      "translations": {
-        "ta": "அனைத்து வகைப்படுத்தல் நிலைகளும் ▾",
-        "hi": "सभी ट्रायज श्रेणियाँ ▾",
-        "te": "అన్ని ట్రయాజ్ శ్రేణులు ▾",
-        "kn": "ಎಲ್ಲಾ ಟ್ರಯಾಜ್ ಶ್ರೇಣಿಗಳು ▾",
-        "ml": "എല്ലാ ട്രയാജ് വിഭാഗങ്ങളും ▾"
-      }
-    },
-    {
-      "key": "admin.referralManagement.emergencyRed",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency (Red)",
-      "translations": {
-        "ta": "அவசர நிலை (சிவப்பு)",
-        "hi": "आपातकालीन (लाल)",
-        "te": "అత్యవసరం (ఎరుపు)",
-        "kn": "ತುರ್ತು (ಕೆಂಪು)",
-        "ml": "അടിയന്തരം (ചുവപ്പ്)"
-      }
-    },
-    {
-      "key": "admin.referralManagement.urgentAmber",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Urgent (Amber)",
-      "translations": {
-        "ta": "அவசரத் தேவை (ஆம்பர்)",
-        "hi": "तत्काल (अंबर)",
-        "te": "తక్షణం (ఆంబర్)",
-        "kn": "ಜರೂರು (ಅಂಬರ್)",
-        "ml": "അതിവേഗം (ആംബർ)"
-      }
-    },
-    {
-      "key": "admin.referralManagement.routineGreen",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Routine (Green)",
-      "translations": {
-        "ta": "வழக்கமானது (பச்சை)",
-        "hi": "सामान्य (हरा)",
-        "te": "సాధారణం (ఆకుపచ్చ)",
-        "kn": "ಸಾಮಾನ್ಯ (ಹಸಿರು)",
-        "ml": "സാധാരണ (പച്ച)"
-      }
-    },
-    {
-      "key": "admin.referralManagement.referralIdPatient",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Referral ID & Patient",
-      "translations": {
-        "ta": "பரிந்துரை ID & நோயாளர்",
-        "hi": "रेफ़रल ID एवं रोगी",
-        "te": "రిఫరల్ ID & రోగి",
-        "kn": "ರೆಫರಲ್ ID ಮತ್ತು ರೋಗಿ",
-        "ml": "റഫറൽ ഐഡിയും രോഗിയും"
-      }
-    },
-    {
-      "key": "admin.referralManagement.referringFacility",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Referring Facility",
-      "translations": {
-        "ta": "பரிந்துரைக்கும் மருத்துவ வசதி",
-        "hi": "संदर्भित करने वाली सुविधा",
-        "te": "రిఫర్ చేసిన సౌకర్యం",
-        "kn": "ರೆಫರ್ ಮಾಡುವ ಸೌಲಭ್ಯ",
-        "ml": "റഫർ ചെയ്യുന്ന സ്ഥാപനം"
-      }
-    },
-    {
-      "key": "admin.referralManagement.triageUrgency",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Triage Urgency",
-      "translations": {
-        "ta": "வகைப்படுத்தல் அவசரம்",
-        "hi": "ट्रायज तात्कालिकता",
-        "te": "ట్రయాజ్ అత్యవసరత",
-        "kn": "ಟ್ರಯಾಜ್ ತುರ್ತುಸ್ಥಿತಿ",
-        "ml": "ട്രയാജ് അടിയന്തരാവസ്ഥ"
-      }
-    },
-    {
-      "key": "admin.referralManagement.clinicalSummary",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Clinical Summary",
-      "translations": {
-        "ta": "மருத்துவச் சுருக்கம்",
-        "hi": "क्लिनिकल सारांश",
-        "te": "క్లినికల్ సారాంశం",
-        "kn": "ಕ್ಲಿನಿಕಲ್ ಸಾರಾಂಶ",
-        "ml": "ക്ലിനിക്കൽ സംഗ്രഹം"
-      }
-    },
-    {
-      "key": "admin.referralManagement.bedAllocation",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Bed Allocation",
-      "translations": {
-        "ta": "படுக்கை ஒதுக்கீடு",
-        "hi": "बेड आवंटन",
-        "te": "పడక కేటాయింపు",
-        "kn": "ಹಾಸಿಗೆ ಹಂಚಿಕೆ",
-        "ml": "കിടക്ക വിഹിതം"
-      }
-    },
-    {
-      "key": "admin.referralManagement.status",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Status",
-      "translations": {
-        "ta": "நிலை",
-        "hi": "स्थिति",
-        "te": "స్థితి",
-        "kn": "ಸ್ಥಿತಿ",
-        "ml": "നില"
-      }
-    },
-    {
-      "key": "admin.referralManagement.action",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Action",
-      "translations": {
-        "ta": "செயல்",
-        "hi": "कार्रवाई",
-        "te": "చర్య",
-        "kn": "ಕ್ರಿಯೆ",
-        "ml": "നടപടി"
-      }
-    },
-    {
-      "key": "admin.referralManagement.yrs",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Yrs •",
-      "translations": {
-        "ta": "வயது •",
-        "hi": "वर्ष •",
-        "te": "సం. •",
-        "kn": "ವರ್ಷ •",
-        "ml": "വയസ്സ് •"
-      }
-    },
-    {
-      "key": "admin.referralManagement.acceptCase",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Accept Case",
-      "translations": {
-        "ta": "வழக்கை ஏற்கவும்",
-        "hi": "मामला स्वीकार करें",
-        "te": "కేసును స్వీకరించండి",
-        "kn": "ಪ್ರಕರಣ ಅಂಗೀಕರಿಸಿ",
-        "ml": "കേസ് സ്വീകരിക്കുക"
-      }
-    },
-    {
-      "key": "admin.referralManagement.markArrived",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Mark Arrived",
-      "translations": {
-        "ta": "வருகை தந்ததாகக் குறி",
-        "hi": "आगमन चिह्नित करें",
-        "te": "చేరుకున్నట్లు గుర్తించండి",
-        "kn": "ಆಗಮಿಸಿದ್ದಾರೆ ಎಂದು ಗುರುತಿಸಿ",
-        "ml": "എത്തിയതായി അടയാളപ്പെടുത്തുക"
-      }
-    },
-    {
-      "key": "admin.referralManagement.from",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "From:",
-      "translations": {
-        "ta": "அனுப்புநர்:",
-        "hi": "स्रोत:",
-        "te": "నుండి:",
-        "kn": "ಇಲ್ಲಿಂದ:",
-        "ml": "എവിടെ നിന്ന്:"
-      }
-    },
-    {
-      "key": "admin.referralManagement.diagnosis",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Diagnosis:",
-      "translations": {
-        "ta": "நோயறிதல்:",
-        "hi": "निदान:",
-        "te": "రోగనిర్ధారణ:",
-        "kn": "ರೋಗನಿರ್ಣಯ:",
-        "ml": "രോഗനിർണ്ണയം:"
-      }
-    },
-    {
-      "key": "admin.referralManagement.receivingDepartment",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Receiving Department",
-      "translations": {
-        "ta": "பெறும் துறை",
-        "hi": "प्राप्तकर्ता विभाग",
-        "te": "స్వీకరించే విభాగం",
-        "kn": "ಸ್ವೀಕರಿಸುವ ವಿಭಾಗ",
-        "ml": "സ്വീകരിക്കുന്ന വിഭാഗം"
-      }
-    },
-    {
-      "key": "admin.referralManagement.cardiologyCathLab",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Cardiology (Cath Lab)",
-      "translations": {
-        "ta": "இதயவியல் (கேத் ஆய்வகம்)",
-        "hi": "कार्डियोलॉजी (कैथ लैब)",
-        "te": "కార్డియాలజీ (క్యాథ్ ల్యాబ్)",
-        "kn": "ಹೃದ್ರೋಗ ಶಾಸ್ತ್ರ (ಕ್ಯಾಥ್ ಲ್ಯಾಬ್)",
-        "ml": "കാർഡിയോളജി (കാത്ത് ലാബ്)"
-      }
-    },
-    {
-      "key": "admin.referralManagement.neurologyStrokeTriage",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Neurology (Stroke Triage)",
-      "translations": {
-        "ta": "நரம்பியல் (பக்கவாத வகைப்படுத்தல்)",
-        "hi": "न्यूरोलॉजी (स्ट्रोक ट्रायज)",
-        "te": "న్యూరాలజీ (స్ట్రోక్ ట్రయాజ్)",
-        "kn": "ನರವಿಜ್ಞಾನ (ಸ್ಟ್ರೋಕ್ ಟ್ರಯಾಜ್)",
-        "ml": "ന്യൂറോളജി (സ്ട്രോക്ക് ട്രയാജ്)"
-      }
-    },
-    {
-      "key": "admin.referralManagement.orthopedicsTraumaFixation",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Orthopedics (Trauma Fixation)",
-      "translations": {
-        "ta": "எலும்பியல் (அதிர்ச்சிப் பொருத்துதல்)",
-        "hi": "ऑर्थोपेडिक्स (ट्रॉमा फिक्सेशन)",
-        "te": "ఆర్థోపెడిక్స్ (ట్రామా ఫిక్సేషన్)",
-        "kn": "ಮೂಳೆ ಮತ್ತು ಕೀಲು ಶಾಸ್ತ್ರ (ಟ್ರಾಮಾ ಫಿಕ್ಸೇಶನ್)",
-        "ml": "ഓർത്തോപീഡിക്സ് (ട്രോമ ഫിക്സേഷൻ)"
-      }
-    },
-    {
-      "key": "admin.referralManagement.generalSurgery",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "General Surgery",
-      "translations": {
-        "ta": "பொது அறுவை சிகிச்சை",
-        "hi": "सामान्य शल्य चिकित्सा (जनरल सर्जरी)",
-        "te": "జనరల్ సర్జరీ",
-        "kn": "ಸಾಮಾನ್ಯ ಶಸ್ತ್ರಚಿಕಿತ್ಸೆ",
-        "ml": "ജനറൽ സർജറി"
-      }
-    },
-    {
-      "key": "admin.referralManagement.emergencyResuscitation",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency Resuscitation",
-      "translations": {
-        "ta": "அவசர உயிர்காப்பு சிகிச்சை",
-        "hi": "आपातकालीन पुनर्जीवन (रिससिटेशन)",
-        "te": "అత్యవసర పునరుజ్జీవనం",
-        "kn": "ತುರ್ತು ಪುನರುಜ್ಜೀವನ",
-        "ml": "എമർജൻസി റിസസിറ്റേഷൻ"
-      }
-    },
-    {
-      "key": "admin.referralManagement.reserveBedAllocation",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Reserve Bed Allocation",
-      "translations": {
-        "ta": "படுக்கை ஒதுக்கீட்டை முன்பதிவு செய்",
-        "hi": "बेड आवंटन आरक्षित करें",
-        "te": "పడక కేటాయింపును రిజర్వ్ చేయండి",
-        "kn": "ಹಾಸಿಗೆ ಹಂಚಿಕೆ ಮೀಸಲಿಡಿ",
-        "ml": "കിടക്ക വിഹിതം റിസർവ് ചെയ്യുക"
-      }
-    },
-    {
-      "key": "admin.referralManagement.icuBedCriticalCare",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "ICU Bed (Critical Care)",
-      "translations": {
-        "ta": "ICU படுக்கை (தீவிர சிகிச்சை)",
-        "hi": "ICU बेड (क्रिटिकल केयर)",
-        "te": "ICU పడక (క్రిటికల్ కేర్)",
-        "kn": "ICU ಹಾಸಿಗೆ (ತೀವ್ರ ನಿಗಾ)",
-        "ml": "ICU കിടക്ക (തീവ്രപരിചരണം)"
-      }
-    },
-    {
-      "key": "admin.referralManagement.ccuBedCardiacCare",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "CCU Bed (Cardiac Care)",
-      "translations": {
-        "ta": "CCU படுக்கை (இதய சிகிச்சை)",
-        "hi": "CCU बेड (कार्डियक केयर)",
-        "te": "CCU పడక (కార్డియాక్ కేర్)",
-        "kn": "CCU ಹಾಸಿಗೆ (ಹೃದಯ ನಿಗಾ)",
-        "ml": "CCU കിടക്ക (ഹൃദയ പരിചരണം)"
-      }
-    },
-    {
-      "key": "admin.referralManagement.emergencyTraumaBay",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency Trauma Bay",
-      "translations": {
-        "ta": "அவசர அதிர்ச்சிப் பிரிவு",
-        "hi": "आपातकालीन ट्रॉमा बे",
-        "te": "అత్యవసర ట్రామా బే",
-        "kn": "ತುರ್ತು ಟ್ರಾಮಾ ಬೇ",
-        "ml": "എമർജൻസി ട്രോമ ബേ"
-      }
-    },
-    {
-      "key": "admin.referralManagement.generalWardBed",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "General Ward Bed",
-      "translations": {
-        "ta": "பொது வார்டு படுக்கை",
-        "hi": "सामान्य वार्ड बेड",
-        "te": "జనరల్ వార్డు పడక",
-        "kn": "ಸಾಮಾನ್ಯ ವಾರ್ಡ್ ಹಾಸಿಗೆ",
-        "ml": "ജനറൽ വാർഡ് കിടക്ക"
-      }
-    },
-    {
-      "key": "admin.referralManagement.cancel",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Cancel",
-      "translations": {
-        "ta": "ரத்து செய்",
-        "hi": "रद्द करें",
-        "te": "రద్దు చేయండి",
-        "kn": "ರದ್ದುಮಾಡಿ",
-        "ml": "റദ്ദാക്കുക"
-      }
-    },
-    {
-      "key": "admin.referralManagement.acceptHoldBed",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Accept & Hold Bed",
-      "translations": {
-        "ta": "ஏற்று படுக்கையை ஒதுக்கு",
-        "hi": "स्वीकार करें एवं बेड आरक्षित रखें",
-        "te": "ఆమోదించి పడకను హోల్డ్ చేయండి",
-        "kn": "ಅಂಗೀಕರಿಸಿ ಮತ್ತು ಹಾಸಿಗೆ ಹಿಡಿದಿಡಿ",
-        "ml": "സ്വീകരിച്ച് കിടക്ക പിടിച്ചുവയ്ക്കുക"
-      }
-    },
-    {
-      "key": "admin.reportsAnalytics.bedCapacityIcuReserve",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Bed Capacity & ICU Reserve",
-      "translations": {
-        "ta": "படுக்கை கொள்ளளவு & ICU இருப்பு",
-        "hi": "बेड क्षमता एवं ICU रिज़र्व",
-        "te": "పడక సామర్థ్యం & ICU రిజర్వ్",
-        "kn": "ಹಾಸಿಗೆ ಸಾಮರ್ಥ್ಯ ಮತ್ತು ICU ಮೀಸಲು",
-        "ml": "കിടക്ക ശേഷിയും ICU കരുതൽ ശേഖരവും"
-      }
-    },
-    {
-      "key": "admin.reportsAnalytics.ruralReferral108EmergencySla",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Rural Referral & 108 Emergency SLA",
-      "translations": {
-        "ta": "ஊரகப் பரிந்துரை & 108 அவசர SLA",
-        "hi": "ग्रामीण रेफ़रल एवं 108 आपातकालीन SLA",
-        "te": "గ్రామీణ రిఫరల్ & 108 అత్యవసర SLA",
-        "kn": "ಗ್ರಾಮೀಣ ರೆಫರಲ್ ಮತ್ತು 108 ತುರ್ತು SLA",
-        "ml": "ഗ്രാമീണ റഫറലും 108 അടിയന്തര SLA-യും"
-      }
-    },
-    {
-      "key": "admin.reportsAnalytics.allClinicalDepartments",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "All Clinical Departments ▾",
-      "translations": {
-        "ta": "அனைத்து மருத்துவத் துறைகளும் ▾",
-        "hi": "सभी क्लिनिकल विभाग ▾",
-        "te": "అన్ని క్లినికల్ విభాగాలు ▾",
-        "kn": "ಎಲ್ಲಾ ಕ್ಲಿನಿಕಲ್ ವಿಭಾಗಗಳು ▾",
-        "ml": "എല്ലാ ക്ലിനിക്കൽ വിഭാഗങ്ങളും ▾"
-      }
-    },
-    {
-      "key": "admin.serviceManagement.configureClinicalOfferingsConsultationFees",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Configure clinical offerings, consultation fees, session durations, and token limits published to Patient Portal.",
-      "translations": {
-        "ta": "நோயாளர் போர்ட்டலில் வெளியிடப்படும் மருத்துவச் சேவைகள், ஆலோசனைக் கட்டணங்கள், அமர்வு கால அளவுகள் மற்றும் டோக்கன் வரம்புகளை உள்ளமைக்கவும்.",
-        "hi": "रोगी पोर्टल पर प्रकाशित क्लिनिकल सेवाएँ, परामर्श शुल्क, सत्र अवधि और टोकन सीमाएँ कॉन्फ़िगर करें।",
-        "te": "రోగి పోర్టల్‌లో ప్రచురించబడిన క్లినికల్ ఆఫర్లు, సంప్రదింపు రుసుములు, సెషన్ వ్యవధులు మరియు టోకెన్ పరిమితులను కాన్ఫిగర్ చేయండి.",
-        "kn": "ರೋಗಿ ಪೋರ್ಟಲ್‌ಗೆ ಪ್ರಕಟಿಸಲಾದ ಕ್ಲಿನಿಕಲ್ ಕೊಡುಗೆಗಳು, ಸಮಾಲೋಚನಾ ಶುಲ್ಕಗಳು, ಸೆಷನ್ ಅವಧಿಗಳು ಮತ್ತು ಟೋಕನ್ ಮಿತಿಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ.",
-        "ml": "രോഗി പോർട്ടലിൽ പ്രസിദ്ധീകരിച്ച ക്ലിനിക്കൽ സേവനങ്ങൾ, കൺസൾട്ടേഷൻ ഫീസ്, സെഷൻ ദൈർഘ്യം, ടോക്കൺ പരിധികൾ എന്നിവ ക്രമീകരിക്കുക."
-      }
-    },
-    {
-      "key": "admin.serviceManagement.emergencyTrauma",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency & Trauma",
-      "translations": {
-        "ta": "அவசர & அதிர்ச்சி சிகிச்சை",
-        "hi": "आपातकाल एवं ट्रॉमा",
-        "te": "అత్యవసర & ట్రామా",
-        "kn": "ತುರ್ತು ಮತ್ತು ಟ್ರಾಮಾ",
-        "ml": "അടിയന്തരവും ട്രോമയും"
-      }
-    },
-    {
-      "key": "admin.serviceManagement.teleconsultation",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Teleconsultation",
-      "translations": {
-        "ta": "தொலைமருத்துவ ஆலோசனை",
-        "hi": "टेलीपरामर्श",
-        "te": "టెలికన్సల్టేషన్",
-        "kn": "ಟೆಲಿಸಮಾಲೋಚನೆ",
-        "ml": "ടെലികൺസൾട്ടേഷൻ"
-      }
-    },
-    {
-      "key": "admin.serviceManagement.emergencyService",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "Emergency Service",
-      "translations": {
-        "ta": "அவசரச் சேவை",
-        "hi": "आपातकालीन सेवा",
-        "te": "అత్యవసర సేవ",
-        "kn": "ತುರ್ತು ಸೇವೆ",
-        "ml": "അടിയന്തര സേവനം"
-      }
-    },
-    {
-      "key": "admin.serviceManagement.k24x7Emergency",
-      "category": "emergency",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "24x7 Emergency",
-      "translations": {
-        "ta": "24x7 அவசர உதவி",
-        "hi": "24x7 आपातकाल",
-        "te": "24x7 అత్యవసరం",
-        "kn": "24x7 ತುರ್ತು ಸೇವೆ",
-        "ml": "24x7 അടിയന്തര സേവനം"
-      }
-    },
-    {
-      "key": "admin.serviceManagement.eGComprehensiveCardiacEcho",
-      "category": "clinical",
-      "needsReview": true,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "en": "e.g. Comprehensive Cardiac Echo Review",
-      "translations": {
-        "ta": "எ.கா. விரிவான இதய எக்கோ மறுஆய்வு",
-        "hi": "जैसे: व्यापक कार्डियक इको समीक्षा",
-        "te": "ఉదా. సమగ్ర కార్డియాక్ ఎకో సమీక్ష",
-        "kn": "ಉದಾ. ಸಮಗ್ರ ಹೃದಯ ಎಕೋ ಪರಿಶೀಲನೆ",
-        "ml": "ഉദാ. സമഗ്ര കാർഡിയാക് എക്കോ അവലോകനം"
-      }
-    },
-    {
       "key": "superAdmin.hospitalManagement.icu",
       "category": "clinical",
       "needsReview": true,
@@ -5155,13 +2935,13 @@
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "Cryptographically sealed record. Append-only retention enforced under DPDP Act 2023.",
+      "en": "Sealed audit log entry stored with append-only retention.",
       "translations": {
-        "ta": "குறியாக்க முறையில் முத்திரையிடப்பட்ட பதிவு. DPDP சட்டம் 2023-இன் கீழ் இணைப்பு-மட்டும் தக்கவைப்பு அமல்படுத்தப்பட்டுள்ளது.",
-        "hi": "क्रिप्टोग्राफ़िक रूप से मुहरबंद रिकॉर्ड। DPDP अधिनियम 2023 के तहत केवल-संलग्न प्रतिधारण लागू।",
-        "te": "క్రిప్టోగ్రాఫిక్‌గా సీల్ చేయబడిన రికార్డు. DPDP చట్టం 2023 కింద అపెండ్-ఓన్లీ నిలుపుదల అమలు చేయబడింది.",
-        "kn": "ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಆಗಿ ಮೊಹರು ಮಾಡಲಾದ ದಾಖಲೆ. DPDP ಕಾಯ್ದೆ 2023 ರ ಅಡಿಯಲ್ಲಿ ಅಪೆಂಡ್-ಮಾತ್ರ ಧಾರಣವನ್ನು ಜಾರಿಗೊಳಿಸಲಾಗಿದೆ.",
-        "ml": "ക്രിപ്റ്റോഗ്രാഫിക്കലായി സീൽ ചെയ്ത രേഖ. DPDP നിയമം 2023 പ്രകാരം അപ്പെൻഡ്-ഒൺലി സൂക്ഷിപ്പ് നടപ്പിലാക്കി."
+        "ta": "இணைப்பு-மட்டும் தக்கவைப்புடன் சேமிக்கப்பட்ட தணிக்கைப் பதிவு.",
+        "hi": "अपेंड-ओनली प्रतिधारण के साथ सहेजी गई ऑडिट लॉग प्रविष्टि।",
+        "te": "అపెండ్-ఓన్లీ నిలుపుదలతో నిల్వ చేయబడిన ఆడిట్ లాగ్ ఎంట్రీ.",
+        "kn": "ಅಪೆಂಡ್-ಮಾತ್ರ ಧಾರಣದೊಂದಿಗೆ ಸಂಗ್ರಹಿಸಿದ ಆಡಿಟ್ ಲಾಗ್ ನಮೂದು.",
+        "ml": "അപ്പെൻഡ്-ഒൺലി സൂക്ഷിപ്പോടെ സംരക്ഷിച്ച ഓഡിറ്റ് ലോഗ് എൻട്രി."
       }
     },
     {
@@ -5290,13 +3070,13 @@
       "needsReview": true,
       "verifiedBy": null,
       "verifiedAt": null,
-      "en": "In compliance with the Digital Personal Data Protection (DPDP) Act 2023, patient medical notes and Health Vault records are isolated from the administrative console and can never be read through user administration.",
+      "en": "Patient medical notes and Health Vault records are isolated from administrative consoles and remain accessible only to patients and consented clinicians.",
       "translations": {
-        "ta": "டிஜிட்டல் தனிப்பட்ட தரவுப் பாதுகாப்பு (DPDP) சட்டம் 2023-க்கு இணங்க, நோயாளர் மருத்துவக் குறிப்புகள் மற்றும் சுகாதாரப் பெட்டகப் பதிவுகள் நிர்வாகக் கட்டுப்பாட்டகத்திலிருந்து தனிமைப்படுத்தப்பட்டுள்ளன; பயனர் நிர்வாகம் வழியாக அவற்றை ஒருபோதும் படிக்க முடியாது.",
-        "hi": "डिजिटल व्यक्तिगत डेटा संरक्षण (DPDP) अधिनियम 2023 के अनुपालन में, रोगी के चिकित्सा नोट्स और स्वास्थ्य वॉल्ट रिकॉर्ड प्रशासनिक कंसोल से पृथक हैं और उपयोगकर्ता प्रशासन के माध्यम से कभी नहीं पढ़े जा सकते।",
-        "te": "డిజిటల్ వ్యక్తిగత డేటా రక్షణ (DPDP) చట్టం 2023కి అనుగుణంగా, రోగి వైద్య గమనికలు మరియు హెల్త్ వాల్ట్ రికార్డులు పరిపాలనా కన్సోల్ నుండి వేరుగా ఉంచబడతాయి మరియు వినియోగదారు పరిపాలన ద్వారా ఎప్పటికీ చదవబడవు.",
-        "kn": "ಡಿಜಿಟಲ್ ವೈಯಕ್ತಿಕ ದತ್ತಾಂಶ ಸಂರಕ್ಷಣೆ (DPDP) ಕಾಯ್ದೆ 2023 ರ ಅನುಸರಣೆಯಲ್ಲಿ, ರೋಗಿಗಳ ವೈದ್ಯಕೀಯ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಆರೋಗ್ಯ ವಾಲ್ಟ್ ದಾಖಲೆಗಳನ್ನು ಆಡಳಿತಾತ್ಮಕ ಕನ್ಸೋಲ್‌ನಿಂದ ಪ್ರತ್ಯೇಕಿಸಲಾಗಿದೆ ಮತ್ತು ಬಳಕೆದಾರರ ಆಡಳಿತದ ಮೂಲಕ ಅವುಗಳನ್ನು ಎಂದಿಗೂ ಓದಲಾಗುವುದಿಲ್ಲ.",
-        "ml": "ഡിജിറ്റൽ വ്യക്തിഗത ഡാറ്റാ സംരക്ഷണ (DPDP) നിയമം 2023 അനുസരിച്ച്, രോഗിയുടെ മെഡിക്കൽ കുറിപ്പുകളും ഹെൽത്ത് വോൾട്ട് രേഖകളും അഡ്മിനിസ്ട്രേറ്റീവ് കൺസോളിൽ നിന്ന് വേർതിരിച്ചിരിക്കുന്നു, ഉപയോക്തൃ ഭരണത്തിലൂടെ അവ ഒരിക്കലും വായിക്കാൻ കഴിയില്ല."
+        "ta": "நோயாளர் மருத்துவக் குறிப்புகள் மற்றும் ஹெல்த் வால்ட் பதிவுகள் நிர்வாகப் பணியகங்களிலிருந்து தனிமைப்படுத்தப்பட்டுள்ளன; நோயாளர்கள் மற்றும் ஒப்புதல் பெற்ற மருத்துவர்களுக்கு மட்டுமே அணுகக் கூடியவை.",
+        "hi": "रोगी के चिकित्सा नोट्स और हेल्थ वॉल्ट रिकॉर्ड प्रशासनिक कंसोल से अलग हैं और केवल रोगियों व सहमति प्राप्त चिकित्सकों को ही उपलब्ध हैं।",
+        "te": "రోగి వైద్య గమనికలు మరియు హెల్త్ వాల్ట్ రికార్డులు నిర్వాహక కన్సోల్‌ల నుండి వేరు చేయబడ్డాయి మరియు రోగులకు, సమ్మతి పొందిన వైద్యులకు మాత్రమే అందుబాటులో ఉంటాయి.",
+        "kn": "ರೋಗಿಗಳ ವೈದ್ಯಕೀಯ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಹೆಲ್ತ್ ವಾಲ್ಟ್ ದಾಖಲೆಗಳು ಆಡಳಿತ ಕನ್ಸೋಲ್‌ಗಳಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿವೆ ಮತ್ತು ರೋಗಿಗಳು ಹಾಗೂ ಸಮ್ಮತಿ ಪಡೆದ ವೈದ್ಯರಿಗೆ ಮಾತ್ರ ಲಭ್ಯವಿವೆ.",
+        "ml": "രോഗിയുടെ മെഡിക്കൽ കുറിപ്പുകളും ഹെൽത്ത് വോൾട്ട് രേഖകളും അഡ്മിനിസ്ട്രേറ്റീവ് കൺസോളുകളിൽ നിന്ന് വേർതിരിച്ചിരിക്കുന്നു; രോഗികൾക്കും സമ്മതം ലഭിച്ച ഡോക്ടർമാർക്കും മാത്രമേ ലഭ്യമാകൂ."
       }
     }
   ]

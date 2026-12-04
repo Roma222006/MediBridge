@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "i18n:check": "node scripts/check-i18n.js",
+    "test:claims": "node scripts/check-claims.js",
     "lint:i18n": "eslint src",
     "test:i18n": "node scripts/test-i18n-unit.mjs",
     "test:e2e": "playwright test"

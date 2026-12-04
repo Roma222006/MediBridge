@@ -4,7 +4,6 @@
     "aSpecificReasonIsRequired": "நிறுவன விண்ணப்பத்தை நிராகரிக்கக் குறிப்பிட்ட காரணம் தேவை.",
     "pleaseSpecifyWhatDocumentsOr": "என்ன ஆவணங்கள் அல்லது விளக்கங்கள் தேவை என்பதைக் குறிப்பிடவும்.",
     "hospitalApprovalsEmpanelment": "மருத்துவமனை ஒப்புதல்கள் & இணைப்பு",
-    "statutoryRegulatoryReviewDocumentVerification": "சட்டப்பூர்வ ஒழுங்குமுறை மதிப்பாய்வு, ஆவணச் சரிபார்ப்பு மற்றும் அங்கீகார ஒப்புதல் செயல்முறை.",
     "refreshQueue": "வரிசையைப் புதுப்பி",
     "totalApplications": "மொத்த விண்ணப்பங்கள்",
     "pendingReview": "மதிப்பாய்வு நிலுவையில்",
@@ -48,11 +47,12 @@
     "mandatoryRegulatoryRejectionReason": "கட்டாய ஒழுங்குமுறை நிராகரிப்புக் காரணம் *",
     "specifyWhyThisHospitalCannot": "இந்த மருத்துவமனையை ஏன் இணைக்க முடியாது என்பதைக் குறிப்பிடவும் (எ.கா. காலாவதியான மருத்துவ நிறுவனங்கள் சட்டம் உரிமம், NOC இல்லாமை)...",
     "specificAdditionalDocumentsOrClarifications": "தேவைப்படும் குறிப்பிட்ட கூடுதல் ஆவணங்கள் அல்லது விளக்கங்கள் *",
-    "specifyTheExactStatutoryDocuments": "மருத்துவமனை நிர்வாகியிடமிருந்து தேவைப்படும் துல்லியமான சட்டப்பூர்வ ஆவணங்கள் அல்லது நேரடிச் சரிபார்ப்பு விவரங்களைக் குறிப்பிடவும்...",
     "empanelmentActivation": "இணைப்புச் செயல்பாடு:",
     "approvingThisHospitalWillGrant": "இந்த மருத்துவமனைக்கு ஒப்புதல் அளிப்பது செயல்பாட்டுச் சான்றுகளை வழங்கும், நேரடிப் படுக்கை அளவு ஒளிபரப்பை இயக்கும் மற்றும் இந்த வசதிக்கான OPD மருத்துவர் பணி அட்டவணையைச் செயல்படுத்தும்.",
     "cancel": "ரத்து செய்",
-    "submitting": "சமர்ப்பிக்கிறது..."
+    "submitting": "சமர்ப்பிக்கிறது...",
+    "platformDocumentReviewApproval": "தள ஆவண மதிப்பாய்வு மற்றும் மருத்துவமனை இணைப்புச் செயல்முறை.",
+    "specifyRequiredVerificationDocuments": "மருத்துவமனை நிர்வாகியிடம் கோரப்படும் தேவையான ஆவணங்கள் அல்லது சரிபார்ப்புகளைக் குறிப்பிடவும்."
   },
   "hospitalManagement": {
     "failedToLoadHospitalsList": "மருத்துவமனைகளின் பட்டியலை ஏற்ற முடியவில்லை.",
@@ -255,7 +255,6 @@
     "configureRolePermissionMatrix": "பங்கு-அனுமதி அணியை உள்ளமை",
     "inspectLiveMicroserviceHealthLatency": "நேரடி நுண்சேவை சுகாதாரம் & தாமதத்தை ஆய்வு செய்",
     "openTriageResolveOperationalIncidents": "செயல்பாட்டு நிகழ்வுகளைத் திற, வகைப்படுத்து & தீர்க்க",
-    "inspectImmutablePlatformAuditTrail": "மாற்ற முடியாத தளத் தணிக்கைத் தடத்தை ஆய்வு செய்",
     "generateStatewideHealthcareReportsCsv": "மாநில அளவிலான சுகாதார அறிக்கைகள் & CSV உருவாக்கு",
     "configureGovernanceSecurityPolicies": "ஆளுமை & பாதுகாப்புக் கொள்கைகளை உள்ளமை",
     "failedToLoadRolePermissions": "பங்கு அனுமதி அணியை ஏற்ற முடியவில்லை.",
@@ -271,14 +270,14 @@
     "enforcing": "அமல்படுத்துகிறது...",
     "saveEnforcePermissions": "அனுமதிகளைச் சேமித்து அமல்படுத்து",
     "backendSecurityProtocol": "பின்தளப் பாதுகாப்பு நெறிமுறை:",
-    "permissionMatrixUpdatesAreValidated": "அனுமதி அணிப் புதுப்பிப்புகள் சர்வரில் சரிபார்க்கப்படுகின்றன. அங்கீகரிக்கப்படாத பங்கு உயர்வு அல்லது முதன்மைத் தள அனுமதிகளை நீக்கும் முயற்சி தானாக நிராகரிக்கப்பட்டு மாற்ற முடியாத தணிக்கைத் தடத்தில் பதிவு செய்யப்படும்."
+    "permissionMatrixUpdatesAreValidated": "அனுமதி மேட்ரிக்ஸ் புதுப்பிப்புகள் சேவையகத்தில் சரிபார்க்கப்படுகின்றன. அங்கீகரிக்கப்படாத பங்கு உயர்வு முயற்சிகள் நிராகரிக்கப்பட்டு பதிவு செய்யப்படும்.",
+    "inspectPlatformAuditTrail": "தள தணிக்கைத் தடத்தை ஆய்வு செய்"
   },
   "superAdminAuditLogs": {
     "failedToLoadPlatformAudit": "தளத் தணிக்கைத் தடத்தை ஏற்ற முடியவில்லை.",
     "platformAuditLogsExportedTo": "தளத் தணிக்கைப் பதிவுகள் CSV-க்கு ஏற்றுமதி செய்யப்பட்டன.",
     "failedToExportAuditLogs": "தணிக்கைப் பதிவுகளை ஏற்றுமதி செய்ய முடியவில்லை.",
     "platformWideAuditLogs": "தளம் முழுவதுமான தணிக்கைப் பதிவுகள்",
-    "tamperEvidentImmutableTransactionTrail": "அனைத்து நிர்வாக, மருத்துவ மற்றும் பாதுகாப்பு நடவடிக்கைகளையும் பதிவு செய்யும் சேதப்படுத்த முடியாத, மாற்ற முடியாத பரிவர்த்தனைத் தடம்.",
     "exportCsv": "CSV ஏற்றுமதி செய்",
     "refresh": "புதுப்பி",
     "searchByActionEventType": "நடவடிக்கை, நிகழ்வு வகை, வளம் அல்லது விளக்கம் மூலம் தேடுக...",
@@ -302,7 +301,6 @@
     "resourceTarget": "வள இலக்கு",
     "status": "நிலை",
     "inspect": "ஆய்வு செய்க",
-    "loadingImmutableAuditTrail": "மாற்ற முடியாத தணிக்கைத் தடம் ஏற்றப்படுகிறது...",
     "noAuditRecordsMatchThe": "தேர்ந்தெடுக்கப்பட்ட வடிகட்டிகளுக்குப் பொருந்தும் தணிக்கைப் பதிவுகள் எதுவும் இல்லை.",
     "id": "ID:",
     "inspect2": "ஆய்வு செய்க",
@@ -319,7 +317,9 @@
     "hospitalTenant": "மருத்துவமனை நிறுவனம்:",
     "formalJustificationReason": "முறையான விளக்கக் காரணம்",
     "changeMetadataStateTransitions": "மாற்ற மேல்தரவு & நிலை மாற்றங்கள்",
-    "cryptographicallySealedRecordAppendOnly": "குறியாக்க முறையில் முத்திரையிடப்பட்ட பதிவு. DPDP சட்டம் 2023-இன் கீழ் இணைப்பு-மட்டும் தக்கவைப்பு அமல்படுத்தப்பட்டுள்ளது."
+    "cryptographicallySealedRecordAppendOnly": "இணைப்பு-மட்டும் தக்கவைப்புடன் சேமிக்கப்பட்ட தணிக்கைப் பதிவு.",
+    "appendOnlyTransactionTrail": "நிர்வாக, மருத்துவ மற்றும் பாதுகாப்பு நிகழ்வுகளைப் பதிவு செய்யும் இணைப்பு-மட்டும் பரிவர்த்தனைப் பதிவு.",
+    "loadingAuditTrail": "தணிக்கைப் பதிவு ஏற்றப்படுகிறது..."
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "தள மேலோட்ட அளவீடுகளை ஏற்ற முடியவில்லை.",
@@ -330,7 +330,6 @@
     "registeredHospitals": "பதிவுசெய்யப்பட்ட மருத்துவமனைகள்",
     "approvedEmpanelled": "ஒப்புதல் பெற்று இணைக்கப்பட்டது",
     "pendingApprovals": "நிலுவை ஒப்புதல்கள்",
-    "requiresDirectorateReview": "இயக்குநரக மதிப்பாய்வு தேவை",
     "totalPlatformUsers": "மொத்த தளப் பயனர்கள்",
     "patients": "நோயாளர்கள் •",
     "doctors": "மருத்துவர்கள்",
@@ -354,10 +353,11 @@
     "license": "• உரிமம்:",
     "review": "மதிப்பாய்வு செய்க",
     "recentPlatformEvents": "சமீபத்திய தள நிகழ்வுகள்",
-    "liveImmutableAuditRecordAcross": "நிறுவனப் பயனர்களில் நேரடி மாற்ற முடியாத தணிக்கைப் பதிவு",
     "viewAuditLogs": "தணிக்கைப் பதிவுகளைப் பார்க்க",
     "noRecentPlatformActivitiesRecorded": "சமீபத்திய தள நடவடிக்கைகள் எதுவும் பதிவாகவில்லை.",
-    "actor": "செயல்நபர்:"
+    "actor": "செயல்நபர்:",
+    "requiresPlatformReview": "தள மதிப்பாய்வு தேவை",
+    "liveAppendOnlyAuditRecord": "தள குத்தகைதாரர்கள் முழுவதும் நேரடி இணைப்பு-மட்டும் தணிக்கைப் பதிவு"
   },
   "superAdminNotification": {
     "platformNotifications": "தள அறிவிப்புகள்",
@@ -441,7 +441,7 @@
     "enabled": "இயக்கப்பட்டது",
     "disabled": "முடக்கப்பட்டது",
     "justificationReasonForModification": "மாற்றத்திற்கான விளக்கம் / காரணம்",
-    "eGDirectorateDirectiveCbe": "எ.கா. இயக்குநரக உத்தரவு CBE/2026/SEC"
+    "eGConfigChangeReason": "எ.கா. திட்டமிடப்பட்ட தள கட்டமைப்புப் புதுப்பிப்பு"
   },
   "userManagement": {
     "failedToLoadPlatformUser": "தளப் பயனர் கணக்குகளை ஏற்ற முடியவில்லை.",
@@ -489,11 +489,11 @@
     "status2": "நிலை",
     "suspensionReason": "இடைநிறுத்தக் காரணம்:",
     "privacyNotice": "தனியுரிமை அறிவிப்பு:",
-    "inComplianceWithTheDigital": "டிஜிட்டல் தனிப்பட்ட தரவுப் பாதுகாப்பு (DPDP) சட்டம் 2023-க்கு இணங்க, நோயாளர் மருத்துவக் குறிப்புகள் மற்றும் சுகாதாரப் பெட்டகப் பதிவுகள் நிர்வாகக் கட்டுப்பாட்டகத்திலிருந்து தனிமைப்படுத்தப்பட்டுள்ளன; பயனர் நிர்வாகம் வழியாக அவற்றை ஒருபோதும் படிக்க முடியாது.",
+    "inComplianceWithTheDigital": "நோயாளர் மருத்துவக் குறிப்புகள் மற்றும் ஹெல்த் வால்ட் பதிவுகள் நிர்வாகப் பணியகங்களிலிருந்து தனிமைப்படுத்தப்பட்டுள்ளன; நோயாளர்கள் மற்றும் ஒப்புதல் பெற்ற மருத்துவர்களுக்கு மட்டுமே அணுகக் கூடியவை.",
     "suspendUserAccount": "பயனர் கணக்கை இடைநிறுத்து",
     "reactivateUserAccount": "பயனர் கணக்கை மீண்டும் செயல்படுத்து",
     "role3": "• பங்கு:",
-    "suspendingThisAccountWillImmediately": "இந்தக் கணக்கை இடைநிறுத்துவது செயலில் உள்ள அனைத்து JWT புதுப்பிப்பு டோக்கன் அமர்வுகளையும் உடனடியாக ரத்து செய்யும். மீண்டும் செயல்படுத்தப்படும் வரை பயனர் உள்நுழையத் தடுக்கப்படுவார். இந்த நடவடிக்கை மாற்ற முடியாத தளத் தணிக்கைத் தடத்தில் நிரந்தரமாகப் பதிவு செய்யப்படும்.",
+    "suspendingThisAccountWillImmediately": "இந்தக் கணக்கை இடைநிறுத்துவது செயல்பாட்டில் உள்ள அனைத்து JWT புதுப்பிப்பு டோக்கன் அமர்வுகளையும் உடனடியாக ரத்து செய்யும். அடுத்த கோரிக்கையில் பயனருக்கு 403 Account Suspended பிழை கிடைக்கும்.",
     "mandatoryAdministrativeReason": "கட்டாய நிர்வாகக் காரணம் *",
     "stateReasonForSuspensionE": "இடைநிறுத்தத்திற்கான காரணத்தைக் குறிப்பிடவும் (எ.கா. சான்றிதழ் முறைகேடு, பாதுகாப்பு விசாரணை அல்லது மருத்துவமனை அதிகாரியின் கோரிக்கை)...",
     "areYouSureYouWant": "இவருக்கான கணக்கை நிச்சயமாக மீண்டும் செயல்படுத்த விரும்புகிறீர்களா:",

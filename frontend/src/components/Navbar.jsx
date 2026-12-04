@@ -9,7 +9,7 @@ export default function Navbar() {
 
   return (
     <>
-      {/* State Health Network Top Bar */}
+      {/* Top Navigation Bar */}
       <div className="demo-banner" style={{ backgroundColor: 'var(--color-heading)', color: '#FFFFFF', padding: '6px 20px', fontSize: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span className="badge badge-pill badge-primary" style={{ fontSize: '0.6875rem' }}>Verified Portal</span>

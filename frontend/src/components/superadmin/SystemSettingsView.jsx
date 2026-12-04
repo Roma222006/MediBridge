@@ -306,7 +306,7 @@ export default function SystemSettingsView({ onToast }) {
                     <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: '700', color: 'var(--text-muted, #702B59)', marginBottom: '4px' }}> {t('superAdmin.systemSettings.justificationReasonForModification')} </label>
                     <input
                       type="text"
-                      placeholder={t('superAdmin.systemSettings.eGDirectorateDirectiveCbe')}
+                      placeholder={t('superAdmin.systemSettings.eGConfigChangeReason')}
                       value={changeReasons[setting.key] || ''}
                       onChange={(e) => handleReasonChange(setting.key, e.target.value)}
                       style={{

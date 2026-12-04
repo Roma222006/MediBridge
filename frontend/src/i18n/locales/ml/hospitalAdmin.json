@@ -10,7 +10,6 @@
     "viewAppointments": "അപ്പോയിന്റ്മെന്റുകൾ കാണുക",
     "updateBedCapacity": "കിടക്ക ശേഷി അപ്ഡേറ്റ് ചെയ്യുക",
     "totalDoctors": "ആകെ ഡോക്ടർമാർ",
-    "verifiedDoctors": "പരിശോധിച്ചുറപ്പിച്ച ഡോക്ടർമാർ",
     "todaySAppointments": "ഇന്നത്തെ അപ്പോയിന്റ്മെന്റുകൾ",
     "pendingRequests": "തീർപ്പുകൽപ്പിക്കാത്ത അഭ്യർത്ഥനകൾ",
     "availableGeneralBeds": "ലഭ്യമായ ജനറൽ കിടക്കകൾ",
@@ -69,7 +68,8 @@
     "verification2": "• പരിശോധന:",
     "uploadedCredentialDocumentsIntegrityHashes": "അപ്‌ലോഡ് ചെയ്ത യോഗ്യതാപത്ര രേഖകളും സമഗ്രതാ ഹാഷുകളും",
     "sha256": "SHA-256:",
-    "close": "അടയ്ക്കുക"
+    "close": "അടയ്ക്കുക",
+    "approvedDoctors": "അംഗീകൃത ഡോക്ടർമാർ"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "അപ്പോയിന്റ്മെന്റ് സ്ഥിരീകരിക്കുകയും സ്ലോട്ട് ലോക്ക് ചെയ്യുകയും ചെയ്തു. രോഗിക്ക് അറിയിപ്പ് അയച്ചു.",
@@ -118,7 +118,7 @@
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "ആശുപത്രി പ്രവർത്തന ഓഡിറ്റ് ട്രെയിൽ CSV ആയി എക്‌സ്‌പോർട്ട് ചെയ്തു.",
     "hospitalOperationsAuditTrailSecurity": "ആശുപത്രി പ്രവർത്തന ഓഡിറ്റ് ട്രെയിലും സുരക്ഷാ ലെഡ്ജറും",
-    "tamperEvidentSystemActivityLedger": "CERT-In ആരോഗ്യ സൈബർ-സുരക്ഷാ മാനദണ്ഡങ്ങൾക്കും DPDP നിയമം 2023-നും അനുസൃതമായ കൃത്രിമത്വം കാണിക്കാത്ത സിസ്റ്റം പ്രവർത്തന ലെഡ്ജർ.",
+    "tamperEvidentSystemActivityLedger": "അഡ്മിനിസ്ട്രേറ്റീവ്, ഷെഡ്യൂളിംഗ് പ്രവർത്തനങ്ങൾക്കുള്ള അപ്പെൻഡ്-ഒൺലി സിസ്റ്റം ആക്റ്റിവിറ്റി ലോഗ്.",
     "exportAuditTrailCsv": "ഓഡിറ്റ് ട്രെയിൽ എക്‌സ്‌പോർട്ട് ചെയ്യുക (CSV)",
     "loggedAuditEvents": "രേഖപ്പെടുത്തിയ ഓഡിറ്റ് ഇവന്റുകൾ",
     "doctorCredentialEvents": "ഡോക്ടർ യോഗ്യതാപത്ര ഇവന്റുകൾ",
@@ -144,8 +144,8 @@
     "terminalOrigin": "ടെർമിനൽ / ഉറവിടം",
     "eventSummary": "ഇവന്റ് സംഗ്രഹം",
     "cryptographicHashSignature": "ക്രിപ്റ്റോഗ്രാഫിക് ഹാഷ് സിഗ്നേച്ചർ",
-    "immutableAppendOnlyRecordVerified": "തമിഴ്‌നാട് സംസ്ഥാന ആരോഗ്യ ലെഡ്ജറുമായി താരതമ്യം ചെയ്ത് പരിശോധിച്ച മാറ്റമില്ലാത്ത അപ്പെൻഡ്-ഒൺലി രേഖ.",
-    "close": "അടയ്ക്കുക"
+    "close": "അടയ്ക്കുക",
+    "appendOnlyRecordVerified": "MongoDB-യിൽ സൂക്ഷിച്ചിട്ടുള്ള അപ്പെൻഡ്-ഒൺലി ഓഡിറ്റ് രേഖ."
   },
   "bedManagement": {
     "occupiedAndReservedBedsCannot": "ഉപയോഗിക്കുന്നതും റിസർവ് ചെയ്തതുമായ കിടക്കകൾ ആകെ ക്രമീകരിച്ച ശേഷിയേക്കാൾ കൂടുതലാകാൻ പാടില്ല.",
@@ -473,15 +473,15 @@
     "doctorDelayReplacementAlerts": "ഡോക്ടർ വൈകലും പകരക്കാരൻ മുന്നറിയിപ്പുകളും",
     "immediatelyNotifiesPatientIfTheir": "തങ്ങളുടെ ഡോക്ടർ അടിയന്തര ശസ്ത്രക്രിയയിലാണെങ്കിൽ രോഗിയെ ഉടനടി അറിയിക്കുന്നു.",
     "hospitalAccreditationGovernmentQualityCertifications": "ആശുപത്രി അക്രഡിറ്റേഷനും സർക്കാർ ഗുണനിലവാര സർട്ടിഫിക്കേഷനുകളും",
-    "nabh5thEditionFullAccreditation": "NABH 5-ാം പതിപ്പ് പൂർണ്ണ അക്രഡിറ്റേഷൻ",
     "nationalAccreditationBoardForHospitals": "നാഷണൽ അക്രഡിറ്റേഷൻ ബോർഡ് ഫോർ ഹോസ്പിറ്റൽസ് & ഹെൽത്ത്കെയർ പ്രൊവൈഡേഴ്സ്. 2028 ഡിസംബർ വരെ സാധുതയുണ്ട്.",
     "certifiedActive": "✓ സർട്ടിഫൈഡ് സജീവം",
     "tamilNaduCmchisEmpanelled": "തമിഴ്‌നാട് CMCHIS എംപാനൽ ചെയ്തത്",
     "chiefMinisterSComprehensiveHealth": "പണരഹിത ചികിത്സ നൽകുന്ന മുഖ്യമന്ത്രിയുടെ സമഗ്ര ആരോഗ്യ ഇൻഷുറൻസ് പദ്ധതി.",
     "empanelledProvider": "✓ എംപാനൽ ചെയ്ത ദാതാവ്",
-    "ayushmanBharatPmJayAbdm": "ആയുഷ്മാൻ ഭാരത് (PM-JAY) ABDM",
     "nationalHealthAuthorityAyushmanBharat": "നാഷണൽ ഹെൽത്ത് അതോറിറ്റി ആയുഷ്മാൻ ഭാരത് ഡിജിറ്റൽ മിഷൻ അനുസൃതം.",
-    "onlineSynced": "✓ ഓൺലൈനും സമന്വയിപ്പിച്ചതും"
+    "onlineSynced": "✓ ഓൺലൈനും സമന്വയിപ്പിച്ചതും",
+    "hospitalQualityAccreditation": "ആശുപത്രി ഗുണനിലവാര അംഗീകാരം",
+    "ayushmanBharatPmJayScheme": "ആയുഷ്മാൻ ഭാരത് (PM-JAY) പദ്ധതി"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "ഡോക്ടർ അവധി അഭ്യർത്ഥന അംഗീകരിച്ചു. ഔട്ട്പേഷ്യന്റ് സ്ലോട്ടുകൾ താൽക്കാലികമായി നിർത്തി, പകരക്കാരൻ ഡോക്ടറെ നിയമിച്ചു.",

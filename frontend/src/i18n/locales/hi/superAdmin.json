@@ -4,7 +4,6 @@
     "aSpecificReasonIsRequired": "संस्थागत आवेदन को अस्वीकार करने के लिए एक विशिष्ट कारण आवश्यक है।",
     "pleaseSpecifyWhatDocumentsOr": "कृपया निर्दिष्ट करें कि किन दस्तावेज़ों या स्पष्टीकरणों की आवश्यकता है।",
     "hospitalApprovalsEmpanelment": "अस्पताल स्वीकृतियाँ एवं पैनलीकरण",
-    "statutoryRegulatoryReviewDocumentVerification": "वैधानिक नियामक समीक्षा, दस्तावेज़ सत्यापन और मान्यता अनुमोदन कार्यप्रवाह।",
     "refreshQueue": "कतार ताज़ा करें",
     "totalApplications": "कुल आवेदन",
     "pendingReview": "समीक्षा लंबित",
@@ -48,11 +47,12 @@
     "mandatoryRegulatoryRejectionReason": "अनिवार्य नियामक अस्वीकृति कारण *",
     "specifyWhyThisHospitalCannot": "निर्दिष्ट करें कि इस अस्पताल को पैनलबद्ध क्यों नहीं किया जा सकता (जैसे: समाप्त हो चुका क्लिनिकल एस्टैब्लिशमेंट्स अधिनियम लाइसेंस, अनुपलब्ध NOC)...",
     "specificAdditionalDocumentsOrClarifications": "विशिष्ट अतिरिक्त दस्तावेज़ या स्पष्टीकरण आवश्यक *",
-    "specifyTheExactStatutoryDocuments": "अस्पताल व्यवस्थापक से आवश्यक सटीक वैधानिक दस्तावेज़ या भौतिक सत्यापन आइटम निर्दिष्ट करें...",
     "empanelmentActivation": "पैनलीकरण सक्रियण:",
     "approvingThisHospitalWillGrant": "इस अस्पताल को स्वीकृत करने से संचालन क्रेडेंशियल प्रदान होंगे, लाइव बेड टेलीमेट्री प्रसारण सक्षम होगा और इस सुविधा के लिए OPD डॉक्टर रोस्टर शेड्यूलिंग सक्रिय हो जाएगी।",
     "cancel": "रद्द करें",
-    "submitting": "जमा हो रहा है..."
+    "submitting": "जमा हो रहा है...",
+    "platformDocumentReviewApproval": "प्लेटफ़ॉर्म दस्तावेज़ समीक्षा और अस्पताल ऑनबोर्डिंग कार्यप्रवाह।",
+    "specifyRequiredVerificationDocuments": "अस्पताल व्यवस्थापक से मांगे गए आवश्यक दस्तावेज़ या जांच निर्दिष्ट करें।"
   },
   "hospitalManagement": {
     "failedToLoadHospitalsList": "अस्पताल सूची लोड करने में विफल।",
@@ -255,7 +255,6 @@
     "configureRolePermissionMatrix": "भूमिका-अनुमति मैट्रिक्स कॉन्फ़िगर करें",
     "inspectLiveMicroserviceHealthLatency": "लाइव माइक्रोसर्विस स्वास्थ्य एवं विलंबता जाँचें",
     "openTriageResolveOperationalIncidents": "संचालन घटनाएँ खोलें, ट्रायज करें एवं हल करें",
-    "inspectImmutablePlatformAuditTrail": "अपरिवर्तनीय प्लेटफ़ॉर्म ऑडिट ट्रेल जाँचें",
     "generateStatewideHealthcareReportsCsv": "राज्य-व्यापी स्वास्थ्य सेवा रिपोर्ट एवं CSV बनाएँ",
     "configureGovernanceSecurityPolicies": "शासन एवं सुरक्षा नीतियाँ कॉन्फ़िगर करें",
     "failedToLoadRolePermissions": "भूमिका अनुमति मैट्रिक्स लोड करने में विफल।",
@@ -271,14 +270,14 @@
     "enforcing": "लागू किया जा रहा है...",
     "saveEnforcePermissions": "अनुमतियाँ सहेजें एवं लागू करें",
     "backendSecurityProtocol": "बैकएंड सुरक्षा प्रोटोकॉल:",
-    "permissionMatrixUpdatesAreValidated": "अनुमति मैट्रिक्स अपडेट सर्वर पर सत्यापित किए जाते हैं। अनधिकृत भूमिका उन्नयन या मुख्य प्लेटफ़ॉर्म अनुमतियों को हटाने का प्रयास स्वतः अस्वीकार कर दिया जाता है और अपरिवर्तनीय ऑडिट ट्रेल में दर्ज किया जाता है।"
+    "permissionMatrixUpdatesAreValidated": "अनुमति मैट्रिक्स अपडेट सर्वर पर सत्यापित किए जाते हैं। अनधिकृत भूमिका उन्नयन प्रयास अस्वीकृत और लॉग किए जाते हैं।",
+    "inspectPlatformAuditTrail": "प्लेटफ़ॉर्म ऑडिट ट्रेल की जांच करें"
   },
   "superAdminAuditLogs": {
     "failedToLoadPlatformAudit": "प्लेटफ़ॉर्म ऑडिट ट्रेल लोड करने में विफल।",
     "platformAuditLogsExportedTo": "प्लेटफ़ॉर्म ऑडिट लॉग CSV में निर्यात किए गए।",
     "failedToExportAuditLogs": "ऑडिट लॉग निर्यात करने में विफल।",
     "platformWideAuditLogs": "प्लेटफ़ॉर्म-व्यापी ऑडिट लॉग",
-    "tamperEvidentImmutableTransactionTrail": "सभी प्रशासनिक, क्लिनिकल और सुरक्षा कार्रवाइयों को दर्ज करने वाला छेड़छाड़-रोधी, अपरिवर्तनीय लेनदेन ट्रेल।",
     "exportCsv": "CSV निर्यात करें",
     "refresh": "ताज़ा करें",
     "searchByActionEventType": "कार्रवाई, घटना प्रकार, संसाधन या औचित्य से खोजें...",
@@ -302,7 +301,6 @@
     "resourceTarget": "संसाधन लक्ष्य",
     "status": "स्थिति",
     "inspect": "निरीक्षण",
-    "loadingImmutableAuditTrail": "अपरिवर्तनीय ऑडिट ट्रेल लोड हो रहा है...",
     "noAuditRecordsMatchThe": "चयनित फ़िल्टर से कोई ऑडिट रिकॉर्ड मेल नहीं खाता।",
     "id": "ID:",
     "inspect2": "निरीक्षण करें",
@@ -319,7 +317,9 @@
     "hospitalTenant": "अस्पताल टेनेंट:",
     "formalJustificationReason": "औपचारिक औचित्य कारण",
     "changeMetadataStateTransitions": "परिवर्तन मेटाडेटा एवं स्थिति संक्रमण",
-    "cryptographicallySealedRecordAppendOnly": "क्रिप्टोग्राफ़िक रूप से मुहरबंद रिकॉर्ड। DPDP अधिनियम 2023 के तहत केवल-संलग्न प्रतिधारण लागू।"
+    "cryptographicallySealedRecordAppendOnly": "अपेंड-ओनली प्रतिधारण के साथ सहेजी गई ऑडिट लॉग प्रविष्टि।",
+    "appendOnlyTransactionTrail": "प्रशासनिक, नैदानिक और सुरक्षा घटनाओं को रिकॉर्ड करने वाला अपेंड-ओनली लेन-देन लॉग।",
+    "loadingAuditTrail": "ऑडिट ट्रेल लोड हो रहा है..."
   },
   "superAdminDashboard": {
     "failedToLoadPlatformOverview": "प्लेटफ़ॉर्म अवलोकन मीट्रिक लोड करने में विफल।",
@@ -330,7 +330,6 @@
     "registeredHospitals": "पंजीकृत अस्पताल",
     "approvedEmpanelled": "स्वीकृत एवं पैनलबद्ध",
     "pendingApprovals": "लंबित स्वीकृतियाँ",
-    "requiresDirectorateReview": "निदेशालय समीक्षा आवश्यक",
     "totalPlatformUsers": "कुल प्लेटफ़ॉर्म उपयोगकर्ता",
     "patients": "रोगी •",
     "doctors": "डॉक्टर",
@@ -354,10 +353,11 @@
     "license": "• लाइसेंस:",
     "review": "समीक्षा करें",
     "recentPlatformEvents": "हाल की प्लेटफ़ॉर्म घटनाएँ",
-    "liveImmutableAuditRecordAcross": "संस्थागत टेनेंट में लाइव अपरिवर्तनीय ऑडिट रिकॉर्ड",
     "viewAuditLogs": "ऑडिट लॉग देखें",
     "noRecentPlatformActivitiesRecorded": "हाल की कोई प्लेटफ़ॉर्म गतिविधि दर्ज नहीं की गई।",
-    "actor": "कर्ता:"
+    "actor": "कर्ता:",
+    "requiresPlatformReview": "प्लेटफ़ॉर्म समीक्षा आवश्यक है",
+    "liveAppendOnlyAuditRecord": "प्लेटफ़ॉर्म टेनेंट्स में लाइव अपेंड-ओनली ऑडिट लॉग"
   },
   "superAdminNotification": {
     "platformNotifications": "प्लेटफ़ॉर्म सूचनाएँ",
@@ -441,7 +441,7 @@
     "enabled": "सक्षम",
     "disabled": "अक्षम",
     "justificationReasonForModification": "संशोधन का औचित्य / कारण",
-    "eGDirectorateDirectiveCbe": "जैसे: निदेशालय निर्देश CBE/2026/SEC"
+    "eGConfigChangeReason": "उदा. निर्धारित प्लेटफ़ॉर्म कॉन्फ़िगरेशन अपडेट"
   },
   "userManagement": {
     "failedToLoadPlatformUser": "प्लेटफ़ॉर्म उपयोगकर्ता खाते लोड करने में विफल।",
@@ -489,11 +489,11 @@
     "status2": "स्थिति",
     "suspensionReason": "निलंबन कारण:",
     "privacyNotice": "गोपनीयता सूचना:",
-    "inComplianceWithTheDigital": "डिजिटल व्यक्तिगत डेटा संरक्षण (DPDP) अधिनियम 2023 के अनुपालन में, रोगी के चिकित्सा नोट्स और स्वास्थ्य वॉल्ट रिकॉर्ड प्रशासनिक कंसोल से पृथक हैं और उपयोगकर्ता प्रशासन के माध्यम से कभी नहीं पढ़े जा सकते।",
+    "inComplianceWithTheDigital": "रोगी के चिकित्सा नोट्स और हेल्थ वॉल्ट रिकॉर्ड प्रशासनिक कंसोल से अलग हैं और केवल रोगियों व सहमति प्राप्त चिकित्सकों को ही उपलब्ध हैं।",
     "suspendUserAccount": "उपयोगकर्ता खाता निलंबित करें",
     "reactivateUserAccount": "उपयोगकर्ता खाता पुनः सक्रिय करें",
     "role3": "• भूमिका:",
-    "suspendingThisAccountWillImmediately": "इस खाते को निलंबित करने से सभी सक्रिय JWT रिफ़्रेश टोकन सत्र तुरंत निरस्त हो जाएँगे। पुनः सक्रिय होने तक उपयोगकर्ता को लॉग इन करने से अवरुद्ध कर दिया जाएगा। यह कार्रवाई अपरिवर्तनीय प्लेटफ़ॉर्म ऑडिट ट्रेल में स्थायी रूप से दर्ज की जाएगी।",
+    "suspendingThisAccountWillImmediately": "इस खाते को निलंबित करने से सभी सक्रिय JWT रिफ़्रेश टोकन सत्र तुरंत रद्द हो जाएंगे। उपयोगकर्ता को अगले अनुरोध पर 403 Account Suspended त्रुटि मिलेगी।",
     "mandatoryAdministrativeReason": "अनिवार्य प्रशासनिक कारण *",
     "stateReasonForSuspensionE": "निलंबन का कारण बताएँ (जैसे: क्रेडेंशियल अनियमितता, सुरक्षा जाँच, या अस्पताल प्राधिकरण द्वारा अनुरोधित)...",
     "areYouSureYouWant": "क्या आप वाकई इस खाते को पुनः सक्रिय करना चाहते हैं:",

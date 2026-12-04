@@ -18,7 +18,6 @@
     "opdConsultationSlotsForNext": "അടുത്ത ആഴ്ചത്തേക്കുള്ള OPD കൺസൾട്ടേഷൻ സ്ലോട്ടുകൾ MediBridge ശൃംഖലയിലുടനീളം പ്രക്ഷേപണം ചെയ്തു.",
     "doctorProfilePracticeSettingsAnd": "ഡോക്ടർ പ്രൊഫൈൽ, പ്രാക്ടീസ് ക്രമീകരണങ്ങൾ, കൺസൾട്ടേഷൻ യോഗ്യതാപത്രങ്ങൾ എന്നിവ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!",
     "welcome": "സ്വാഗതം,",
-    "verifiedDoctor": "പരിശോധിച്ചുറപ്പിച്ച ഡോക്ടർ",
     "requestLeave": "അവധിക്ക് അപേക്ഷിക്കുക",
     "dispatchReferral": "റഫറൽ അയയ്ക്കുക",
     "todaySAppointments": "ഇന്നത്തെ അപ്പോയിന്റ്മെന്റുകൾ",
@@ -61,7 +60,6 @@
     "reasonJustification": "കാരണവും വിശദീകരണവും",
     "approvalStatus": "അംഗീകാര നില",
     "digitalPrescriptionsMedicationOrders": "ഡിജിറ്റൽ കുറിപ്പടികളും മരുന്ന് ഓർഡറുകളും (",
-    "abdmSigned": "ABDM ഒപ്പിട്ടത്",
     "certifiedEPrescriptionsCryptographicallyBound": "ക്രിപ്റ്റോഗ്രാഫിക്കലായി ബന്ധിപ്പിച്ചതും രോഗിയുടെ സ്വകാര്യ ഹെൽത്ത് വോൾട്ടുകളുമായി സമന്വയിപ്പിച്ചതുമായ സർട്ടിഫൈഡ് ഇ-കുറിപ്പടികൾ.",
     "writeNewPrescription": "+ പുതിയ കുറിപ്പടി എഴുതുക",
     "rxReference": "Rx റഫറൻസ്",
@@ -78,7 +76,7 @@
     "markCompleted": "പൂർത്തിയായതായി അടയാളപ്പെടുത്തുക",
     "interHospitalSpecialtyReferrals": "അന്തർ-ആശുപത്രി സ്പെഷ്യാലിറ്റി റഫറലുകൾ (",
     "slaEnforced": "SLA നടപ്പിലാക്കി",
-    "crossHospitalPatientHandoversWith": "നിയമപരമായ സമയപരിധി ട്രാക്കിംഗോട് കൂടിയ അന്തർ-ആശുപത്രി രോഗി കൈമാറ്റങ്ങൾ.",
+    "crossHospitalPatientHandoversWith": "ലക്ഷ്യ പ്രതികരണ സമയ ട്രാക്കിംഗോടുകൂടിയ ഇന്റർ-ഹോസ്പിറ്റൽ രോഗി കൈമാറ്റങ്ങൾ.",
     "dispatchReferral2": "+ റഫറൽ അയയ്ക്കുക",
     "referralNo": "റഫറൽ നമ്പർ",
     "referringFacility": "റഫർ ചെയ്യുന്ന സ്ഥാപനം",
@@ -155,7 +153,6 @@
     "criticalDiagnosticLabPanicValue": "ഗുരുതര രോഗനിർണ്ണയ ലാബ് പാനിക് വാല്യൂ അറിയിപ്പുകൾ",
     "immediatePushNotificationWhenHigh": "ഉയർന്ന അപകടസാധ്യതയുള്ള ലബോറട്ടറി റിപ്പോർട്ടുകൾ (Troponin-I, Serum K+) സാധൂകരിക്കുമ്പോൾ ഉടനടി പുഷ് അറിയിപ്പ്",
     "k108EmergencyDivertCasualtyBroadcasts": "108 അടിയന്തര വഴിതിരിച്ചുവിടൽ കാഷ്വാലിറ്റി പ്രക്ഷേപണങ്ങൾ",
-    "mandatoryStatutoryAlertsForInbound": "വരുന്ന ലെവൽ 1 കാർഡിയാക് ട്രോമ ട്രയാജിനുള്ള നിർബന്ധിത നിയമപരമായ മുന്നറിയിപ്പുകൾ (ആശുപത്രി നയം: എപ്പോഴും സജീവം)",
     "active": "സജീവം",
     "requestOutOfOfficeLeave": "ഔട്ട്-ഓഫ്-ഓഫീസ് അവധിക്ക് അപേക്ഷിക്കുക",
     "annualLeaveAllowance": "വാർഷിക അവധി അലവൻസ്",
@@ -214,7 +211,10 @@
     "documentUploadedForHospitalCredential": "ആശുപത്രി യോഗ്യതാപത്ര പരിശോധനയ്ക്കായി രേഖ അപ്‌ലോഡ് ചെയ്തു.",
     "uploadCertificate": "സർട്ടിഫിക്കറ്റ് അപ്‌ലോഡ് ചെയ്യുക",
     "tnMedicalCouncil": "തമിഴ്‌നാട് മെഡിക്കൽ കൗൺസിൽ",
-    "opdToken": "OPD ടോക്കൺ #{{num}}"
+    "opdToken": "OPD ടോക്കൺ #{{num}}",
+    "approvedClinician": "ഡെമോ ഡോക്ടർ പ്രൊഫൈൽ",
+    "clinicianSigned": "ഡോക്ടർ രേഖപ്പെടുത്തിയത്",
+    "mandatoryEmergencyAlertsForInbound": "അടിയന്തര കൈമാറ്റങ്ങൾക്കുള്ള മുൻഗണനാ അലർട്ടുകൾ"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "സുപ്രഭാതം. നിങ്ങളുടെ MediBridge ടെലികൺസൾട്ടേഷൻ സെഷനിലേക്ക് സ്വാഗതം. എന്നെ വ്യക്തമായി കേൾക്കാനും കാണാനും കഴിയുന്നുണ്ടോ?",
@@ -223,7 +223,7 @@
     "theAttendingPhysicianHasConcluded": "ചികിത്സിക്കുന്ന ഡോക്ടർ ഈ ക്ലിനിക്കൽ സെഷൻ അവസാനിപ്പിച്ചു.",
     "clinicalConsultationNotesCommittedAnd": "ക്ലിനിക്കൽ കൺസൾട്ടേഷൻ കുറിപ്പുകൾ രേഖപ്പെടുത്തുകയും സമന്വയിപ്പിക്കുകയും ചെയ്തു.",
     "establishingWebrtcTeleconsultationBridge": "WebRTC ടെലികൺസൾട്ടേഷൻ ബ്രിഡ്ജ് സ്ഥാപിക്കുന്നു...",
-    "securingEndToEndEncrypted": "എൻഡ്-ടു-എൻഡ് എൻക്രിപ്റ്റ് ചെയ്ത DTLS-SRTP മീഡിയ ചാനൽ സുരക്ഷിതമാക്കുന്നു",
+    "securingEndToEndEncrypted": "എൻക്രിപ്റ്റ് ചെയ്ത DTLS-SRTP മീഡിയ ചാനൽ കണക്റ്റുചെയ്യുന്നു",
     "teleconsultationRoom": "ടെലികൺസൾട്ടേഷൻ മുറി:",
     "consultationWith": "കൺസൾട്ടേഷൻ:",
     "elapsed": "കഴിഞ്ഞ സമയം:",
@@ -252,7 +252,6 @@
     "patientVault": "രോഗിയുടെ വോൾട്ട്",
     "myRecords": "എന്റെ രേഖകൾ",
     "physicianAssessmentProgressNotes": "ഡോക്ടറുടെ വിലയിരുത്തലും പുരോഗതി കുറിപ്പുകളും",
-    "autoSavedDpdpSigned": "സ്വയമേവ സേവ് ചെയ്തു • DPDP ഒപ്പിട്ടത്",
     "flagForPhysicalExaminationFollow": "നേരിട്ടുള്ള ശാരീരിക പരിശോധന ഫോളോ-അപ്പിനായി അടയാളപ്പെടുത്തുക (KMCH OPD ബ്ലോക്ക്)",
     "commitClinicalNotes": "ക്ലിനിക്കൽ കുറിപ്പുകൾ സമർപ്പിക്കുക",
     "consultantInterventionalCardiologist": "കൺസൾട്ടന്റ് ഇന്റർവെൻഷണൽ കാർഡിയോളജിസ്റ്റ്",
@@ -290,6 +289,7 @@
     "view": "കാണുക",
     "webrtcLive": "WebRTC ലൈവ്",
     "e2eeHdWebrtc": "E2EE 1080p HD • WebRTC",
-    "videoTelemetry": "ബിറ്റ്‌റേറ്റ്: {{bitrate}} • ലേറ്റൻസി: {{latency}} • {{resolution}}"
+    "videoTelemetry": "ബിറ്റ്‌റേറ്റ്: {{bitrate}} • ലേറ്റൻസി: {{latency}} • {{resolution}}",
+    "autoSavedClinicianSigned": "സ്വയമേവ സേവ് ചെയ്തു • ഡോക്ടർ രേഖ"
   }
 }

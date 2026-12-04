@@ -933,7 +933,7 @@ class SuperAdminController {
         {
           role: 'super_admin',
           name: 'Super Administrator',
-          description: 'State Health Directorate platform authorities overseeing platform-wide governance.',
+          description: 'Platform administrators overseeing platform-wide coordination governance.',
           permissions: [
             'platform.dashboard.view',
             'hospitals.manage_all',

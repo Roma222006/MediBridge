@@ -485,7 +485,9 @@ export default function HospitalDetailsPage() {
                         {doc.qualifications} {'•'} {t('patient.hospitalDetails.experienceYears', { years: doc.experienceYears || 5 })}
                       </div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        {doc.regNumber || t('patient.hospitalDetails.verifiedFacility')}
+                        {doc.regNumber
+                          ? `${doc.regNumber} • ${t('common.status.DEMO_NOT_VERIFIED')}`
+                          : t('common.status.DEMO_NOT_VERIFIED')}
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #FAF6F7' }}>
                         <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>

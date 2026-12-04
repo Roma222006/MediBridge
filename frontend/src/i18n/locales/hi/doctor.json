@@ -18,7 +18,6 @@
     "opdConsultationSlotsForNext": "अगले सप्ताह के लिए OPD परामर्श स्लॉट MediBridge नेटवर्क पर प्रसारित किए गए हैं।",
     "doctorProfilePracticeSettingsAnd": "डॉक्टर प्रोफ़ाइल, प्रैक्टिस सेटिंग्स और परामर्श क्रेडेंशियल सफलतापूर्वक अपडेट हो गए!",
     "welcome": "स्वागत है,",
-    "verifiedDoctor": "सत्यापित डॉक्टर",
     "requestLeave": "अवकाश का अनुरोध करें",
     "dispatchReferral": "रेफ़रल भेजें",
     "todaySAppointments": "आज के अपॉइंटमेंट",
@@ -61,7 +60,6 @@
     "reasonJustification": "कारण एवं औचित्य",
     "approvalStatus": "अनुमोदन स्थिति",
     "digitalPrescriptionsMedicationOrders": "डिजिटल प्रिस्क्रिप्शन एवं दवा आदेश (",
-    "abdmSigned": "ABDM हस्ताक्षरित",
     "certifiedEPrescriptionsCryptographicallyBound": "प्रमाणित ई-प्रिस्क्रिप्शन क्रिप्टोग्राफ़िक रूप से बद्ध हैं और रोगी के निजी स्वास्थ्य वॉल्ट के साथ सिंक किए गए हैं।",
     "writeNewPrescription": "+ नया प्रिस्क्रिप्शन लिखें",
     "rxReference": "Rx संदर्भ",
@@ -78,7 +76,7 @@
     "markCompleted": "पूर्ण चिह्नित करें",
     "interHospitalSpecialtyReferrals": "अंतर-अस्पताल विशेषज्ञता रेफ़रल (",
     "slaEnforced": "SLA लागू",
-    "crossHospitalPatientHandoversWith": "वैधानिक टर्नअराउंड समय ट्रैकिंग के साथ अंतर-अस्पताल रोगी हैंडओवर।",
+    "crossHospitalPatientHandoversWith": "लक्ष्य प्रतिक्रिया समय ट्रैकिंग के साथ अंतर-अस्पताल रोगी रेफरल।",
     "dispatchReferral2": "+ रेफ़रल भेजें",
     "referralNo": "रेफ़रल संख्या",
     "referringFacility": "संदर्भित करने वाली सुविधा",
@@ -155,7 +153,6 @@
     "criticalDiagnosticLabPanicValue": "गंभीर नैदानिक लैब पैनिक वैल्यू एस्केलेशन",
     "immediatePushNotificationWhenHigh": "उच्च-जोखिम वाली प्रयोगशाला रिपोर्ट (Troponin-I, Serum K+) मान्य होने पर तत्काल पुश सूचना",
     "k108EmergencyDivertCasualtyBroadcasts": "108 आपातकालीन डायवर्ट कैज़ुअल्टी प्रसारण",
-    "mandatoryStatutoryAlertsForInbound": "आने वाले स्तर 1 कार्डियक ट्रॉमा ट्रायज के लिए अनिवार्य वैधानिक अलर्ट (अस्पताल नीति: हमेशा सक्रिय)",
     "active": "सक्रिय",
     "requestOutOfOfficeLeave": "अनुपस्थिति अवकाश का अनुरोध करें",
     "annualLeaveAllowance": "वार्षिक अवकाश पात्रता",
@@ -214,7 +211,10 @@
     "documentUploadedForHospitalCredential": "अस्पताल क्रेडेंशियल सत्यापन के लिए दस्तावेज़ अपलोड किया गया।",
     "uploadCertificate": "प्रमाणपत्र अपलोड करें",
     "tnMedicalCouncil": "तमिलनाडु मेडिकल काउंसिल",
-    "opdToken": "OPD टोकन #{{num}}"
+    "opdToken": "OPD टोकन #{{num}}",
+    "approvedClinician": "डेमो चिकित्सक प्रोफ़ाइल",
+    "clinicianSigned": "चिकित्सक द्वारा दर्ज",
+    "mandatoryEmergencyAlertsForInbound": "आवक आपातकालीन स्थानांतरण के लिए प्राथमिकता अलर्ट"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "सुप्रभात। आपके MediBridge टेलीपरामर्श सत्र में स्वागत है। क्या आप मुझे ठीक से सुन और देख पा रहे हैं?",
@@ -223,7 +223,7 @@
     "theAttendingPhysicianHasConcluded": "उपचार करने वाले चिकित्सक ने यह क्लिनिकल सत्र समाप्त कर दिया है।",
     "clinicalConsultationNotesCommittedAnd": "क्लिनिकल परामर्श नोट्स सहेजे और सिंक किए गए।",
     "establishingWebrtcTeleconsultationBridge": "WebRTC टेलीपरामर्श ब्रिज स्थापित किया जा रहा है...",
-    "securingEndToEndEncrypted": "एंड-टू-एंड एन्क्रिप्टेड DTLS-SRTP मीडिया चैनल सुरक्षित किया जा रहा है",
+    "securingEndToEndEncrypted": "एन्क्रिप्टेड DTLS-SRTP मीडिया चैनल कनेक्ट हो रहा है",
     "teleconsultationRoom": "टेलीपरामर्श कक्ष:",
     "consultationWith": "परामर्श साथ:",
     "elapsed": "बीता समय:",
@@ -252,7 +252,6 @@
     "patientVault": "रोगी वॉल्ट",
     "myRecords": "मेरे रिकॉर्ड",
     "physicianAssessmentProgressNotes": "चिकित्सक मूल्यांकन एवं प्रगति नोट्स",
-    "autoSavedDpdpSigned": "स्वतः सहेजा गया • DPDP हस्ताक्षरित",
     "flagForPhysicalExaminationFollow": "शारीरिक परीक्षण फ़ॉलो-अप के लिए चिह्नित करें (KMCH OPD ब्लॉक)",
     "commitClinicalNotes": "क्लिनिकल नोट्स सहेजें",
     "consultantInterventionalCardiologist": "परामर्शदाता इंटरवेंशनल कार्डियोलॉजिस्ट",
@@ -290,6 +289,7 @@
     "view": "देखें",
     "webrtcLive": "WebRTC लाइव",
     "e2eeHdWebrtc": "E2EE 1080p HD • WebRTC",
-    "videoTelemetry": "बिटरेट: {{bitrate}} • लेटेंसी: {{latency}} • {{resolution}}"
+    "videoTelemetry": "बिटरेट: {{bitrate}} • लेटेंसी: {{latency}} • {{resolution}}",
+    "autoSavedClinicianSigned": "स्वतः सहेजा गया • चिकित्सक दर्ज"
   }
 }

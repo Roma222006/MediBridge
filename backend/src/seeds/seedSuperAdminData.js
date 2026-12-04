@@ -64,7 +64,7 @@ async function seedSuperAdminData() {
           status: 'PENDING'
         },
         {
-          title: 'Directorate of Medical Services Operating Licence 2026',
+          title: 'Health Facility Operating Licence 2026 (Demo Sample)',
           docType: 'HOSPITAL_LICENCE',
           url: '/api/v1/doctor/documents/download?token=demo_ganga_lic',
           uploadedAt: new Date(Date.now() - 36 * 3600 * 1000),
@@ -133,9 +133,9 @@ async function seedSuperAdminData() {
           status: 'PENDING'
         },
         {
-          title: 'NABH Accreditation Quality Audit Statement',
-          docType: 'NABH_CERTIFICATE',
-          url: '/api/v1/doctor/documents/download?token=demo_child_nabh',
+          title: 'Quality Audit Statement (Demo Sample)',
+          docType: 'QUALITY_AUDIT_CERTIFICATE',
+          url: '/api/v1/doctor/documents/download?token=demo_child_audit',
           uploadedAt: new Date(Date.now() - 72 * 3600 * 1000),
           status: 'PENDING'
         }

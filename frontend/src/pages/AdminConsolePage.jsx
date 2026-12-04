@@ -264,7 +264,7 @@ export default function AdminConsolePage() {
     setShowEditDoctorModal(true);
   };
 
-  // Helper to record events in the immutable audit trail
+  // Helper to record events in the append-only audit trail
   const logAuditEvent = (eventData) => {
     let currentLogs = [];
     const savedLogs = localStorage.getItem('medibridge_audit_logs');
@@ -522,7 +522,7 @@ export default function AdminConsolePage() {
               </div>
               <div className="ref-metric-info">
                 <span className="ref-metric-value">{dynamicMetrics.verifiedDoctors}</span>
-                <span className="ref-metric-label">{t('admin.console.verifiedDoctors')}</span>
+                <span className="ref-metric-label">{t('admin.console.approvedDoctors')}</span>
               </div>
             </div>
 

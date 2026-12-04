@@ -209,7 +209,7 @@ export default function Header({ onMenuClick }) {
                     <strong style={{ color: 'var(--text)' }}>{t('common.header.bedSocketTitle')}</strong>: {t('common.header.bedSocketNotice')}
                   </div>
                   <div style={{ padding: '6px 0' }}>
-                    <strong style={{ color: 'var(--text)' }}>{t('common.header.dpdpTitle')}</strong>: {t('common.header.dpdpNotice')}
+                    <strong style={{ color: 'var(--text)' }}>{t('common.header.consentTitle')}</strong>: {t('common.header.consentNotice')}
                   </div>
                 </div>
               </div>

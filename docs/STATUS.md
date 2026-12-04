@@ -41,8 +41,25 @@
 
 ## Frontend Build & Dev Server Status
 
-- **Vite Build**: Production bundle built cleanly (`dist/assets/index-*.js` entry at `229.91 kB` / `68.80 kB` gz with `en/patient.json` prebundled for zero-waterfall discovery; `jsPDF` `390.80 kB` and role/language chunks split lazily).
-- **Branch**: `final-round` (verified post-refactor).
+- **Vite Build**: Production bundle built cleanly (`npm --prefix frontend run build`, `7.43 s`; `dist/assets/index-*.js` entry at `222.04 kB` / `67.83 kB` gz; `test:claims`: `0` banned claims across `180` files; `i18n:check`: `2378/2378` keys across all 6 locales).
+- **Branch**: `fix-patient-portal` (Phase 1 verified).
+
+---
+
+## Patient Portal Remediation Status (Branch: `fix-patient-portal`)
+
+| Phase | Status | Verification Evidence |
+| :--- | :--- | :--- |
+| **Phase 0: Audit** | **Done** | `docs/PATIENT_FIX_AUDIT.md` completed with grep inventory across code & 6 locales. |
+| **Phase 1: Remove False Claims** | **Done** | `npm --prefix frontend run test:claims` (`0` violations across `180` source & 6-locale files), `i18n:check` (`2378/2378` keys), `lint:i18n` (`0` errors), Jest (`12/12`, `85/85`), Playwright E2E (`14/14` passed). Removed `DPDP`/`ABDM`/`ABHA`/`NABH`/`statutory`/`Directorate`/`Verified Doctor`/`Zero server dependency`/`immutable` claims, hardcoded `"94% Compliance"`, `"Full recovery recorded"`, `"HD Video"`, and ABHA UI fields; added `"Demo, not verified"` badge alongside doctor `regNumber`; computed Vault storage & active consents from real records. |
+| **Phase 2: Booking & Appointments** | **Partial** | Pending Phase 2 implementation (`SLOT_IN_PAST` 30-min cutoff, doctor schedule-window check, Upcoming/Past/Cancelled split, humanized `REASSIGNMENT_PENDING` actions, 10-min `Join Video` gate). |
+| **Phase 3: Dashboard & Follow-ups** | **Partial** | Pending Phase 3 (`Next Appointment` query wiring, skeleton state, doctor-only follow-ups, real instructions/summary gating). |
+| **Phase 4: Health Vault Integrity** | **Partial** | Pending Phase 4 (remove clinical findings sentence, download SHA-256 verification + distinct demo file digests). |
+| **Phase 5: Consent & Access Log UI** | **Partial** | Backend routes/models exist; Consent & Access navigation tab & UI pending Phase 5. |
+| **Phase 6: Emergency Offline & Age** | **Partial** | SW & offline bundle exist; 5s timeout, retry UI, relative age formatting (`formatRelativeTime`) & stale banner pending Phase 6. |
+| **Phase 7: Data Consistency & Privacy** | **Partial** | Pending Phase 7 (`Dr. K. Sundaram` canonicalization, scheme/language labels, platform Patient ID, unified Intl dates/money, PII log audit). |
+| **Phase 8: Languages & Lazy Loading** | **Partial** | 6-language parity (`2378/2378`) verified; Tamil `"Self"` translation refinement, header wrap checks, & draft banner pending Phase 8. |
+| **Phase 9: Design Polish** | **Future** | Pending final visual pass (radius <= 8px, flat borders, zero gradients/shadows) if time permits. |
 
 ---
 
@@ -72,7 +89,7 @@
   - Enhanced `DoctorPortalPage.jsx` loading resiliency: wrapped endpoint calls in `Promise.allSettled` to prevent partial API network failures from blocking render.
 
 - **Page Clarity & Human-Centred Guidance Across All Views**:
-  - **Doctor Clinical Desk**: Added explanatory clinical desk guide banner and contextual guidance bars across all 6 tabs (Today's Clinic, Appointments Ledger, Specialty Referrals, Consented Health Vault under DPDP Act 2023, Leave Requests & Cover Arrangements, and Medical Council Credentials).
+  - **Doctor Clinical Desk**: Added explanatory clinical desk guide banner and contextual guidance bars across all 6 tabs (Today's Clinic, Appointments Ledger, Specialty Referrals, Consented Health Vault, Leave Requests & Cover Arrangements, and Medical Council Credentials).
   - **Hospital Discovery & Live Availability**: Added prominent guidance banner explaining spatial search, live bed capacity sockets, and scheme filters.
-  - **Patient Care Portal & Health Vault**: Added guidance banner explaining appointment access, private vault storage, and DPDP Act 2023 doctor consent management.
+  - **Patient Care Portal & Health Vault**: Added guidance banner explaining appointment access, private vault storage, and doctor consent management.
   - **Hospital Operations Console**: Added administrative guidance banner explaining real-time bed updates, slot publishing, doctor leave reassignments, and referral coordination.

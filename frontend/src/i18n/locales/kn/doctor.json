@@ -18,7 +18,6 @@
     "opdConsultationSlotsForNext": "ಮುಂದಿನ ವಾರದ OPD ಸಮಾಲೋಚನೆ ಸ್ಲಾಟ್‌ಗಳನ್ನು MediBridge ಜಾಲದಾದ್ಯಂತ ಪ್ರಸಾರ ಮಾಡಲಾಗಿದೆ.",
     "doctorProfilePracticeSettingsAnd": "ವೈದ್ಯರ ಪ್ರೊಫೈಲ್, ಅಭ್ಯಾಸ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಮತ್ತು ಸಮಾಲೋಚನೆ ಪ್ರಮಾಣಪತ್ರಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ!",
     "welcome": "ಸ್ವಾಗತ,",
-    "verifiedDoctor": "ಪರಿಶೀಲಿಸಿದ ವೈದ್ಯರು",
     "requestLeave": "ರಜೆ ವಿನಂತಿಸಿ",
     "dispatchReferral": "ರೆಫರಲ್ ಕಳುಹಿಸಿ",
     "todaySAppointments": "ಇಂದಿನ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳು",
@@ -61,7 +60,6 @@
     "reasonJustification": "ಕಾರಣ ಮತ್ತು ಸಮರ್ಥನೆ",
     "approvalStatus": "ಅನುಮೋದನೆ ಸ್ಥಿತಿ",
     "digitalPrescriptionsMedicationOrders": "ಡಿಜಿಟಲ್ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ಗಳು ಮತ್ತು ಔಷಧಿ ಆದೇಶಗಳು (",
-    "abdmSigned": "ABDM ಸಹಿ ಮಾಡಲಾಗಿದೆ",
     "certifiedEPrescriptionsCryptographicallyBound": "ಪ್ರಮಾಣೀಕೃತ ಇ-ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ಗಳನ್ನು ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಆಗಿ ಬಂಧಿಸಲಾಗಿದೆ ಮತ್ತು ರೋಗಿಯ ಖಾಸಗಿ ಆರೋಗ್ಯ ವಾಲ್ಟ್‌ಗಳೊಂದಿಗೆ ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ.",
     "writeNewPrescription": "+ ಹೊಸ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಬರೆಯಿರಿ",
     "rxReference": "Rx ಉಲ್ಲೇಖ",
@@ -78,7 +76,7 @@
     "markCompleted": "ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಿ",
     "interHospitalSpecialtyReferrals": "ಅಂತರ್-ಆಸ್ಪತ್ರೆ ವಿಶೇಷ ರೆಫರಲ್‌ಗಳು (",
     "slaEnforced": "SLA ಜಾರಿಗೊಳಿಸಲಾಗಿದೆ",
-    "crossHospitalPatientHandoversWith": "ಶಾಸನಬದ್ಧ ಟರ್ನ್‌ಅರೌಂಡ್ ಸಮಯ ಟ್ರ್ಯಾಕಿಂಗ್‌ನೊಂದಿಗೆ ಅಂತರ್-ಆಸ್ಪತ್ರೆ ರೋಗಿ ಹಸ್ತಾಂತರಗಳು.",
+    "crossHospitalPatientHandoversWith": "ಗುರಿ ಪ್ರತಿಕ್ರಿಯೆ ಸಮಯದ ಟ್ರ್ಯಾಕಿಂಗ್‌ನೊಂದಿಗೆ ಅಂತರ-ಆಸ್ಪತ್ರೆ ರೋಗಿ ವರ್ಗಾವಣೆಗಳು.",
     "dispatchReferral2": "+ ರೆಫರಲ್ ಕಳುಹಿಸಿ",
     "referralNo": "ರೆಫರಲ್ ಸಂಖ್ಯೆ",
     "referringFacility": "ರೆಫರ್ ಮಾಡುವ ಸೌಲಭ್ಯ",
@@ -155,7 +153,6 @@
     "criticalDiagnosticLabPanicValue": "ಗಂಭೀರ ರೋಗನಿರ್ಣಯ ಲ್ಯಾಬ್ ಪ್ಯಾನಿಕ್ ಮೌಲ್ಯ ಏರಿಕೆಗಳು",
     "immediatePushNotificationWhenHigh": "ಹೆಚ್ಚಿನ ಅಪಾಯದ ಪ್ರಯೋಗಾಲಯ ವರದಿಗಳು (Troponin-I, Serum K+) ಮಾನ್ಯವಾದಾಗ ತಕ್ಷಣದ ಪುಶ್ ಅಧಿಸೂಚನೆ",
     "k108EmergencyDivertCasualtyBroadcasts": "108 ತುರ್ತು ಡೈವರ್ಟ್ ಕ್ಯಾಶುವಾಲಿಟಿ ಪ್ರಸಾರಗಳು",
-    "mandatoryStatutoryAlertsForInbound": "ಬರುತ್ತಿರುವ ಹಂತ 1 ಹೃದಯ ಟ್ರಾಮಾ ಟ್ರಯಾಜ್‌ಗಾಗಿ ಕಡ್ಡಾಯ ಶಾಸನಬದ್ಧ ಎಚ್ಚರಿಕೆಗಳು (ಆಸ್ಪತ್ರೆ ನೀತಿ: ಯಾವಾಗಲೂ ಸಕ್ರಿಯ)",
     "active": "ಸಕ್ರಿಯ",
     "requestOutOfOfficeLeave": "ಕಚೇರಿ-ಹೊರಗಿನ ರಜೆ ವಿನಂತಿಸಿ",
     "annualLeaveAllowance": "ವಾರ್ಷಿಕ ರಜೆ ಭತ್ಯೆ",
@@ -214,7 +211,10 @@
     "documentUploadedForHospitalCredential": "ಆಸ್ಪತ್ರೆ ಪ್ರಮಾಣಪತ್ರ ಪರಿಶೀಲನೆಗಾಗಿ ದಾಖಲೆಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ.",
     "uploadCertificate": "ಪ್ರಮಾಣಪತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
     "tnMedicalCouncil": "ತಮಿಳುನಾಡು ವೈದ್ಯಕೀಯ ಮಂಡಳಿ",
-    "opdToken": "OPD ಟೋಕನ್ #{{num}}"
+    "opdToken": "OPD ಟೋಕನ್ #{{num}}",
+    "approvedClinician": "ಡೆಮೊ ವೈದ್ಯರ ಪ್ರೊಫೈಲ್",
+    "clinicianSigned": "ವೈದ್ಯರು ದಾಖಲಿಸಿದ್ದು",
+    "mandatoryEmergencyAlertsForInbound": "ಒಳಬರುವ ತುರ್ತು ವರ್ಗಾವಣೆಗಳಿಗೆ ಆದ್ಯತೆಯ ಎಚ್ಚರಿಕೆಗಳು"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "ಶುಭೋದಯ. ನಿಮ್ಮ MediBridge ಟೆಲಿಸಮಾಲೋಚನೆ ಸೆಷನ್‌ಗೆ ಸ್ವಾಗತ. ನಿಮಗೆ ನನ್ನ ಧ್ವನಿ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸುತ್ತಿದೆಯೇ ಮತ್ತು ವೀಡಿಯೊ ಕಾಣಿಸುತ್ತಿದೆಯೇ?",
@@ -223,7 +223,7 @@
     "theAttendingPhysicianHasConcluded": "ಚಿಕಿತ್ಸೆ ನೀಡುತ್ತಿರುವ ವೈದ್ಯರು ಈ ಕ್ಲಿನಿಕಲ್ ಸೆಷನ್ ಅನ್ನು ಮುಕ್ತಾಯಗೊಳಿಸಿದ್ದಾರೆ.",
     "clinicalConsultationNotesCommittedAnd": "ಕ್ಲಿನಿಕಲ್ ಸಮಾಲೋಚನೆ ಟಿಪ್ಪಣಿಗಳನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ ಮತ್ತು ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ.",
     "establishingWebrtcTeleconsultationBridge": "WebRTC ಟೆಲಿಸಮಾಲೋಚನೆ ಬ್ರಿಡ್ಜ್ ಸ್ಥಾಪಿಸಲಾಗುತ್ತಿದೆ...",
-    "securingEndToEndEncrypted": "ಎಂಡ್-ಟು-ಎಂಡ್ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ DTLS-SRTP ಮೀಡಿಯಾ ಚಾನಲ್ ಅನ್ನು ಸುರಕ್ಷಿತಗೊಳಿಸಲಾಗುತ್ತಿದೆ",
+    "securingEndToEndEncrypted": "ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ DTLS-SRTP ಮಾಧ್ಯಮ ಚಾನಲ್ ಸಂಪರ್ಕಿಸುತ್ತಿದೆ",
     "teleconsultationRoom": "ಟೆಲಿಸಮಾಲೋಚನೆ ಕೊಠಡಿ:",
     "consultationWith": "ಇವರೊಂದಿಗೆ ಸಮಾಲೋಚನೆ",
     "elapsed": "ಕಳೆದ ಸಮಯ:",
@@ -252,7 +252,6 @@
     "patientVault": "ರೋಗಿ ವಾಲ್ಟ್",
     "myRecords": "ನನ್ನ ದಾಖಲೆಗಳು",
     "physicianAssessmentProgressNotes": "ವೈದ್ಯರ ಮೌಲ್ಯಮಾಪನ ಮತ್ತು ಪ್ರಗತಿ ಟಿಪ್ಪಣಿಗಳು",
-    "autoSavedDpdpSigned": "ಸ್ವಯಂ-ಉಳಿಸಲಾಗಿದೆ • DPDP ಸಹಿ ಮಾಡಲಾಗಿದೆ",
     "flagForPhysicalExaminationFollow": "ದೈಹಿಕ ಪರೀಕ್ಷೆ ಫಾಲೋ-ಅಪ್‌ಗಾಗಿ ಗುರುತಿಸಿ (KMCH OPD ಬ್ಲಾಕ್)",
     "commitClinicalNotes": "ಕ್ಲಿನಿಕಲ್ ಟಿಪ್ಪಣಿಗಳನ್ನು ದಾಖಲಿಸಿ",
     "consultantInterventionalCardiologist": "ಸಮಾಲೋಚಕ ಇಂಟರ್ವೆನ್ಷನಲ್ ಕಾರ್ಡಿಯಾಲಜಿಸ್ಟ್",
@@ -290,6 +289,7 @@
     "view": "ವೀಕ್ಷಿಸಿ",
     "webrtcLive": "WebRTC ಲೈವ್",
     "e2eeHdWebrtc": "E2EE 1080p HD • WebRTC",
-    "videoTelemetry": "ಬಿಟ್‌ರೇಟ್: {{bitrate}} • ವಿಳಂಬ: {{latency}} • {{resolution}}"
+    "videoTelemetry": "ಬಿಟ್‌ರೇಟ್: {{bitrate}} • ವಿಳಂಬ: {{latency}} • {{resolution}}",
+    "autoSavedClinicianSigned": "ಸ್ವಯಂ-ಉಳಿಸಲಾಗಿದೆ • ವೈದ್ಯರ ದಾಖಲೆ"
   }
 }

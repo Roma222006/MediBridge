@@ -31,7 +31,7 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
           badge: 'Doctor Portal (Restricted)',
           icon: <Stethoscope size={28} style={{ color: 'var(--color-primary)' }} />,
           description:
-            'Access to the clinical desk is restricted to licensed Attending Physicians and Super-Administrators. This portal manages confidential patient consultations, prescription ledgers, DPDP-consented diagnostic records, and inter-hospital specialty handovers.',
+            'Access to the clinical desk is restricted to Attending Physicians and Super-Administrators. This portal manages patient consultations, prescription records, patient-consented diagnostic records, and inter-hospital specialty handovers.',
           quickOptions: [
             {
               name: 'Dr. M. Revathi',
@@ -95,7 +95,7 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
           badge: 'Patient Portal (Restricted)',
           icon: <Calendar size={28} style={{ color: 'var(--color-primary)' }} />,
           description:
-            'Access is restricted to verified Patients and Family Dependents. Manage your appointments, multi-profile dependents, DPDP Act 2023 consent records, and SHA-256 encrypted diagnostic files.',
+            'Access is restricted to Patients and Family Dependents. Manage your appointments, multi-profile dependents, consent records, and private diagnostic files.',
           quickOptions: [
             {
               name: 'Roma R',

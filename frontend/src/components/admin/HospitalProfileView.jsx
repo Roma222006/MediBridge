@@ -30,8 +30,8 @@ export default function HospitalProfileView({ onToast }) {
       name: 'Kovai Medical Center & Hospital (KMCH)',
       code: 'KMCH-CBE-01',
       licenseNumber: 'LIC-TN-CBE-001',
-      nabhAccredited: true,
-      nabhLevel: 'NABH Fully Accredited (5th Edition)',
+      accreditationActive: true,
+      accreditationLevel: 'Demo Hospital Facility Profile',
       traumaLevel: 'Level 1 Comprehensive Trauma Center',
       address: '99, Avinashi Road, Civil Aerodrome Post, Peelamedu',
       city: 'Coimbatore',
@@ -278,8 +278,8 @@ export default function HospitalProfileView({ onToast }) {
                   <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '6px' }}> {t('admin.hospitalProfile.accreditationStatus')} </label>
                   <input
                     type="text"
-                    value={profile.nabhLevel}
-                    onChange={(e) => setProfile({ ...profile, nabhLevel: e.target.value })}
+                    value={profile.accreditationLevel || ''}
+                    onChange={(e) => setProfile({ ...profile, accreditationLevel: e.target.value })}
                     style={{
                       width: '100%',
                       padding: '9px 12px',

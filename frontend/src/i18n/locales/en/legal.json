@@ -1,9 +1,9 @@
 {
   "privacyNotice": {
-    "badge": "Verified Reference",
-    "title": "DPDP Act 2023 Consent & Privacy Notice",
-    "summary": "Your medical files stay encrypted in your Health Vault. Doctors only access documents with explicit time-bound patient consent.",
+    "badge": "Privacy Notice",
+    "title": "Consent & Privacy Notice",
+    "summary": "Your medical files stay stored privately in your Health Vault. Doctors only access documents with explicit time-bound patient consent.",
     "readEnglishLink": "View Authoritative English Text",
-    "emergencyDirective": "In life-threatening emergencies, proceed directly to the nearest verified trauma center or call 108 / 112 immediately."
+    "emergencyDirective": "In life-threatening emergencies, proceed directly to the nearest trauma center or call 108 / 112 immediately."
   }
 }

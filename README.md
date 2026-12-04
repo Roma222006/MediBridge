@@ -157,7 +157,7 @@ Time:        58.50 s
 
 ## 8. Documentation Suite Index
 - [Architecture & Data Governance](docs/ARCHITECTURE_AND_SECURITY.md)
-- [Compliance Requirements Register (DPDP 2023, Telemedicine 2020, CERT-In)](docs/COMPLIANCE_REQUIREMENTS_REGISTER.md)
+- [Requirements Register (Consent, Telemedicine Architecture, Audit Trails)](docs/COMPLIANCE_REQUIREMENTS_REGISTER.md)
 - [Reliability, Failure Matrix & Disaster Recovery](docs/FAILURE_MANAGEMENT_AND_DISASTER_RECOVERY.md)
 - [Implementation Status Report (Done vs Partial vs Future)](docs/IMPLEMENTATION_STATUS_REPORT.md)
 - [Measured Test & Performance Results](docs/TEST_AND_PERFORMANCE_RESULTS.md)
@@ -168,7 +168,7 @@ Time:        58.50 s
 ---
 
 ## 9. Credits & References
-- **National Health Authority (NHA) & Ayushman Bharat Digital Mission (ABDM):** Health Data Management Policy (HDMP) & Consent Manager Architecture specifications.
+- **Consent & Security Architecture References:** Health data privacy, consent control, and telemedicine coordination patterns.
 - **Ministry of Health and Family Welfare (MoHFW), Government of India:** Telemedicine Practice Guidelines (2020).
 - **Indian Computer Emergency Response Team (CERT-In):** Directions on Information Security Practices (2022).
 - **Government of Tamil Nadu, Department of Health and Family Welfare:** Chief Minister’s Comprehensive Health Insurance Scheme (CMCHIS) guidelines.

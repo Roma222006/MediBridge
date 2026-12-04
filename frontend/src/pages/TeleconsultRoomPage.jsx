@@ -902,7 +902,7 @@ export default function TeleconsultRoomPage() {
               <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '0.8125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.teleconsult.physicianAssessmentProgressNotes')} </span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '700' }}> {t('doctor.teleconsult.autoSavedDpdpSigned')} </span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--status-success-solid)', fontWeight: '700' }}> {t('doctor.teleconsult.autoSavedClinicianSigned')} </span>
                 </div>
 
                 <textarea
