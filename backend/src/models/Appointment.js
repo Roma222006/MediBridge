@@ -126,6 +126,15 @@ const appointmentSchema = new mongoose.Schema(
       trim: true,
       default: ''
     },
+    requiresAdminCoordination: {
+      type: Boolean,
+      default: false,
+      index: true
+    },
+    coordinationReason: {
+      type: String,
+      default: null
+    },
     version: {
       type: Number,
       default: 0

@@ -145,7 +145,17 @@
     "savingChanges": "మార్పులను సేవ్ చేస్తోంది...",
     "saveHospitalInformation": "ఆసుపత్రి సమాచారాన్ని సేవ్ చేయండి",
     "licensePrefix": "లైసెన్స్:",
-    "documentReceivedDemo": "పత్రం అందింది (డెమో)"
+    "documentReceivedDemo": "పత్రం అందింది (డెమో)",
+    "notLive": "లైవ్‌లో లేదు",
+    "reviewApplication": "దరఖాస్తును సమీక్షించండి",
+    "editContactDetails": "ఆమోదించబడిన ఆసుపత్రి సంప్రదింపు వివరాలను సవరించండి",
+    "identityLockedNotice": "ఆమోదం పొందిన తర్వాత ఆసుపత్రి పేరు మరియు లైసెన్స్ నంబర్ మార్చబడవు.",
+    "contactEditReasonLabel": "సంప్రదింపు నవీకరణ కారణం *",
+    "contactEditReasonPlaceholder": "సంప్రదింపు వివరాలను నవీకరించడానికి కారణం (ఆడిట్ లాగ్‌లో నమోదవుతుంది)",
+    "contactEditReasonRequired": "ఆసుపత్రి సంప్రదింపు వివరాలను నవీకరించడానికి కారణం అవసరం.",
+    "rejectionReasonLabel": "తిరస్కరణ కారణం:",
+    "confirmSuspension": "నిలిపివేతను నిర్ధారించండి",
+    "confirmReactivation": "పునరుద్ధరణను నిర్ధారించండి"
   },
   "platformMonitoring": {
     "failedToPollPlatformHealth": "వేదిక ఆరోగ్య టెలిమెట్రీని పోల్ చేయడంలో విఫలమైంది.",

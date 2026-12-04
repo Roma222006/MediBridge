@@ -77,7 +77,8 @@ class AdminController {
         pendingDoctorVerifications,
         todayAppointments,
         pendingLeaveRequests,
-        reassignmentPendingCount
+        reassignmentPendingCount,
+        suspendedHospitalAlertsCount
       ] = await Promise.all([
         Slot.find({ hospitalId, date: todayMatch }).lean(),
         Referral.countDocuments({
@@ -104,7 +105,8 @@ class AdminController {
         }),
         Appointment.countDocuments({ hospitalId, date: todayMatch, status: { $ne: 'CANCELLED' } }),
         DoctorLeaveRequest.countDocuments({ hospitalId, status: 'SUBMITTED' }),
-        Appointment.countDocuments({ hospitalId, status: 'REASSIGNMENT_PENDING' })
+        Appointment.countDocuments({ hospitalId, status: 'REASSIGNMENT_PENDING' }),
+        Appointment.countDocuments({ hospitalId, requiresAdminCoordination: true, coordinationReason: 'HOSPITAL_SUSPENDED' })
       ]);
 
       const totalSlotsToday = slotsToday.length;
@@ -139,7 +141,8 @@ class AdminController {
             pendingLeaveRequests,
             pendingReferrals,
             activeLeaves,
-            reassignmentPendingCount
+            reassignmentPendingCount,
+            suspendedHospitalAlertsCount
           },
           pendingReferrals,
           activeLeaves,

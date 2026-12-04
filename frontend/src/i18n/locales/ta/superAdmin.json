@@ -145,7 +145,17 @@
     "savingChanges": "மாற்றங்கள் சேமிக்கப்படுகின்றன...",
     "saveHospitalInformation": "மருத்துவமனைத் தகவலைச் சேமி",
     "licensePrefix": "உரிமம்:",
-    "documentReceivedDemo": "ஆவணம் பெறப்பட்டது (மாதிரி)"
+    "documentReceivedDemo": "ஆவணம் பெறப்பட்டது (மாதிரி)",
+    "notLive": "நேரலையில் இல்லை",
+    "reviewApplication": "விண்ணப்பத்தை மதிப்பாய்வு செய்க",
+    "editContactDetails": "அங்கீகரிக்கப்பட்ட மருத்துவமனை தொடர்பு விவரங்களை திருத்துக",
+    "identityLockedNotice": "அங்கீகரிக்கப்பட்ட மருத்துவமனை பெயர் மற்றும் உரிம எண்ணை மாற்ற முடியாது.",
+    "contactEditReasonLabel": "தொடர்பு புதுப்பிப்புக்கான காரணம் *",
+    "contactEditReasonPlaceholder": "தொடர்பு விவரங்களை புதுப்பிக்கும் காரணம் (தணிக்கை பதிவில் சேர்க்கப்படும்)",
+    "contactEditReasonRequired": "மருத்துவமனை தொடர்பு விவரங்களை புதுப்பிக்க காரணம் அவசியம்.",
+    "rejectionReasonLabel": "நிராகரிப்பு காரணம்:",
+    "confirmSuspension": "இடைநீக்கத்தை உறுதிசெய்க",
+    "confirmReactivation": "மீண்டும் செயல்படுத்தலை உறுதிசெய்க"
   },
   "platformMonitoring": {
     "failedToPollPlatformHealth": "தள சுகாதாரத் தொலைஅளவீட்டைப் பெற முடியவில்லை.",

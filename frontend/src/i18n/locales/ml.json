@@ -1973,7 +1973,17 @@
       "savingChanges": "മാറ്റങ്ങൾ സേവ് ചെയ്യുന്നു...",
       "saveHospitalInformation": "ആശുപത്രി വിവരങ്ങൾ സേവ് ചെയ്യുക",
       "licensePrefix": "ലൈസൻസ്:",
-      "documentReceivedDemo": "രേഖ ലഭിച്ചു (ഡെമോ)"
+      "documentReceivedDemo": "രേഖ ലഭിച്ചു (ഡെമോ)",
+      "notLive": "ലൈവ് അല്ല",
+      "reviewApplication": "അപേക്ഷ അവലോകനം ചെയ്യുക",
+      "editContactDetails": "അംഗീകൃത ആശുപത്രി ബന്ധപ്പെടൽ വിവരങ്ങൾ തിരുത്തുക",
+      "identityLockedNotice": "അംഗീകരിച്ചതിനുശേഷം ആശുപത്രിയുടെ പേരും ലൈസൻസ് നമ്പറും മാറ്റാൻ കഴിയില്ല.",
+      "contactEditReasonLabel": "ബന്ധപ്പെടൽ പുതുക്കലിന്റെ കാരണം *",
+      "contactEditReasonPlaceholder": "വിവരങ്ങൾ പുതുക്കാനുള്ള കാരണം (ഓഡിറ്റ് ലോഗിൽ രേഖപ്പെടുത്തും)",
+      "contactEditReasonRequired": "ആശുപത്രി ബന്ധപ്പെടൽ വിവരങ്ങൾ പുതുക്കാൻ കാരണം ആവശ്യമാണ്.",
+      "rejectionReasonLabel": "നിരസിക്കാനുള്ള കാരണം:",
+      "confirmSuspension": "സസ്പെൻഷൻ സ്ഥിരീകരിക്കുക",
+      "confirmReactivation": "പുനഃസ്ഥാപനം സ്ഥിരീകരിക്കുക"
     },
     "platformMonitoring": {
       "failedToPollPlatformHealth": "പ്ലാറ്റ്‌ഫോം ഹെൽത്ത് ടെലിമെട്രി പരിശോധിക്കുന്നതിൽ പരാജയപ്പെട്ടു.",

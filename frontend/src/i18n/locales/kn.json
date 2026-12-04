@@ -1973,7 +1973,17 @@
       "savingChanges": "ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗುತ್ತಿದೆ...",
       "saveHospitalInformation": "ಆಸ್ಪತ್ರೆ ಮಾಹಿತಿಯನ್ನು ಉಳಿಸಿ",
       "licensePrefix": "ಪರವಾನಗಿ:",
-      "documentReceivedDemo": "ದಾಖಲೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ (ಡೆಮೊ)"
+      "documentReceivedDemo": "ದಾಖಲೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ (ಡೆಮೊ)",
+      "notLive": "ಲೈವ್ ಆಗಿಲ್ಲ",
+      "reviewApplication": "ಅರ್ಜಿಯನ್ನು ಪರಿಶೀಲಿಸಿ",
+      "editContactDetails": "ಅನುಮೋದಿತ ಆಸ್ಪತ್ರೆ ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ಸಂಪಾದಿಸಿ",
+      "identityLockedNotice": "ಅನುಮೋದನೆಯ ನಂತರ ಆಸ್ಪತ್ರೆಯ ಹೆಸರು ಮತ್ತು ಪರವಾನಗಿ ಸಂಖ್ಯೆಯನ್ನು ಬದಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ.",
+      "contactEditReasonLabel": "ಸಂಪರ್ಕ ನವೀಕರಣದ ಕಾರಣ *",
+      "contactEditReasonPlaceholder": "ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ನವೀಕರಿಸುವ ಕಾರಣ (ಆಡಿಟ್ ಲಾಗ್‌ನಲ್ಲಿ ದಾಖಲಾಗುತ್ತದೆ)",
+      "contactEditReasonRequired": "ಆಸ್ಪತ್ರೆಯ ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ನವೀಕರಿಸಲು ಕಾರಣ ಅಗತ್ಯವಿದೆ.",
+      "rejectionReasonLabel": "ತಿರಸ್ಕಾರದ ಕಾರಣ:",
+      "confirmSuspension": "ಅಮಾನತುಗೊಳಿಸುವುದನ್ನು ದೃಢೀಕರಿಸಿ",
+      "confirmReactivation": "ಮರುಸಕ್ರಿಯಗೊಳಿಸುವುದನ್ನು ದೃಢೀಕರಿಸಿ"
     },
     "platformMonitoring": {
       "failedToPollPlatformHealth": "ವೇದಿಕೆ ಆರೋಗ್ಯ ಟೆಲಿಮೆಟ್ರಿಯನ್ನು ಪೋಲ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",

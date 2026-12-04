@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { api } from '../../services/api';
 import {
   ClipboardCheck,
@@ -22,6 +23,8 @@ import { formatDate } from '../../utils/formatters';
 
 export default function HospitalApprovalsView({ onToast }) {
   const { t } = useTranslation();
+  const location = useLocation();
+  const initialSearch = new URLSearchParams(location.search).get('search') || '';
   const [applications, setApplications] = useState([]);
   const [counts, setCounts] = useState({
     total: 0,
@@ -35,7 +38,7 @@ export default function HospitalApprovalsView({ onToast }) {
 
   // Filters
   const [selectedStatus, setSelectedStatus] = useState('ALL');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
   const [totalCount, setTotalCount] = useState(0);
@@ -103,11 +106,16 @@ export default function HospitalApprovalsView({ onToast }) {
 
     setSubmitting(true);
     try {
-      const res = await api.post(`/super-admin/approvals/${selectedApp._id}/decision`, {
-        decision: decisionType,
-        reason: decisionReason.trim(),
-        comments: decisionComments.trim()
-      });
+      const idempotencyKey = `hosp-approval-${selectedApp._id}-${decisionType}-${Date.now()}`;
+      const res = await api.post(
+        `/super-admin/approvals/${selectedApp._id}/decision`,
+        {
+          decision: decisionType,
+          reason: decisionReason.trim(),
+          comments: decisionComments.trim()
+        },
+        { headers: { 'Idempotency-Key': idempotencyKey } }
+      );
 
       if (res.data?.success) {
         if (onToast) onToast(res.data.message || 'Hospital application review decision submitted.');

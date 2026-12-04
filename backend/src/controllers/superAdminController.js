@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const Hospital = require('../models/Hospital');
 const User = require('../models/User');
@@ -8,6 +9,7 @@ const Service = require('../models/Service');
 const Slot = require('../models/Slot');
 const AuditLog = require('../models/AuditLog');
 const Notification = require('../models/Notification');
+const OutboxEvent = require('../models/OutboxEvent');
 const RefreshToken = require('../models/RefreshToken');
 const PlatformIncident = require('../models/PlatformIncident');
 const SystemSetting = require('../models/SystemSetting');
@@ -16,6 +18,15 @@ const notificationTemplateService = require('../services/notificationTemplateSer
 const platformMetricsService = require('../services/platformMetricsService');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
 const { getTodayIST } = require('../utils/dateTime');
+const { runWithOptionalTransaction } = require('../utils/mongoTransaction');
+
+async function createDoc(Model, doc, session) {
+  if (session) {
+    const [created] = await Model.create([doc], { session });
+    return created;
+  }
+  return Model.create(doc);
+}
 
 class SuperAdminController {
   // =========================================================================
@@ -163,91 +174,155 @@ class SuperAdminController {
       const { id } = req.params;
       const { status, reason } = req.body;
 
-      if (!['ACTIVE', 'SUSPENDED', 'INACTIVE'].includes(status)) {
+      if (!['ACTIVE', 'SUSPENDED'].includes(status)) {
         return res.status(400).json({
           success: false,
-          error: { message: 'Invalid status. Must be ACTIVE, SUSPENDED, or INACTIVE.' }
+          error: { code: 'INVALID_STATUS', message: 'Invalid status. Must be ACTIVE or SUSPENDED.' }
         });
       }
 
       if (status === 'SUSPENDED' && (!reason || !reason.trim())) {
         return res.status(400).json({
           success: false,
-          error: { message: 'A legitimate operational reason is required to suspend a hospital account.' }
+          error: { code: 'REASON_REQUIRED', message: 'A legitimate operational reason is required to suspend a hospital account.' }
         });
       }
 
       const hospital = await Hospital.findById(id);
       if (!hospital) {
-        return res.status(404).json({ success: false, error: { message: 'Hospital not found.' } });
+        return res.status(404).json({ success: false, error: { code: 'HOSPITAL_NOT_FOUND', message: 'Hospital not found.' } });
       }
 
+      if (hospital.approvalStatus !== 'APPROVED') {
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'HOSPITAL_NOT_APPROVED',
+            message: 'Only approved hospitals can be suspended or reactivated.'
+          }
+        });
+      }
+
+      const cleanReason = reason ? reason.trim() : `Hospital account transitioned to ${status}`;
       const previousStatus = hospital.accountStatus;
-      hospital.accountStatus = status;
-      if (status === 'SUSPENDED') {
-        hospital.suspensionReason = reason.trim();
-      } else {
-        hospital.suspensionReason = null;
-      }
+      let flaggedAppointmentsCount = 0;
 
-      hospital.statusHistory.push({
-        status,
-        actorId: req.user._id,
-        actorRole: req.user.role,
-        reason: reason || `Hospital account transitioned to ${status}`,
-        timestamp: new Date()
-      });
+      await runWithOptionalTransaction(async (session) => {
+        const sessOpt = session ? { session } : {};
+        hospital.accountStatus = status;
+        hospital.suspensionReason = status === 'SUSPENDED' ? cleanReason : null;
+        hospital.statusHistory.push({
+          status,
+          actorId: req.user._id,
+          actorRole: req.user.role,
+          reason: cleanReason,
+          timestamp: new Date()
+        });
 
-      await hospital.save();
-      invalidatePublicSearchCache();
+        await hospital.save(sessOpt);
 
-      // Audit Log
-      await AuditLog.create({
-        eventType: status === 'SUSPENDED' ? 'HOSPITAL_SUSPENDED' : 'HOSPITAL_STATUS_CHANGED',
-        actorId: req.user._id,
-        actorRole: req.user.role,
-        hospitalId: hospital._id,
-        resourceType: 'Hospital',
-        resourceId: hospital._id.toString(),
-        action: `SET_STATUS_${status}`,
-        status: 'EXECUTED',
-        reason: reason || null,
-        metadata: {
-          previousStatus,
-          newStatus: status,
-          hospitalName: hospital.name
+        if (status === 'SUSPENDED') {
+          const updRes = await Appointment.updateMany(
+            {
+              hospitalId: hospital._id,
+              status: { $in: ['RESERVED', 'CONFIRMED', 'CHECKED_IN', 'REASSIGNMENT_PENDING'] },
+              date: { $gte: getTodayIST(0) }
+            },
+            {
+              $set: {
+                requiresAdminCoordination: true,
+                coordinationReason: 'HOSPITAL_SUSPENDED'
+              }
+            },
+            sessOpt
+          );
+          flaggedAppointmentsCount = updRes.modifiedCount || 0;
+
+          await createDoc(
+            OutboxEvent,
+            {
+              eventType: 'HOSPITAL_SUSPENDED',
+              aggregateId: hospital._id.toString(),
+              payload: {
+                hospitalId: hospital._id.toString(),
+                flaggedAppointmentsCount
+              }
+            },
+            session
+          );
+        } else {
+          await Appointment.updateMany(
+            {
+              hospitalId: hospital._id,
+              coordinationReason: 'HOSPITAL_SUSPENDED'
+            },
+            {
+              $set: {
+                requiresAdminCoordination: false,
+                coordinationReason: null
+              }
+            },
+            sessOpt
+          );
+        }
+
+        await createDoc(
+          AuditLog,
+          {
+            eventType: status === 'SUSPENDED' ? 'HOSPITAL_SUSPENDED' : 'HOSPITAL_STATUS_CHANGED',
+            actorId: req.user._id,
+            actorRole: req.user.role,
+            hospitalId: hospital._id,
+            resourceType: 'Hospital',
+            resourceId: hospital._id.toString(),
+            action: `SET_STATUS_${status}`,
+            status: 'EXECUTED',
+            reason: cleanReason,
+            metadata: {
+              previousStatus,
+              newStatus: status,
+              flaggedAppointmentsCount
+            }
+          },
+          session
+        );
+
+        const admins = await User.find({ hospitalId: hospital._id, role: 'hospital_admin' }, null, sessOpt);
+        for (const admin of admins) {
+          const params = {
+            hospitalName: hospital.name,
+            status,
+            reason: cleanReason
+          };
+          const rendered = notificationTemplateService.renderNotification(
+            'SECURITY_ALERT',
+            params,
+            admin.preferredLanguage
+          );
+          await createDoc(
+            Notification,
+            {
+              userId: admin._id,
+              hospitalId: hospital._id,
+              title: rendered.title,
+              message: rendered.message,
+              type: 'SECURITY_ALERT',
+              priority: status === 'SUSPENDED' ? 'CRITICAL' : 'ROUTINE',
+              link: '/admin-console?tab=profile',
+              params: rendered.sanitizedParams
+            },
+            session
+          );
         }
       });
 
-      // Dispatch Notification to all Hospital Admins of this facility
-      const admins = await User.find({ hospitalId: hospital._id, role: 'hospital_admin' });
-      for (const admin of admins) {
-        const params = {
-          hospitalName: hospital.name,
-          status,
-          reason
-        };
-        const rendered = notificationTemplateService.renderNotification(
-          'SECURITY_ALERT',
-          params,
-          admin.preferredLanguage
-        );
-        await Notification.create({
-          userId: admin._id,
-          hospitalId: hospital._id,
-          title: rendered.title,
-          message: rendered.message,
-          type: 'SECURITY_ALERT',
-          priority: status === 'SUSPENDED' ? 'CRITICAL' : 'ROUTINE',
-          link: '/admin-console?tab=profile',
-          params: rendered.sanitizedParams
-        });
-      }
+      invalidatePublicSearchCache();
 
       res.json({
         success: true,
         message: `Hospital ${hospital.name} status updated to ${status}.`,
-        data: hospital
+        data: hospital,
+        flaggedAppointmentsCount
       });
     } catch (err) {
       next(err);
@@ -257,16 +332,38 @@ class SuperAdminController {
   async updateHospitalProfile(req, res, next) {
     try {
       const { id } = req.params;
-      const updates = req.body;
+      const updates = req.body || {};
 
       const hospital = await Hospital.findById(id);
       if (!hospital) {
-        return res.status(404).json({ success: false, error: { message: 'Hospital not found.' } });
+        return res.status(404).json({ success: false, error: { code: 'HOSPITAL_NOT_FOUND', message: 'Hospital not found.' } });
       }
 
-      const allowedFields = [
-        'name',
-        'type',
+      if (hospital.approvalStatus === 'APPROVED') {
+        if (
+          (updates.name !== undefined && updates.name !== hospital.name) ||
+          (updates.licenseNumber !== undefined && updates.licenseNumber !== hospital.licenseNumber)
+        ) {
+          return res.status(403).json({
+            success: false,
+            error: {
+              code: 'APPROVED_HOSPITAL_IDENTITY_LOCKED',
+              message: 'Hospital name and licence number cannot be modified once approved.'
+            }
+          });
+        }
+        if (!updates.reason || !String(updates.reason).trim()) {
+          return res.status(400).json({
+            success: false,
+            error: {
+              code: 'REASON_REQUIRED',
+              message: 'A reason is required to update approved hospital contact details.'
+            }
+          });
+        }
+      }
+
+      const contactFields = [
         'phone',
         'emergencyPhone',
         'email',
@@ -274,31 +371,45 @@ class SuperAdminController {
         'operatingHours',
         'schemesSupported'
       ];
+      const allowedFields =
+        hospital.approvalStatus === 'APPROVED' ? contactFields : ['name', 'type', ...contactFields];
 
+      const updatedFields = [];
       allowedFields.forEach((field) => {
         if (updates[field] !== undefined) {
           hospital[field] = updates[field];
+          updatedFields.push(field);
         }
       });
 
       if (updates.address) {
         hospital.address = { ...hospital.address, ...updates.address };
+        updatedFields.push('address');
       }
 
-      await hospital.save();
-      invalidatePublicSearchCache();
+      const cleanReason = updates.reason ? String(updates.reason).trim() : null;
 
-      await AuditLog.create({
-        eventType: 'HOSPITAL_PROFILE_UPDATED',
-        actorId: req.user._id,
-        actorRole: req.user.role,
-        hospitalId: hospital._id,
-        resourceType: 'Hospital',
-        resourceId: hospital._id.toString(),
-        action: 'UPDATE_PROFILE',
-        status: 'EXECUTED',
-        metadata: { updatedFields: Object.keys(updates) }
+      await runWithOptionalTransaction(async (session) => {
+        await hospital.save(session ? { session } : {});
+        await createDoc(
+          AuditLog,
+          {
+            eventType: 'HOSPITAL_PROFILE_UPDATED',
+            actorId: req.user._id,
+            actorRole: req.user.role,
+            hospitalId: hospital._id,
+            resourceType: 'Hospital',
+            resourceId: hospital._id.toString(),
+            action: 'UPDATE_PROFILE',
+            status: 'EXECUTED',
+            reason: cleanReason,
+            metadata: { updatedFields }
+          },
+          session
+        );
       });
+
+      invalidatePublicSearchCache();
 
       res.json({
         success: true,
@@ -430,86 +541,149 @@ class SuperAdminController {
       }
 
       const prevApproval = hospital.approvalStatus;
+      let adminProvisioned = false;
 
-      if (decision === 'APPROVE') {
-        hospital.approvalStatus = 'APPROVED';
-        hospital.approvedAt = hospital.approvedAt || new Date();
-        hospital.isVerified = true;
-        hospital.accountStatus = 'ACTIVE';
-        hospital.rejectionReason = null;
-        hospital.infoRequiredNote = null;
-      } else if (decision === 'REJECT') {
-        hospital.approvalStatus = 'REJECTED';
-        hospital.accountStatus = 'INACTIVE';
-        hospital.rejectionReason = reason.trim();
-      } else if (decision === 'REQUEST_INFO') {
-        hospital.approvalStatus = 'ADDITIONAL_INFO_REQUIRED';
-        hospital.infoRequiredNote = comments.trim();
-      } else if (decision === 'UNDER_REVIEW') {
-        hospital.approvalStatus = 'UNDER_REVIEW';
-      }
+      await runWithOptionalTransaction(async (session) => {
+        const sessOpt = session ? { session } : {};
 
-      hospital.statusHistory.push({
-        status: hospital.approvalStatus,
-        actorId: req.user._id,
-        actorRole: req.user.role,
-        reason: reason || comments || `Application marked as ${hospital.approvalStatus}`,
-        timestamp: new Date()
-      });
+        if (decision === 'APPROVE') {
+          hospital.approvalStatus = 'APPROVED';
+          hospital.approvedAt = hospital.approvedAt || new Date();
+          hospital.isVerified = true;
+          hospital.accountStatus = 'ACTIVE';
+          hospital.rejectionReason = null;
+          hospital.infoRequiredNote = null;
+        } else if (decision === 'REJECT') {
+          hospital.approvalStatus = 'REJECTED';
+          hospital.accountStatus = 'INACTIVE';
+          hospital.rejectionReason = reason.trim();
+        } else if (decision === 'REQUEST_INFO') {
+          hospital.approvalStatus = 'ADDITIONAL_INFO_REQUIRED';
+          hospital.infoRequiredNote = comments.trim();
+        } else if (decision === 'UNDER_REVIEW') {
+          hospital.approvalStatus = 'UNDER_REVIEW';
+        }
 
-      await hospital.save();
-      invalidatePublicSearchCache();
+        hospital.statusHistory.push({
+          status: hospital.approvalStatus,
+          actorId: req.user._id,
+          actorRole: req.user.role,
+          reason: reason || comments || `Application marked as ${hospital.approvalStatus}`,
+          timestamp: new Date()
+        });
 
-      // Audit Log
-      await AuditLog.create({
-        eventType: decision === 'APPROVE' ? 'HOSPITAL_APPROVED' : decision === 'REJECT' ? 'HOSPITAL_REJECTED' : 'HOSPITAL_REVIEW_UPDATED',
-        actorId: req.user._id,
-        actorRole: req.user.role,
-        hospitalId: hospital._id,
-        resourceType: 'Hospital',
-        resourceId: hospital._id.toString(),
-        action: `APPROVAL_DECISION_${decision}`,
-        status: 'EXECUTED',
-        reason: reason || comments || null,
-        metadata: {
-          previousStatus: prevApproval,
-          newStatus: hospital.approvalStatus,
-          hospitalName: hospital.name
+        await hospital.save(sessOpt);
+
+        if (decision === 'APPROVE') {
+          const existingAdminCount = await User.countDocuments(
+            { hospitalId: hospital._id, role: 'hospital_admin' },
+            sessOpt
+          );
+          if (existingAdminCount === 0) {
+            const candidateEmail = (hospital.email || '').trim().toLowerCase();
+            const emailTaken = candidateEmail
+              ? await User.exists({ email: candidateEmail }).session(session || null)
+              : true;
+            const adminEmail =
+              candidateEmail && !emailTaken
+                ? candidateEmail
+                : `admin.${hospital._id.toString().slice(-8)}@medibridge.example`;
+
+            const invitedAdmin = new User({
+              email: adminEmail,
+              phone: hospital.phone || '+919000000099',
+              password: crypto.randomBytes(12).toString('hex'),
+              role: 'hospital_admin',
+              hospitalId: hospital._id,
+              accountStatus: 'ACTIVE',
+              isActive: true,
+              isDemo: !!hospital.isDemo,
+              seedBatch: hospital.seedBatch || null
+            });
+            await invitedAdmin.save(sessOpt);
+            adminProvisioned = true;
+
+            await createDoc(
+              OutboxEvent,
+              {
+                eventType: 'HOSPITAL_ADMIN_INVITED',
+                aggregateId: hospital._id.toString(),
+                payload: {
+                  hospitalId: hospital._id.toString(),
+                  invitedUserId: invitedAdmin._id.toString(),
+                  role: 'hospital_admin'
+                }
+              },
+              session
+            );
+          }
+        }
+
+        await createDoc(
+          AuditLog,
+          {
+            eventType:
+              decision === 'APPROVE'
+                ? 'HOSPITAL_APPROVED'
+                : decision === 'REJECT'
+                ? 'HOSPITAL_REJECTED'
+                : 'HOSPITAL_REVIEW_UPDATED',
+            actorId: req.user._id,
+            actorRole: req.user.role,
+            hospitalId: hospital._id,
+            resourceType: 'Hospital',
+            resourceId: hospital._id.toString(),
+            action: `APPROVAL_DECISION_${decision}`,
+            status: 'EXECUTED',
+            reason: reason || comments || null,
+            metadata: {
+              previousStatus: prevApproval,
+              newStatus: hospital.approvalStatus,
+              adminProvisioned
+            }
+          },
+          session
+        );
+
+        const admins = await User.find({ hospitalId: hospital._id, role: 'hospital_admin' }, null, sessOpt);
+        for (const admin of admins) {
+          const params = {
+            hospitalName: hospital.name,
+            status: hospital.approvalStatus,
+            decision,
+            reason,
+            comments
+          };
+          const rendered = notificationTemplateService.renderNotification(
+            'HOSPITAL_APPROVAL',
+            params,
+            admin.preferredLanguage
+          );
+
+          await createDoc(
+            Notification,
+            {
+              userId: admin._id,
+              hospitalId: hospital._id,
+              title: rendered.title,
+              message: rendered.message,
+              type: 'HOSPITAL_APPROVAL',
+              priority: decision === 'APPROVE' ? 'URGENT' : 'ROUTINE',
+              link: '/admin-console?tab=profile',
+              params: rendered.sanitizedParams
+            },
+            session
+          );
         }
       });
 
-      // Notify Hospital Administrator
-      const admins = await User.find({ hospitalId: hospital._id, role: 'hospital_admin' });
-      for (const admin of admins) {
-        const params = {
-          hospitalName: hospital.name,
-          status: hospital.approvalStatus,
-          decision,
-          reason,
-          comments
-        };
-        const rendered = notificationTemplateService.renderNotification(
-          'HOSPITAL_APPROVAL',
-          params,
-          admin.preferredLanguage
-        );
-
-        await Notification.create({
-          userId: admin._id,
-          hospitalId: hospital._id,
-          title: rendered.title,
-          message: rendered.message,
-          type: 'HOSPITAL_APPROVAL',
-          priority: decision === 'APPROVE' ? 'URGENT' : 'ROUTINE',
-          link: '/admin-console?tab=profile',
-          params: rendered.sanitizedParams
-        });
-      }
+      invalidatePublicSearchCache();
 
       res.json({
         success: true,
         message: `Hospital ${hospital.name} decision recorded as ${hospital.approvalStatus}.`,
-        data: hospital
+        data: hospital,
+        adminProvisioned
       });
     } catch (err) {
       next(err);

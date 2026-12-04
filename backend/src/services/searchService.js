@@ -523,7 +523,7 @@ class SearchService {
     }
 
     const hospital = await Hospital.findById(hospitalId, { documents: 0, statusHistory: 0 }).lean();
-    if (!hospital) {
+    if (!hospital || hospital.approvalStatus !== 'APPROVED' || hospital.accountStatus !== 'ACTIVE') {
       const err = new Error('Hospital not found.');
       err.code = 'HOSPITAL_NOT_FOUND';
       err.statusCode = 404;

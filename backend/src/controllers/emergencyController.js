@@ -43,7 +43,12 @@ class EmergencyController {
   async getNearestHospitals(req, res, next) {
     try {
       const { lat, lng, district } = req.query;
-      let query = { emergencyAvailable: true, isVerified: true };
+      let query = {
+        emergencyAvailable: true,
+        isVerified: true,
+        approvalStatus: 'APPROVED',
+        accountStatus: 'ACTIVE'
+      };
 
       if (district) {
         query['address.district'] = { $regex: district, $options: 'i' };
@@ -113,7 +118,9 @@ class EmergencyController {
     try {
       const emergencyCenters = await Hospital.find({
         emergencyAvailable: true,
-        isVerified: true
+        isVerified: true,
+        approvalStatus: 'APPROVED',
+        accountStatus: 'ACTIVE'
       })
         .select('name phone emergencyPhone address bedCapacity location type updatedAt')
         .limit(20)

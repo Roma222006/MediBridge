@@ -4,6 +4,7 @@ const Appointment = require('../models/Appointment');
 const PatientProfile = require('../models/PatientProfile');
 const Service = require('../models/Service');
 const Doctor = require('../models/Doctor');
+const Hospital = require('../models/Hospital');
 const FollowUp = require('../models/FollowUp');
 const ConsultationNote = require('../models/ConsultationNote');
 const OutboxEvent = require('../models/OutboxEvent');
@@ -92,6 +93,16 @@ class BookingService {
       const err = new Error('Slot not found.');
       err.code = 'SLOT_NOT_FOUND';
       err.statusCode = 404;
+      throw err;
+    }
+
+    const slotHospital = await Hospital.findById(candidateSlot.hospitalId)
+      .select('approvalStatus accountStatus name')
+      .lean();
+    if (!slotHospital || slotHospital.approvalStatus !== 'APPROVED' || slotHospital.accountStatus !== 'ACTIVE') {
+      const err = new Error('This hospital is currently suspended or not active for bookings.');
+      err.code = 'HOSPITAL_SUSPENDED_OR_INACTIVE';
+      err.statusCode = 403;
       throw err;
     }
 
@@ -217,6 +228,16 @@ class BookingService {
       const err = new Error('Slot not found.');
       err.code = 'SLOT_NOT_FOUND';
       err.statusCode = 404;
+      throw err;
+    }
+
+    const slotHospital = await Hospital.findById(existingSlot.hospitalId)
+      .select('approvalStatus accountStatus name')
+      .lean();
+    if (!slotHospital || slotHospital.approvalStatus !== 'APPROVED' || slotHospital.accountStatus !== 'ACTIVE') {
+      const err = new Error('This hospital is currently suspended or not active for bookings.');
+      err.code = 'HOSPITAL_SUSPENDED_OR_INACTIVE';
+      err.statusCode = 403;
       throw err;
     }
 
@@ -772,6 +793,16 @@ class BookingService {
       const err = new Error('Replacement slot not found.');
       err.code = 'SLOT_NOT_FOUND';
       err.statusCode = 404;
+      throw err;
+    }
+
+    const slotHospital = await Hospital.findById(previewNewSlot.hospitalId)
+      .select('approvalStatus accountStatus name')
+      .lean();
+    if (!slotHospital || slotHospital.approvalStatus !== 'APPROVED' || slotHospital.accountStatus !== 'ACTIVE') {
+      const err = new Error('This hospital is currently suspended or not active for bookings.');
+      err.code = 'HOSPITAL_SUSPENDED_OR_INACTIVE';
+      err.statusCode = 403;
       throw err;
     }
 

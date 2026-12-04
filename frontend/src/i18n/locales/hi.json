@@ -1973,7 +1973,17 @@
       "savingChanges": "परिवर्तन सहेजे जा रहे हैं...",
       "saveHospitalInformation": "अस्पताल जानकारी सहेजें",
       "licensePrefix": "लाइसेंस:",
-      "documentReceivedDemo": "दस्तावेज़ प्राप्त (डेमो)"
+      "documentReceivedDemo": "दस्तावेज़ प्राप्त (डेमो)",
+      "notLive": "लाइव नहीं",
+      "reviewApplication": "आवेदन की समीक्षा करें",
+      "editContactDetails": "स्वीकृत अस्पताल संपर्क विवरण संपादित करें",
+      "identityLockedNotice": "स्वीकृत होने के बाद अस्पताल का नाम और लाइसेंस नंबर बदला नहीं जा सकता।",
+      "contactEditReasonLabel": "संपर्क अपडेट का कारण *",
+      "contactEditReasonPlaceholder": "संपर्क विवरण अपडेट करने का कारण (ऑडिट लॉग में दर्ज)",
+      "contactEditReasonRequired": "अस्पताल संपर्क विवरण अपडेट करने के लिए कारण आवश्यक है।",
+      "rejectionReasonLabel": "अस्वीकृति का कारण:",
+      "confirmSuspension": "निलंबन की पुष्टि करें",
+      "confirmReactivation": "पुनः सक्रियण की पुष्टि करें"
     },
     "platformMonitoring": {
       "failedToPollPlatformHealth": "प्लेटफ़ॉर्म स्वास्थ्य टेलीमेट्री प्राप्त करने में विफल।",

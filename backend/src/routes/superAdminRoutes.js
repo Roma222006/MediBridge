@@ -3,6 +3,7 @@ const router = express.Router();
 const superAdminController = require('../controllers/superAdminController');
 const authMiddleware = require('../middlewares/authMiddleware');
 const rbacMiddleware = require('../middlewares/rbacMiddleware');
+const idempotencyMiddleware = require('../middlewares/idempotencyMiddleware');
 
 // Security Guard: Super Admin Access Only
 router.use(authMiddleware);
@@ -14,12 +15,12 @@ router.get('/overview', (req, res, next) => superAdminController.getOverview(req
 // 2. Hospital Management
 router.get('/hospitals', (req, res, next) => superAdminController.getHospitals(req, res, next));
 router.get('/hospitals/:id', (req, res, next) => superAdminController.getHospitalById(req, res, next));
-router.patch('/hospitals/:id/status', (req, res, next) => superAdminController.updateHospitalStatus(req, res, next));
-router.put('/hospitals/:id', (req, res, next) => superAdminController.updateHospitalProfile(req, res, next));
+router.patch('/hospitals/:id/status', idempotencyMiddleware, (req, res, next) => superAdminController.updateHospitalStatus(req, res, next));
+router.put('/hospitals/:id', idempotencyMiddleware, (req, res, next) => superAdminController.updateHospitalProfile(req, res, next));
 
 // 3. Hospital Approvals & Verification Workflow
 router.get('/approvals', (req, res, next) => superAdminController.getApprovalApplications(req, res, next));
-router.post('/approvals/:id/decision', (req, res, next) => superAdminController.submitApprovalDecision(req, res, next));
+router.post('/approvals/:id/decision', idempotencyMiddleware, (req, res, next) => superAdminController.submitApprovalDecision(req, res, next));
 
 // 4. User Management
 router.get('/users', (req, res, next) => superAdminController.getUsers(req, res, next));

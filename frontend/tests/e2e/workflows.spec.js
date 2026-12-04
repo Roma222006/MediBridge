@@ -1374,4 +1374,29 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('28. Super-Admin Phase 3 Gate: Hospital Management state-based actions, Not live capacity on pending, and Contact-only Edit with mandatory reason', async ({ page }) => {
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+    await page.goto('/admin-console?tab=hospitals');
+
+    // Pending/Under-review hospitals show "Not live" + "Review application" button and zero Suspend button
+    const approvalSelect = page.locator('main select').first();
+    await approvalSelect.selectOption('PENDING');
+    if ((await page.getByRole('button', { name: /Review application/i }).count()) === 0) {
+      await approvalSelect.selectOption('UNDER_REVIEW');
+    }
+    await expect(page.getByText(/Not live/i).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('button', { name: /Review application/i }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Suspend$/i })).toHaveCount(0);
+
+    // Approved Active hospitals allow Edit (with locked name & mandatory reason) + Suspend
+    await approvalSelect.selectOption('APPROVED');
+    await expect(page.getByRole('button', { name: /^Suspend$/i }).first()).toBeVisible({ timeout: 10_000 });
+    await page.getByRole('button', { name: /^Edit$/i }).first().click();
+    await expect(page.getByText(/Edit Approved Hospital Contact Details/i)).toBeVisible();
+    await expect(page.getByPlaceholder(/Reason for updating contact details/i)).toBeVisible();
+    await page.getByRole('button', { name: /Cancel/i }).first().click();
+
+    await signOut(page);
+  });
 });

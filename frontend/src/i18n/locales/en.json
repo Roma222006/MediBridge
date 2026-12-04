@@ -1973,7 +1973,17 @@
       "savingChanges": "Saving Changes...",
       "saveHospitalInformation": "Save Hospital Information",
       "licensePrefix": "Lic:",
-      "documentReceivedDemo": "Document received (demo)"
+      "documentReceivedDemo": "Document received (demo)",
+      "notLive": "Not live",
+      "reviewApplication": "Review application",
+      "editContactDetails": "Edit Approved Hospital Contact Details",
+      "identityLockedNotice": "Hospital name and licence number can only be maintained by the facility or during onboarding.",
+      "contactEditReasonLabel": "Reason for Contact Update *",
+      "contactEditReasonPlaceholder": "Reason for updating contact details (recorded in audit log)",
+      "contactEditReasonRequired": "A reason is required to update hospital contact details.",
+      "rejectionReasonLabel": "Rejection Reason:",
+      "confirmSuspension": "Confirm Suspension",
+      "confirmReactivation": "Confirm Reactivation"
     },
     "platformMonitoring": {
       "failedToPollPlatformHealth": "Failed to poll platform health telemetry.",
