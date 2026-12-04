@@ -341,7 +341,7 @@ export default function DoctorPortalPage() {
     try {
       const todayStr = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
       const activeSlotDate = overrideSlotDate || slotInspectDate || todayStr;
-      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes] = await Promise.all([
+      const [schedRes, leaveRes, refOutRes, refInRes, hospRes, notifRes, cfgRes, slotsRes, rxRes] = await Promise.all([
         api.get('/doctor/schedule?tab=all').catch(() => null),
         api.get('/doctor/leave-requests').catch(() => null),
         api.get('/referrals?type=outgoing').catch(() => null),
@@ -349,7 +349,8 @@ export default function DoctorPortalPage() {
         api.get('/search?limit=50').catch(() => null),
         api.get('/doctor/notifications').catch(() => null),
         api.get('/doctor/schedule-config').catch(() => null),
-        api.get('/doctor/slots', { params: { date: activeSlotDate } }).catch(() => null)
+        api.get('/doctor/slots', { params: { date: activeSlotDate } }).catch(() => null),
+        api.get('/doctor/prescriptions').catch(() => null)
       ]);
 
       if (schedRes?.data?.success) {
@@ -460,6 +461,20 @@ export default function DoctorPortalPage() {
 
       if (slotsRes?.data?.success) {
         setDoctorSlots(slotsRes.data.data || []);
+      }
+
+      if (rxRes?.data?.success && Array.isArray(rxRes.data.data) && rxRes.data.data.length > 0) {
+        const dbRx = rxRes.data.data.map((rx) => ({
+          id: rx._id,
+          rxNumber: rx.rxNumber,
+          patientName: rx.patientName,
+          patientAge: rx.patientAge || 'Adult',
+          date: rx.date,
+          diagnosis: rx.diagnosis,
+          status: rx.status || 'Signed & Sent to Vault',
+          medications: rx.medications || []
+        }));
+        setPrescriptionsList(dbRx);
       }
 
       const combinedRefs = [
@@ -2774,25 +2789,34 @@ export default function DoctorPortalPage() {
                     );
                     setScreen5Appointments(updated);
 
-                    // Generate Rx in list
-                    const newRx = {
-                      id: `rx-${Date.now()}`,
+                    // Persist Rx to MongoDB
+                    const newRxPayload = {
+                      patientProfileId: activeDeskPatient.patientProfileId || null,
+                      appointmentId: /^[a-f\d]{24}$/i.test(String(activeDeskPatient.id)) ? activeDeskPatient.id : null,
                       rxNumber: `RX-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-049${Math.floor(Math.random() * 80 + 10)}`,
                       patientName: activeDeskPatient.patient,
-                      patientAge: '42 / Female',
+                      patientAge: 'Adult',
                       date: formatDate(new Date()),
-                      diagnosis: 'Coronary Artery Disease & Essential Hypertension',
-                      status: 'Signed & Sent to Vault',
+                      diagnosis: 'Clinical Consultation Summary & Therapy Plan',
                       medications: [
                         { name: 'Tab Atorvastatin', dose: '20mg', freq: '0-0-1 (Night)', duration: '30 Days' },
                         { name: 'Tab Metoprolol Succinate', dose: '25mg', freq: '1-0-0 (Morning)', duration: '30 Days' },
                         { name: 'Tab Ecosprin', dose: '75mg', freq: '0-1-0 (After Lunch)', duration: '30 Days' }
                       ]
                     };
-                    setPrescriptionsList([newRx, ...prescriptionsList]);
+                    let savedRx = { id: `rx-${Date.now()}`, ...newRxPayload, status: 'Signed & Sent to Vault' };
+                    try {
+                      const createdRxRes = await api.post('/doctor/prescriptions', newRxPayload);
+                      if (createdRxRes.data?.data) {
+                        savedRx = { id: createdRxRes.data.data._id, ...createdRxRes.data.data };
+                      }
+                    } catch {
+                      // Non-blocking fallback
+                    }
+                    setPrescriptionsList((prev) => [savedRx, ...prev]);
 
                     // Auto download PDF
-                    generatePrescriptionPDF(newRx, doctorSettings);
+                    generatePrescriptionPDF(savedRx, doctorSettings);
 
                     setActiveDeskPatient(null);
                     setMsg({
@@ -2921,26 +2945,42 @@ export default function DoctorPortalPage() {
           title={t('doctor.portal.writeDigitalEPrescription')}
         >
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              const newPrescription = {
-                id: `rx-${Date.now()}`,
-                rxNumber: `RX-202611-${Math.floor(1000 + Math.random() * 9000)}`,
-                patientName: newRxPatient,
-                patientAge: '45 / Adult',
-                date: '24 Nov 2026',
-                diagnosis: newRxDiagnosis,
-                status: 'Signed & Sent to Vault',
+              const payload = {
+                rxNumber: `RX-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`,
+                patientName: newRxPatient.trim(),
+                patientAge: 'Adult',
+                date: new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0],
+                diagnosis: newRxDiagnosis.trim(),
                 medications: [
-                  { name: newRxDrug, dose: '10mg', freq: '1-0-1 (Morning & Night)', duration: '30 Days' }
+                  { name: newRxDrug.trim(), dose: '10mg', freq: '1-0-1 (Morning & Night)', duration: '30 Days' }
                 ]
               };
-              setPrescriptionsList([newPrescription, ...prescriptionsList]);
-              setShowAddRxModal(false);
-              setNewRxPatient('');
-              setNewRxDiagnosis('');
-              setNewRxDrug('');
-              setMsg({ type: 'success', text: `e-Prescription created and transferred to ${newRxPatient}'s vault.` });
+              try {
+                const res = await api.post('/doctor/prescriptions', payload);
+                const created = res.data?.data;
+                setPrescriptionsList((prev) => [
+                  {
+                    id: created?._id || `rx-${Date.now()}`,
+                    rxNumber: created?.rxNumber || payload.rxNumber,
+                    patientName: created?.patientName || payload.patientName,
+                    patientAge: created?.patientAge || payload.patientAge,
+                    date: created?.date || payload.date,
+                    diagnosis: created?.diagnosis || payload.diagnosis,
+                    status: created?.status || 'Signed & Sent to Vault',
+                    medications: created?.medications || payload.medications
+                  },
+                  ...prev
+                ]);
+                setShowAddRxModal(false);
+                setNewRxPatient('');
+                setNewRxDiagnosis('');
+                setNewRxDrug('');
+                setMsg({ type: 'success', text: `e-Prescription persisted to MongoDB for ${payload.patientName}.` });
+              } catch (err) {
+                setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Failed to save prescription.' });
+              }
             }}
             style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
           >

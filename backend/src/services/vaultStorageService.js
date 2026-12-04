@@ -1,12 +1,17 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 
-const VAULT_DIR = path.join(__dirname, '../../uploads/vault');
-if (!fs.existsSync(VAULT_DIR)) {
-  fs.mkdirSync(VAULT_DIR, { recursive: true });
+const VAULT_DIR = path.join(process.env.VAULT_STORAGE_DIR || os.tmpdir(), 'medibridge-vault');
+try {
+  if (!fs.existsSync(VAULT_DIR)) {
+    fs.mkdirSync(VAULT_DIR, { recursive: true });
+  }
+} catch (err) {
+  // Safe no-op on strictly read-only serverless filesystems; MongoDB stores file payload
 }
 
 function checkMagicBytes(buffer, mimeType) {
@@ -39,13 +44,21 @@ class VaultStorageService {
     const fileKey = `${crypto.randomUUID()}${path.extname(originalName) || '.dat'}`;
     const filePath = path.join(VAULT_DIR, fileKey);
 
-    fs.writeFileSync(filePath, buffer);
+    try {
+      if (!fs.existsSync(VAULT_DIR)) {
+        fs.mkdirSync(VAULT_DIR, { recursive: true });
+      }
+      fs.writeFileSync(filePath, buffer);
+    } catch {
+      // Serverless lambdas persist payload directly inside MongoDB HealthRecord.fileDataBase64
+    }
 
     return {
       fileKey,
       fileSizeBytes: buffer.length,
       sha256Hash,
-      mimeType
+      mimeType,
+      fileDataBase64: buffer.toString('base64')
     };
   }
 

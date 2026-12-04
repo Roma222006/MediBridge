@@ -507,7 +507,7 @@ class BookingService {
       .populate('doctorId', 'name specialty qualifications')
       .populate('serviceId', 'name specialty price')
       .populate('patientProfileId', 'fullName relationship')
-      .sort({ date: -1, startTime: -1 })
+      .sort({ createdAt: -1, date: -1, startTime: -1 })
       .lean();
   }
 

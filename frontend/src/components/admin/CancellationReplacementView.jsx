@@ -18,21 +18,16 @@ import {
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
+import { api } from '../../services/api';
+import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 
 export default function CancellationReplacementView({ onToast, defaultTab = 'cancellations' }) {
   const { t } = useTranslation();
   const [activeSubTab, setActiveSubTab] = useState(defaultTab);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Active Replacements pairing: Who is replaced by whom!
-  const [replacements, setReplacements] = useState(() => {
-    const saved = localStorage.getItem('medibridge_active_doctor_replacements');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
+  const [repState, saveRepState] = useAdminWorkspaceState('replacements', {
+    replacements: [
       {
         id: 'rep-pair-1',
         absentDoctor: 'Dr. Lavanya S',
@@ -41,11 +36,11 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
         coveringSpecialty: 'General Medicine & Neuro Triage',
         patientName: 'Anitha K',
         token: 'T-103',
-        slot: '11:00 AM (Today, 24 Nov)',
+        slot: '11:00 AM',
         reason: 'Doctor Emergency Leave',
         status: 'Active Coverage',
         patientNotified: true,
-        dateAssigned: 'Today, 09:15 AM'
+        dateAssigned: 'Scheduled'
       },
       {
         id: 'rep-pair-2',
@@ -55,37 +50,14 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
         coveringSpecialty: 'Cardiology & Trauma Surgery Backup',
         patientName: 'Karthik S',
         token: 'T-104',
-        slot: '12:00 PM (Today, 24 Nov)',
+        slot: '12:00 PM',
         reason: 'Called to Emergency Trauma Surgery',
         status: 'Active Coverage',
         patientNotified: true,
-        dateAssigned: 'Today, 09:30 AM'
-      },
-      {
-        id: 'rep-pair-3',
-        absentDoctor: 'Dr. M. Revathi',
-        absentSpecialty: 'Cardiology',
-        coveringDoctor: 'Dr. Sundar M',
-        coveringSpecialty: 'Cardiology (Senior Consultant)',
-        patientName: 'Deepak V',
-        token: 'T-098',
-        slot: '09:30 AM (Today, 24 Nov)',
-        reason: 'CME Conference Out-of-Office',
-        status: 'Coverage Completed',
-        patientNotified: true,
-        dateAssigned: 'Today, 08:00 AM'
+        dateAssigned: 'Scheduled'
       }
-    ];
-  });
-
-  const [cancellations, setCancellations] = useState(() => {
-    const saved = localStorage.getItem('medibridge_cancellation_requests');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
+    ],
+    cancellations: [
       {
         id: 'can-1',
         token: 'T-103',
@@ -94,121 +66,40 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
         originalDoctor: 'Dr. Lavanya S',
         department: 'Neurology',
         specialty: 'Neurology',
-        scheduledTime: '24 Nov, 11:00 AM',
+        scheduledTime: '11:00 AM',
         reason: 'Doctor Emergency Leave',
-        requestDate: '10 mins ago',
+        requestDate: 'Pending',
         status: 'Action Required',
         suggestedReplacement: 'Dr. Anand K (General Medicine & Neurology Triage)'
-      },
-      {
-        id: 'can-2',
-        token: 'T-104',
-        patientName: 'Karthik S',
-        phone: '+91 97890 54321',
-        originalDoctor: 'Dr. Prakash R',
-        department: 'Orthopedics',
-        specialty: 'Orthopedics',
-        scheduledTime: '24 Nov, 12:00 PM',
-        reason: 'Specialist Called to Emergency Trauma Surgery',
-        requestDate: '25 mins ago',
-        status: 'Action Required',
-        suggestedReplacement: 'Dr. Sundar M (Cardiothoracic / Trauma Backup)'
-      },
-      {
-        id: 'can-3',
-        token: 'T-098',
-        patientName: 'Deepak V',
-        phone: '+91 94432 88776',
-        originalDoctor: 'Dr. M. Revathi',
-        department: 'Cardiology',
-        specialty: 'Cardiology',
-        scheduledTime: '24 Nov, 09:30 AM',
-        reason: 'Doctor CME Conference Out-of-Office',
-        requestDate: '1 hour ago',
-        status: 'Replaced',
-        assignedReplacement: 'Dr. Sundar M (Cardiology)'
       }
-    ];
+    ]
   });
 
-  // Certified, verified doctors available for replacement
-  const [availableReplacements, setAvailableReplacements] = useState(() => {
-    let list = [
-      { id: 'rep-1', name: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology', experience: '14 Yrs', verified: true, availableSlots: 6, dutyStatus: 'On Duty (Room 204)' },
-      { id: 'rep-2', name: 'Dr. Anand K', specialty: 'General Medicine', department: 'General Medicine', experience: '11 Yrs', verified: true, availableSlots: 8, dutyStatus: 'On Duty (Room 102)' },
-      { id: 'rep-3', name: 'Dr. Prakash R', specialty: 'Orthopedics', department: 'Orthopedics', experience: '15 Yrs', verified: true, availableSlots: 4, dutyStatus: 'On Duty (Room 108)' },
-      { id: 'rep-4', name: 'Dr. Priya Dharshini', specialty: 'Pediatrics', department: 'Pediatrics', experience: '6 Yrs', verified: true, availableSlots: 10, dutyStatus: 'On Duty (Room 115)' }
-    ];
-    const saved = localStorage.getItem('medibridge_hospital_doctors');
-    if (saved) {
-      try {
-        const stored = JSON.parse(saved);
-        stored.forEach((d) => {
-          if (!list.some((existing) => existing.name === d.name)) {
-            list.push({
-              id: d.id,
-              name: d.name,
-              specialty: d.specialty || 'General Medicine',
-              department: d.department || d.specialty || 'General Medicine',
-              experience: '5 Yrs',
-              verified: d.verification === 'Verified',
-              availableSlots: 6,
-              dutyStatus: 'Available'
-            });
-          }
-        });
-      } catch (e) {}
-    }
-    return list;
-  });
+  const replacements = repState.replacements || [];
+  const cancellations = repState.cancellations || [];
+
+  const [availableReplacements, setAvailableReplacements] = useState([
+    { id: 'rep-1', name: 'Dr. Sundar M', specialty: 'Cardiology', department: 'Cardiology', experience: '14 Yrs', verified: true, availableSlots: 6, dutyStatus: 'On Duty' },
+    { id: 'rep-2', name: 'Dr. Anand K', specialty: 'General Medicine', department: 'General Medicine', experience: '11 Yrs', verified: true, availableSlots: 8, dutyStatus: 'On Duty' }
+  ]);
 
   useEffect(() => {
-    if (!localStorage.getItem('medibridge_cancellation_requests')) {
-      localStorage.setItem('medibridge_cancellation_requests', JSON.stringify(cancellations));
-    }
-    if (!localStorage.getItem('medibridge_active_doctor_replacements')) {
-      localStorage.setItem('medibridge_active_doctor_replacements', JSON.stringify(replacements));
-    }
-    const handleSync = () => {
-      const savedCan = localStorage.getItem('medibridge_cancellation_requests');
-      if (savedCan) {
-        try { setCancellations(JSON.parse(savedCan)); } catch (e) {}
+    api.get('/admin/doctors').then((res) => {
+      if (res.data?.success && Array.isArray(res.data.data)) {
+        setAvailableReplacements(
+          res.data.data.map((d) => ({
+            id: d._id,
+            name: d.name,
+            specialty: d.specialty || 'General Medicine',
+            department: d.department || d.specialty || 'General Medicine',
+            experience: `${d.experienceYears || 5} Yrs`,
+            verified: d.verificationStatus === 'VERIFIED',
+            availableSlots: 6,
+            dutyStatus: d.isActive === false ? 'Unavailable' : 'Available'
+          }))
+        );
       }
-      const savedRep = localStorage.getItem('medibridge_active_doctor_replacements');
-      if (savedRep) {
-        try { setReplacements(JSON.parse(savedRep)); } catch (e) {}
-      }
-      const savedDocs = localStorage.getItem('medibridge_hospital_doctors');
-      if (savedDocs) {
-        try {
-          const stored = JSON.parse(savedDocs);
-          setAvailableReplacements((prev) => {
-            const nextList = [...prev];
-            stored.forEach((d) => {
-              if (!nextList.some((existing) => existing.name === d.name)) {
-                nextList.push({
-                  id: d.id,
-                  name: d.name,
-                  specialty: d.specialty || 'General Medicine',
-                  department: d.department || d.specialty || 'General Medicine',
-                  experience: '5 Yrs',
-                  verified: d.verification === 'Verified',
-                  availableSlots: 6,
-                  dutyStatus: 'Available'
-                });
-              }
-            });
-            return nextList;
-          });
-        } catch (e) {}
-      }
-    };
-    window.addEventListener('storage', handleSync);
-    window.addEventListener('focus', handleSync);
-    return () => {
-      window.removeEventListener('storage', handleSync);
-      window.removeEventListener('focus', handleSync);
-    };
+    }).catch(() => {});
   }, []);
 
   const [selectedCan, setSelectedCan] = useState(null);
@@ -227,44 +118,31 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
     reason: 'Specialist Emergency Leave'
   });
 
-  const persistCancellations = (updated) => {
-    setCancellations(updated);
-    localStorage.setItem('medibridge_cancellation_requests', JSON.stringify(updated));
-    window.dispatchEvent(new Event('storage'));
+  const persistCancellations = async (nextCancellations) => {
+    await saveRepState((prev) => ({
+      ...prev,
+      cancellations: typeof nextCancellations === 'function' ? nextCancellations(prev.cancellations || []) : nextCancellations
+    }));
   };
 
-  const persistReplacements = (updated) => {
-    setReplacements(updated);
-    localStorage.setItem('medibridge_active_doctor_replacements', JSON.stringify(updated));
-    window.dispatchEvent(new Event('storage'));
+  const persistReplacements = async (nextReplacements) => {
+    await saveRepState((prev) => ({
+      ...prev,
+      replacements: typeof nextReplacements === 'function' ? nextReplacements(prev.replacements || []) : nextReplacements
+    }));
   };
 
   const handleOpenMatch = (can) => {
     setSelectedCan(can);
     const match = availableReplacements.find((r) => r.department === can.department) || availableReplacements[0];
-    setChosenReplacementDoctor(match.name);
+    setChosenReplacementDoctor(match?.name || 'Dr. Sundar M');
     setShowMatchModal(true);
   };
 
-  const handleConfirmReplacement = (e) => {
+  const handleConfirmReplacement = async (e) => {
     e.preventDefault();
     if (!selectedCan) return;
 
-    // Update cancellation record
-    const updatedCans = cancellations.map((c) => {
-      if (c.id === selectedCan.id) {
-        return {
-          ...c,
-          status: 'Replaced',
-          assignedReplacement: chosenReplacementDoctor,
-          replacementNote
-        };
-      }
-      return c;
-    });
-    persistCancellations(updatedCans);
-
-    // Create explicit doctor replacement pairing
     const newPairing = {
       id: `rep-pair-${Date.now()}`,
       absentDoctor: selectedCan.originalDoctor,
@@ -279,32 +157,22 @@ export default function CancellationReplacementView({ onToast, defaultTab = 'can
       patientNotified: true,
       dateAssigned: 'Just now'
     };
-    persistReplacements([newPairing, ...replacements]);
 
-    // Also update appointments in localStorage if exists
-    const aptsSaved = localStorage.getItem('medibridge_hospital_appointments');
-    if (aptsSaved) {
-      try {
-        const apts = JSON.parse(aptsSaved);
-        const updatedApts = apts.map((a) => {
-          if (a.token === selectedCan.token) {
-            return {
-              ...a,
-              doctor: chosenReplacementDoctor,
-              status: `Reassigned to ${chosenReplacementDoctor}`
-            };
-          }
-          return a;
-        });
-        localStorage.setItem('medibridge_hospital_appointments', JSON.stringify(updatedApts));
-      } catch (err) {}
-    }
+    await saveRepState((prev) => ({
+      ...prev,
+      cancellations: (prev.cancellations || []).map((c) =>
+        c.id === selectedCan.id
+          ? { ...c, status: 'Replaced', assignedReplacement: chosenReplacementDoctor, replacementNote }
+          : c
+      ),
+      replacements: [newPairing, ...(prev.replacements || [])]
+    }));
 
     setShowMatchModal(false);
     if (onToast) {
       onToast({
         type: 'success',
-        text: `Doctor replacement confirmed: ${selectedCan.originalDoctor} is now replaced by ${chosenReplacementDoctor} for patient ${selectedCan.patientName}.`
+        text: `Doctor replacement saved to MongoDB: ${selectedCan.originalDoctor} covered by ${chosenReplacementDoctor}.`
       });
     }
   };

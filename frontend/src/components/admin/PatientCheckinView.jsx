@@ -14,27 +14,20 @@ import {
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
+import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 
 export default function PatientCheckinView({ onToast }) {
   const { t } = useTranslation();
   const [searchToken, setSearchToken] = useState('');
   const [filterStatus, setFilterStatus] = useState('All');
 
-  const [checkins, setCheckins] = useState(() => {
-    const saved = localStorage.getItem('medibridge_patient_checkins');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      { id: 'chk-1', token: 'T-101', patientName: 'Priya R', phone: '+91 98401 23456', doctor: 'Dr. Sundar M', department: 'Cardiology', room: 'OPD 204', slot: '09:00 AM', status: 'Completed', arrivalTime: '08:45 AM', vitals: { bp: '120/80', pulse: '74', spo2: '98%', temp: '98.4 F' } },
-      { id: 'chk-2', token: 'T-102', patientName: 'Arun K', phone: '+91 97890 11223', doctor: 'Dr. Sundar M', department: 'Cardiology', room: 'OPD 204', slot: '10:00 AM', status: 'In Consultation', arrivalTime: '09:50 AM', vitals: { bp: '135/88', pulse: '82', spo2: '97%', temp: '98.6 F' } },
-      { id: 'chk-3', token: 'T-103', patientName: 'Anitha K', phone: '+91 94432 44556', doctor: 'Dr. Lavanya S', department: 'Neurology', room: 'OPD 310', slot: '11:00 AM', status: 'Waiting Lounge', arrivalTime: '10:40 AM', vitals: { bp: '118/76', pulse: '76', spo2: '99%', temp: '98.2 F' } },
-      { id: 'chk-4', token: 'T-104', patientName: 'Karthik S', phone: '+91 98421 66778', doctor: 'Dr. Prakash R', department: 'Orthopedics', room: 'OPD 108', slot: '12:00 PM', status: 'Checked In', arrivalTime: '11:30 AM', vitals: { bp: '124/82', pulse: '78', spo2: '98%', temp: '98.4 F' } },
-      { id: 'chk-5', token: 'T-105', patientName: 'Suresh V', phone: '+91 97890 88990', doctor: 'Dr. M. Revathi', department: 'Cardiology', room: 'Virtual Desk', slot: '02:00 PM', status: 'Not Arrived', arrivalTime: '-', vitals: null }
-    ];
-  });
+  const [checkins, persistCheckins] = useAdminWorkspaceState('checkins', [
+    { id: 'chk-1', token: 'T-101', patientName: 'Priya R', phone: '+91 98401 23456', doctor: 'Dr. Sundar M', department: 'Cardiology', room: 'OPD 204', slot: '09:00 AM', status: 'Completed', arrivalTime: '08:45 AM', vitals: { bp: '120/80', pulse: '74', spo2: '98%', temp: '98.4 F' } },
+    { id: 'chk-2', token: 'T-102', patientName: 'Arun K', phone: '+91 97890 11223', doctor: 'Dr. Sundar M', department: 'Cardiology', room: 'OPD 204', slot: '10:00 AM', status: 'In Consultation', arrivalTime: '09:50 AM', vitals: { bp: '135/88', pulse: '82', spo2: '97%', temp: '98.6 F' } },
+    { id: 'chk-3', token: 'T-103', patientName: 'Anitha K', phone: '+91 94432 44556', doctor: 'Dr. Lavanya S', department: 'Neurology', room: 'OPD 310', slot: '11:00 AM', status: 'Waiting Lounge', arrivalTime: '10:40 AM', vitals: { bp: '118/76', pulse: '76', spo2: '99%', temp: '98.2 F' } },
+    { id: 'chk-4', token: 'T-104', patientName: 'Karthik S', phone: '+91 98421 66778', doctor: 'Dr. Prakash R', department: 'Orthopedics', room: 'OPD 108', slot: '12:00 PM', status: 'Checked In', arrivalTime: '11:30 AM', vitals: { bp: '124/82', pulse: '78', spo2: '98%', temp: '98.4 F' } },
+    { id: 'chk-5', token: 'T-105', patientName: 'Suresh V', phone: '+91 97890 88990', doctor: 'Dr. M. Revathi', department: 'Cardiology', room: 'Virtual Desk', slot: '02:00 PM', status: 'Not Arrived', arrivalTime: '-', vitals: null }
+  ]);
 
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [showVitalsModal, setShowVitalsModal] = useState(false);
@@ -42,11 +35,6 @@ export default function PatientCheckinView({ onToast }) {
   const [pulse, setPulse] = useState('72');
   const [spo2, setSpo2] = useState('99');
   const [temp, setTemp] = useState('98.4');
-
-  const persistCheckins = (updated) => {
-    setCheckins(updated);
-    localStorage.setItem('medibridge_patient_checkins', JSON.stringify(updated));
-  };
 
   const handleOpenCheckin = (patient) => {
     setSelectedPatient(patient);

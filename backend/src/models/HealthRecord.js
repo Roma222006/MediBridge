@@ -22,7 +22,7 @@ const healthRecordSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ['lab_report', 'prescription', 'radiology_scan', 'discharge_summary', 'other'],
+      enum: ['lab_report', 'prescription', 'radiology_scan', 'discharge_summary', 'cardiology', 'other'],
       default: 'lab_report'
     },
     fileKey: {
@@ -75,6 +75,11 @@ const healthRecordSchema = new mongoose.Schema(
     metadata: {
       type: mongoose.Schema.Types.Mixed,
       default: {}
+    },
+    fileDataBase64: {
+      type: String,
+      select: false,
+      default: null
     }
   },
   {

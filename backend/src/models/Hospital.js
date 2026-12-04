@@ -150,6 +150,10 @@ const hospitalSchema = new mongoose.Schema(
     ianaTimezone: {
       type: String,
       default: 'Asia/Kolkata'
+    },
+    workspaceData: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {}
     }
   },
   {

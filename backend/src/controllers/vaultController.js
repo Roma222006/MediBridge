@@ -2,6 +2,7 @@ const fs = require('fs');
 const vaultService = require('../services/vaultService');
 const vaultStorageService = require('../services/vaultStorageService');
 const Doctor = require('../models/Doctor');
+const HealthRecord = require('../models/HealthRecord');
 
 class VaultController {
   async upload(req, res, next) {
@@ -158,11 +159,24 @@ class VaultController {
       }
 
       const decoded = vaultStorageService.verifyDownloadToken(token);
-      const filePath = vaultStorageService.getFilePath(decoded.fileKey);
-
-      res.setHeader('Content-Disposition', `inline; filename="${decoded.fileKey}"`);
-      const stream = fs.createReadStream(filePath);
-      stream.pipe(res);
+      if (fs.existsSync) {
+        try {
+          const filePath = vaultStorageService.getFilePath(decoded.fileKey);
+          res.setHeader('Content-Disposition', `inline; filename="${decoded.fileKey}"`);
+          const stream = fs.createReadStream(filePath);
+          return stream.pipe(res);
+        } catch (diskErr) {
+          const dbRecord = await HealthRecord.findById(decoded.recordId)
+            .select('+fileDataBase64 mimeType fileName')
+            .lean();
+          if (dbRecord?.fileDataBase64) {
+            res.setHeader('Content-Type', dbRecord.mimeType || 'application/octet-stream');
+            res.setHeader('Content-Disposition', `inline; filename="${dbRecord.fileName || decoded.fileKey}"`);
+            return res.send(Buffer.from(dbRecord.fileDataBase64, 'base64'));
+          }
+          throw diskErr;
+        }
+      }
     } catch (err) {
       next(err);
     }

@@ -15,38 +15,22 @@ import {
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
+import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 
 export default function FacilityManagementView({ onToast }) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('theatres');
 
-  // Operation Theatres
-  const [theatres, setTheatres] = useState(() => {
-    const saved = localStorage.getItem('medibridge_facilities_theatres');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
+  const [facilityState, saveFacilityState] = useAdminWorkspaceState('facilities', {
+    theatres: [
       { id: 'ot-1', name: 'OT 1 - Advanced Cardiac Surgical Suite', specialty: 'Cardiothoracic Surgery', status: 'In Surgery', procedure: 'Coronary Artery Bypass (CABG)', surgeon: 'Dr. Sundar M', token: 'T-089', estimatedEnd: '01:30 PM' },
       { id: 'ot-2', name: 'OT 2 - Neuro Navigation & Spine Suite', specialty: 'Neurosurgery', status: 'Available', procedure: 'Ready for Next Case', surgeon: 'Sterilized', token: 'None', estimatedEnd: '-' },
       { id: 'ot-3', name: 'OT 3 - Orthopedic Joint Replacement OT', specialty: 'Orthopedics', status: 'Available', procedure: 'Sterilized & Prepped', surgeon: 'Ready', token: 'None', estimatedEnd: '-' },
       { id: 'ot-4', name: 'OT 4 - Minimally Invasive Laparoscopic OT', specialty: 'General & GI Surgery', status: 'Turnaround', procedure: 'Sterilization & Cleaning in Progress', surgeon: 'Nursing Team', token: 'None', estimatedEnd: '15 Mins' },
       { id: 'ot-5', name: 'OT 5 - Emergency Trauma Resuscitation OT', specialty: 'Trauma & Emergency', status: 'Standby', procedure: 'Reserved 24x7 for Acute Trauma Triage', surgeon: 'Trauma Team', token: 'Standby', estimatedEnd: '24 Hours' },
       { id: 'ot-6', name: 'OT 6 - Daycare & Endoscopic Surgical Suite', specialty: 'Day Care Surgery', status: 'Available', procedure: 'Endoscopy & Minor Surgery Ready', surgeon: 'Ready', token: 'None', estimatedEnd: '-' }
-    ];
-  });
-
-  // Blood Bank Inventory
-  const [bloodStocks, setBloodStocks] = useState(() => {
-    const saved = localStorage.getItem('medibridge_facilities_blood');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
+    ],
+    bloodStocks: [
       { group: 'A Positive (A+)', units: 42, status: 'Adequate', component: 'PRBC: 28, FFP: 14' },
       { group: 'B Positive (B+)', units: 38, status: 'Adequate', component: 'PRBC: 24, FFP: 14' },
       { group: 'O Positive (O+)', units: 56, status: 'Abundant', component: 'PRBC: 36, FFP: 20' },
@@ -54,48 +38,44 @@ export default function FacilityManagementView({ onToast }) {
       { group: 'O Negative (O-)', units: 12, status: 'Critical Reserve', component: 'Universal Donor PRBC: 12' },
       { group: 'A Negative (A-)', units: 8, status: 'Low Stock', component: 'PRBC: 8' },
       { group: 'B Negative (B-)', units: 9, status: 'Low Stock', component: 'PRBC: 9' }
-    ];
-  });
-
-  // Ambulance Fleet
-  const [ambulances, setAmbulances] = useState(() => {
-    const saved = localStorage.getItem('medibridge_facilities_ambulance');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
+    ],
+    ambulances: [
       { id: 'amb-1', regNo: 'TN-38-BZ-1081', type: 'Advanced Life Support (ALS)', driver: 'Senthil K (+91 98421 11223)', location: 'KMCH Peelamedu Station Bay 1', status: 'Available', equipment: 'Ventilator, Defibrillator, Syringe Pump' },
       { id: 'amb-2', regNo: 'TN-38-BZ-1082', type: 'Advanced Life Support (ALS)', driver: 'Murugan R (+91 97890 33445)', location: 'En Route to Gandhipuram Triage', status: 'In Transit', equipment: 'Cardiac Monitor, O2 Cylinder, ALS Paramedic' },
       { id: 'amb-3', regNo: 'TN-38-BZ-1083', type: 'Basic Life Support (BLS)', driver: 'Venkatesh P (+91 94432 55667)', location: 'KMCH Peelamedu Station Bay 2', status: 'Available', equipment: 'First Aid, Stretcher, O2 Support' },
       { id: 'amb-4', regNo: 'TN-38-BZ-1084', type: 'Neonatal Critical Transport', driver: 'Praveen S (+91 98401 77889)', location: 'Maternity Wing Trauma Bay', status: 'Standby', equipment: 'Neonatal Transport Incubator, Baby Resuscitator' }
-    ];
+    ]
   });
 
-  const handleToggleOt = (id) => {
-    const updated = theatres.map((ot) => {
-      if (ot.id === id) {
-        const nextStatus = ot.status === 'Available' ? 'Turnaround' : 'Available';
-        return { ...ot, status: nextStatus, procedure: nextStatus === 'Available' ? 'Sterilized & Prepped' : 'Cleaning & Sterilization in Progress' };
-      }
-      return ot;
-    });
-    setTheatres(updated);
-    localStorage.setItem('medibridge_facilities_theatres', JSON.stringify(updated));
+  const theatres = facilityState.theatres || [];
+  const bloodStocks = facilityState.bloodStocks || [];
+  const ambulances = facilityState.ambulances || [];
+
+  const handleToggleOt = async (id) => {
+    await saveFacilityState((prev) => ({
+      ...prev,
+      theatres: (prev.theatres || []).map((ot) => {
+        if (ot.id === id) {
+          const nextStatus = ot.status === 'Available' ? 'Turnaround' : 'Available';
+          return { ...ot, status: nextStatus, procedure: nextStatus === 'Available' ? 'Sterilized & Prepped' : 'Cleaning & Sterilization in Progress' };
+        }
+        return ot;
+      })
+    }));
     if (onToast) onToast({ type: 'success', text: t('admin.facilityManagement.operationTheatreReadinessStatusUpdated') });
   };
 
-  const handleToggleAmbulance = (id) => {
-    const updated = ambulances.map((amb) => {
-      if (amb.id === id) {
-        const nextStatus = amb.status === 'Available' ? 'In Transit' : 'Available';
-        return { ...amb, status: nextStatus };
-      }
-      return amb;
-    });
-    setAmbulances(updated);
-    localStorage.setItem('medibridge_facilities_ambulance', JSON.stringify(updated));
+  const handleToggleAmbulance = async (id) => {
+    await saveFacilityState((prev) => ({
+      ...prev,
+      ambulances: (prev.ambulances || []).map((amb) => {
+        if (amb.id === id) {
+          const nextStatus = amb.status === 'Available' ? 'In Transit' : 'Available';
+          return { ...amb, status: nextStatus };
+        }
+        return amb;
+      })
+    }));
     if (onToast) onToast({ type: 'success', text: t('admin.facilityManagement.ambulanceVehicleDispatchStatusUpdated') });
   };
 

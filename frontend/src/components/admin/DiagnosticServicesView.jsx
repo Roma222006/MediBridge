@@ -15,6 +15,7 @@ import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
 import { formatCurrencyINR } from '../../utils/formatters';
+import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 
 export default function DiagnosticServicesView({ onToast }) {
   const { t } = useTranslation();
@@ -22,23 +23,15 @@ export default function DiagnosticServicesView({ onToast }) {
   const [deptFilter, setDeptFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  const [diagnostics, setDiagnostics] = useState(() => {
-    const saved = localStorage.getItem('medibridge_diagnostic_services');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      { id: 'diag-1', name: '3T MRI Brain & Whole Spine', code: 'MOD-MRI-3T', equipment: 'Siemens Magnetom Vida 3T', department: 'Radiology', fee: 6500, dailyCapacity: 16, bookedToday: 11, turnaroundTime: '3 Hours', status: 'Operational' },
-      { id: 'diag-2', name: '128-Slice Dual Source Cardiac CT Angio', code: 'MOD-CT-128', equipment: 'GE Revolution CT Scanner', department: 'Radiology', fee: 5200, dailyCapacity: 20, bookedToday: 14, turnaroundTime: '2 Hours', status: 'Operational' },
-      { id: 'diag-3', name: 'Digital Full-Field Chest & Skeletal X-Ray', code: 'MOD-XRAY-DIG', equipment: 'Philips DuraDiagnost Digital', department: 'Radiology', fee: 800, dailyCapacity: 60, bookedToday: 42, turnaroundTime: '30 Mins', status: 'Operational' },
-      { id: 'diag-4', name: '2D Color Doppler Echocardiogram', code: 'MOD-CARD-ECHO', equipment: 'Philips EPIQ 7C Cardiac Ultrasound', department: 'Cardiology', fee: 1800, dailyCapacity: 25, bookedToday: 19, turnaroundTime: '1 Hour', status: 'Operational' },
-      { id: 'diag-5', name: 'Automated Clinical Biochemistry Panel', code: 'MOD-PATH-BIO', equipment: 'Roche Cobas 6000 Analyzer', department: 'Pathology Lab', fee: 1200, dailyCapacity: 200, bookedToday: 135, turnaroundTime: '4 Hours', status: 'Operational' },
-      { id: 'diag-6', name: '4D High-Definition Obstetric & Abdominal USG', code: 'MOD-USG-4D', equipment: 'GE Voluson E10 Ultrasound', department: 'Radiology', fee: 1500, dailyCapacity: 30, bookedToday: 21, turnaroundTime: '1 Hour', status: 'Operational' },
-      { id: 'diag-7', name: 'Spirometry & Pulmonary Function Test (PFT)', code: 'MOD-PFT-LUNG', equipment: 'Jaeger MasterScreen PFT', department: 'Pulmonology', fee: 950, dailyCapacity: 15, bookedToday: 6, turnaroundTime: '1 Hour', status: 'Calibrating' }
-    ];
-  });
+  const [diagnostics, persistDiagnostics] = useAdminWorkspaceState('diagnostics', [
+    { id: 'diag-1', name: '3T MRI Brain & Whole Spine', code: 'MOD-MRI-3T', equipment: 'Siemens Magnetom Vida 3T', department: 'Radiology', fee: 6500, dailyCapacity: 16, bookedToday: 11, turnaroundTime: '3 Hours', status: 'Operational' },
+    { id: 'diag-2', name: '128-Slice Dual Source Cardiac CT Angio', code: 'MOD-CT-128', equipment: 'GE Revolution CT Scanner', department: 'Radiology', fee: 5200, dailyCapacity: 20, bookedToday: 14, turnaroundTime: '2 Hours', status: 'Operational' },
+    { id: 'diag-3', name: 'Digital Full-Field Chest & Skeletal X-Ray', code: 'MOD-XRAY-DIG', equipment: 'Philips DuraDiagnost Digital', department: 'Radiology', fee: 800, dailyCapacity: 60, bookedToday: 42, turnaroundTime: '30 Mins', status: 'Operational' },
+    { id: 'diag-4', name: '2D Color Doppler Echocardiogram', code: 'MOD-CARD-ECHO', equipment: 'Philips EPIQ 7C Cardiac Ultrasound', department: 'Cardiology', fee: 1800, dailyCapacity: 25, bookedToday: 19, turnaroundTime: '1 Hour', status: 'Operational' },
+    { id: 'diag-5', name: 'Automated Clinical Biochemistry Panel', code: 'MOD-PATH-BIO', equipment: 'Roche Cobas 6000 Analyzer', department: 'Pathology Lab', fee: 1200, dailyCapacity: 200, bookedToday: 135, turnaroundTime: '4 Hours', status: 'Operational' },
+    { id: 'diag-6', name: '4D High-Definition Obstetric & Abdominal USG', code: 'MOD-USG-4D', equipment: 'GE Voluson E10 Ultrasound', department: 'Radiology', fee: 1500, dailyCapacity: 30, bookedToday: 21, turnaroundTime: '1 Hour', status: 'Operational' },
+    { id: 'diag-7', name: 'Spirometry & Pulmonary Function Test (PFT)', code: 'MOD-PFT-LUNG', equipment: 'Jaeger MasterScreen PFT', department: 'Pulmonology', fee: 950, dailyCapacity: 15, bookedToday: 6, turnaroundTime: '1 Hour', status: 'Calibrating' }
+  ]);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newDiag, setNewDiag] = useState({
@@ -51,20 +44,10 @@ export default function DiagnosticServicesView({ onToast }) {
     turnaroundTime: '2 Hours'
   });
 
-  const persistDiagnostics = (updated) => {
-    setDiagnostics(updated);
-    localStorage.setItem('medibridge_diagnostic_services', JSON.stringify(updated));
-  };
-
-  const handleToggleMaintenance = (id) => {
-    const updated = diagnostics.map((d) => {
-      if (d.id === id) {
-        const nextStatus = d.status === 'Operational' ? 'Maintenance' : 'Operational';
-        return { ...d, status: nextStatus };
-      }
-      return d;
-    });
-    persistDiagnostics(updated);
+  const handleToggleMaintenance = async (id) => {
+    await persistDiagnostics((prev) =>
+      prev.map((d) => (d.id === id ? { ...d, status: d.status === 'Operational' ? 'Maintenance' : 'Operational' } : d))
+    );
     if (onToast) {
       onToast({
         type: 'success',
@@ -73,7 +56,7 @@ export default function DiagnosticServicesView({ onToast }) {
     }
   };
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
     const entry = {
       id: `diag-${Date.now()}`,
@@ -81,13 +64,12 @@ export default function DiagnosticServicesView({ onToast }) {
       bookedToday: 0,
       status: 'Operational'
     };
-    const updated = [entry, ...diagnostics];
-    persistDiagnostics(updated);
+    await persistDiagnostics((prev) => [entry, ...prev]);
     setShowAddModal(false);
     if (onToast) {
       onToast({
         type: 'success',
-        text: `Diagnostic modality ${entry.name} registered and slots opened.`
+        text: `Diagnostic modality ${entry.name} saved to MongoDB and slots opened.`
       });
     }
   };

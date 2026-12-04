@@ -226,9 +226,20 @@ export default function HospitalDetailsPage() {
             justifyContent: 'space-between'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <Check size={18} strokeWidth={2.5} />
             <span style={{ fontSize: '0.875rem', fontWeight: '600' }}>{bookingSuccessMsg}</span>
+            <Link
+              to="/patient-dashboard?tab=appointments"
+              style={{
+                fontSize: '0.8125rem',
+                fontWeight: '700',
+                color: '#15803D',
+                textDecoration: 'underline'
+              }}
+            >
+              {t('patient.booking.viewAppointments')}
+            </Link>
           </div>
           <button
             type="button"

@@ -48,6 +48,7 @@ class VaultService {
       mimeType: storageResult.mimeType,
       fileSizeBytes: storageResult.fileSizeBytes,
       sha256Hash: storageResult.sha256Hash,
+      fileDataBase64: storageResult.fileDataBase64 || null,
       version: newVersion,
       previousVersionRecordId: previousRecord ? previousRecord._id : null
     });

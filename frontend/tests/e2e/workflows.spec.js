@@ -540,4 +540,77 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     await expect(page.locator('button', { hasText: /Save Changes/i }).first()).toBeVisible({ timeout: 10_000 });
     await signOut(page);
   });
+
+  test('10. Full Refresh & Logout Persistence across Patient (Vault Upload & Family Add), Doctor (Prescriptions), and Hospital Admin (Departments)', async ({ page }) => {
+    // 1. Patient Vault Upload (category: cardiology) & Family Add (relationship: Sibling) survive reload & re-login
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto('/patient-dashboard?tab=vault');
+    await page.locator('button:has-text("Upload Diagnostic Record")').first().click();
+    const vaultModal = page.locator('[role="dialog"]');
+    const uniqueDocTitle = `Persisted Cardiology Echo ${Date.now()}`;
+    await vaultModal.locator('input[type="text"]').first().fill(uniqueDocTitle);
+    await vaultModal.locator('select').first().selectOption('cardiology');
+    await vaultModal.locator('input[type="file"]').setInputFiles({
+      name: 'echo-report.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF')
+    });
+    await vaultModal.locator('button[type="submit"]').click();
+    await expect(page.locator(`text=${uniqueDocTitle}`).first()).toBeVisible({ timeout: 15_000 });
+
+    // Add Family Member (Sibling)
+    await page.goto('/patient-dashboard?tab=family');
+    await page.locator('button:has-text("Add Family Member")').first().click();
+    const familyModal = page.locator('[role="dialog"]');
+    const uniqueMember = `Arjun Persisted ${Date.now()}`;
+    await familyModal.locator('input[type="text"]').first().fill(uniqueMember);
+    await familyModal.locator('select').first().selectOption('Sibling');
+    await familyModal.locator('input[type="date"]').fill('2004-05-12');
+    await familyModal.locator('button[type="submit"]').click();
+    await expect(page.locator('main').locator(`text=${uniqueMember}`).first()).toBeVisible({ timeout: 15_000 });
+
+    // Reload AND Logout + Login again -> Both Health Vault file AND Family Member MUST still be there!
+    await page.reload();
+    await page.goto('/patient-dashboard?tab=vault');
+    await expect(page.locator('main').locator(`text=${uniqueDocTitle}`).first()).toBeVisible({ timeout: 12_000 });
+    await page.goto('/patient-dashboard?tab=family');
+    await expect(page.locator('main').locator(`text=${uniqueMember}`).first()).toBeVisible({ timeout: 12_000 });
+
+    await signOut(page);
+    await signIn(page, 'roma.patient@medibridge.org', 'PatientPass123!');
+    await page.goto('/patient-dashboard?tab=vault');
+    await expect(page.locator('main').locator(`text=${uniqueDocTitle}`).first()).toBeVisible({ timeout: 12_000 });
+    await page.goto('/patient-dashboard?tab=family');
+    await expect(page.locator('main').locator(`text=${uniqueMember}`).first()).toBeVisible({ timeout: 12_000 });
+    await signOut(page);
+
+    // 2. Doctor writes new Prescription -> Reload + Relogin -> Still visible!
+    await signIn(page, 'dr.revathi@medibridge.org', 'DoctorPass123!');
+    await page.goto('/doctor-portal?tab=prescriptions');
+    await page.locator('button:has-text("Write New Prescription")').first().click();
+    const rxModal = page.locator('[role="dialog"]');
+    const uniqueDiag = `Persisted Arrhythmia Check ${Date.now()}`;
+    await rxModal.locator('input').nth(0).fill('Roma R');
+    await rxModal.locator('input').nth(1).fill(uniqueDiag);
+    await rxModal.locator('input').nth(2).fill('Tab Bisoprolol 5mg');
+    await rxModal.locator('button[type="submit"]').click();
+    await expect(page.locator(`text=${uniqueDiag}`).first()).toBeVisible({ timeout: 12_000 });
+    await page.reload();
+    await expect(page.locator(`text=${uniqueDiag}`).first()).toBeVisible({ timeout: 12_000 });
+    await signOut(page);
+
+    // 3. Hospital Admin adds Department -> Reload + Relogin -> Still visible!
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+    await page.goto('/admin-console?tab=departments');
+    await page.locator('button:has-text("Add Department")').first().click();
+    const deptModal = page.locator('[role="dialog"]');
+    const uniqueDept = `Persisted Pulmonology ${Date.now()}`;
+    await deptModal.locator('input[type="text"]').nth(0).fill(uniqueDept);
+    await deptModal.locator('input[type="text"]').nth(1).fill('PULM');
+    await deptModal.locator('button[type="submit"]').click();
+    await expect(page.locator(`text=${uniqueDept}`).first()).toBeVisible({ timeout: 12_000 });
+    await page.reload();
+    await expect(page.locator(`text=${uniqueDept}`).first()).toBeVisible({ timeout: 12_000 });
+    await signOut(page);
+  });
 });

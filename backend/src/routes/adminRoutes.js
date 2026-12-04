@@ -56,5 +56,11 @@ router.post('/doctors/:doctorId/request-info', (req, res, next) =>
 router.post('/doctors/:doctorId/reject', (req, res, next) =>
   adminController.rejectDoctorVerification(req, res, next)
 );
+router.get('/workspace/:section', (req, res, next) =>
+  adminController.getWorkspaceSection(req, res, next)
+);
+router.patch('/workspace/:section', (req, res, next) =>
+  adminController.saveWorkspaceSection(req, res, next)
+);
 
 module.exports = router;

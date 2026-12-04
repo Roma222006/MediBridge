@@ -13,6 +13,7 @@ const AuditLog = require('../src/models/AuditLog');
 const DoctorLeave = require('../src/models/DoctorLeave');
 const Notification = require('../src/models/Notification');
 const authService = require('../src/services/authService');
+const vaultStorageService = require('../src/services/vaultStorageService');
 
 function futureDateStr(days = 2) {
   return new Date(Date.now() + days * 86400 * 1000).toISOString().split('T')[0];
@@ -522,5 +523,113 @@ describe('Final Round Bug Fixes, Tenant Isolation & 100-Parallel Race Verificati
       .set('Authorization', `Bearer ${docToken}`);
     expect(notifRes.status).toBe(200);
     expect(notifRes.body.data.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('MongoDB Persistence Across All Portals: Serverless Vault Binary, Sibling Family Profile, Newest Booking Sort, Doctor Prescriptions & Admin Workspace', async () => {
+    // 1. Vault upload with category 'cardiology' saves PDF binary to MongoDB & survives disk file loss
+    const pdfPayload = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF');
+    const upRes = await request(app)
+      .post('/api/v1/vault/upload')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .field('patientProfileId', profileA._id.toString())
+      .field('title', 'E2E ECG Cardiology Trace')
+      .field('category', 'cardiology')
+      .attach('file', pdfPayload, { filename: 'ecg.pdf', contentType: 'application/pdf' });
+    expect(upRes.status).toBe(201);
+    const savedRec = upRes.body.data;
+    expect(savedRec.category).toBe('cardiology');
+
+    // Simulate Vercel stateless lambda swap by deleting local temp file
+    vaultStorageService.deletePhysicalFile(savedRec.fileKey);
+    const dlUrlRes = await request(app)
+      .get(`/api/v1/vault/records/${savedRec._id}/download-url`)
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(dlUrlRes.status).toBe(200);
+    const dlRes = await request(app).get(dlUrlRes.body.data.downloadUrl);
+    expect(dlRes.status).toBe(200);
+    expect(Buffer.compare(dlRes.body, pdfPayload)).toBe(0);
+
+    // 2. Family Profile creation with 'sibling' relationship + conditions/insurance persists
+    const famRes = await request(app)
+      .post('/api/v1/patient-profiles')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({
+        fullName: 'Karthik Sibling',
+        dateOfBirth: '2002-05-10',
+        gender: 'male',
+        bloodGroup: 'A+',
+        relationship: 'sibling',
+        conditions: 'Mild Dust Allergy'
+      });
+    expect(famRes.status).toBe(201);
+    const famListRes = await request(app)
+      .get('/api/v1/patient-profiles')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(famListRes.body.data.some((p) => p.fullName === 'Karthik Sibling' && p.relationship === 'sibling')).toBe(true);
+
+    // 3. Newest booking appears FIRST in getMyBookings (createdAt desc)
+    const olderFutureSlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc1._id,
+      date: futureDateStr(10),
+      startTime: '10:00',
+      endTime: '10:30',
+      status: 'AVAILABLE'
+    });
+    const todaySlot = await Slot.create({
+      hospitalId: hospital1._id,
+      serviceId: srv1._id,
+      doctorId: doc2._id,
+      date: futureDateStr(1),
+      startTime: '16:00',
+      endTime: '16:30',
+      status: 'AVAILABLE'
+    });
+    const firstBk = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: olderFutureSlot._id, patientProfileId: profileA._id });
+    const latestBk = await request(app)
+      .post('/api/v1/bookings/confirm')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ slotId: todaySlot._id, patientProfileId: profileA._id });
+    expect(firstBk.status).toBe(201);
+    expect(latestBk.status).toBe(201);
+    const myBkRes = await request(app)
+      .get('/api/v1/bookings/my-bookings')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(myBkRes.status).toBe(200);
+    expect(myBkRes.body.data[0].referenceNumber).toBe(latestBk.body.data.referenceNumber);
+
+    // 4. Doctor Prescriptions persist in MongoDB
+    const docUserRecord = await User.findById(doc1.userId);
+    const docToken = (await authService.generateTokens(docUserRecord)).accessToken;
+    const rxPostRes = await request(app)
+      .post('/api/v1/doctor/prescriptions')
+      .set('Authorization', `Bearer ${docToken}`)
+      .send({
+        patientName: 'Roma Test',
+        diagnosis: 'Sinus Tachycardia Review',
+        medications: [{ name: 'Tab Metoprolol', dose: '25mg', freq: '1-0-0', duration: '30 Days' }]
+      });
+    expect(rxPostRes.status).toBe(201);
+    const rxGetRes = await request(app)
+      .get('/api/v1/doctor/prescriptions')
+      .set('Authorization', `Bearer ${docToken}`);
+    expect(rxGetRes.status).toBe(200);
+    expect(rxGetRes.body.data.some((r) => r.diagnosis === 'Sinus Tachycardia Review')).toBe(true);
+
+    // 5. Hospital Admin Workspace persists to MongoDB
+    const wsSaveRes = await request(app)
+      .patch('/api/v1/admin/workspace/departments')
+      .set('Authorization', `Bearer ${admin1Token}`)
+      .send({ data: [{ id: 'dept-e2e', name: 'Pulmonology Persisted', code: 'PULM', status: 'Active' }] });
+    expect(wsSaveRes.status).toBe(200);
+    const wsGetRes = await request(app)
+      .get('/api/v1/admin/workspace/departments')
+      .set('Authorization', `Bearer ${admin1Token}`);
+    expect(wsGetRes.status).toBe(200);
+    expect(wsGetRes.body.data[0].name).toBe('Pulmonology Persisted');
   });
 });

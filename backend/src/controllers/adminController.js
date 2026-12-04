@@ -169,7 +169,7 @@ class AdminController {
         .populate('patientProfileId', 'fullName phone age gender bloodGroup')
         .populate('doctorId', 'name specialty')
         .populate('serviceId', 'name specialty price')
-        .sort({ date: -1, startTime: 1 })
+        .sort({ createdAt: -1, date: -1, startTime: 1 })
         .limit(100)
         .lean();
 
@@ -1188,6 +1188,85 @@ class AdminController {
           recentAudit
         }
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getWorkspaceSection(req, res, next) {
+    try {
+      const allowedSections = [
+        'departments',
+        'diagnostics',
+        'facilities',
+        'settings',
+        'checkins',
+        'coordination',
+        'replacements',
+        'verifications',
+        'notifications'
+      ];
+      const { section } = req.params;
+      if (!allowedSections.includes(section)) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'INVALID_SECTION', message: 'Invalid workspace section key.' }
+        });
+      }
+      const hospitalId = req.user.hospitalId;
+      if (!hospitalId) {
+        return res.json({ success: true, data: null });
+      }
+      const hospital = await Hospital.findById(hospitalId).select('workspaceData').lean();
+      if (!hospital) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'HOSPITAL_NOT_FOUND', message: 'Hospital not found.' }
+        });
+      }
+      const value = hospital.workspaceData?.[section] ?? null;
+      res.json({ success: true, data: value });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async saveWorkspaceSection(req, res, next) {
+    try {
+      const allowedSections = [
+        'departments',
+        'diagnostics',
+        'facilities',
+        'settings',
+        'checkins',
+        'coordination',
+        'replacements',
+        'verifications',
+        'notifications'
+      ];
+      const { section } = req.params;
+      if (!allowedSections.includes(section)) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'INVALID_SECTION', message: 'Invalid workspace section key.' }
+        });
+      }
+      const hospitalId = req.user.hospitalId;
+      const hospital = await Hospital.findById(hospitalId);
+      if (!hospital) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'HOSPITAL_NOT_FOUND', message: 'Hospital not found.' }
+        });
+      }
+      const payload = req.body?.data !== undefined ? req.body.data : req.body;
+      hospital.workspaceData = {
+        ...(hospital.workspaceData || {}),
+        [section]: payload
+      };
+      hospital.markModified('workspaceData');
+      await hospital.save();
+      res.json({ success: true, data: hospital.workspaceData[section] });
     } catch (err) {
       next(err);
     }

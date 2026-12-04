@@ -98,7 +98,9 @@ export function AuthProvider({ children }) {
       if (res.data.success) {
         const list = res.data.data || [];
         setProfiles(list);
-        const defaultProfile = list.find((p) => p.isDefault) || list[0] || null;
+        const savedId = localStorage.getItem('medibridge_active_family_id');
+        const matchedSaved = savedId ? list.find((p) => p._id === savedId) : null;
+        const defaultProfile = matchedSaved || list.find((p) => p.isDefault) || list[0] || null;
         setActiveProfile(defaultProfile);
         return list;
       }
@@ -220,7 +222,8 @@ export function AuthProvider({ children }) {
         updateUser,
         switchProfile,
         switchDemoRole,
-        fetchPatientProfiles
+        fetchPatientProfiles,
+        refreshProfiles: fetchPatientProfiles
       }}
     >
       {children}

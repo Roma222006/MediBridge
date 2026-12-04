@@ -13,84 +13,71 @@ import {
   Radio
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 
 export default function NotificationsView({ onToast }) {
   const { t } = useTranslation();
   const [filterCategory, setFilterCategory] = useState('All');
 
-  const [notifications, setNotifications] = useState(() => {
-    const saved = localStorage.getItem('medibridge_hospital_notifications');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
+  const [notifications, persistNotifications] = useAdminWorkspaceState('notifications', [
+    {
+      id: 'notif-1',
+      category: 'Critical 108 Alerts',
+      title: t('admin.notifications.emergency108AcuteTraumaInbound'),
+      message: t('admin.notifications.ambulanceAls02EnRoute'),
+      time: '8 mins ago',
+      read: false,
+      urgency: 'high'
+    },
+    {
+      id: 'notif-2',
+      category: 'Doctor Verification',
+      title: t('admin.notifications.newDoctorCredentialSubmission'),
+      message: t('admin.notifications.drLavanyaSNeurologySubmitted'),
+      time: '25 mins ago',
+      read: false,
+      urgency: 'medium'
+    },
+    {
+      id: 'notif-3',
+      category: 'Doctor Verification',
+      title: t('admin.notifications.additionalCertificateUploaded'),
+      message: t('admin.notifications.drPriyaDharshiniPediatricsUploaded'),
+      time: '1 hour ago',
+      read: true,
+      urgency: 'medium'
+    },
+    {
+      id: 'notif-4',
+      category: 'Appointment Updates',
+      title: t('admin.notifications.doctorOutOfOfficeLeave'),
+      message: t('admin.notifications.drMRevathiAppliedFor'),
+      time: '2 hours ago',
+      read: false,
+      urgency: 'medium'
+    },
+    {
+      id: 'notif-5',
+      category: 'Appointment Updates',
+      title: t('admin.notifications.replacementSpecialistReassigned'),
+      message: t('admin.notifications.patientKarthikST104'),
+      time: '3 hours ago',
+      read: true,
+      urgency: 'low'
+    },
+    {
+      id: 'notif-6',
+      category: 'Facility Warnings',
+      title: t('admin.notifications.icuBedCapacityThresholdAlert'),
+      message: t('admin.notifications.icuAvailableBedsDippedTo'),
+      time: '4 hours ago',
+      read: true,
+      urgency: 'high'
     }
-    return [
-      {
-        id: 'notif-1',
-        category: 'Critical 108 Alerts',
-        title: t('admin.notifications.emergency108AcuteTraumaInbound'),
-        message: t('admin.notifications.ambulanceAls02EnRoute'),
-        time: '8 mins ago',
-        read: false,
-        urgency: 'high'
-      },
-      {
-        id: 'notif-2',
-        category: 'Doctor Verification',
-        title: t('admin.notifications.newDoctorCredentialSubmission'),
-        message: t('admin.notifications.drLavanyaSNeurologySubmitted'),
-        time: '25 mins ago',
-        read: false,
-        urgency: 'medium'
-      },
-      {
-        id: 'notif-3',
-        category: 'Doctor Verification',
-        title: t('admin.notifications.additionalCertificateUploaded'),
-        message: t('admin.notifications.drPriyaDharshiniPediatricsUploaded'),
-        time: '1 hour ago',
-        read: true,
-        urgency: 'medium'
-      },
-      {
-        id: 'notif-4',
-        category: 'Appointment Updates',
-        title: t('admin.notifications.doctorOutOfOfficeLeave'),
-        message: t('admin.notifications.drMRevathiAppliedFor'),
-        time: '2 hours ago',
-        read: false,
-        urgency: 'medium'
-      },
-      {
-        id: 'notif-5',
-        category: 'Appointment Updates',
-        title: t('admin.notifications.replacementSpecialistReassigned'),
-        message: t('admin.notifications.patientKarthikST104'),
-        time: '3 hours ago',
-        read: true,
-        urgency: 'low'
-      },
-      {
-        id: 'notif-6',
-        category: 'Facility Warnings',
-        title: t('admin.notifications.icuBedCapacityThresholdAlert'),
-        message: t('admin.notifications.icuAvailableBedsDippedTo'),
-        time: '4 hours ago',
-        read: true,
-        urgency: 'high'
-      }
-    ];
-  });
+  ]);
 
-  const persistNotifications = (updated) => {
-    setNotifications(updated);
-    localStorage.setItem('medibridge_hospital_notifications', JSON.stringify(updated));
-  };
-
-  const handleMarkAllRead = () => {
-    const updated = notifications.map((n) => ({ ...n, read: true }));
-    persistNotifications(updated);
+  const handleMarkAllRead = async () => {
+    await persistNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     if (onToast) onToast({ type: 'success', text: t('admin.notifications.allHospitalOperationalNotificationsMarked') });
   };
 

@@ -64,5 +64,7 @@ router.patch('/notifications/:id/read', (req, res, next) =>
   doctorPortalController.markNotificationRead(req, res, next)
 );
 router.get('/referrals', (req, res, next) => doctorPortalController.getSpecialtyReferrals(req, res, next));
+router.get('/prescriptions', (req, res, next) => doctorPortalController.getPrescriptions(req, res, next));
+router.post('/prescriptions', (req, res, next) => doctorPortalController.createPrescription(req, res, next));
 
 module.exports = router;

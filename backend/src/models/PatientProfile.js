@@ -34,7 +34,7 @@ const patientProfileSchema = new mongoose.Schema(
     },
     relationship: {
       type: String,
-      enum: ['self', 'spouse', 'child', 'parent', 'other'],
+      enum: ['self', 'spouse', 'child', 'parent', 'sibling', 'grandparent', 'other'],
       default: 'self'
     },
     emergencyContact: {
@@ -54,6 +54,11 @@ const patientProfileSchema = new mongoose.Schema(
     abhaNumber: {
       type: String,
       trim: true
+    },
+    conditions: {
+      type: String,
+      trim: true,
+      default: ''
     },
     isDefault: {
       type: Boolean,

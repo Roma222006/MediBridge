@@ -15,30 +15,23 @@ import {
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
+import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 
 export default function DepartmentManagementView({ onToast }) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  const [departments, setDepartments] = useState(() => {
-    const saved = localStorage.getItem('medibridge_hospital_departments');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      { id: 'dept-1', name: 'Cardiology & Cardiac Surgery', code: 'CARD', hod: 'Dr. Sundar M', totalDoctors: 8, totalBeds: 45, icuBeds: 12, opdRooms: '201 - 208', status: 'Active' },
-      { id: 'dept-2', name: 'Neurology & Neuro Surgery', code: 'NEUR', hod: 'Dr. Lavanya S', totalDoctors: 5, totalBeds: 30, icuBeds: 6, opdRooms: '301 - 305', status: 'Active' },
-      { id: 'dept-3', name: 'Orthopedics & Joint Replacement', code: 'ORTH', hod: 'Dr. Prakash R', totalDoctors: 7, totalBeds: 40, icuBeds: 4, opdRooms: '107 - 112', status: 'Active' },
-      { id: 'dept-4', name: 'General Medicine & Diabetology', code: 'GMED', hod: 'Dr. Anand K', totalDoctors: 12, totalBeds: 60, icuBeds: 8, opdRooms: '101 - 106', status: 'Active' },
-      { id: 'dept-5', name: 'Pediatrics & Neonatal Intensive Care', code: 'PEDI', hod: 'Dr. Priya Dharshini', totalDoctors: 6, totalBeds: 35, icuBeds: 10, opdRooms: '115 - 118', status: 'Active' },
-      { id: 'dept-6', name: 'Emergency & Critical Care Trauma', code: 'EMER', hod: 'Dr. V. Rajesh', totalDoctors: 10, totalBeds: 25, icuBeds: 15, opdRooms: 'Ground Floor Triage', status: 'Active' },
-      { id: 'dept-7', name: 'Radiology & Imaging Sciences', code: 'RADI', hod: 'Dr. S. Ramanathan', totalDoctors: 4, totalBeds: 0, icuBeds: 0, opdRooms: 'Diagnostic Wing A', status: 'Active' },
-      { id: 'dept-8', name: 'Medical & Surgical Oncology', code: 'ONCO', hod: 'Dr. K. Venkataraman', totalDoctors: 5, totalBeds: 32, icuBeds: 4, opdRooms: '401 - 404', status: 'Active' }
-    ];
-  });
+  const [departments, persistDepartments] = useAdminWorkspaceState('departments', [
+    { id: 'dept-1', name: 'Cardiology & Cardiac Surgery', code: 'CARD', hod: 'Dr. Sundar M', totalDoctors: 8, totalBeds: 45, icuBeds: 12, opdRooms: '201 - 208', status: 'Active' },
+    { id: 'dept-2', name: 'Neurology & Neuro Surgery', code: 'NEUR', hod: 'Dr. Lavanya S', totalDoctors: 5, totalBeds: 30, icuBeds: 6, opdRooms: '301 - 305', status: 'Active' },
+    { id: 'dept-3', name: 'Orthopedics & Joint Replacement', code: 'ORTH', hod: 'Dr. Prakash R', totalDoctors: 7, totalBeds: 40, icuBeds: 4, opdRooms: '107 - 112', status: 'Active' },
+    { id: 'dept-4', name: 'General Medicine & Diabetology', code: 'GMED', hod: 'Dr. Anand K', totalDoctors: 12, totalBeds: 60, icuBeds: 8, opdRooms: '101 - 106', status: 'Active' },
+    { id: 'dept-5', name: 'Pediatrics & Neonatal Intensive Care', code: 'PEDI', hod: 'Dr. Priya Dharshini', totalDoctors: 6, totalBeds: 35, icuBeds: 10, opdRooms: '115 - 118', status: 'Active' },
+    { id: 'dept-6', name: 'Emergency & Critical Care Trauma', code: 'EMER', hod: 'Dr. V. Rajesh', totalDoctors: 10, totalBeds: 25, icuBeds: 15, opdRooms: 'Ground Floor Triage', status: 'Active' },
+    { id: 'dept-7', name: 'Radiology & Imaging Sciences', code: 'RADI', hod: 'Dr. S. Ramanathan', totalDoctors: 4, totalBeds: 0, icuBeds: 0, opdRooms: 'Diagnostic Wing A', status: 'Active' },
+    { id: 'dept-8', name: 'Medical & Surgical Oncology', code: 'ONCO', hod: 'Dr. K. Venkataraman', totalDoctors: 5, totalBeds: 32, icuBeds: 4, opdRooms: '401 - 404', status: 'Active' }
+  ]);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newDept, setNewDept] = useState({
@@ -51,19 +44,10 @@ export default function DepartmentManagementView({ onToast }) {
     opdRooms: 'OPD Wing C'
   });
 
-  const persistDepartments = (updated) => {
-    setDepartments(updated);
-    localStorage.setItem('medibridge_hospital_departments', JSON.stringify(updated));
-  };
-
-  const handleToggleStatus = (id) => {
-    const updated = departments.map((d) => {
-      if (d.id === id) {
-        return { ...d, status: d.status === 'Active' ? 'Inactive' : 'Active' };
-      }
-      return d;
-    });
-    persistDepartments(updated);
+  const handleToggleStatus = async (id) => {
+    await persistDepartments((prev) =>
+      prev.map((d) => (d.id === id ? { ...d, status: d.status === 'Active' ? 'Inactive' : 'Active' } : d))
+    );
     if (onToast) {
       onToast({
         type: 'success',
@@ -72,21 +56,20 @@ export default function DepartmentManagementView({ onToast }) {
     }
   };
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
     const entry = {
       id: `dept-${Date.now()}`,
       ...newDept,
       status: 'Active'
     };
-    const updated = [entry, ...departments];
-    persistDepartments(updated);
+    await persistDepartments((prev) => [entry, ...prev]);
     setShowAddModal(false);
     setNewDept({ name: '', code: '', hod: 'Dr. Sundar M', totalDoctors: 4, totalBeds: 20, icuBeds: 4, opdRooms: 'OPD Wing C' });
     if (onToast) {
       onToast({
         type: 'success',
-        text: `Department ${entry.name} established and registered.`
+        text: `Department ${entry.name} established and saved to MongoDB.`
       });
     }
   };

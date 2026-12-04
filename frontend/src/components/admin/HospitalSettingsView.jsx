@@ -15,48 +15,42 @@ import {
   HeartPulse
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 
 export default function HospitalSettingsView({ onToast }) {
   const { t } = useTranslation();
-  const [settings, setSettings] = useState(() => {
-    const saved = localStorage.getItem('medibridge_hospital_tenant_settings');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return {
-      opdHours: '08:00 AM - 08:00 PM',
-      emergencyHours: '24 Hours / 365 Days',
-      receptionPhone: '+91 422 432 3800',
-      emergencyHotline: '108 / +91 422 262 7788',
-      slotDuration: 20, // mins
-      cancellationWindow: 2, // hours
-      maxDoctorTokens: 25,
-      enableTelemedicine: true,
-      icuSafetyReserve: 3,
-      autoAlert108: true,
-      smsBookingConfirmation: true,
-      whatsappTokenReminder: true,
-      smsDoctorDelayAlert: true
-    };
+  const [settings, persistSettings, setSettings] = useAdminWorkspaceState('settings', {
+    opdHours: '08:00 AM - 08:00 PM',
+    emergencyHours: '24 Hours / 365 Days',
+    receptionPhone: '+91 422 432 3800',
+    emergencyHotline: '108 / +91 422 262 7788',
+    slotDuration: 20,
+    cancellationWindow: 2,
+    maxDoctorTokens: 25,
+    enableTelemedicine: true,
+    icuSafetyReserve: 3,
+    autoAlert108: true,
+    smsBookingConfirmation: true,
+    whatsappTokenReminder: true,
+    smsDoctorDelayAlert: true
   });
 
   const [isSaving, setIsSaving] = useState(false);
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     setIsSaving(true);
-    localStorage.setItem('medibridge_hospital_tenant_settings', JSON.stringify(settings));
-    setTimeout(() => {
-      setIsSaving(false);
+    try {
+      await persistSettings(settings);
       if (onToast) {
         onToast({
           type: 'success',
           text: t('admin.hospitalSettings.hospitalAdministrativePoliciesAndOperational')
         });
       }
-    }, 350);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

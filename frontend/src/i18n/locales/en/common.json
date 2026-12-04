@@ -140,6 +140,8 @@
     "spouse": "Spouse",
     "child": "Child",
     "parent": "Parent",
+    "sibling": "Sibling",
+    "grandparent": "Grandparent",
     "other": "Other"
   },
   "terms": {

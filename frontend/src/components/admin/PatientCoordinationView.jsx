@@ -14,26 +14,19 @@ import {
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
+import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 
 export default function PatientCoordinationView({ onToast }) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('All');
 
-  const [requests, setRequests] = useState(() => {
-    const saved = localStorage.getItem('medibridge_patient_coordination_requests');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
-    }
-    return [
-      { id: 'coord-1', patientName: 'Narayanan S', age: 74, type: 'Wheelchair Assistance', location: 'Gate 2 Entrance to OPD 204 (Cardiology)', coordinator: 'Ramesh (Porter Team)', status: 'In Transit', time: '12 mins ago' },
-      { id: 'coord-2', patientName: 'Fatima B', age: 52, type: 'Multilingual Translator', location: 'Diagnostic Imaging Desk (Malayalam to Tamil)', coordinator: 'Staff Nurse Anjali', status: 'Assigned', time: '25 mins ago' },
-      { id: 'coord-3', patientName: 'Shanmugam R', age: 68, type: 'Stretcher Transit', location: '108 Ambulance Bay to Trauma Triage', coordinator: 'Emergency Orderly Team', status: 'Completed', time: '1 hour ago' },
-      { id: 'coord-4', patientName: 'Devi P', age: 39, type: 'Discharge Escort & Transport', location: 'Ward 3, Room 304 to Main Porch', coordinator: 'Patient Care Executive Karthik', status: 'Pending', time: '5 mins ago' }
-    ];
-  });
+  const [requests, persistRequests] = useAdminWorkspaceState('coordination', [
+    { id: 'coord-1', patientName: 'Narayanan S', age: 74, type: 'Wheelchair Assistance', location: 'Gate 2 Entrance to OPD 204 (Cardiology)', coordinator: 'Ramesh (Porter Team)', status: 'In Transit', time: '12 mins ago' },
+    { id: 'coord-2', patientName: 'Fatima B', age: 52, type: 'Multilingual Translator', location: 'Diagnostic Imaging Desk (Malayalam to Tamil)', coordinator: 'Staff Nurse Anjali', status: 'Assigned', time: '25 mins ago' },
+    { id: 'coord-3', patientName: 'Shanmugam R', age: 68, type: 'Stretcher Transit', location: '108 Ambulance Bay to Trauma Triage', coordinator: 'Emergency Orderly Team', status: 'Completed', time: '1 hour ago' },
+    { id: 'coord-4', patientName: 'Devi P', age: 39, type: 'Discharge Escort & Transport', location: 'Ward 3, Room 304 to Main Porch', coordinator: 'Patient Care Executive Karthik', status: 'Pending', time: '5 mins ago' }
+  ]);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newRequest, setNewRequest] = useState({
@@ -44,12 +37,7 @@ export default function PatientCoordinationView({ onToast }) {
     coordinator: 'Porter Dispatch Desk'
   });
 
-  const persistRequests = (updated) => {
-    setRequests(updated);
-    localStorage.setItem('medibridge_patient_coordination_requests', JSON.stringify(updated));
-  };
-
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
     const entry = {
       id: `coord-${Date.now()}`,
@@ -57,25 +45,20 @@ export default function PatientCoordinationView({ onToast }) {
       status: 'Assigned',
       time: 'Just now'
     };
-    const updated = [entry, ...requests];
-    persistRequests(updated);
+    await persistRequests((prev) => [entry, ...prev]);
     setShowAddModal(false);
     if (onToast) {
       onToast({
         type: 'success',
-        text: `Patient assistance request logged for ${entry.patientName}. Orderly dispatched.`
+        text: `Patient assistance request saved to MongoDB for ${entry.patientName}.`
       });
     }
   };
 
-  const handleComplete = (id) => {
-    const updated = requests.map((r) => {
-      if (r.id === id) {
-        return { ...r, status: 'Completed' };
-      }
-      return r;
-    });
-    persistRequests(updated);
+  const handleComplete = async (id) => {
+    await persistRequests((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, status: 'Completed' } : r))
+    );
     if (onToast) {
       onToast({
         type: 'success',

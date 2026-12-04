@@ -6,6 +6,7 @@ const AuditLog = require('../models/AuditLog');
 const Notification = require('../models/Notification');
 const PatientProfile = require('../models/PatientProfile');
 const Slot = require('../models/Slot');
+const Prescription = require('../models/Prescription');
 const vaultStorageService = require('../services/vaultStorageService');
 const notificationTemplateService = require('../services/notificationTemplateService');
 const { getTodayIST } = require('../utils/dateTime');
@@ -138,11 +139,12 @@ class DoctorPortalController {
         query.status = { $in: ['CONFIRMED', 'CHECKED_IN', 'IN_CONSULTATION', 'COMPLETED'] };
       }
 
+      const sortOrder = tab === 'all' ? { createdAt: -1, date: 1, startTime: 1 } : { date: 1, startTime: 1 };
       const appointments = await Appointment.find(query)
         .populate('patientProfileId', 'fullName gender dateOfBirth phone')
         .populate('serviceId', 'name specialty price')
         .populate('slotId', 'startTime endTime type')
-        .sort({ date: 1, startTime: 1 })
+        .sort(sortOrder)
         .lean();
 
       // Compute patient age for display
@@ -803,7 +805,8 @@ class DoctorPortalController {
         version: newVersion,
         isCurrent: true,
         uploadedBy: req.user._id,
-        uploadedAt: new Date()
+        uploadedAt: new Date(),
+        fileDataBase64: storageResult.fileDataBase64 || null
       });
 
       // Audit log the document upload
@@ -931,10 +934,77 @@ class DoctorPortalController {
       }
 
       const decoded = vaultStorageService.verifyDownloadToken(token);
-      const filePath = vaultStorageService.getFilePath(decoded.fileKey);
+      try {
+        const filePath = vaultStorageService.getFilePath(decoded.fileKey);
+        res.setHeader('Content-Disposition', `inline; filename="${decoded.fileKey}"`);
+        return res.sendFile(filePath);
+      } catch (diskErr) {
+        const credDoc = await CredentialDocument.findById(decoded.recordId)
+          .select('+fileDataBase64 mimeType fileName')
+          .lean();
+        if (credDoc?.fileDataBase64) {
+          res.setHeader('Content-Type', credDoc.mimeType || 'application/octet-stream');
+          res.setHeader('Content-Disposition', `inline; filename="${credDoc.fileName || decoded.fileKey}"`);
+          return res.send(Buffer.from(credDoc.fileDataBase64, 'base64'));
+        }
+        throw diskErr;
+      }
+    } catch (err) {
+      next(err);
+    }
+  }
 
-      res.setHeader('Content-Disposition', `inline; filename="${decoded.fileKey}"`);
-      res.sendFile(filePath);
+  async getPrescriptions(req, res, next) {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user._id }).lean();
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+      const list = await Prescription.find({ doctorId: doctor._id })
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .lean();
+      res.json({ success: true, count: list.length, data: list });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async createPrescription(req, res, next) {
+    try {
+      const doctor = await Doctor.findOne({ userId: req.user._id }).lean();
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
+        });
+      }
+      const { patientName, patientAge, diagnosis, medications, date, rxNumber, patientProfileId, appointmentId } = req.body;
+      if (!patientName || !diagnosis) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'MISSING_FIELDS', message: 'patientName and diagnosis are required.' }
+        });
+      }
+      const cleanDate = date || getTodayIST(0);
+      const code = rxNumber || `RX-${cleanDate.replace(/-/g, '').slice(0, 6)}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const created = await Prescription.create({
+        hospitalId: doctor.hospitalId,
+        doctorId: doctor._id,
+        patientProfileId: patientProfileId || null,
+        appointmentId: appointmentId || null,
+        rxNumber: code,
+        patientName: String(patientName).trim(),
+        patientAge: patientAge || 'Adult',
+        date: cleanDate,
+        diagnosis: String(diagnosis).trim(),
+        status: 'Signed & Sent to Vault',
+        medications: Array.isArray(medications) ? medications : []
+      });
+      res.status(201).json({ success: true, data: created });
     } catch (err) {
       next(err);
     }

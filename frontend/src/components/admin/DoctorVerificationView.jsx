@@ -18,122 +18,94 @@ import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
 import { formatTime } from '../../utils/formatters';
+import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 
 export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  const [verificationQueue, setVerificationQueue] = useState(() => {
-    const saved = localStorage.getItem('medibridge_doctor_verifications');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {}
+  const [verificationQueue, saveVerificationQueue] = useAdminWorkspaceState('verifications', [
+    {
+      id: 'ver-1',
+      doctorName: 'Dr. Lavanya S',
+      specialty: 'Neurology',
+      department: 'Neurology',
+      regNumber: 'TNMC/2017/09841',
+      medicalCouncil: 'Tamil Nadu Medical Council',
+      qualification: 'MBBS, MD (General Medicine), DM (Neurology)',
+      experienceYears: 9,
+      status: 'Under Verification',
+      currentStep: 3,
+      submissionDate: '21 Nov 2026',
+      documents: [
+        { name: 'State_Medical_Council_Registration.pdf', type: 'Registration Certificate', status: 'Verified', hash: '8f4c2e1a9b3d5f7e6a1c2b3d4e5f6a7b8c9d0e1f' },
+        { name: 'DM_Neurology_Degree_Certificate.pdf', type: 'Super Specialty Degree', status: 'Pending Review', hash: '3e4d5c6b7a8f9e0d1c2b3a4f5e6d7c8b9a0f1e2d' },
+        { name: 'Medical_Council_Good_Standing.pdf', type: 'Good Standing Certificate', status: 'Verified', hash: '7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b' }
+      ],
+      adminNotes: 'Reviewing clinical fellowship documentation from NIMHANS Bangalore.'
+    },
+    {
+      id: 'ver-2',
+      doctorName: 'Dr. Priya Dharshini',
+      specialty: 'Pediatrics',
+      department: 'Pediatrics',
+      regNumber: 'TNMC/2019/11234',
+      medicalCouncil: 'Tamil Nadu Medical Council',
+      qualification: 'MBBS, MD (Pediatrics), DNB',
+      experienceYears: 6,
+      status: 'Under Verification',
+      currentStep: 3,
+      submissionDate: '22 Nov 2026',
+      documents: [
+        { name: 'TNMC_Medical_Council_Reg.pdf', type: 'Registration Certificate', status: 'Verified', hash: '5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c' },
+        { name: 'MD_Pediatrics_Degree.pdf', type: 'Degree Certificate', status: 'Pending Review', hash: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b' }
+      ],
+      adminNotes: 'Verification of state council registration active.'
+    },
+    {
+      id: 'ver-3',
+      doctorName: 'Dr. Karthik Raja',
+      specialty: 'General Surgery',
+      department: 'General Surgery',
+      regNumber: 'TNMC/2014/05678',
+      medicalCouncil: 'Tamil Nadu Medical Council',
+      qualification: 'MBBS, MS (General Surgery), FMAS',
+      experienceYears: 12,
+      status: 'Info Requested',
+      currentStep: 2,
+      submissionDate: '19 Nov 2026',
+      documents: [
+        { name: 'TNMC_Medical_Registration.pdf', type: 'Registration Certificate', status: 'Verified', hash: '9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e' },
+        { name: 'Laparoscopic_Fellowship_Cert.pdf', type: 'Fellowship Certificate', status: 'Clarification Needed', hash: '2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c' }
+      ],
+      adminNotes: 'Requested updated certificate of good standing from surgical board.'
+    },
+    {
+      id: 'ver-4',
+      doctorName: 'Dr. Sundar M',
+      specialty: 'Cardiology',
+      department: 'Cardiology',
+      regNumber: 'TNMC/2012/04818',
+      medicalCouncil: 'Tamil Nadu Medical Council',
+      qualification: 'MBBS, MD (General Medicine), DM (Cardiology), FACC',
+      experienceYears: 14,
+      status: 'Verified',
+      currentStep: 4,
+      submissionDate: '10 Nov 2026',
+      documents: [
+        { name: 'TNMC_Permanent_Registration.pdf', type: 'Registration Certificate', status: 'Verified', hash: '4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e' },
+        { name: 'DM_Cardiology_Gold_Medal_Degree.pdf', type: 'Super Specialty Degree', status: 'Verified', hash: '8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c' }
+      ],
+      adminNotes: 'Fully accredited with interventional cardiology catheterization privileges.'
     }
-    return [
-      {
-        id: 'ver-1',
-        doctorName: 'Dr. Lavanya S',
-        specialty: 'Neurology',
-        department: 'Neurology',
-        regNumber: 'TNMC/2017/09841',
-        medicalCouncil: 'Tamil Nadu Medical Council',
-        qualification: 'MBBS, MD (General Medicine), DM (Neurology)',
-        experienceYears: 9,
-        status: 'Under Verification',
-        currentStep: 3,
-        submissionDate: '21 Nov 2026',
-        documents: [
-          { name: 'State_Medical_Council_Registration.pdf', type: 'Registration Certificate', status: 'Verified', hash: '8f4c2e1a9b3d5f7e6a1c2b3d4e5f6a7b8c9d0e1f' },
-          { name: 'DM_Neurology_Degree_Certificate.pdf', type: 'Super Specialty Degree', status: 'Pending Review', hash: '3e4d5c6b7a8f9e0d1c2b3a4f5e6d7c8b9a0f1e2d' },
-          { name: 'Medical_Council_Good_Standing.pdf', type: 'Good Standing Certificate', status: 'Verified', hash: '7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b' }
-        ],
-        adminNotes: 'Reviewing clinical fellowship documentation from NIMHANS Bangalore.'
-      },
-      {
-        id: 'ver-2',
-        doctorName: 'Dr. Priya Dharshini',
-        specialty: 'Pediatrics',
-        department: 'Pediatrics',
-        regNumber: 'TNMC/2019/11234',
-        medicalCouncil: 'Tamil Nadu Medical Council',
-        qualification: 'MBBS, MD (Pediatrics), DNB',
-        experienceYears: 6,
-        status: 'Under Verification',
-        currentStep: 3,
-        submissionDate: '22 Nov 2026',
-        documents: [
-          { name: 'TNMC_Medical_Council_Reg.pdf', type: 'Registration Certificate', status: 'Verified', hash: '5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c' },
-          { name: 'MD_Pediatrics_Degree.pdf', type: 'Degree Certificate', status: 'Pending Review', hash: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b' }
-        ],
-        adminNotes: 'Verification of state council registration active.'
-      },
-      {
-        id: 'ver-3',
-        doctorName: 'Dr. Karthik Raja',
-        specialty: 'General Surgery',
-        department: 'General Surgery',
-        regNumber: 'TNMC/2014/05678',
-        medicalCouncil: 'Tamil Nadu Medical Council',
-        qualification: 'MBBS, MS (General Surgery), FMAS',
-        experienceYears: 12,
-        status: 'Info Requested',
-        currentStep: 2,
-        submissionDate: '19 Nov 2026',
-        documents: [
-          { name: 'TNMC_Medical_Registration.pdf', type: 'Registration Certificate', status: 'Verified', hash: '9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e' },
-          { name: 'Laparoscopic_Fellowship_Cert.pdf', type: 'Fellowship Certificate', status: 'Clarification Needed', hash: '2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c' }
-        ],
-        adminNotes: 'Requested updated certificate of good standing from surgical board.'
-      },
-      {
-        id: 'ver-4',
-        doctorName: 'Dr. Sundar M',
-        specialty: 'Cardiology',
-        department: 'Cardiology',
-        regNumber: 'TNMC/2012/04818',
-        medicalCouncil: 'Tamil Nadu Medical Council',
-        qualification: 'MBBS, MD (General Medicine), DM (Cardiology), FACC',
-        experienceYears: 14,
-        status: 'Verified',
-        currentStep: 4,
-        submissionDate: '10 Nov 2026',
-        documents: [
-          { name: 'TNMC_Permanent_Registration.pdf', type: 'Registration Certificate', status: 'Verified', hash: '4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e' },
-          { name: 'DM_Cardiology_Gold_Medal_Degree.pdf', type: 'Super Specialty Degree', status: 'Verified', hash: '8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c' }
-        ],
-        adminNotes: 'Fully accredited with interventional cardiology catheterization privileges.'
-      }
-    ];
-  });
+  ]);
 
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [actionReason, setActionReason] = useState('');
-
-  useEffect(() => {
-    // If not in storage yet, persist default queue so other views can read
-    if (!localStorage.getItem('medibridge_doctor_verifications')) {
-      localStorage.setItem('medibridge_doctor_verifications', JSON.stringify(verificationQueue));
-    }
-    const handleSync = () => {
-      const saved = localStorage.getItem('medibridge_doctor_verifications');
-      if (saved) {
-        try {
-          setVerificationQueue(JSON.parse(saved));
-        } catch (e) {}
-      }
-    };
-    window.addEventListener('storage', handleSync);
-    window.addEventListener('focus', handleSync);
-    return () => {
-      window.removeEventListener('storage', handleSync);
-      window.removeEventListener('focus', handleSync);
-    };
-  }, []);
 
   const filteredQueue = verificationQueue.filter((item) => {
     const matchesSearch =
@@ -150,51 +122,15 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
     setShowReviewModal(true);
   };
 
-  const handleApprove = (docId) => {
-    const updated = verificationQueue.map((item) => {
-      if (item.id === docId) {
-        return {
-          ...item,
-          status: 'Verified',
-          currentStep: 4,
-          adminNotes: 'Approved by Hospital Medical Administration Board.'
-        };
-      }
-      return item;
-    });
+  const handleApprove = async (docId) => {
+    await saveVerificationQueue((prev) =>
+      prev.map((item) =>
+        item.id === docId
+          ? { ...item, status: 'Verified', currentStep: 4, adminNotes: 'Approved by Hospital Medical Administration Board.' }
+          : item
+      )
+    );
 
-    setVerificationQueue(updated);
-    localStorage.setItem('medibridge_doctor_verifications', JSON.stringify(updated));
-
-    // Record in Audit Ledger
-    const savedLogs = localStorage.getItem('medibridge_audit_logs');
-    if (savedLogs) {
-      try {
-        const auditList = JSON.parse(savedLogs);
-        const randomHex = Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-        const logEntry = {
-          id: `AUD-${Math.floor(9100 + Math.random() * 899)}`,
-          timestamp: formatTime(new Date()),
-          category: 'Doctor Credentialing',
-          eventType: 'DOCTOR_VERIFIED',
-          actor: 'Admin: Dr. Ramesh Kumar',
-          actorRole: 'Medical Superintendent',
-          terminal: 'Peelamedu Admin Desk #1 (192.168.1.104)',
-          target: `${selectedDoc?.doctorName} (${selectedDoc?.specialty})`,
-          details: `Approved Medical Council registration (${selectedDoc?.regNumber || 'Verified'}) and granted institutional OPD clinical privileges.`,
-          oldValue: `Status: ${selectedDoc?.status || 'Under Verification'}`,
-          newValue: 'Status: Verified & Privileged',
-          status: 'SUCCESS',
-          hash: `SHA256:${randomHex}`,
-          certInCompliant: true
-        };
-        localStorage.setItem('medibridge_audit_logs', JSON.stringify([logEntry, ...auditList]));
-      } catch (e) {}
-    }
-
-    window.dispatchEvent(new Event('storage'));
-
-    // Also update doctors list if handler provided
     if (onDoctorUpdated && selectedDoc) {
       onDoctorUpdated(selectedDoc.doctorName, 'Verified');
     }
@@ -203,56 +139,23 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
     if (onToast) {
       onToast({
         type: 'success',
-        text: `${selectedDoc?.doctorName} credential verified. Institutional OPD practicing privileges granted.`
+        text: `${selectedDoc?.doctorName} credential verified and saved to MongoDB.`
       });
     }
   };
 
-  const handleRequestInfoSubmit = (e) => {
+  const handleRequestInfoSubmit = async (e) => {
     e.preventDefault();
     if (!selectedDoc) return;
 
-    const updated = verificationQueue.map((item) => {
-      if (item.id === selectedDoc.id) {
-        return {
-          ...item,
-          status: 'Info Requested',
-          adminNotes: actionReason || 'Additional documentation requested by Medical Superintendent.'
-        };
-      }
-      return item;
-    });
+    await saveVerificationQueue((prev) =>
+      prev.map((item) =>
+        item.id === selectedDoc.id
+          ? { ...item, status: 'Info Requested', adminNotes: actionReason || 'Additional documentation requested by Medical Superintendent.' }
+          : item
+      )
+    );
 
-    setVerificationQueue(updated);
-    localStorage.setItem('medibridge_doctor_verifications', JSON.stringify(updated));
-
-    // Record in Audit Ledger
-    const savedLogsReq = localStorage.getItem('medibridge_audit_logs');
-    if (savedLogsReq) {
-      try {
-        const auditList = JSON.parse(savedLogsReq);
-        const randomHex = Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-        const logEntry = {
-          id: `AUD-${Math.floor(9100 + Math.random() * 899)}`,
-          timestamp: formatTime(new Date()),
-          category: 'Doctor Credentialing',
-          eventType: 'DOCTOR_INFO_REQUESTED',
-          actor: 'Admin: Dr. Ramesh Kumar',
-          actorRole: 'Medical Superintendent',
-          terminal: 'Peelamedu Admin Desk #1 (192.168.1.104)',
-          target: `${selectedDoc?.doctorName} (${selectedDoc?.specialty})`,
-          details: `Requested additional documentation from ${selectedDoc?.doctorName}: ${actionReason || 'Document clarification requested by Medical Board.'}`,
-          oldValue: `Status: ${selectedDoc?.status || 'Under Verification'}`,
-          newValue: 'Status: Info Requested',
-          status: 'SUCCESS',
-          hash: `SHA256:${randomHex}`,
-          certInCompliant: true
-        };
-        localStorage.setItem('medibridge_audit_logs', JSON.stringify([logEntry, ...auditList]));
-      } catch (e) {}
-    }
-
-    window.dispatchEvent(new Event('storage'));
     setShowInfoModal(false);
     setShowReviewModal(false);
     setActionReason('');
@@ -260,56 +163,23 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
     if (onToast) {
       onToast({
         type: 'success',
-        text: `Information request notification dispatched to ${selectedDoc.doctorName}.`
+        text: `Information request saved to MongoDB for ${selectedDoc.doctorName}.`
       });
     }
   };
 
-  const handleRejectSubmit = (e) => {
+  const handleRejectSubmit = async (e) => {
     e.preventDefault();
     if (!selectedDoc) return;
 
-    const updated = verificationQueue.map((item) => {
-      if (item.id === selectedDoc.id) {
-        return {
-          ...item,
-          status: 'Rejected',
-          adminNotes: actionReason || 'Credential application declined due to documentation mismatch.'
-        };
-      }
-      return item;
-    });
+    await saveVerificationQueue((prev) =>
+      prev.map((item) =>
+        item.id === selectedDoc.id
+          ? { ...item, status: 'Rejected', adminNotes: actionReason || 'Credential application declined due to documentation mismatch.' }
+          : item
+      )
+    );
 
-    setVerificationQueue(updated);
-    localStorage.setItem('medibridge_doctor_verifications', JSON.stringify(updated));
-
-    // Record in Audit Ledger
-    const savedLogs = localStorage.getItem('medibridge_audit_logs');
-    if (savedLogs) {
-      try {
-        const auditList = JSON.parse(savedLogs);
-        const randomHex = Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-        const logEntry = {
-          id: `AUD-${Math.floor(9100 + Math.random() * 899)}`,
-          timestamp: formatTime(new Date()),
-          category: 'Doctor Credentialing',
-          eventType: 'DOCTOR_CREDENTIAL_DECLINED',
-          actor: 'Admin: Dr. Ramesh Kumar',
-          actorRole: 'Medical Superintendent',
-          terminal: 'Peelamedu Admin Desk #1 (192.168.1.104)',
-          target: `${selectedDoc?.doctorName} (${selectedDoc?.specialty})`,
-          details: `Declined credentials for ${selectedDoc?.doctorName}: ${actionReason || 'Medical council registration mismatch or expired license.'}`,
-          oldValue: `Status: ${selectedDoc?.status || 'Under Verification'}`,
-          newValue: 'Status: Rejected & Barred',
-          status: 'SUCCESS',
-          hash: `SHA256:${randomHex}`,
-          certInCompliant: true
-        };
-        localStorage.setItem('medibridge_audit_logs', JSON.stringify([logEntry, ...auditList]));
-      } catch (e) {}
-    }
-
-    window.dispatchEvent(new Event('storage'));
     setShowRejectModal(false);
     setShowReviewModal(false);
     setActionReason('');
@@ -464,8 +334,8 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                               step < item.currentStep || item.status === 'Verified'
                                 ? 'var(--color-primary)'
                                 : step === item.currentStep
-                                ? '#F2B9CA'
-                                : '#E8E3E5',
+                                  ? '#F2B9CA'
+                                  : '#E8E3E5',
                             color:
                               step < item.currentStep || item.status === 'Verified'
                                 ? '#FFFFFF'
@@ -491,18 +361,18 @@ export default function DoctorVerificationView({ onToast, onDoctorUpdated }) {
                           item.status === 'Verified'
                             ? '#DCFCE7'
                             : item.status === 'Under Verification'
-                            ? '#FEF3C7'
-                            : item.status === 'Info Requested'
-                            ? '#E0E7FF'
-                            : '#FEE2E2',
+                              ? '#FEF3C7'
+                              : item.status === 'Info Requested'
+                                ? '#E0E7FF'
+                                : '#FEE2E2',
                         color:
                           item.status === 'Verified'
                             ? '#15803D'
                             : item.status === 'Under Verification'
-                            ? '#B77A32'
-                            : item.status === 'Info Requested'
-                            ? '#4338CA'
-                            : '#B83245'
+                              ? '#B77A32'
+                              : item.status === 'Info Requested'
+                                ? '#4338CA'
+                                : '#B83245'
                       }}
                     >
                       {item.status === 'Verified' ? <Check size={12} strokeWidth={2.5} /> : '●'} {item.status}

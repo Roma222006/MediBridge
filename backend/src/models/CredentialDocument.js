@@ -51,6 +51,11 @@ const credentialDocumentSchema = new mongoose.Schema(
     uploadedAt: {
       type: Date,
       default: Date.now
+    },
+    fileDataBase64: {
+      type: String,
+      select: false,
+      default: null
     }
   },
   {

@@ -48,6 +48,14 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    if (typeof config.headers.delete === 'function') {
+      config.headers.delete('Content-Type');
+    } else {
+      delete config.headers['Content-Type'];
+    }
+  }
+
   if (!config.headers['X-Request-Id']) {
     config.headers['X-Request-Id'] = 'req_' + Math.random().toString(36).substring(2, 11);
   }
