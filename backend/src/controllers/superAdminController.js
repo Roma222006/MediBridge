@@ -14,8 +14,10 @@ const RefreshToken = require('../models/RefreshToken');
 const PlatformIncident = require('../models/PlatformIncident');
 const SystemSetting = require('../models/SystemSetting');
 const RolePermission = require('../models/RolePermission');
+const CredentialDocument = require('../models/CredentialDocument');
 const notificationTemplateService = require('../services/notificationTemplateService');
 const platformMetricsService = require('../services/platformMetricsService');
+const { computeTwoStageSummary } = require('../utils/doctorVerification');
 const { invalidatePublicSearchCache } = require('../utils/publicCache');
 const { getTodayIST } = require('../utils/dateTime');
 const { runWithOptionalTransaction } = require('../utils/mongoTransaction');
@@ -708,6 +710,307 @@ class SuperAdminController {
         message: `Hospital ${hospital.name} decision recorded as ${hospital.approvalStatus}.`,
         data: hospital,
         adminProvisioned
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  // =========================================================================
+  // 3b. DOCTOR REGISTRATION-CHECK QUEUE (STAGE 2 - SUPER ADMIN)
+  // =========================================================================
+  async getDoctorRegistrationQueue(req, res, next) {
+    try {
+      const { status = 'QUEUE', search } = req.query;
+      const query = { isActive: true };
+
+      const normalizedFilter = String(status || 'QUEUE').toUpperCase();
+      if (normalizedFilter === 'QUEUE' || normalizedFilter === 'PLATFORM_STAGE' || normalizedFilter === 'UNDER_REVIEW') {
+        query.verificationStatus = { $ne: 'VERIFIED' };
+        query.registrationCheckedAt = null;
+        query.$or = [
+          { reviewStage: 'PLATFORM_STAGE' },
+          { verificationStatus: 'UNDER_REVIEW' },
+          { employmentConfirmedAt: { $ne: null } }
+        ];
+      } else if (normalizedFilter === 'CHECKED' || normalizedFilter === 'VERIFIED') {
+        query.$or = [{ verificationStatus: 'VERIFIED' }, { registrationCheckedAt: { $ne: null } }];
+      } else if (normalizedFilter === 'RETURNED' || normalizedFilter === 'ADDITIONAL_INFO_REQUIRED') {
+        query.verificationStatus = { $in: ['ADDITIONAL_INFO_REQUIRED', 'INFO_REQUESTED', 'REJECTED'] };
+      }
+
+      if (search && search.trim()) {
+        const regex = new RegExp(escapeRegex(search.trim()), 'i');
+        const searchClause = [
+          { name: regex },
+          { regNumber: regex },
+          { councilName: regex },
+          { specialty: regex }
+        ];
+        if (query.$or) {
+          query.$and = [{ $or: query.$or }, { $or: searchClause }];
+          delete query.$or;
+        } else {
+          query.$or = searchClause;
+        }
+      }
+
+      const [doctors, docMetrics] = await Promise.all([
+        Doctor.find(query)
+          .select('name specialty qualifications regNumber councilName councilState hospitalId verificationStatus reviewStage employmentConfirmedAt registrationCheckedAt verifiedAt verificationReason isDemo createdAt updatedAt')
+          .populate('hospitalId', 'name licenseNumber address')
+          .sort({ employmentConfirmedAt: -1, updatedAt: -1 })
+          .lean(),
+        platformMetricsService.getDashboardOverview()
+      ]);
+
+      const doctorIds = doctors.map((d) => d._id);
+      const credentials = doctorIds.length > 0
+        ? await CredentialDocument.find({ doctorId: { $in: doctorIds }, isCurrent: true })
+            .select('doctorId type fileName fileSize mimeType sha256 uploadedAt version')
+            .sort({ uploadedAt: -1 })
+            .lean()
+        : [];
+
+      const docsByDoctor = new Map();
+      for (const cd of credentials) {
+        const key = cd.doctorId.toString();
+        if (!docsByDoctor.has(key)) docsByDoctor.set(key, []);
+        docsByDoctor.get(key).push(cd);
+      }
+
+      const enriched = doctors.map((d) => {
+        const stageSummary = computeTwoStageSummary(d);
+        return {
+          ...d,
+          employmentConfirmedAt: stageSummary.employmentConfirmedAt,
+          registrationCheckedAt: stageSummary.registrationCheckedAt,
+          employmentStatusLabel: stageSummary.employmentStatusLabel,
+          registrationStatusLabel: stageSummary.registrationStatusLabel,
+          verificationBadgeText: stageSummary.verificationBadgeText,
+          documents: docsByDoctor.get(d._id.toString()) || []
+        };
+      });
+
+      res.json({
+        success: true,
+        data: {
+          counts: {
+            totalDoctors: docMetrics.metrics.activeDoctors,
+            registrationChecked: docMetrics.metrics.registrationCheckedDoctors,
+            awaitingRegistrationCheck: docMetrics.metrics.awaitingRegistrationCheckDoctors,
+            awaitingEmploymentConfirmation: docMetrics.metrics.awaitingEmploymentConfirmationDoctors
+          },
+          doctors: enriched
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async checkDoctorRegistration(req, res, next) {
+    try {
+      const { doctorId } = req.params;
+      const { comments, lookupSource, lookupOutcome } = req.body || {};
+
+      if (!mongoose.Types.ObjectId.isValid(doctorId)) {
+        return res.status(400).json({ success: false, error: { code: 'INVALID_ID', message: 'Invalid doctor ID.' } });
+      }
+
+      const doctor = await Doctor.findById(doctorId);
+      if (!doctor) {
+        return res.status(404).json({ success: false, error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor not found.' } });
+      }
+
+      if (!doctor.employmentConfirmedAt && doctor.reviewStage !== 'PLATFORM_STAGE' && doctor.reviewStage !== 'COMPLETED') {
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'STAGE1_EMPLOYMENT_REQUIRED',
+            message: 'Hospital admin must confirm doctor employment (Stage 1) before registration check (Stage 2).'
+          }
+        });
+      }
+
+      const now = new Date();
+      const note = comments && String(comments).trim()
+        ? String(comments).trim()
+        : 'Medical council registration checked by platform super-admin.';
+
+      await runWithOptionalTransaction(async (session) => {
+        const sessOpt = session ? { session } : {};
+        doctor.verificationStatus = 'VERIFIED';
+        doctor.reviewStage = 'COMPLETED';
+        doctor.registrationCheckedAt = now;
+        doctor.registrationCheckedBy = req.user._id;
+        doctor.verifiedAt = now;
+        doctor.verifiedBy = req.user._id;
+        doctor.verificationReason = null;
+        if (!doctor.employmentConfirmedAt) {
+          doctor.employmentConfirmedAt = now;
+        }
+        doctor.verificationHistory.push({
+          stage: 'platform',
+          status: 'VERIFIED',
+          reviewerId: req.user._id,
+          reviewerRole: 'super_admin',
+          comments: note,
+          lookupSource: lookupSource || `${doctor.councilName || 'Medical Council'} Register`,
+          lookupOutcome: lookupOutcome || `Registration checked (${doctor.regNumber})`,
+          timestamp: now
+        });
+
+        await doctor.save(sessOpt);
+
+        await createDoc(
+          AuditLog,
+          {
+            eventType: 'DOCTOR_REGISTRATION_CHECKED',
+            actorId: req.user._id,
+            actorRole: req.user.role,
+            hospitalId: doctor.hospitalId,
+            resourceType: 'Doctor',
+            resourceId: doctor._id.toString(),
+            action: 'CHECK_DOCTOR_REGISTRATION',
+            status: 'EXECUTED',
+            reason: note,
+            metadata: {
+              doctorName: doctor.name,
+              regNumber: doctor.regNumber,
+              councilName: doctor.councilName,
+              reviewStage: doctor.reviewStage
+            }
+          },
+          session
+        );
+
+        if (doctor.userId) {
+          await createDoc(
+            Notification,
+            {
+              userId: doctor.userId,
+              hospitalId: doctor.hospitalId,
+              title: 'Registration Check Recorded',
+              message: `Registration ${doctor.regNumber} has been checked on ${now.toISOString().slice(0, 10)}.`,
+              type: 'GENERAL',
+              priority: 'ROUTINE',
+              link: '/doctor-portal?tab=credentials'
+            },
+            session
+          );
+        }
+      });
+
+      invalidatePublicSearchCache();
+      const stageSummary = computeTwoStageSummary(doctor);
+
+      res.json({
+        success: true,
+        message: 'Doctor registration checked successfully.',
+        data: {
+          ...doctor.toObject(),
+          verificationBadgeText: stageSummary.verificationBadgeText,
+          registrationCheckedAt: stageSummary.registrationCheckedAt
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async returnDoctorRegistration(req, res, next) {
+    try {
+      const { doctorId } = req.params;
+      const { reason } = req.body || {};
+
+      if (!reason || !String(reason).trim()) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'REASON_REQUIRED', message: 'A clear reason is required to return a doctor registration check.' }
+        });
+      }
+
+      if (!mongoose.Types.ObjectId.isValid(doctorId)) {
+        return res.status(400).json({ success: false, error: { code: 'INVALID_ID', message: 'Invalid doctor ID.' } });
+      }
+
+      const doctor = await Doctor.findById(doctorId);
+      if (!doctor) {
+        return res.status(404).json({ success: false, error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor not found.' } });
+      }
+
+      const cleanReason = String(reason).trim();
+      const now = new Date();
+
+      await runWithOptionalTransaction(async (session) => {
+        const sessOpt = session ? { session } : {};
+        doctor.verificationStatus = 'ADDITIONAL_INFO_REQUIRED';
+        doctor.reviewStage = 'HOSPITAL_STAGE';
+        doctor.registrationCheckedAt = null;
+        doctor.registrationCheckedBy = null;
+        doctor.verifiedAt = null;
+        doctor.verifiedBy = null;
+        doctor.verificationReason = cleanReason;
+        doctor.verificationHistory.push({
+          stage: 'platform',
+          status: 'ADDITIONAL_INFO_REQUIRED',
+          reviewerId: req.user._id,
+          reviewerRole: 'super_admin',
+          comments: cleanReason,
+          timestamp: now
+        });
+
+        await doctor.save(sessOpt);
+
+        await createDoc(
+          AuditLog,
+          {
+            eventType: 'DOCTOR_REGISTRATION_RETURNED',
+            actorId: req.user._id,
+            actorRole: req.user.role,
+            hospitalId: doctor.hospitalId,
+            resourceType: 'Doctor',
+            resourceId: doctor._id.toString(),
+            action: 'RETURN_DOCTOR_REGISTRATION',
+            status: 'EXECUTED',
+            reason: cleanReason,
+            metadata: {
+              doctorName: doctor.name,
+              regNumber: doctor.regNumber,
+              reviewStage: doctor.reviewStage
+            }
+          },
+          session
+        );
+
+        if (doctor.userId) {
+          await createDoc(
+            Notification,
+            {
+              userId: doctor.userId,
+              hospitalId: doctor.hospitalId,
+              title: 'Registration Details Returned',
+              message: `Please update your registration details: ${cleanReason}`,
+              type: 'GENERAL',
+              priority: 'URGENT',
+              link: '/doctor-portal?tab=credentials'
+            },
+            session
+          );
+        }
+      });
+
+      invalidatePublicSearchCache();
+      const stageSummary = computeTwoStageSummary(doctor);
+
+      res.json({
+        success: true,
+        message: 'Doctor registration returned with reason.',
+        data: {
+          ...doctor.toObject(),
+          verificationBadgeText: stageSummary.verificationBadgeText
+        }
       });
     } catch (err) {
       next(err);

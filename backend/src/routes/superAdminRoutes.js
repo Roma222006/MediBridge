@@ -22,6 +22,11 @@ router.put('/hospitals/:id', idempotencyMiddleware, (req, res, next) => superAdm
 router.get('/approvals', (req, res, next) => superAdminController.getApprovalApplications(req, res, next));
 router.post('/approvals/:id/decision', idempotencyMiddleware, (req, res, next) => superAdminController.submitApprovalDecision(req, res, next));
 
+// 3b. Doctor Registration-Check Queue (Stage 2 - Super Admin)
+router.get('/doctors/registration-checks', (req, res, next) => superAdminController.getDoctorRegistrationQueue(req, res, next));
+router.post('/doctors/:doctorId/registration-check', idempotencyMiddleware, (req, res, next) => superAdminController.checkDoctorRegistration(req, res, next));
+router.post('/doctors/:doctorId/registration-return', idempotencyMiddleware, (req, res, next) => superAdminController.returnDoctorRegistration(req, res, next));
+
 // 4. User Management
 router.get('/users', (req, res, next) => superAdminController.getUsers(req, res, next));
 router.get('/users/:id', (req, res, next) => superAdminController.getUserById(req, res, next));

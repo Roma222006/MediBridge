@@ -1456,4 +1456,19 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('31. Super-Admin Phase 6 Gate: Dedicated Doctor Registration Checks UI shows Stage-2 tiles, queue, and registration check badges', async ({ page }) => {
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+    await page.goto('/admin-console?tab=doctor-verification');
+
+    await expect(page.getByTestId('doctor-verification-queue')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/Doctor Registration Checks \(Stage 2\)/i)).toBeVisible();
+    await expect(page.getByText('AWAITING REGISTRATION CHECK', { exact: true })).toBeVisible();
+
+    await page.getByTestId('verification-status-filter').selectOption('All');
+    await expect(page.locator('[data-testid^="verification-row-"]').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/Demo, not verified|Registration checked on/i).first()).toBeVisible();
+
+    await signOut(page);
+  });
 });

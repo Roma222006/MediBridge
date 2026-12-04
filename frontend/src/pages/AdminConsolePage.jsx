@@ -75,6 +75,7 @@ import PlatformMonitoringView from '../components/superadmin/PlatformMonitoringV
 import SuperAdminAuditLogsView from '../components/superadmin/SuperAdminAuditLogsView';
 import SuperAdminReportsView from '../components/superadmin/SuperAdminReportsView';
 import SystemSettingsView from '../components/superadmin/SystemSettingsView';
+import DoctorRegistrationChecksView from '../components/superadmin/DoctorRegistrationChecksView';
 import { useTranslation } from 'react-i18next';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatDate, formatTime } from '../utils/formatters';
@@ -413,7 +414,11 @@ export default function AdminConsolePage() {
             <HospitalApprovalsView onToast={setMsg} />
           )}
 
-          {currentTab === 'doctor-verification' && (
+          {currentTab === 'doctor-verification' && user?.role === 'super_admin' && (
+            <DoctorRegistrationChecksView onToast={setMsg} />
+          )}
+
+          {currentTab === 'doctor-verification' && user?.role !== 'super_admin' && (
             <DoctorVerificationView onToast={setMsg} onDoctorUpdated={loadInitialData} />
           )}
 
