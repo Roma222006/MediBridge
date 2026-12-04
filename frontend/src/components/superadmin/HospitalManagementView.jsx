@@ -23,6 +23,7 @@ import {
   X
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import { formatEnumLabel } from '../../utils/superAdminLabels';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../utils/formatters';
 
@@ -828,7 +829,7 @@ export default function HospitalManagementView({ onToast }) {
                       {detailData.admins.map((adm) => (
                         <div key={adm._id} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '6px', border: '1px solid var(--border, #E8E3E5)', backgroundColor: '#FFFFFF' }}>
                           <span style={{ fontWeight: '700', color: 'var(--text, #29252A)' }}>{adm.email}</span>
-                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.phone')} {adm.phone} {t('superAdmin.hospitalManagement.status3')} {adm.accountStatus}</span>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}>{t('superAdmin.hospitalManagement.phone')} {adm.phone} {t('superAdmin.hospitalManagement.status3')} {formatEnumLabel(t, 'account', adm.accountStatus || 'ACTIVE')}</span>
                         </div>
                       ))}
                     </div>

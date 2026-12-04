@@ -182,11 +182,11 @@ export default function AdminConsolePage() {
           setAuditLogs(
             d.recentAudit.map((entry) => ({
               id: entry._id,
-              time: entry.timestamp ? new Date(entry.timestamp).toLocaleTimeString('en-IN') : '',
+              time: entry.timestamp ? formatTime(entry.timestamp) : '',
               type: entry.eventType,
-              actor: entry.actorRole || 'SYSTEM',
+              actor: entry.actorRole || 'system',
               details: `${entry.eventType} (${entry.action || entry.status})`,
-              status: entry.status || 'EXECUTED'
+              status: entry.status === 'EXECUTED' ? 'ALLOWED' : entry.status || 'ALLOWED'
             }))
           );
         }

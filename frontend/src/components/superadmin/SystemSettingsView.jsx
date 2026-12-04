@@ -10,6 +10,7 @@ import {
   Database
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatEnumLabel } from '../../utils/superAdminLabels';
 
 export default function SystemSettingsView({ onToast }) {
   const { t } = useTranslation();
@@ -222,7 +223,7 @@ export default function SystemSettingsView({ onToast }) {
               <span style={{ color: 'var(--text-muted, #702B59)', fontSize: '0.75rem', fontWeight: '700' }}>{t('superAdmin.systemSettings.status')}</span>
               <div style={{ fontWeight: '800', color: backupInfo.status === 'CONNECTED' ? '#15803D' : '#B91C1C', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <CheckCircle size={14} />
-                <span>{backupInfo.status}</span>
+                <span>{formatEnumLabel(t, 'backupStatus', backupInfo.status)}</span>
               </div>
             </div>
             <div style={{ padding: '12px', backgroundColor: '#FAF6F7', borderRadius: '8px' }}>
@@ -313,7 +314,7 @@ export default function SystemSettingsView({ onToast }) {
                   </div>
 
                   {/* Input Control */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px', alignItems: 'center' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px', alignItems: 'center' }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: '700', color: 'var(--text-muted, #702B59)', marginBottom: '4px' }}> {t('superAdmin.systemSettings.configuredValue')} </label>
                       {isBool ? (

@@ -625,5 +625,55 @@
     "confirmReturn": "దరఖాస్తును తిరిగి పంపండి"
   },
   "demoMfaBanner": "DEMO_MODE యాక్టివ్: డెమో కోసం సూపర్-అడ్మిన్ MFA దాటవేయబడింది మరియు DEMO_LOGIN_SUCCESS గా నమోదవుతుంది.",
-  "mfaCodeLabel": "సూపర్-అడ్మిన్ MFA కోడ్ *"
+  "mfaCodeLabel": "సూపర్-అడ్మిన్ MFA కోడ్ *",
+  "enums": {
+    "approval": {
+      "PENDING": "పెండింగ్",
+      "UNDER_REVIEW": "సమీక్షలో ఉంది",
+      "ADDITIONAL_INFO_REQUIRED": "అదనపు సమాచారం అవసరం",
+      "APPROVED": "ఆమోదించబడింది",
+      "REJECTED": "తిరస్కరించబడింది"
+    },
+    "account": {
+      "ACTIVE": "సక్రియం",
+      "SUSPENDED": "నిలిపివేయబడింది",
+      "INACTIVE": "నిష్క్రియం"
+    },
+    "verification": {
+      "SUBMITTED": "సమర్పించబడింది",
+      "UNDER_REVIEW": "సమీక్షలో ఉంది",
+      "VERIFIED": "నమోదు తనిఖీ చేయబడింది",
+      "REJECTED": "తిరస్కరించబడింది",
+      "DEMO_NOT_VERIFIED": "డెమో, ధృవీకరించబడలేదు"
+    },
+    "severity": {
+      "CRITICAL": "క్లిష్టమైన",
+      "HIGH": "అధికం",
+      "MEDIUM": "మధ్యస్థం",
+      "LOW": "తక్కువ"
+    },
+    "incidentStatus": {
+      "OPEN": "తెరిచి ఉంది",
+      "INVESTIGATING": "దర్యాప్తులో ఉంది",
+      "RESOLVED": "పరిష్కరించబడింది"
+    },
+    "role": {
+      "patient": "రోగి",
+      "doctor": "వైద్యుడు",
+      "hospital_admin": "ఆసుపత్రి నిర్వాహకుడు",
+      "super_admin": "సూపర్ అడ్మిన్",
+      "guest": "అతిథి",
+      "system": "సిస్టమ్"
+    },
+    "outcome": {
+      "ALLOWED": "అనుమతించబడింది",
+      "DENIED": "తిరస్కరించబడింది",
+      "FAILED": "విఫలమైంది"
+    },
+    "backupStatus": {
+      "CONNECTED": "కనెక్ట్ చేయబడింది",
+      "DEGRADED": "తగ్గింది",
+      "HEALTHY": "ఆరోగ్యకరమైనది"
+    }
+  }
 }

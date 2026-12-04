@@ -23,6 +23,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { formatDate } from '../../utils/formatters';
+import { formatEnumLabel } from '../../utils/superAdminLabels';
 
 export default function UserManagementView({ onToast }) {
   const { t } = useTranslation();
@@ -599,11 +600,11 @@ export default function UserManagementView({ onToast }) {
                   </div>
                   <div>
                     <span style={{ color: 'var(--text-muted, #702B59)', display: 'block', fontSize: '0.75rem', fontWeight: '700' }}>{t('superAdmin.userManagement.role2')}</span>
-                    <strong style={{ color: 'var(--color-primary, #B83D83)', textTransform: 'capitalize' }}>{selectedUser.role.replace('_', ' ')}</strong>
+                    <strong style={{ color: 'var(--color-primary, #B83D83)' }}>{formatEnumLabel(t, 'role', selectedUser.role)}</strong>
                   </div>
                   <div>
                     <span style={{ color: 'var(--text-muted, #702B59)', display: 'block', fontSize: '0.75rem', fontWeight: '700' }}>{t('superAdmin.userManagement.status2')}</span>
-                    <strong style={{ color: selectedUser.accountStatus === 'ACTIVE' ? '#15803D' : '#B83245' }}>{selectedUser.accountStatus || 'ACTIVE'}</strong>
+                    <strong style={{ color: selectedUser.accountStatus === 'ACTIVE' ? '#15803D' : '#B83245' }}>{formatEnumLabel(t, 'account', selectedUser.accountStatus || 'ACTIVE')}</strong>
                   </div>
                 </div>
               </div>

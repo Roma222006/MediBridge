@@ -625,5 +625,55 @@
     "confirmReturn": "आवेदन वापस भेजें"
   },
   "demoMfaBanner": "DEMO_MODE सक्रिय: डेमो के लिए सुपर-एडमिन MFA चरण बायपास किया गया है और DEMO_LOGIN_SUCCESS के रूप में लॉग किया जाता है।",
-  "mfaCodeLabel": "सुपर-एडमिन MFA कोड *"
+  "mfaCodeLabel": "सुपर-एडमिन MFA कोड *",
+  "enums": {
+    "approval": {
+      "PENDING": "लंबित",
+      "UNDER_REVIEW": "समीक्षाधीन",
+      "ADDITIONAL_INFO_REQUIRED": "अतिरिक्त जानकारी आवश्यक",
+      "APPROVED": "स्वीकृत",
+      "REJECTED": "अस्वीकृत"
+    },
+    "account": {
+      "ACTIVE": "सक्रिय",
+      "SUSPENDED": "निलंबित",
+      "INACTIVE": "निष्क्रिय"
+    },
+    "verification": {
+      "SUBMITTED": "जमा किया गया",
+      "UNDER_REVIEW": "समीक्षाधीन",
+      "VERIFIED": "पंजीकरण जाँचा गया",
+      "REJECTED": "अस्वीकृत",
+      "DEMO_NOT_VERIFIED": "डेमो, सत्यापित नहीं"
+    },
+    "severity": {
+      "CRITICAL": "गंभीर",
+      "HIGH": "उच्च",
+      "MEDIUM": "मध्यम",
+      "LOW": "कम"
+    },
+    "incidentStatus": {
+      "OPEN": "खुला",
+      "INVESTIGATING": "जाँच में",
+      "RESOLVED": "सुलझाया गया"
+    },
+    "role": {
+      "patient": "मरीज़",
+      "doctor": "डॉक्टर",
+      "hospital_admin": "अस्पताल व्यवस्थापक",
+      "super_admin": "सुपर एडमिन",
+      "guest": "अतिथि",
+      "system": "सिस्टम"
+    },
+    "outcome": {
+      "ALLOWED": "अनुमत",
+      "DENIED": "अस्वीकृत",
+      "FAILED": "विफल"
+    },
+    "backupStatus": {
+      "CONNECTED": "कनेक्टेड",
+      "DEGRADED": "अवनत",
+      "HEALTHY": "स्वस्थ"
+    }
+  }
 }

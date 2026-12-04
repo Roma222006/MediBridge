@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatTime } from '../../utils/formatters';
+import { formatEnumLabel } from '../../utils/superAdminLabels';
 
 export default function SuperAdminAuditLogsView({ onToast }) {
   const { t } = useTranslation();
@@ -320,7 +321,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
                           marginTop: '2px'
                         }}
                       >
-                        {log.actorRole}
+                        {formatEnumLabel(t, 'role', log.actorRole || 'system')}
                       </span>
                     </td>
 
@@ -353,7 +354,7 @@ export default function SuperAdminAuditLogsView({ onToast }) {
                           color: log.status === 'DENIED' || log.status === 'FAILED' ? '#B83245' : '#15803D'
                         }}
                       >
-                        {log.status}
+                        {formatEnumLabel(t, 'outcome', log.status)}
                       </span>
                     </td>
 

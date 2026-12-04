@@ -625,5 +625,55 @@
     "confirmReturn": "അപേക്ഷ തിരികെ അയയ്ക്കുക"
   },
   "demoMfaBanner": "DEMO_MODE സജീവമാണ്: ഡെമോയ്ക്കായി സൂപ്പർ-അഡ്മിൻ MFA ഒഴിവാക്കി DEMO_LOGIN_SUCCESS ആയി രേഖപ്പെടുത്തുന്നു.",
-  "mfaCodeLabel": "സൂപ്പർ-അഡ്മിൻ MFA കോഡ് *"
+  "mfaCodeLabel": "സൂപ്പർ-അഡ്മിൻ MFA കോഡ് *",
+  "enums": {
+    "approval": {
+      "PENDING": "തീർപ്പാകാത്തത്",
+      "UNDER_REVIEW": "പരിശോധനയിലാണ്",
+      "ADDITIONAL_INFO_REQUIRED": "കൂടുതൽ വിവരങ്ങൾ ആവശ്യമാണ്",
+      "APPROVED": "അംഗീകരിച്ചു",
+      "REJECTED": "നിരസിച്ചു"
+    },
+    "account": {
+      "ACTIVE": "സജീവം",
+      "SUSPENDED": "സസ്പെൻഡ് ചെയ്തു",
+      "INACTIVE": "നിഷ്ക്രിയം"
+    },
+    "verification": {
+      "SUBMITTED": "സമർപ്പിച്ചു",
+      "UNDER_REVIEW": "പരിശോധനയിലാണ്",
+      "VERIFIED": "രജിസ്ട്രേഷൻ പരിശോധിച്ചു",
+      "REJECTED": "നിരസിച്ചു",
+      "DEMO_NOT_VERIFIED": "ഡെമോ, സ്ഥിരീകരിച്ചിട്ടില്ല"
+    },
+    "severity": {
+      "CRITICAL": "അതീവ ഗുരുതരം",
+      "HIGH": "ഉയർന്നത്",
+      "MEDIUM": "ഇടത്തരം",
+      "LOW": "കുറഞ്ഞത്"
+    },
+    "incidentStatus": {
+      "OPEN": "തുറന്നിരിക്കുന്നു",
+      "INVESTIGATING": "അന്വേഷണത്തിലാണ്",
+      "RESOLVED": "പരിഹരിച്ചു"
+    },
+    "role": {
+      "patient": "രോഗി",
+      "doctor": "ഡോക്ടർ",
+      "hospital_admin": "ആശുപത്രി അഡ്മിൻ",
+      "super_admin": "സൂപ്പർ അഡ്മിൻ",
+      "guest": "അതിഥി",
+      "system": "സിസ്റ്റം"
+    },
+    "outcome": {
+      "ALLOWED": "അനുവദിച്ചു",
+      "DENIED": "നിരസിച്ചു",
+      "FAILED": "പരാജയപ്പെട്ടു"
+    },
+    "backupStatus": {
+      "CONNECTED": "ബന്ധിപ്പിച്ചു",
+      "DEGRADED": "തകരാറിലായി",
+      "HEALTHY": "ആരോഗ്യകരം"
+    }
+  }
 }

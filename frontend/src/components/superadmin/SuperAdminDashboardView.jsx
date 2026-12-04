@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatTime } from '../../utils/formatters';
+import { formatEnumLabel } from '../../utils/superAdminLabels';
 
 export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
   const { t } = useTranslation();
@@ -526,7 +527,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
                         color: hosp.approvalStatus === 'PENDING' ? '#B77A32' : '#1E40AF'
                       }}
                     >
-                      {hosp.approvalStatus.replace(/_/g, ' ')}
+                      {formatEnumLabel(t, 'approval', hosp.approvalStatus)}
                     </span>
                     <button
                       type="button"
@@ -597,7 +598,7 @@ export default function SuperAdminDashboardView({ onNavigateTab, onToast }) {
                         <span style={{ fontWeight: '500', color: 'var(--text-muted, #702B59)' }}> {'•'} {act.hospitalId.name}</span>
                       )}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.actor')} {act.actorRole || 'system'} {'•'} {formatTime(act.timestamp)}
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminDashboard.actor')} {formatEnumLabel(t, 'role', act.actorRole || 'system')} {'•'} {formatTime(act.timestamp)}
                     </div>
                   </div>
                 </div>

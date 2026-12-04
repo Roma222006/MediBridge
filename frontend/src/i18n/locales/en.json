@@ -2455,7 +2455,57 @@
       "confirmReturn": "Return Application"
     },
     "demoMfaBanner": "DEMO_MODE active: Super-admin MFA step is bypassed for demonstration and logged as DEMO_LOGIN_SUCCESS.",
-    "mfaCodeLabel": "Super-Admin MFA Code *"
+    "mfaCodeLabel": "Super-Admin MFA Code *",
+    "enums": {
+      "approval": {
+        "PENDING": "Pending",
+        "UNDER_REVIEW": "Under Review",
+        "ADDITIONAL_INFO_REQUIRED": "Additional Info Required",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "account": {
+        "ACTIVE": "Active",
+        "SUSPENDED": "Suspended",
+        "INACTIVE": "Inactive"
+      },
+      "verification": {
+        "SUBMITTED": "Submitted",
+        "UNDER_REVIEW": "Under Review",
+        "VERIFIED": "Registration Checked",
+        "REJECTED": "Rejected",
+        "DEMO_NOT_VERIFIED": "Demo, not verified"
+      },
+      "severity": {
+        "CRITICAL": "Critical",
+        "HIGH": "High",
+        "MEDIUM": "Medium",
+        "LOW": "Low"
+      },
+      "incidentStatus": {
+        "OPEN": "Open",
+        "INVESTIGATING": "Investigating",
+        "RESOLVED": "Resolved"
+      },
+      "role": {
+        "patient": "Patient",
+        "doctor": "Doctor",
+        "hospital_admin": "Hospital Admin",
+        "super_admin": "Super Admin",
+        "guest": "Guest",
+        "system": "System"
+      },
+      "outcome": {
+        "ALLOWED": "Allowed",
+        "DENIED": "Denied",
+        "FAILED": "Failed"
+      },
+      "backupStatus": {
+        "CONNECTED": "Connected",
+        "DEGRADED": "Degraded",
+        "HEALTHY": "Healthy"
+      }
+    }
   },
   "errors": {
     "NETWORK_ERROR": "Unable to reach MediBridge servers. Please check your internet connection.",

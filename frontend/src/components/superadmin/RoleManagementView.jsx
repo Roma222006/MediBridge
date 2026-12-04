@@ -209,7 +209,7 @@ export default function RoleManagementView({ onToast }) {
         </div>
 
         {/* Permissions Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '12px' }}>
           {roleCatalog.map((perm) => {
             const isGranted = perm.granted !== false;
             return (

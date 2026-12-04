@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatTime } from '../../utils/formatters';
+import { formatEnumLabel } from '../../utils/superAdminLabels';
 
 export default function PlatformMonitoringView({ onToast }) {
   const { t } = useTranslation();
@@ -238,7 +239,7 @@ export default function PlatformMonitoringView({ onToast }) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
           gap: '14px'
         }}
       >
@@ -315,7 +316,9 @@ export default function PlatformMonitoringView({ onToast }) {
           backgroundColor: '#FFFFFF',
           borderRadius: '8px',
           border: '1px solid var(--border, #E8E3E5)',
-          padding: '24px'
+          padding: '24px',
+          minWidth: 0,
+          overflow: 'hidden'
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px' }}>
@@ -388,7 +391,9 @@ export default function PlatformMonitoringView({ onToast }) {
           backgroundColor: '#FFFFFF',
           borderRadius: '8px',
           border: '1px solid var(--border, #E8E3E5)',
-          padding: '24px'
+          padding: '24px',
+          minWidth: 0,
+          overflow: 'hidden'
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border, #E8E3E5)', paddingBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
@@ -443,7 +448,7 @@ export default function PlatformMonitoringView({ onToast }) {
                     gap: '12px'
                   }}
                 >
-                  <div style={{ flex: '1 1 340px' }}>
+                  <div style={{ flex: '1 1 min(260px, 100%)', minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                       <span style={{ fontFamily: 'monospace', fontWeight: '800', fontSize: '0.8125rem', color: 'var(--color-heading, #702B59)' }}>
                         {inc.incidentNumber}
@@ -458,7 +463,7 @@ export default function PlatformMonitoringView({ onToast }) {
                           color: sevBadge.color
                         }}
                       >
-                        {inc.severity}
+                        {formatEnumLabel(t, 'severity', inc.severity)}
                       </span>
                       <span
                         style={{
@@ -470,7 +475,7 @@ export default function PlatformMonitoringView({ onToast }) {
                           color: inc.status === 'RESOLVED' ? '#15803D' : inc.status === 'OPEN' ? '#B83245' : '#1E40AF'
                         }}
                       >
-                        {inc.status}
+                        {formatEnumLabel(t, 'incidentStatus', inc.status)}
                       </span>
                     </div>
 

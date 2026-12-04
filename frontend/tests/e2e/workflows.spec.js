@@ -1518,4 +1518,38 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('35. Super-Admin Phase 10 Gate: 6-locale parity, Tamil & Malayalam responsive zero-overflow, draft banner & humanized enums', async ({ page }) => {
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+    const tabsToVerify = ['platform', 'hospitals', 'doctor-verification', 'users', 'roles', 'monitoring', 'audit', 'reports', 'settings'];
+
+    // Verify Tamil ('ta') across Super-Admin tabs & narrow viewport
+    await page.getByTestId('language-selector').selectOption('ta');
+    await expect(page.getByTestId('draft-translation-banner')).toBeVisible({ timeout: 10_000 });
+    for (const tab of tabsToVerify) {
+      await page.goto(`/admin-console?tab=${tab}`);
+      await page.waitForTimeout(150);
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const desktopOv = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2);
+      expect(desktopOv, `Desktop overflow in Tamil on tab=${tab}`).toBe(true);
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.waitForTimeout(100);
+      const mobileOv = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2);
+      expect(mobileOv, `Mobile 375px overflow in Tamil on tab=${tab}`).toBe(true);
+    }
+
+    // Switch to Malayalam ('ml') and check draft banner + zero missing keys + zero raw enum leak
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.getByTestId('language-selector').selectOption('ml');
+    await expect(page.getByTestId('draft-translation-banner')).toBeVisible({ timeout: 10_000 });
+    await page.goto('/admin-console?tab=hospitals');
+    await page.waitForTimeout(200);
+    const missingMl = await page.evaluate(() => window.__MEDIBRIDGE_MISSING_I18N_KEYS__ || []);
+    expect(missingMl).toEqual([]);
+    const mlBody = await page.locator('#root').innerText();
+    expect(mlBody).not.toMatch(/\b(PENDING_APPROVAL|EXECUTED|hospital_admin)\b/);
+
+    await page.getByTestId('language-selector').selectOption('en');
+    await signOut(page);
+  });
 });

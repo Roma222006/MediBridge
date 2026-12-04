@@ -625,5 +625,55 @@
     "confirmReturn": "ಅರ್ಜಿಯನ್ನು ಹಿಂದಿರುಗಿಸಿ"
   },
   "demoMfaBanner": "DEMO_MODE ಸಕ್ರಿಯವಾಗಿದೆ: ಡೆಮೊಗಾಗಿ ಸೂಪರ್-ಅಡ್ಮಿನ್ MFA ಹಂತವನ್ನು ಬೈಪಾಸ್ ಮಾಡಲಾಗಿದೆ ಮತ್ತು DEMO_LOGIN_SUCCESS ಎಂದು ದಾಖಲಾಗುತ್ತದೆ.",
-  "mfaCodeLabel": "ಸೂಪರ್-ಅಡ್ಮಿನ್ MFA ಕೋಡ್ *"
+  "mfaCodeLabel": "ಸೂಪರ್-ಅಡ್ಮಿನ್ MFA ಕೋಡ್ *",
+  "enums": {
+    "approval": {
+      "PENDING": "ಬಾಕಿ ಇದೆ",
+      "UNDER_REVIEW": "ಪರಿಶೀಲನೆಯಲ್ಲಿ",
+      "ADDITIONAL_INFO_REQUIRED": "ಹೆಚ್ಚುವರಿ ಮಾಹಿತಿ ಅಗತ್ಯ",
+      "APPROVED": "ಅನುಮೋದಿಸಲಾಗಿದೆ",
+      "REJECTED": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ"
+    },
+    "account": {
+      "ACTIVE": "ಸಕ್ರಿಯ",
+      "SUSPENDED": "ಅಮಾನತುಗೊಳಿಸಲಾಗಿದೆ",
+      "INACTIVE": "ನಿಷ್ಕ್ರಿಯ"
+    },
+    "verification": {
+      "SUBMITTED": "ಸಲ್ಲಿಸಲಾಗಿದೆ",
+      "UNDER_REVIEW": "ಪರಿಶೀಲನೆಯಲ್ಲಿ",
+      "VERIFIED": "ನೋಂದಣಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+      "REJECTED": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
+      "DEMO_NOT_VERIFIED": "ಡೆಮೊ, ಪರಿಶೀಲಿಸಿಲ್ಲ"
+    },
+    "severity": {
+      "CRITICAL": "ಗಂಭೀರ",
+      "HIGH": "ಹೆಚ್ಚು",
+      "MEDIUM": "ಮಧ್ಯಮ",
+      "LOW": "ಕಡಿಮೆ"
+    },
+    "incidentStatus": {
+      "OPEN": "ತೆರೆದಿದೆ",
+      "INVESTIGATING": "ತನಿಖೆಯಲ್ಲಿದೆ",
+      "RESOLVED": "ಪರಿಹರಿಸಲಾಗಿದೆ"
+    },
+    "role": {
+      "patient": "ರೋಗಿ",
+      "doctor": "ವೈದ್ಯರು",
+      "hospital_admin": "ಆಸ್ಪತ್ರೆ ನಿರ್ವಾಹಕರು",
+      "super_admin": "ಸೂಪರ್ ಅಡ್ಮಿನ್",
+      "guest": "ಅತಿಥಿ",
+      "system": "ಸಿಸ್ಟಮ್"
+    },
+    "outcome": {
+      "ALLOWED": "ಅನುಮತಿಸಲಾಗಿದೆ",
+      "DENIED": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
+      "FAILED": "ವಿಫಲವಾಗಿದೆ"
+    },
+    "backupStatus": {
+      "CONNECTED": "ಸಂಪರ್ಕಗೊಂಡಿದೆ",
+      "DEGRADED": "ಕ್ಷೀಣಿಸಿದೆ",
+      "HEALTHY": "ಆರೋಗ್ಯಕರ"
+    }
+  }
 }

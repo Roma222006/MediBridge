@@ -2455,7 +2455,57 @@
       "confirmReturn": "விண்ணப்பத்தைத் திருப்பி அனுப்புக"
     },
     "demoMfaBanner": "DEMO_MODE செயலில் உள்ளது: டெமோவுக்காக Super-Admin MFA தவிர்க்கப்பட்டு DEMO_LOGIN_SUCCESS எனப் பதிவாகும்.",
-    "mfaCodeLabel": "Super-Admin MFA குறியீடு *"
+    "mfaCodeLabel": "Super-Admin MFA குறியீடு *",
+    "enums": {
+      "approval": {
+        "PENDING": "நிலுவையில்",
+        "UNDER_REVIEW": "பரிசீலனையில்",
+        "ADDITIONAL_INFO_REQUIRED": "கூடுதல் தகவல் தேவை",
+        "APPROVED": "அங்கீகரிக்கப்பட்டது",
+        "REJECTED": "நிராகரிக்கப்பட்டது"
+      },
+      "account": {
+        "ACTIVE": "செயலில்",
+        "SUSPENDED": "இடைநிறுத்தப்பட்டது",
+        "INACTIVE": "செயலற்றது"
+      },
+      "verification": {
+        "SUBMITTED": "சமர்ப்பிக்கப்பட்டது",
+        "UNDER_REVIEW": "பரிசீலனையில்",
+        "VERIFIED": "பதிவு சரிபார்க்கப்பட்டது",
+        "REJECTED": "நிராகரிக்கப்பட்டது",
+        "DEMO_NOT_VERIFIED": "டெமோ, சரிபார்க்கப்படவில்லை"
+      },
+      "severity": {
+        "CRITICAL": "அவசர நிலை",
+        "HIGH": "உயர்",
+        "MEDIUM": "நடுத்தர",
+        "LOW": "குறைந்த"
+      },
+      "incidentStatus": {
+        "OPEN": "திறந்துள்ளது",
+        "INVESTIGATING": "விசாரணையில்",
+        "RESOLVED": "தீர்க்கப்பட்டது"
+      },
+      "role": {
+        "patient": "நோயாளி",
+        "doctor": "மருத்துவர்",
+        "hospital_admin": "மருத்துவமனை நிர்வாகி",
+        "super_admin": "சூப்பர் நிர்வாகி",
+        "guest": "விருந்தினர்",
+        "system": "அமைப்பு"
+      },
+      "outcome": {
+        "ALLOWED": "அனுமதிக்கப்பட்டது",
+        "DENIED": "மறுக்கப்பட்டது",
+        "FAILED": "தோல்வியடைந்தது"
+      },
+      "backupStatus": {
+        "CONNECTED": "இணைக்கப்பட்டது",
+        "DEGRADED": "குறைந்துள்ளது",
+        "HEALTHY": "ஆரோக்கியமானது"
+      }
+    }
   },
   "errors": {
     "NETWORK_ERROR": "MediBridge சேவையகத்தை அடைய முடியவில்லை. உங்கள் இணைய இணைப்பை சரிபார்க்கவும்.",

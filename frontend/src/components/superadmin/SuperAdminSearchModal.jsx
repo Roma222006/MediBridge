@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
+import { formatEnumLabel } from '../../utils/superAdminLabels';
 
 export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
   const { t } = useTranslation();
@@ -170,7 +171,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
                       </div>
                     </div>
                     <span style={{ fontSize: '0.7rem', fontWeight: '800', padding: '2px 8px', borderRadius: '4px', backgroundColor: '#DCFCE7', color: '#15803D' }}>
-                      {h.approvalStatus}
+                      {formatEnumLabel(t, 'approval', h.approvalStatus)}
                     </span>
                   </div>
                 ))}
@@ -211,7 +212,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
                       </div>
                     </div>
                     <span style={{ fontSize: '0.7rem', fontWeight: '800', padding: '2px 8px', borderRadius: '4px', backgroundColor: '#FAF5FF', color: '#6B21A8' }}>
-                      {d.verificationStatus}
+                      {formatEnumLabel(t, 'verification', d.verificationStatus)}
                     </span>
                   </div>
                 ))}
@@ -247,7 +248,7 @@ export default function SuperAdminSearchModal({ isOpen, onClose, onNavigate }) {
                   >
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--text, #29252A)' }}>{u.email}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminSearch.role')} {u.role} {t('superAdmin.superAdminSearch.status')} {u.accountStatus || 'ACTIVE'}
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted, #702B59)' }}> {t('superAdmin.superAdminSearch.role')} {formatEnumLabel(t, 'role', u.role)} {t('superAdmin.superAdminSearch.status')} {formatEnumLabel(t, 'account', u.accountStatus || 'ACTIVE')}
                       </div>
                     </div>
                     <ArrowRight size={14} style={{ color: 'var(--color-primary, #B83D83)' }} />
