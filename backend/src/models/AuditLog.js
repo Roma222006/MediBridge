@@ -65,6 +65,22 @@ const auditLogSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       default: {}
     },
+    beforeState: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null
+    },
+    afterState: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null
+    },
+    hash: {
+      type: String,
+      default: null
+    },
+    prevHash: {
+      type: String,
+      default: null
+    },
     timestamp: {
       type: Date,
       default: Date.now,

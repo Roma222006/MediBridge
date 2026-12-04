@@ -153,14 +153,19 @@ export default function AdminConsolePage() {
     replacementRequests: 0
   });
 
+  // Clear transient notification banners on any route or tab navigation (T-09)
+  useEffect(() => {
+    setMsg(null);
+  }, [currentTab, location.pathname, location.search]);
+
   const loadInitialData = async () => {
     try {
       const res = await api.get('/admin/overview');
       if (res.data?.success) {
         const d = res.data.data;
         setOverview(d);
-        const gen = d.hospital?.bedCapacity?.general || { total: 0, available: 0 };
-        const icu = d.hospital?.bedCapacity?.icu || { total: 0, available: 0 };
+        const gen = d.beds?.general || d.hospital?.bedCapacity?.general || { total: 0, available: 0 };
+        const icu = d.beds?.icu || d.hospital?.bedCapacity?.icu || { total: 0, available: 0 };
         setGenTotal(gen.total || 0);
         setGenAvail(gen.available || 0);
         setIcuTotal(icu.total || 0);
@@ -496,9 +501,64 @@ export default function AdminConsolePage() {
               <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.625rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
                 {localizeDisplayName(overview?.hospital?.name || 'MediBridge Hospital')}
               </h1>
-              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.hospitalAdminDashboardLicense')} <strong lang="en">{overview?.hospital?.district || 'Coimbatore'}</strong> {overview?.hospital?.type || t('admin.console.level1TraumaCenter')} </p>
+              <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.hospitalAdminDashboardLicense')} <strong lang="en">{overview?.hospital?.district || 'Demo District'}</strong> {overview?.hospital?.type || 'Hospital'} </p>
             </div>
           </div>
+
+          {overview?.beds?.isStale && overview?.beds?.staleBannerText && (
+            <div
+              role="alert"
+              data-testid="dashboard-stale-beds-banner"
+              style={{
+                padding: '12px 16px',
+                borderRadius: '6px',
+                backgroundColor: '#FFFBEB',
+                border: '1px solid #FDE68A',
+                color: '#92400E',
+                fontSize: '0.875rem',
+                fontWeight: '700',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+            >
+              <AlertTriangle size={16} />
+              <span>{overview.beds.staleBannerText}</span>
+            </div>
+          )}
+
+          {(overview?.beds?.warnings?.icuLow || overview?.beds?.warnings?.generalLow) && (
+            <div
+              role="status"
+              data-testid="dashboard-bed-threshold-warning"
+              style={{
+                padding: '12px 16px',
+                borderRadius: '6px',
+                backgroundColor: '#FEF2F2',
+                border: '1px solid #FCA5A5',
+                color: '#B83245',
+                fontSize: '0.875rem',
+                fontWeight: '700',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+            >
+              <AlertTriangle size={16} />
+              <span>
+                {[
+                  overview.beds.warnings.icuLow
+                    ? `ICU available beds (${overview.beds.icu?.available}) at or below warning threshold (${overview.beds.warnings.icuWarningThreshold}).`
+                    : null,
+                  overview.beds.warnings.generalLow
+                    ? `General bed availability (${overview.beds.general?.availablePct}%) below warning threshold (${overview.beds.warnings.generalWarningBelowPct}%).`
+                    : null
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              </span>
+            </div>
+          )}
 
           {/* Quick Actions Bar */}
           <div

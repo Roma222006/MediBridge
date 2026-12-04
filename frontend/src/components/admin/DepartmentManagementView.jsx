@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Layers,
   Users,
@@ -16,27 +16,49 @@ import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { translateTerm } from '../../i18n/terms';
 import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
+import { api } from '../../services/api';
 
 export default function DepartmentManagementView({ onToast }) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [doctors, setDoctors] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/admin/doctors')
+      .then((res) => {
+        if (active && res.data?.success && Array.isArray(res.data.data)) {
+          setDoctors(res.data.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [departments, persistDepartments] = useAdminWorkspaceState('departments', [
-    { id: 'dept-1', name: 'Cardiology', code: 'CARD', hod: 'Dr. Meera Raman', totalDoctors: 0, totalBeds: 0, icuBeds: 0, opdRooms: '201 - 208', status: 'Active' },
-    { id: 'dept-2', name: 'Neurology', code: 'NEUR', hod: 'Dr. Lavanya Iyer', totalDoctors: 0, totalBeds: 0, icuBeds: 0, opdRooms: '301 - 305', status: 'Active' },
-    { id: 'dept-3', name: 'Orthopaedics', code: 'ORTH', hod: 'Dr. Rohan Das', totalDoctors: 0, totalBeds: 0, icuBeds: 0, opdRooms: '107 - 112', status: 'Active' },
-    { id: 'dept-4', name: 'Paediatrics', code: 'PEDI', hod: 'Dr. Ishita Nair', totalDoctors: 0, totalBeds: 0, icuBeds: 0, opdRooms: '115 - 118', status: 'Active' }
+    { id: 'dept-1', name: 'Cardiology', code: 'CARD', hod: 'Dr. Meera Raman', opdRooms: '201 - 208', status: 'Active' },
+    { id: 'dept-2', name: 'Neurology', code: 'NEUR', hod: 'Dr. Lavanya Iyer', opdRooms: '301 - 305', status: 'Active' },
+    { id: 'dept-3', name: 'Orthopaedics', code: 'ORTH', hod: 'Dr. Rohan Das', opdRooms: '107 - 112', status: 'Active' },
+    { id: 'dept-4', name: 'Paediatrics', code: 'PEDI', hod: 'Dr. Ishita Nair', opdRooms: '115 - 118', status: 'Active' }
   ]);
+
+  const countDoctorsInDept = (deptName) => {
+    const norm = String(deptName || '').trim().toLowerCase();
+    return doctors.filter((doc) => {
+      const d = String(doc.department || doc.specialty || '').trim().toLowerCase();
+      return d === norm || (norm && d.includes(norm));
+    }).length;
+  };
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newDept, setNewDept] = useState({
     name: '',
     code: '',
-    hod: 'Dr. K. Sundaram',
-    totalDoctors: 4,
-    totalBeds: 20,
-    icuBeds: 4,
+    hod: '',
     opdRooms: 'OPD Wing C'
   });
 
@@ -61,7 +83,7 @@ export default function DepartmentManagementView({ onToast }) {
     };
     await persistDepartments((prev) => [entry, ...prev]);
     setShowAddModal(false);
-    setNewDept({ name: '', code: '', hod: 'Dr. K. Sundaram', totalDoctors: 4, totalBeds: 20, icuBeds: 4, opdRooms: 'OPD Wing C' });
+    setNewDept({ name: '', code: '', hod: '', opdRooms: 'OPD Wing C' });
     if (onToast) {
       onToast({
         type: 'success',
@@ -125,28 +147,8 @@ export default function DepartmentManagementView({ onToast }) {
             <Users size={22} strokeWidth={2} />
           </div>
           <div className="ref-metric-info">
-            <span className="ref-metric-value">{departments.reduce((acc, d) => acc + d.totalDoctors, 0)}</span>
+            <span className="ref-metric-value">{doctors.length}</span>
             <span className="ref-metric-label">{t('admin.departmentManagement.specialistDoctors')}</span>
-          </div>
-        </div>
-
-        <div className="ref-metric-card">
-          <div className="ref-metric-icon pink">
-            <Bed size={22} strokeWidth={2} />
-          </div>
-          <div className="ref-metric-info">
-            <span className="ref-metric-value">{departments.reduce((acc, d) => acc + d.totalBeds, 0)}</span>
-            <span className="ref-metric-label">{t('admin.departmentManagement.assignedWardBeds')}</span>
-          </div>
-        </div>
-
-        <div className="ref-metric-card">
-          <div className="ref-metric-icon pink">
-            <Activity size={22} strokeWidth={2} />
-          </div>
-          <div className="ref-metric-info">
-            <span className="ref-metric-value">{departments.reduce((acc, d) => acc + d.icuBeds, 0)}</span>
-            <span className="ref-metric-label">{t('admin.departmentManagement.criticalCareIcuBeds')}</span>
           </div>
         </div>
       </div>
@@ -220,7 +222,6 @@ export default function DepartmentManagementView({ onToast }) {
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.departmentCode')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.headOfDepartmentHod')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.doctors')}</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.bedCapacity')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.opdRooms')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.status')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.action')}</th>
@@ -242,14 +243,7 @@ export default function DepartmentManagementView({ onToast }) {
                     </div>
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)' }}>
-                    {d.totalDoctors} {t('admin.departmentManagement.specialists')} </td>
-                  <td style={{ padding: '14px 18px' }}>
-                    <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)' }}>
-                      {d.totalBeds} {t('admin.departmentManagement.general')} </div>
-                    {d.icuBeds > 0 && (
-                      <div style={{ fontSize: '0.75rem', color: '#B83245', fontWeight: '700' }}>
-                        {d.icuBeds} {t('admin.departmentManagement.icuBeds')} </div>
-                    )}
+                    {countDoctorsInDept(d.name)} {t('admin.departmentManagement.specialists')}
                   </td>
                   <td style={{ padding: '14px 18px', fontSize: '0.8125rem', color: 'var(--text)' }}>
                     {d.opdRooms}
@@ -335,42 +329,6 @@ export default function DepartmentManagementView({ onToast }) {
                   value={newDept.hod}
                   onChange={(e) => setNewDept({ ...newDept, hod: e.target.value })}
                   placeholder={t('admin.departmentManagement.eGDrRameshKumar')}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                  required
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.doctors')}</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={newDept.totalDoctors}
-                  onChange={(e) => setNewDept({ ...newDept, totalDoctors: Number(e.target.value) })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                  required
-                />
-              </div>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.generalBeds')}</label>
-                <input
-                  type="number"
-                  min="0"
-                  value={newDept.totalBeds}
-                  onChange={(e) => setNewDept({ ...newDept, totalBeds: Number(e.target.value) })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                  required
-                />
-              </div>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.icuBeds')}</label>
-                <input
-                  type="number"
-                  min="0"
-                  value={newDept.icuBeds}
-                  onChange={(e) => setNewDept({ ...newDept, icuBeds: Number(e.target.value) })}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />

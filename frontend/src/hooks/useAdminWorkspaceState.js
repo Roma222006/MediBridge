@@ -37,16 +37,13 @@ export function useAdminWorkspaceState(section, defaultData) {
   const saveData = async (nextOrUpdater) => {
     const computed =
       typeof nextOrUpdater === 'function' ? nextOrUpdater(dataRef.current) : nextOrUpdater;
-    updateData(computed);
-    try {
-      const res = await api.patch(`/admin/workspace/${section}`, { data: computed });
-      if (res.data?.success && res.data.data !== undefined && res.data.data !== null) {
-        updateData(res.data.data);
-      }
-    } catch (err) {
-      console.warn(`[AdminWorkspace:${section}] Save warning:`, err.message);
-    }
-    return computed;
+    const res = await api.patch(`/admin/workspace/${section}`, { data: computed });
+    const committed =
+      res.data?.success && res.data.data !== undefined && res.data.data !== null
+        ? res.data.data
+        : computed;
+    updateData(committed);
+    return committed;
   };
 
   return [data, saveData, updateData];

@@ -150,7 +150,7 @@
   "bedManagement": {
     "occupiedAndReservedBedsCannot": "भरे हुए और आरक्षित बेड कुल निर्धारित क्षमता से अधिक नहीं हो सकते।",
     "hospitalBedCriticalCareCapacity": "अस्पताल बेड एवं क्रिटिकल केयर क्षमता प्रबंधन",
-    "liveWardOccupancyRegisterIcu": "लाइव वार्ड अधिभोग रजिस्टर, ICU क्रिटिकल केयर आरक्षित बेड और आपातकालीन 108 एम्बुलेंस डिस्पैच समन्वय।",
+    "liveWardOccupancyRegisterIcu": "अस्पताल वार्ड ऑक्यूपेंसी और उपलब्धता रजिस्टर (अधिकृत = कुल - उपलब्ध)।",
     "lastVerified": "अंतिम सत्यापित:",
     "broadcasting": "प्रसारण हो रहा है...",
     "broadcastTo108Network": "बेड रिपोर्ट सहेजें",
@@ -173,7 +173,7 @@
     "occupiedBeds": "भरे हुए बेड",
     "reservedFor108": "108 के लिए आरक्षित",
     "calculatedAvailableCapacity": "गणना की गई उपलब्ध क्षमता:",
-    "validationRuleOccupiedReservedMust": "मान्य नियम: भरे हुए + आरक्षित बेड कुल क्षमता से अधिक नहीं होने चाहिए।",
+    "validationRuleOccupiedReservedMust": "उपलब्ध बेड 0 और कुल बेड के बीच होने चाहिए।",
     "cancel": "रद्द करें",
     "saveBroadcastUpdate": "अपडेट सहेजें एवं प्रसारित करें"
   },
@@ -486,7 +486,10 @@
     "hospitalQualityAccreditation": "अस्पताल गुणवत्ता मान्यता",
     "statusActiveDemo": "सक्रिय (डेमो)",
     "coveragePlanB": "कवरेज योजना B (डेमो)",
-    "coveragePlanA": "कवरेज योजना A (डेमो)"
+    "coveragePlanA": "कवरेज योजना A (डेमो)",
+    "inAppBedWarningThresholds": "इन-ऐप बेड चेतावनी सीमा",
+    "icuWarningAtOrBelowLabel": "जब ICU उपलब्ध बेड इससे कम या बराबर हों तब चेतावनी दें (N)",
+    "generalWarningBelowPctLabel": "जब सामान्य बेड उपलब्धता इस प्रतिशत से कम हो जाए तब चेतावनी दें (%)"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "डॉक्टर अवकाश अनुरोध स्वीकृत। बाह्य रोगी स्लॉट रोके गए और कवरिंग डॉक्टर नियुक्त किए गए।",

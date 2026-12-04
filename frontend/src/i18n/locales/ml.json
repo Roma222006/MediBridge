@@ -1359,7 +1359,7 @@
     "bedManagement": {
       "occupiedAndReservedBedsCannot": "ഉപയോഗിക്കുന്നതും റിസർവ് ചെയ്തതുമായ കിടക്കകൾ ആകെ ക്രമീകരിച്ച ശേഷിയേക്കാൾ കൂടുതലാകാൻ പാടില്ല.",
       "hospitalBedCriticalCareCapacity": "ആശുപത്രി കിടക്ക & തീവ്രപരിചരണ ശേഷി മാനേജ്‌മെന്റ്",
-      "liveWardOccupancyRegisterIcu": "തത്സമയ വാർഡ് ഒക്യുപൻസി രജിസ്റ്റർ, ICU തീവ്രപരിചരണ കരുതൽ, അടിയന്തര 108 ആംബുലൻസ് ഡിസ്‌പാച്ച് സമന്വയം.",
+      "liveWardOccupancyRegisterIcu": "ആശുപത്രി വാർഡ് ഒക്യുപൻസിയും ലഭ്യത രജിസ്റ്ററും (നിറഞ്ഞത് = ആകെ - ലഭ്യമായത്).",
       "lastVerified": "അവസാനം പരിശോധിച്ചത്:",
       "broadcasting": "പ്രക്ഷേപണം ചെയ്യുന്നു...",
       "broadcastTo108Network": "ബെഡ് റിപ്പോർട്ട് സേവ് ചെയ്യുക",
@@ -1382,7 +1382,7 @@
       "occupiedBeds": "ഉപയോഗത്തിലുള്ള കിടക്കകൾ",
       "reservedFor108": "108-നായി റിസർവ് ചെയ്തത്",
       "calculatedAvailableCapacity": "കണക്കാക്കിയ ലഭ്യമായ ശേഷി:",
-      "validationRuleOccupiedReservedMust": "സാധൂകരണ നിയമം: ഉപയോഗത്തിലുള്ളത് + റിസർവ് ചെയ്തത് ആകെ ശേഷിയേക്കാൾ കൂടരുത്.",
+      "validationRuleOccupiedReservedMust": "ലഭ്യമായ ബെഡുകൾ 0 മുതൽ ആകെ ബെഡുകൾക്കിടയിലായിരിക്കണം.",
       "cancel": "റദ്ദാക്കുക",
       "saveBroadcastUpdate": "സേവ് ചെയ്ത് അപ്ഡേറ്റ് പ്രക്ഷേപണം ചെയ്യുക"
     },
@@ -1695,7 +1695,10 @@
       "hospitalQualityAccreditation": "ആശുപത്രി ഗുണനിലവാര അംഗീകാരം",
       "statusActiveDemo": "സജീവം (ഡെമോ)",
       "coveragePlanB": "കവറേജ് പ്ലാൻ B (ഡെമോ)",
-      "coveragePlanA": "കവറേജ് പ്ലാൻ A (ഡെമോ)"
+      "coveragePlanA": "കവറേജ് പ്ലാൻ A (ഡെമോ)",
+      "inAppBedWarningThresholds": "ഇൻ-ആപ്പ് ബെഡ് മുന്നറിയിപ്പ് പരിധികൾ",
+      "icuWarningAtOrBelowLabel": "ICU ബെഡുകൾ ഈ എണ്ണത്തിന് താഴെയോ തുല്യമോ ആകുമ്പോൾ മുന്നറിയിപ്പ് നൽകുക (N)",
+      "generalWarningBelowPctLabel": "ജനറൽ ബെഡ് ലഭ്യത ഈ ശതമാനത്തിന് താഴെയാകുമ്പോൾ മുന്നറിയിപ്പ് നൽകുക (%)"
     },
     "leaveManagement": {
       "doctorLeaveRequestApprovedOutpatient": "ഡോക്ടർ അവധി അഭ്യർത്ഥന അംഗീകരിച്ചു. ഔട്ട്പേഷ്യന്റ് സ്ലോട്ടുകൾ താൽക്കാലികമായി നിർത്തി, പകരക്കാരൻ ഡോക്ടറെ നിയമിച്ചു.",

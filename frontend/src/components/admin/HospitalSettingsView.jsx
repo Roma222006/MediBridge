@@ -20,19 +20,13 @@ import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 export default function HospitalSettingsView({ onToast }) {
   const { t } = useTranslation();
   const [settings, persistSettings, setSettings] = useAdminWorkspaceState('settings', {
-    opdHours: '08:00 AM - 08:00 PM',
-    emergencyHours: '24 Hours / 365 Days',
-    receptionPhone: '+91 422 432 3800',
-    emergencyHotline: '108 / +91 422 262 7788',
-    slotDuration: 20,
+    opdHours: '09:00 - 17:00',
+    receptionPhone: '+91 00000 00001',
+    slotDuration: 30,
     cancellationWindow: 2,
-    maxDoctorTokens: 25,
     enableTelemedicine: true,
-    icuSafetyReserve: 3,
-    autoAlert108: true,
-    smsBookingConfirmation: true,
-    whatsappTokenReminder: true,
-    smsDoctorDelayAlert: true
+    icuWarningThreshold: 2,
+    generalWarningBelowPct: 10
   });
 
   const [isSaving, setIsSaving] = useState(false);
@@ -207,46 +201,49 @@ export default function HospitalSettingsView({ onToast }) {
           </div>
         </div>
 
-        {/* CARD 3: Emergency 108 & ICU Safeguards */}
+        {/* CARD 3: In-App Bed Warning Thresholds (T-08) */}
         <div
           className="card"
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-card)',
-            padding: '24px',
+            padding: '24px'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
             <HeartPulse size={20} style={{ color: '#B83245' }} />
-            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.hospitalSettings.emergency108IcuSafetyBuffers')} </h3>
+            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+              {t('admin.hospitalSettings.inAppBedWarningThresholds')}
+            </h3>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}> {t('admin.hospitalSettings.reservedCriticalCareIcuBeds')} </label>
-              <select
-                value={settings.icuSafetyReserve}
-                onChange={(e) => setSettings({ ...settings, icuSafetyReserve: Number(e.target.value) })}
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}>
+                {t('admin.hospitalSettings.icuWarningAtOrBelowLabel')}
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                value={settings.icuWarningThreshold ?? 2}
+                onChange={(e) => setSettings({ ...settings, icuWarningThreshold: Number(e.target.value) })}
                 style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
-              >
-                <option value={2}>{t('admin.hospitalSettings.k2BedsAlertWhenOnly')}</option>
-                <option value={3}>{t('admin.hospitalSettings.k3BedsStandardEmergencyIcu')}</option>
-                <option value={5}>{t('admin.hospitalSettings.k5BedsHighTraumaReadiness')}</option>
-              </select>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}> {t('admin.hospitalSettings.theseBedsAreNeverAllocated')} </span>
+              />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)' }}>
-              <div>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}> {t('admin.hospitalSettings.autoAlert108AmbulanceDispatch')} </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.automaticallyInforms108ControllersIf')} </span>
-              </div>
+            <div>
+              <label style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block', marginBottom: '4px' }}>
+                {t('admin.hospitalSettings.generalWarningBelowPctLabel')}
+              </label>
               <input
-                type="checkbox"
-                checked={settings.autoAlert108}
-                onChange={(e) => setSettings({ ...settings, autoAlert108: e.target.checked })}
-                style={{ width: '18px', height: '18px', accentColor: 'var(--color-primary)' }}
+                type="number"
+                min="0"
+                max="100"
+                value={settings.generalWarningBelowPct ?? 10}
+                onChange={(e) => setSettings({ ...settings, generalWarningBelowPct: Number(e.target.value) })}
+                style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '0.875rem' }}
               />
             </div>
           </div>

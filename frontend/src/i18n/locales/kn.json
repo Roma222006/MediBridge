@@ -1359,7 +1359,7 @@
     "bedManagement": {
       "occupiedAndReservedBedsCannot": "ಭರ್ತಿಯಾದ ಮತ್ತು ಮೀಸಲಿಟ್ಟ ಹಾಸಿಗೆಗಳು ಒಟ್ಟು ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ ಸಾಮರ್ಥ್ಯವನ್ನು ಮೀರುವಂತಿಲ್ಲ.",
       "hospitalBedCriticalCareCapacity": "ಆಸ್ಪತ್ರೆ ಹಾಸಿಗೆ ಮತ್ತು ತೀವ್ರ ನಿಗಾ ಸಾಮರ್ಥ್ಯ ನಿರ್ವಹಣೆ",
-      "liveWardOccupancyRegisterIcu": "ನೈಜ-ಸಮಯದ ವಾರ್ಡ್ ಭರ್ತಿ ನೋಂದಣಿ, ICU ತೀವ್ರ ನಿಗಾ ಮೀಸಲು ಮತ್ತು ತುರ್ತು 108 ಆಂಬ್ಯುಲೆನ್ಸ್ ರವಾನೆ ಸಮನ್ವಯ.",
+      "liveWardOccupancyRegisterIcu": "ಆಸ್ಪತ್ರೆ ವಾರ್ಡ್ ಆಕ್ಯುಪೆನ್ಸಿ ಮತ್ತು ಲಭ್ಯತೆ ರಿಜಿಸ್ಟರ್ (ಭರ್ತಿಯಾದವು = ಒಟ್ಟು - ಲಭ್ಯ).",
       "lastVerified": "ಕೊನೆಯದಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ:",
       "broadcasting": "ಪ್ರಸಾರವಾಗುತ್ತಿದೆ...",
       "broadcastTo108Network": "ಹಾಸಿಗೆ ವರದಿಯನ್ನು ಉಳಿಸಿ",
@@ -1382,7 +1382,7 @@
       "occupiedBeds": "ಭರ್ತಿಯಾದ ಹಾಸಿಗೆಗಳು",
       "reservedFor108": "108 ಗಾಗಿ ಮೀಸಲಿಡಲಾಗಿದೆ",
       "calculatedAvailableCapacity": "ಲೆಕ್ಕಹಾಕಿದ ಲಭ್ಯವಿರುವ ಸಾಮರ್ಥ್ಯ:",
-      "validationRuleOccupiedReservedMust": "ಮಾನ್ಯತೆ ನಿಯಮ: ಭರ್ತಿಯಾದ + ಮೀಸಲಿಟ್ಟ ಹಾಸಿಗೆಗಳು ಒಟ್ಟು ಸಾಮರ್ಥ್ಯವನ್ನು ಮೀರಬಾರದು.",
+      "validationRuleOccupiedReservedMust": "ಲಭ್ಯವಿರುವ ಹಾಸಿಗೆಗಳು 0 ಮತ್ತು ಒಟ್ಟು ಹಾಸಿಗೆಗಳ ನಡುವೆ ಇರಬೇಕು.",
       "cancel": "ರದ್ದುಮಾಡಿ",
       "saveBroadcastUpdate": "ಉಳಿಸಿ ಮತ್ತು ನವೀಕರಣ ಪ್ರಸಾರ ಮಾಡಿ"
     },
@@ -1695,7 +1695,10 @@
       "hospitalQualityAccreditation": "ಆಸ್ಪತ್ರೆ ಗುಣಮಟ್ಟ ಮಾನ್ಯತೆ",
       "statusActiveDemo": "ಸಕ್ರಿಯ (ಡೆಮೊ)",
       "coveragePlanB": "ಕವರೇಜ್ ಯೋಜನೆ B (ಡೆಮೊ)",
-      "coveragePlanA": "ಕವರೇಜ್ ಯೋಜನೆ A (ಡೆಮೊ)"
+      "coveragePlanA": "ಕವರೇಜ್ ಯೋಜನೆ A (ಡೆಮೊ)",
+      "inAppBedWarningThresholds": "ಇನ್-ಆ್ಯಪ್ ಹಾಸಿಗೆ ಎಚ್ಚರಿಕೆ ಮಿತಿಗಳು",
+      "icuWarningAtOrBelowLabel": "ICU ಲಭ್ಯವಿರುವ ಹಾಸಿಗೆಗಳು ಈ ಮಿತಿಗಿಂತ ಕಡಿಮೆ ಅಥವಾ ಸಮನಾಗಿದ್ದರೆ ಎಚ್ಚರಿಸಿ (N)",
+      "generalWarningBelowPctLabel": "ಸಾಮಾನ್ಯ ಹಾಸಿಗೆ ಲಭ್ಯತೆ ಈ ಶೇಕಡಾವಾರಿಗಿಂತ ಕಡಿಮೆಯಾದಾಗ ಎಚ್ಚರಿಸಿ (%)"
     },
     "leaveManagement": {
       "doctorLeaveRequestApprovedOutpatient": "ವೈದ್ಯರ ರಜೆ ವಿನಂತಿಯನ್ನು ಅನುಮೋದಿಸಲಾಗಿದೆ. ಹೊರರೋಗಿ ಸ್ಲಾಟ್‌ಗಳನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಕವರ್ ಮಾಡುವ ವೈದ್ಯರನ್ನು ನಿಯೋಜಿಸಲಾಗಿದೆ.",

@@ -150,7 +150,7 @@
   "bedManagement": {
     "occupiedAndReservedBedsCannot": "నిండిన మరియు రిజర్వ్ చేసిన పడకలు మొత్తం కాన్ఫిగర్ చేసిన సామర్థ్యాన్ని మించరాదు.",
     "hospitalBedCriticalCareCapacity": "ఆసుపత్రి పడక & క్రిటికల్ కేర్ సామర్థ్య నిర్వహణ",
-    "liveWardOccupancyRegisterIcu": "లైవ్ వార్డు ఆక్యుపెన్సీ రిజిస్టర్, ICU క్రిటికల్ కేర్ రిజర్వ్‌లు మరియు అత్యవసర 108 అంబులెన్స్ డిస్పాచ్ సమన్వయం.",
+    "liveWardOccupancyRegisterIcu": "ఆసుపత్రి వార్డు ఆక్యుపెన్సీ మరియు పడకల లభ్యత రిజిస్టర్ (ఆక్రమించినవి = మొత్తం - అందుబాటులో ఉన్నవి).",
     "lastVerified": "చివరిగా ధృవీకరించబడింది:",
     "broadcasting": "ప్రసారం అవుతోంది...",
     "broadcastTo108Network": "బెడ్ నివేదికను సేవ్ చేయండి",
@@ -173,7 +173,7 @@
     "occupiedBeds": "నిండిన పడకలు",
     "reservedFor108": "108 కోసం రిజర్వ్ చేసినవి",
     "calculatedAvailableCapacity": "లెక్కించిన అందుబాటులో ఉన్న సామర్థ్యం:",
-    "validationRuleOccupiedReservedMust": "ధృవీకరణ నియమం: నిండినవి + రిజర్వ్ చేసినవి మొత్తం సామర్థ్యాన్ని మించరాదు.",
+    "validationRuleOccupiedReservedMust": "అందుబాటులో ఉన్న పడకలు 0 నుండి మొత్తం పడకల మధ్య ఉండాలి.",
     "cancel": "రద్దు చేయండి",
     "saveBroadcastUpdate": "సేవ్ చేసి నవీకరణను ప్రసారం చేయండి"
   },
@@ -486,7 +486,10 @@
     "hospitalQualityAccreditation": "ఆసుపత్రి నాణ్యత గుర్తింపు",
     "statusActiveDemo": "యాక్టివ్ (డెమో)",
     "coveragePlanB": "కవరేజ్ ప్లాన్ B (డెమో)",
-    "coveragePlanA": "కవరేజ్ ప్లాన్ A (డెమో)"
+    "coveragePlanA": "కవరేజ్ ప్లాన్ A (డెమో)",
+    "inAppBedWarningThresholds": "ఇన్-యాప్ బెడ్ హెచ్చరిక పరిమితులు",
+    "icuWarningAtOrBelowLabel": "ICU అందుబాటులో ఉన్న పడకలు ఈ సంఖ్యకు తక్కువ లేదా సమానమైనప్పుడు హెచ్చరించండి (N)",
+    "generalWarningBelowPctLabel": "జనరల్ పడకల లభ్యత ఈ శాతం కంటే తగ్గినప్పుడు హెచ్చరించండి (%)"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "వైద్యుల సెలవు అభ్యర్థన ఆమోదించబడింది. అవుట్‌పేషెంట్ స్లాట్‌లు ఆపబడ్డాయి మరియు కవరింగ్ వైద్యుడు నియమించబడ్డారు.",

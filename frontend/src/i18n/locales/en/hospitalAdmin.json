@@ -150,7 +150,7 @@
   "bedManagement": {
     "occupiedAndReservedBedsCannot": "Occupied and reserved beds cannot exceed total configured capacity.",
     "hospitalBedCriticalCareCapacity": "Hospital Bed & Critical Care Capacity Management",
-    "liveWardOccupancyRegisterIcu": "Live ward occupancy register, ICU critical care reserves, and emergency 108 ambulance dispatch synchronization.",
+    "liveWardOccupancyRegisterIcu": "Hospital ward occupancy and availability register (occupied = total - available).",
     "lastVerified": "Last verified:",
     "broadcasting": "Broadcasting...",
     "broadcastTo108Network": "Save Bed Report",
@@ -173,7 +173,7 @@
     "occupiedBeds": "Occupied Beds",
     "reservedFor108": "Reserved for 108",
     "calculatedAvailableCapacity": "Calculated Available Capacity:",
-    "validationRuleOccupiedReservedMust": "Validation rule: Occupied + Reserved must not exceed Total Capacity.",
+    "validationRuleOccupiedReservedMust": "Available must be between 0 and total beds. Server records timestamp on commit.",
     "cancel": "Cancel",
     "saveBroadcastUpdate": "Save & Broadcast Update"
   },
@@ -486,7 +486,10 @@
     "hospitalQualityAccreditation": "Hospital Facility Accreditation",
     "statusActiveDemo": "Active (Demo)",
     "coveragePlanB": "Coverage Plan B (Demo)",
-    "coveragePlanA": "Coverage Plan A (Demo)"
+    "coveragePlanA": "Coverage Plan A (Demo)",
+    "inAppBedWarningThresholds": "In-App Bed Warning Thresholds",
+    "icuWarningAtOrBelowLabel": "Warn when ICU available beds at or below (N)",
+    "generalWarningBelowPctLabel": "Warn when General availability drops below (%)"
   },
   "leaveManagement": {
     "doctorLeaveRequestApprovedOutpatient": "Doctor leave request approved. Outpatient slots paused and covering doctor assigned.",

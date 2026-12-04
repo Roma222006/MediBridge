@@ -4,20 +4,17 @@ import {
   Activity,
   AlertTriangle,
   RefreshCw,
-  Check,
   Clock,
   ShieldCheck,
-  Edit2,
-  Radio,
-  PlusCircle
+  Edit2
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../services/api';
 
-function buildWardsFromCapacity(bedCapacity) {
-  const gen = bedCapacity?.general || { total: 0, occupied: 0, reserved: 0, available: 0 };
-  const icu = bedCapacity?.icu || { total: 0, occupied: 0, reserved: 0, available: 0 };
+function buildWardsFromSummary(summary) {
+  const gen = summary?.general || { total: 0, occupied: 0, available: 0, occupancyPct: 0 };
+  const icu = summary?.icu || { total: 0, occupied: 0, available: 0, occupancyPct: 0 };
   return [
     {
       id: 'ward-general',
@@ -25,9 +22,9 @@ function buildWardsFromCapacity(bedCapacity) {
       name: 'General & Inpatient Wards',
       code: 'GEN-WARD',
       total: Number(gen.total || 0),
-      occupied: Number(gen.occupied || 0),
-      reserved: Number(gen.reserved || 0),
-      available: Number(gen.available ?? Math.max(0, Number(gen.total || 0) - Number(gen.occupied || 0) - Number(gen.reserved || 0))),
+      occupied: Number(gen.occupied ?? Math.max(0, Number(gen.total || 0) - Number(gen.available || 0))),
+      available: Number(gen.available || 0),
+      occupancyPct: Number(gen.occupancyPct || 0),
       floor: 'Main Inpatient Blocks',
       type: 'General'
     },
@@ -37,9 +34,9 @@ function buildWardsFromCapacity(bedCapacity) {
       name: 'Intensive Critical Care Unit (ICU / CCU)',
       code: 'ICU-MAIN',
       total: Number(icu.total || 0),
-      occupied: Number(icu.occupied || 0),
-      reserved: Number(icu.reserved || 0),
-      available: Number(icu.available ?? Math.max(0, Number(icu.total || 0) - Number(icu.occupied || 0) - Number(icu.reserved || 0))),
+      occupied: Number(icu.occupied ?? Math.max(0, Number(icu.total || 0) - Number(icu.available || 0))),
+      available: Number(icu.available || 0),
+      occupancyPct: Number(icu.occupancyPct || 0),
       floor: 'Critical Care Wing',
       type: 'Critical Care'
     }
@@ -48,17 +45,14 @@ function buildWardsFromCapacity(bedCapacity) {
 
 export default function BedManagementView({ onToast }) {
   const { t } = useTranslation();
-  const [hospitalId, setHospitalId] = useState(null);
-  const [lastUpdated, setLastUpdated] = useState('—');
-  const [isBroadcasting, setIsBroadcasting] = useState(false);
-
+  const [summary, setSummary] = useState(null);
   const [wards, setWards] = useState([]);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [selectedWard, setSelectedWard] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editTotal, setEditTotal] = useState(0);
-  const [editOccupied, setEditOccupied] = useState(0);
-  const [editReserved, setEditReserved] = useState(0);
+  const [editAvailable, setEditAvailable] = useState(0);
 
   const totalCapacity = wards.reduce((acc, w) => acc + w.total, 0);
   const totalOccupied = wards.reduce((acc, w) => acc + w.occupied, 0);
@@ -68,12 +62,10 @@ export default function BedManagementView({ onToast }) {
 
   const loadBedCapacity = async () => {
     try {
-      const res = await api.get('/admin/overview');
-      const hosp = res.data?.data?.hospital;
-      if (hosp?.id) {
-        setHospitalId(hosp.id);
-        setWards(buildWardsFromCapacity(hosp.bedCapacity));
-        setLastUpdated(hosp.updatedAt ? new Date(hosp.updatedAt).toLocaleTimeString('en-IN') : 'Live');
+      const res = await api.get('/admin/beds');
+      if (res.data?.success && res.data.data) {
+        setSummary(res.data.data);
+        setWards(buildWardsFromSummary(res.data.data));
       }
     } catch (err) {
       console.warn('[BedManagement] Failed to load hospital bed capacity:', err.message);
@@ -84,47 +76,48 @@ export default function BedManagementView({ onToast }) {
     loadBedCapacity();
   }, []);
 
-  const syncCapacityToBackend = async (nextWards) => {
-    if (!hospitalId) return false;
-    const genWard = nextWards.find((w) => w.key === 'general') || { total: 0, occupied: 0, reserved: 0 };
-    const icuWard = nextWards.find((w) => w.key === 'icu') || { total: 0, occupied: 0, reserved: 0 };
-    const res = await api.patch(`/search/hospitals/${hospitalId}/bed-capacity`, {
-      general: { total: genWard.total, occupied: genWard.occupied, reserved: genWard.reserved },
-      icu: { total: icuWard.total, occupied: icuWard.occupied, reserved: icuWard.reserved }
+  const submitBedReport = async (payload) => {
+    const idempotencyKey = `bed_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const res = await api.post('/admin/beds', payload, {
+      headers: { 'Idempotency-Key': idempotencyKey }
     });
-    if (res.data?.success && res.data?.data?.bedCapacity) {
-      setWards(buildWardsFromCapacity(res.data.data.bedCapacity));
-      setLastUpdated(new Date().toLocaleTimeString('en-IN'));
+    if (res.data?.success && res.data.data) {
+      setSummary(res.data.data);
+      setWards(buildWardsFromSummary(res.data.data));
       window.dispatchEvent(new Event('storage'));
-      return true;
+      return res.data.data;
     }
-    return false;
+    return null;
   };
 
-  const handleBroadcastTo108 = async () => {
-    setIsBroadcasting(true);
+  const handleConfirmCurrent = async () => {
+    setIsSaving(true);
     try {
-      await syncCapacityToBackend(wards);
+      const genWard = wards.find((w) => w.key === 'general') || { total: 0, available: 0 };
+      const icuWard = wards.find((w) => w.key === 'icu') || { total: 0, available: 0 };
+      await submitBedReport({
+        general: { total: genWard.total, available: genWard.available },
+        icu: { total: icuWard.total, available: icuWard.available }
+      });
       if (onToast) {
         onToast({
           type: 'success',
-          text: `Bed report updated: ${totalAvailable} General, ${availableIcuBeds} ICU available.`
+          text: `Bed report saved: ${genWard.available}/${genWard.total} General, ${icuWard.available}/${icuWard.total} ICU available.`
         });
       }
     } catch (err) {
       if (onToast) {
-        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Bed capacity broadcast failed.' });
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to record bed report.' });
       }
     } finally {
-      setIsBroadcasting(false);
+      setIsSaving(false);
     }
   };
 
   const handleOpenEdit = (ward) => {
     setSelectedWard(ward);
     setEditTotal(ward.total);
-    setEditOccupied(ward.occupied);
-    setEditReserved(ward.reserved);
+    setEditAvailable(ward.available);
     setShowEditModal(true);
   };
 
@@ -132,44 +125,40 @@ export default function BedManagementView({ onToast }) {
     e.preventDefault();
     if (!selectedWard) return;
 
-    if (Number(editOccupied) + Number(editReserved) > Number(editTotal)) {
+    const totalNum = Number(editTotal);
+    const availNum = Number(editAvailable);
+    if (!Number.isFinite(totalNum) || !Number.isFinite(availNum) || availNum < 0 || totalNum < 0 || availNum > totalNum) {
       if (onToast) {
         onToast({
           type: 'error',
-          text: t('admin.bedManagement.occupiedAndReservedBedsCannot')
+          text: 'Available beds must be between 0 and total beds.'
         });
       }
       return;
     }
 
-    const calculatedAvail = Math.max(0, Number(editTotal) - Number(editOccupied) - Number(editReserved));
-    const updated = wards.map((w) =>
-      w.id === selectedWard.id
-        ? {
-            ...w,
-            total: Number(editTotal),
-            occupied: Number(editOccupied),
-            reserved: Number(editReserved),
-            available: calculatedAvail
-          }
-        : w
-    );
-
     try {
-      await syncCapacityToBackend(updated);
+      await submitBedReport({
+        ward: selectedWard.key === 'general' ? 'GENERAL' : 'ICU',
+        total: totalNum,
+        available: availNum
+      });
       setShowEditModal(false);
       if (onToast) {
         onToast({
           type: 'success',
-          text: `Ward ${selectedWard.name} capacity updated. Available beds: ${calculatedAvail}.`
+          text: `Ward ${selectedWard.name} updated: ${availNum} / ${totalNum} available.`
         });
       }
     } catch (err) {
       if (onToast) {
-        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to update bed capacity.' });
+        onToast({ type: 'error', text: err.response?.data?.error?.message || 'Failed to save bed report.' });
       }
     }
   };
+
+  const ageHeadline = summary?.general?.ageDisplay || summary?.icu?.ageDisplay || 'No bed report recorded yet';
+  const occOverallPct = totalCapacity > 0 ? Math.round((totalOccupied / totalCapacity) * 100) : 0;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -177,15 +166,18 @@ export default function BedManagementView({ onToast }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.bedManagement.hospitalBedCriticalCareCapacity')} </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.bedManagement.liveWardOccupancyRegisterIcu')} </p>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+            {t('admin.bedManagement.liveWardOccupancyRegisterIcu')}
+          </p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.bedManagement.lastVerified')} <strong>{lastUpdated}</strong>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <span data-testid="bed-report-age" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '600' }}>
+            {ageHeadline}
           </span>
           <button
             type="button"
-            onClick={handleBroadcastTo108}
-            disabled={isBroadcasting}
+            onClick={handleConfirmCurrent}
+            disabled={isSaving}
             style={{
               backgroundColor: 'var(--color-primary)',
               color: '#FFFFFF',
@@ -200,10 +192,67 @@ export default function BedManagementView({ onToast }) {
               cursor: 'pointer'
             }}
           >
-            <Radio size={16} /> {isBroadcasting ? t('admin.bedManagement.broadcasting') : t('admin.bedManagement.broadcastTo108Network')}
+            <RefreshCw size={16} /> {isSaving ? t('admin.hospitalProfile.saving') : t('admin.bedManagement.broadcastTo108Network')}
           </button>
         </div>
       </div>
+
+      {/* Stale Banner (T-04) */}
+      {summary?.isStale && summary?.staleBannerText && (
+        <div
+          role="alert"
+          data-testid="beds-stale-banner"
+          style={{
+            padding: '12px 16px',
+            borderRadius: '6px',
+            backgroundColor: '#FFFBEB',
+            border: '1px solid #FDE68A',
+            color: '#92400E',
+            fontSize: '0.875rem',
+            fontWeight: '700',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}
+        >
+          <AlertTriangle size={16} />
+          <span>{summary.staleBannerText}</span>
+        </div>
+      )}
+
+      {/* Low-Capacity In-App Warning Threshold Banner (T-08) */}
+      {(summary?.warnings?.icuLow || summary?.warnings?.generalLow) && (
+        <div
+          role="status"
+          data-testid="beds-threshold-warning"
+          style={{
+            padding: '12px 16px',
+            borderRadius: '6px',
+            backgroundColor: '#FEF2F2',
+            border: '1px solid #FCA5A5',
+            color: '#B83245',
+            fontSize: '0.875rem',
+            fontWeight: '700',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}
+        >
+          <AlertTriangle size={16} />
+          <span>
+            {[
+              summary.warnings.icuLow
+                ? `ICU available beds (${summary.icu?.available}) at or below threshold (${summary.warnings.icuWarningThreshold}).`
+                : null,
+              summary.warnings.generalLow
+                ? `General bed availability (${summary.general?.availablePct}%) below threshold (${summary.warnings.generalWarningBelowPct}%).`
+                : null
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          </span>
+        </div>
+      )}
 
       {/* 4 Summary Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
@@ -242,13 +291,13 @@ export default function BedManagementView({ onToast }) {
             <Clock size={22} strokeWidth={2} />
           </div>
           <div className="ref-metric-info">
-            <span className="ref-metric-value">{Math.round((totalOccupied / totalCapacity) * 100)}%</span>
+            <span className="ref-metric-value">{occOverallPct}%</span>
             <span className="ref-metric-label">{t('admin.bedManagement.hospitalOccupancyRate')}</span>
           </div>
         </div>
       </div>
 
-      {/* Ward Breakdown Table */}
+      {/* Ward Breakdown Table (Reserved 108 removed per T-05) */}
       <div
         className="card"
         style={{
@@ -256,7 +305,7 @@ export default function BedManagementView({ onToast }) {
           overflow: 'hidden',
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-card)',
+          borderRadius: 'var(--radius-card)'
         }}
       >
         <div className="table-container">
@@ -267,7 +316,6 @@ export default function BedManagementView({ onToast }) {
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.wardClassification')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.totalCapacity')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.occupied')}</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.reserved108')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.availableBeds')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.occupancy')}</th>
                 <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.bedManagement.action')}</th>
@@ -275,7 +323,7 @@ export default function BedManagementView({ onToast }) {
             </thead>
             <tbody>
               {wards.map((w) => {
-                const occPercent = Math.round((w.occupied / w.total) * 100);
+                const occPercent = w.total > 0 ? Math.round((w.occupied / w.total) * 100) : 0;
                 return (
                   <tr key={w.id} style={{ borderBottom: '1px solid var(--border)' }}>
                     <td style={{ padding: '14px 18px' }}>
@@ -294,20 +342,18 @@ export default function BedManagementView({ onToast }) {
                           borderRadius: '6px',
                           fontSize: '0.75rem',
                           fontWeight: '700',
-                          backgroundColor: w.type === 'Critical Care' ? '#FEE2E2' : w.type === 'Emergency' ? '#FEF3C7' : '#DCFCE7',
-                          color: w.type === 'Critical Care' ? '#B83245' : w.type === 'Emergency' ? '#B77A32' : '#15803D'
+                          backgroundColor: w.type === 'Critical Care' ? '#FEE2E2' : '#DCFCE7',
+                          color: w.type === 'Critical Care' ? '#B83245' : '#15803D'
                         }}
                       >
                         {w.type}
                       </span>
                     </td>
                     <td style={{ padding: '14px 18px', fontSize: '0.875rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                      {w.total} {t('admin.bedManagement.beds')} </td>
+                      {w.total} {t('admin.bedManagement.beds')}
+                    </td>
                     <td style={{ padding: '14px 18px', fontSize: '0.875rem', fontWeight: '600', color: 'var(--text)' }}>
                       {w.occupied}
-                    </td>
-                    <td style={{ padding: '14px 18px', fontSize: '0.875rem', color: '#B77A32', fontWeight: '700' }}>
-                      {w.reserved}
                     </td>
                     <td style={{ padding: '14px 18px' }}>
                       <span
@@ -319,11 +365,12 @@ export default function BedManagementView({ onToast }) {
                           borderRadius: '6px',
                           fontSize: '0.8125rem',
                           fontWeight: '800',
-                          backgroundColor: w.available > 3 ? '#DCFCE7' : '#FEE2E2',
-                          color: w.available > 3 ? '#15803D' : '#B83245'
+                          backgroundColor: w.available > 2 ? '#DCFCE7' : '#FEE2E2',
+                          color: w.available > 2 ? '#15803D' : '#B83245'
                         }}
                       >
-                        {w.available} {t('admin.bedManagement.open')} </span>
+                        {w.available} {t('admin.bedManagement.open')}
+                      </span>
                     </td>
                     <td style={{ padding: '14px 18px' }}>
                       <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--color-heading)' }}>
@@ -357,7 +404,8 @@ export default function BedManagementView({ onToast }) {
                           cursor: 'pointer'
                         }}
                       >
-                        <Edit2 size={12} /> {t('admin.bedManagement.update')} </button>
+                        <Edit2 size={12} /> {t('admin.bedManagement.update')}
+                      </button>
                     </td>
                   </tr>
                 );
@@ -372,7 +420,7 @@ export default function BedManagementView({ onToast }) {
         <Modal
           isOpen={showEditModal}
           onClose={() => setShowEditModal(false)}
-          title={`Update Bed Capacity: ${selectedWard.name}`}
+          title={`Update Bed Report: ${selectedWard.name}`}
         >
           <form onSubmit={handleSaveEdit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ padding: '12px', backgroundColor: 'var(--surface-subtle)', borderRadius: 'var(--radius-sm)' }}>
@@ -384,12 +432,12 @@ export default function BedManagementView({ onToast }) {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.bedManagement.totalBeds')}</label>
                 <input
                   type="number"
-                  min="1"
+                  min="0"
                   value={editTotal}
                   onChange={(e) => setEditTotal(e.target.value)}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
@@ -397,23 +445,12 @@ export default function BedManagementView({ onToast }) {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.bedManagement.occupiedBeds')}</label>
+                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.bedManagement.availableBeds')}</label>
                 <input
                   type="number"
                   min="0"
-                  value={editOccupied}
-                  onChange={(e) => setEditOccupied(e.target.value)}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                  required
-                />
-              </div>
-              <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.bedManagement.reservedFor108')}</label>
-                <input
-                  type="number"
-                  min="0"
-                  value={editReserved}
-                  onChange={(e) => setEditReserved(e.target.value)}
+                  value={editAvailable}
+                  onChange={(e) => setEditAvailable(e.target.value)}
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
@@ -421,8 +458,12 @@ export default function BedManagementView({ onToast }) {
             </div>
 
             <div style={{ padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}> {t('admin.bedManagement.calculatedAvailableCapacity')} {Math.max(0, Number(editTotal) - Number(editOccupied) - Number(editReserved))} {t('admin.bedManagement.beds')} </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}> {t('admin.bedManagement.validationRuleOccupiedReservedMust')} </div>
+              <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
+                {`${t('admin.bedManagement.occupied')}: ${Math.max(0, Number(editTotal) - Number(editAvailable))} ${t('admin.bedManagement.beds')}`}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                {t('admin.bedManagement.validationRuleOccupiedReservedMust')}
+              </div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
@@ -434,7 +475,7 @@ export default function BedManagementView({ onToast }) {
               <button
                 type="submit"
                 style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              > {t('admin.bedManagement.saveBroadcastUpdate')} </button>
+              > {t('admin.bedManagement.broadcastTo108Network')} </button>
             </div>
           </form>
         </Modal>

@@ -23,11 +23,28 @@ const {
   toAdminLeaveRequestDto,
   toAdminAuditLogDto
 } = require('../utils/adminDto');
+const { bedService } = require('../services/bedService');
+const BedReport = require('../models/BedReport');
+
+function resolveScopedHospitalId(req) {
+  if (req.user.role === 'super_admin') {
+    return req.query.hospitalId || req.user.hospitalId || null;
+  }
+  const ownHospitalId = req.user.hospitalId;
+  if (!ownHospitalId) return null;
+  if (req.query.hospitalId && String(req.query.hospitalId) !== String(ownHospitalId)) {
+    const err = new Error('Requested hospital resource not found or belongs to another tenant.');
+    err.code = 'RESOURCE_NOT_FOUND';
+    err.statusCode = 404;
+    throw err;
+  }
+  return ownHospitalId;
+}
 
 class AdminController {
   async getOverview(req, res, next) {
     try {
-      const hospitalId = req.user.hospitalId;
+      const hospitalId = resolveScopedHospitalId(req);
       const todayIST = getTodayIST(0);
       const todayUTC = new Date().toISOString().split('T')[0];
       const todayMatch =
@@ -75,6 +92,7 @@ class AdminController {
 
       const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
       const [
+        bedsSummary,
         slotsToday,
         pendingReferrals,
         activeLeaves,
@@ -87,6 +105,7 @@ class AdminController {
         reassignmentPendingCount,
         suspendedHospitalAlertsCount
       ] = await Promise.all([
+        bedService.getLatestBedSummary(hospitalId),
         Slot.find({ hospitalId, date: todayMatch }).lean(),
         Referral.countDocuments({
           receivingHospitalId: hospitalId,
@@ -120,10 +139,19 @@ class AdminController {
       const availableSlotsToday = slotsToday.filter((s) => s.status === 'AVAILABLE').length;
       const bookedSlotsToday = slotsToday.filter((s) => s.status === 'BOOKED').length;
 
+      const hospitalDto = toAdminHospitalDto(hospital);
+      if (hospitalDto && bedsSummary) {
+        hospitalDto.bedCapacity = {
+          general: bedsSummary.general,
+          icu: bedsSummary.icu
+        };
+      }
+
       res.json({
         success: true,
         data: {
-          hospital: toAdminHospitalDto(hospital),
+          hospital: hospitalDto,
+          beds: bedsSummary,
           slots: {
             total: totalSlotsToday,
             available: availableSlotsToday,
@@ -151,12 +179,83 @@ class AdminController {
     }
   }
 
+  async getBeds(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      if (!hospitalId) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'HOSPITAL_NOT_FOUND', message: 'Hospital not found.' }
+        });
+      }
+      const summary = await bedService.getLatestBedSummary(hospitalId);
+      res.json({ success: true, data: summary });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getBedById(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const { id } = req.params;
+      const mongoose = require('mongoose');
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'RESOURCE_NOT_FOUND', message: 'Bed report not found.' }
+        });
+      }
+      const report = await BedReport.findOne({ _id: id, hospitalId }).lean();
+      if (!report) {
+        const sameHospital = String(id) === String(hospitalId);
+        if (!sameHospital) {
+          return res.status(404).json({
+            success: false,
+            error: { code: 'RESOURCE_NOT_FOUND', message: 'Bed record not found.' }
+          });
+        }
+        const summary = await bedService.getLatestBedSummary(hospitalId);
+        return res.json({ success: true, data: summary });
+      }
+      return res.json({ success: true, data: report });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async recordBedReport(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      if (!hospitalId) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'HOSPITAL_NOT_FOUND', message: 'Hospital not found.' }
+        });
+      }
+      if (req.body?.hospitalId && String(req.body.hospitalId) !== String(hospitalId) && req.user.role === 'hospital_admin') {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'RESOURCE_NOT_FOUND', message: 'Hospital not found.' }
+        });
+      }
+      const idempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'] || null;
+      const io = req.app.get('io');
+      const summary = await bedService.recordBedReport(hospitalId, req.body || {}, {
+        userId: req.user._id,
+        actorRole: req.user.role,
+        idempotencyKey,
+        io
+      });
+      res.status(200).json({ success: true, data: summary });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async getAppointments(req, res, next) {
     try {
-      const targetHospitalId =
-        req.user.role === 'super_admin' && req.query.hospitalId
-          ? req.query.hospitalId
-          : req.user.hospitalId;
+      const targetHospitalId = resolveScopedHospitalId(req);
 
       if (!targetHospitalId) {
         return res.json({ success: true, count: 0, data: [] });
@@ -284,13 +383,33 @@ class AdminController {
         .populate('serviceId', 'name specialty price')
         .lean();
 
+      invalidatePublicSearchCache();
       return res.json({
         success: true,
         data: toAdminAppointmentDto(refreshed)
       });
+    } catch (err) {
+      next(err);
+    }
+  }
 
-      invalidatePublicSearchCache();
-      res.json({ success: true, data: appointment });
+  async getAppointmentById(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const { id } = req.params;
+      const query = req.user.role === 'super_admin' && !hospitalId ? { _id: id } : { _id: id, hospitalId };
+      const appt = await Appointment.findOne(query)
+        .populate('patientProfileId', 'fullName age dateOfBirth')
+        .populate('doctorId', 'name specialty')
+        .populate('serviceId', 'name specialty price')
+        .lean();
+      if (!appt) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found.' }
+        });
+      }
+      return res.json({ success: true, data: toAdminAppointmentDto(appt) });
     } catch (err) {
       next(err);
     }
@@ -298,7 +417,7 @@ class AdminController {
 
   async createSlot(req, res, next) {
     try {
-      const hospitalId = req.user.hospitalId;
+      const hospitalId = resolveScopedHospitalId(req);
       const { serviceId, doctorId, date, startTime, endTime, type } = req.body;
 
       if (!serviceId || !date || !startTime || !endTime) {
@@ -306,6 +425,24 @@ class AdminController {
           success: false,
           error: { code: 'MISSING_FIELDS', message: 'serviceId, date, startTime, and endTime are required.' }
         });
+      }
+
+      const ownedService = await Service.findOne({ _id: serviceId, hospitalId }).lean();
+      if (!ownedService) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'SERVICE_NOT_FOUND', message: 'Service not found in this hospital.' }
+        });
+      }
+
+      if (doctorId) {
+        const ownedDoctor = await Doctor.findOne({ _id: doctorId, hospitalId }).lean();
+        if (!ownedDoctor) {
+          return res.status(404).json({
+            success: false,
+            error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor not found in this hospital.' }
+          });
+        }
       }
 
       const slot = await Slot.create({
@@ -416,7 +553,7 @@ class AdminController {
 
   async getAuditLogs(req, res, next) {
     try {
-      const hospitalId = req.user.hospitalId;
+      const hospitalId = resolveScopedHospitalId(req);
       const logs = await AuditLog.find({ hospitalId })
         .sort({ timestamp: -1 })
         .limit(50)
@@ -434,9 +571,27 @@ class AdminController {
     }
   }
 
+  async getAuditLogById(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const { id } = req.params;
+      const query = req.user.role === 'super_admin' && !hospitalId ? { _id: id } : { _id: id, hospitalId };
+      const log = await AuditLog.findOne(query).lean();
+      if (!log) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'RESOURCE_NOT_FOUND', message: 'Audit entry not found.' }
+        });
+      }
+      return res.json({ success: true, data: toAdminAuditLogDto(log) });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async getDoctorLeaveRequests(req, res, next) {
     try {
-      const hospitalId = req.user.hospitalId;
+      const hospitalId = resolveScopedHospitalId(req);
       const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
       const requests = await DoctorLeaveRequest.find({ hospitalId })
         .populate('doctorId', 'name specialty')
@@ -451,6 +606,30 @@ class AdminController {
         count: safeRequests.length,
         data: safeRequests
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getDoctorLeaveRequestById(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
+      const query =
+        req.user.role === 'super_admin' && !hospitalId
+          ? { _id: req.params.id }
+          : { _id: req.params.id, hospitalId };
+      const reqDoc = await DoctorLeaveRequest.findOne(query)
+        .populate('doctorId', 'name specialty')
+        .populate('coveringDoctorId', 'name specialty')
+        .lean();
+      if (!reqDoc) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'RESOURCE_NOT_FOUND', message: 'Leave request not found.' }
+        });
+      }
+      return res.json({ success: true, data: toAdminLeaveRequestDto(reqDoc) });
     } catch (err) {
       next(err);
     }
@@ -886,10 +1065,11 @@ class AdminController {
 
   async getDoctors(req, res, next) {
     try {
+      const targetHospitalId = resolveScopedHospitalId(req);
       const query =
-        req.user.role === 'super_admin' && !req.user.hospitalId
+        req.user.role === 'super_admin' && !targetHospitalId
           ? {}
-          : { hospitalId: req.user.hospitalId };
+          : { hospitalId: targetHospitalId };
       if (req.query.stage) {
         query.reviewStage = String(req.query.stage);
       }
@@ -908,6 +1088,28 @@ class AdminController {
         count: enrichedDoctors.length,
         data: enrichedDoctors
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getDoctorById(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const query =
+        req.user.role === 'super_admin' && !hospitalId
+          ? { _id: req.params.doctorId }
+          : { _id: req.params.doctorId, hospitalId };
+      const doc = await Doctor.findOne(query)
+        .populate('hospitalId', 'name licenseNumber address district')
+        .lean();
+      if (!doc) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor not found.' }
+        });
+      }
+      return res.json({ success: true, data: toAdminDoctorDto(doc, req.user.role) });
     } catch (err) {
       next(err);
     }

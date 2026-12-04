@@ -10,6 +10,7 @@ const config = require('../config');
 const { getBedStaleThresholdMinutes, getBookingCutoffMinutes } = require('../utils/operationalSettings');
 const { isSlotBookable, getTodayIST } = require('../utils/dateTime');
 const { computeTwoStageSummary } = require('../utils/doctorVerification');
+const { bedService } = require('./bedService');
 
 function escapeRegex(str) {
   return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -692,86 +693,22 @@ class SearchService {
     });
   }
 
-  async updateBedCapacity(hospitalId, { general, icu, version }, actorUser, io) {
-    const hospital = await Hospital.findById(hospitalId);
-    if (!hospital) {
-      const err = new Error('Hospital not found.');
-      err.code = 'HOSPITAL_NOT_FOUND';
-      err.statusCode = 404;
-      throw err;
-    }
-
-    const validateWard = (patch, current, wardName) => {
-      if (!patch) return;
-      const nextTotal = patch.total !== undefined ? Number(patch.total) : current.total || 0;
-      const nextOccupied = patch.occupied !== undefined ? Number(patch.occupied) : current.occupied || 0;
-      const nextReserved = patch.reserved !== undefined ? Number(patch.reserved) : current.reserved || 0;
-      const nextAvailable = patch.available !== undefined ? Number(patch.available) : Math.max(0, nextTotal - nextOccupied - nextReserved);
-
-      if (
-        !Number.isFinite(nextTotal) ||
-        !Number.isFinite(nextAvailable) ||
-        nextTotal < 0 ||
-        nextAvailable < 0 ||
-        nextOccupied < 0 ||
-        nextReserved < 0 ||
-        nextAvailable > nextTotal ||
-        nextOccupied + nextReserved > nextTotal
-      ) {
-        const err = new Error(`Invalid ${wardName} bed capacity counts (available and occupied+reserved must be between 0 and total).`);
-        err.code = 'INVALID_BED_CAPACITY';
-        err.statusCode = 422;
-        throw err;
+  async updateBedCapacity(hospitalId, { general, icu, version, ward, total, available, idempotencyKey }, actorUser, io) {
+    const summary = await bedService.recordBedReport(
+      hospitalId,
+      { general, icu, version, ward, total, available },
+      {
+        userId: actorUser?._id,
+        actorRole: actorUser?.role || 'hospital_admin',
+        idempotencyKey: idempotencyKey || null,
+        io
       }
-
-      current.total = nextTotal;
-      current.available = nextAvailable;
-      current.occupied = patch.occupied !== undefined ? nextOccupied : Math.max(0, nextTotal - nextAvailable - nextReserved);
-      current.reserved = nextReserved;
-      current.version = (current.version || 0) + 1;
-      current.lastUpdated = new Date();
+    );
+    return {
+      general: summary.general,
+      icu: summary.icu,
+      summary
     };
-
-    if (version !== undefined) {
-      const currentVer = Math.max(hospital.bedCapacity?.general?.version || 0, hospital.bedCapacity?.icu?.version || 0);
-      if (Number(version) !== currentVer) {
-        const err = new Error(`Bed capacity was modified by another administrator (current v${currentVer}). Please refresh.`);
-        err.code = 'BED_VERSION_CONFLICT';
-        err.statusCode = 409;
-        throw err;
-      }
-    }
-
-    validateWard(general, hospital.bedCapacity.general, 'general');
-    validateWard(icu, hospital.bedCapacity.icu, 'ICU');
-
-    await hospital.save();
-    invalidatePublicSearchCache();
-
-    await AuditLog.create({
-      eventType: 'BED_CAPACITY_UPDATED',
-      actorId: actorUser._id,
-      actorRole: actorUser.role,
-      hospitalId: hospital._id,
-      resourceType: 'Hospital',
-      resourceId: hospital._id.toString(),
-      action: 'UPDATE_CAPACITY',
-      status: 'EXECUTED',
-      metadata: { general: hospital.bedCapacity.general, icu: hospital.bedCapacity.icu }
-    });
-
-    if (io) {
-      io.to(`hospital:${hospitalId}`).emit('availability_updated', {
-        hospitalId,
-        bedCapacity: hospital.bedCapacity
-      });
-      io.emit('hospital_bed_changed', {
-        hospitalId,
-        bedCapacity: hospital.bedCapacity
-      });
-    }
-
-    return hospital.bedCapacity;
   }
 }
 
