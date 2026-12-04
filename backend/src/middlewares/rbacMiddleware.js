@@ -1,3 +1,7 @@
+const { ROLE_DEFINITIONS, hasRolePermission } = require('../config/permissionsMatrix');
+
+const VALID_ROLES = new Set(ROLE_DEFINITIONS.map((r) => r.role));
+
 function rbacMiddleware(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {
@@ -10,7 +14,7 @@ function rbacMiddleware(...allowedRoles) {
       });
     }
 
-    if (!allowedRoles.includes(req.user.role)) {
+    if (!VALID_ROLES.has(req.user.role) || !allowedRoles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
         error: {
@@ -20,6 +24,7 @@ function rbacMiddleware(...allowedRoles) {
       });
     }
 
+    req.hasPermission = (permId) => hasRolePermission(req.user.role, permId);
     next();
   };
 }

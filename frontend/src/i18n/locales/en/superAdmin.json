@@ -284,7 +284,18 @@
     "saveEnforcePermissions": "Save & Enforce Permissions",
     "backendSecurityProtocol": "Backend Security Protocol:",
     "permissionMatrixUpdatesAreValidated": "Permissions are defined per JWT role in backend route guards.",
-    "inspectPlatformAuditTrail": "Inspect Platform Audit Trail"
+    "inspectPlatformAuditTrail": "Inspect Platform Audit Trail",
+    "vaultClinicalDenied": "Read vault files and clinical notes (denied; patient & consented doctor only)",
+    "checkDoctorRegistration": "Check doctor registration (Stage 2)",
+    "readOnlyMatrixNotice": "Permissions are defined in backend route guards from the signed JWT role and are read-only at runtime.",
+    "grantedBadge": "Enforced",
+    "deniedBadge": "Denied (403)",
+    "staticReadOnlyStatus": "Read-only (defined in code)",
+    "permissionsGrantedCodeEnforced": "code-enforced permissions",
+    "patientDesc": "Booking, family profiles, referrals & Health Vault",
+    "doctorDesc": "OPD desk, consultation notes, prescriptions & referrals",
+    "hospitalAdminDesc": "Beds, doctors, slots & Stage 1 employment confirmation",
+    "superAdminDesc": "Platform onboarding, Stage 2 registration checks & audit"
   },
   "superAdminAuditLogs": {
     "failedToLoadPlatformAudit": "Failed to load platform audit trail.",

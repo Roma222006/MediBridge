@@ -284,7 +284,18 @@
     "saveEnforcePermissions": "അനുമതികൾ സേവ് ചെയ്ത് നടപ്പിലാക്കുക",
     "backendSecurityProtocol": "ബാക്കെൻഡ് സുരക്ഷാ പ്രോട്ടോക്കോൾ:",
     "permissionMatrixUpdatesAreValidated": "ബാക്കെൻഡ് റൂട്ട് ഗാർഡുകളിൽ JWT റോൾ അനുസരിച്ചാണ് അനുമതികൾ നിർവചിച്ചിരിക്കുന്നത്.",
-    "inspectPlatformAuditTrail": "പ്ലാറ്റ്‌ഫോം ഓഡിറ്റ് ട്രെയിൽ പരിശോധിക്കുക"
+    "inspectPlatformAuditTrail": "പ്ലാറ്റ്‌ഫോം ഓഡിറ്റ് ട്രെയിൽ പരിശോധിക്കുക",
+    "vaultClinicalDenied": "വോൾട്ട് ഫയലുകളും ക്ലിനിക്കൽ കുറിപ്പുകളും (നിരസിച്ചു; രോഗിയും സമ്മതമുള്ള ഡോക്ടറും മാത്രം)",
+    "checkDoctorRegistration": "ഡോക്ടർ രജിസ്ട്രേഷൻ പരിശോധിക്കുക (ഘട്ടം 2)",
+    "readOnlyMatrixNotice": "അനുമതികൾ ഒപ്പിട്ട JWT റോളിൽ നിന്ന് ബാക്കെൻഡ് കോഡിൽ നിർവചിച്ചിരിക്കുന്നു; റൺടൈമിൽ മാറ്റാൻ കഴിയില്ല.",
+    "grantedBadge": "നിലവിലുണ്ട്",
+    "deniedBadge": "നിരസിച്ചു (403)",
+    "staticReadOnlyStatus": "വായിക്കാൻ മാത്രം (കോഡിൽ)",
+    "permissionsGrantedCodeEnforced": "കോഡ്-നിയന്ത്രിത അനുമതികൾ",
+    "patientDesc": "ബുക്കിംഗ്, കുടുംബ പ്രൊഫൈലുകൾ & ഹെൽത്ത് വോൾട്ട്",
+    "doctorDesc": "OPD ഡെസ്ക്, കുറിപ്പുകൾ, പ്രിസ്ക്രിപ്ഷനുകൾ & റഫറലുകൾ",
+    "hospitalAdminDesc": "കിടക്കകൾ, ഡോക്ടർമാർ, സ്ലോട്ടുകൾ & ഘട്ടം 1 തൊഴിൽ സ്ഥിരീകരണം",
+    "superAdminDesc": "പ്ലാറ്റ്‌ഫോം ഓൺബോർഡിംഗ്, ഘട്ടം 2 രജിസ്ട്രേഷൻ പരിശോധന & ഓഡിറ്റ്"
   },
   "superAdminAuditLogs": {
     "failedToLoadPlatformAudit": "പ്ലാറ്റ്‌ഫോം ഓഡിറ്റ് ട്രെയിൽ ലോഡ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.",

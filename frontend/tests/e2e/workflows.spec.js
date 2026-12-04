@@ -1429,4 +1429,31 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('30. Super-Admin Phase 5 Gate: Role Management is read-only with code-enforced badges and PATCH /roles returns 404', async ({ page }) => {
+    await signIn(page, 'superadmin@medibridge.org', 'SuperAdmin123!');
+    await page.goto('/admin-console?tab=roles');
+
+    await expect(page.getByTestId('role-management-readonly')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/Read-only \(defined in code\)/i)).toBeVisible();
+    await expect(page.locator('[data-testid="role-management-readonly"] input[type="checkbox"]')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Save/i })).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Super Admin/i }).first().click();
+    await expect(page.getByText(/Check doctor registration/i)).toBeVisible();
+    await expect(page.getByText(/Denied \(403\)/i)).toBeVisible();
+
+    const writeStatus = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const r = await fetch('/api/v1/super-admin/roles/doctor', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ permissions: [] })
+      });
+      return r.status;
+    });
+    expect(writeStatus).toBe(404);
+
+    await signOut(page);
+  });
 });

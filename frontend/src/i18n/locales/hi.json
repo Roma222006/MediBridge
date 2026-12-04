@@ -2112,7 +2112,18 @@
       "saveEnforcePermissions": "अनुमतियाँ सहेजें एवं लागू करें",
       "backendSecurityProtocol": "बैकएंड सुरक्षा प्रोटोकॉल:",
       "permissionMatrixUpdatesAreValidated": "बैकएंड रूट गार्ड्स में JWT भूमिका के अनुसार अनुमतियाँ निर्धारित हैं।",
-      "inspectPlatformAuditTrail": "प्लेटफ़ॉर्म ऑडिट ट्रेल की जांच करें"
+      "inspectPlatformAuditTrail": "प्लेटफ़ॉर्म ऑडिट ट्रेल की जांच करें",
+      "vaultClinicalDenied": "वॉल्ट फ़ाइलें और क्लिनिकल नोट्स पढ़ें (निषिद्ध; केवल रोगी और सहमत चिकित्सक)",
+      "checkDoctorRegistration": "चिकित्सक पंजीकरण जांचें (चरण 2)",
+      "readOnlyMatrixNotice": "अनुमतियाँ हस्ताक्षरित JWT भूमिका से बैकएंड कोड में परिभाषित हैं और रनटाइम पर केवल-पठनीय हैं।",
+      "grantedBadge": "लागू",
+      "deniedBadge": "निषिद्ध (403)",
+      "staticReadOnlyStatus": "केवल-पठनीय (कोड आधारित)",
+      "permissionsGrantedCodeEnforced": "कोड-प्रवर्तित अनुमतियाँ",
+      "patientDesc": "बुकिंग, परिवार प्रोफ़ाइल, रेफ़रल और हेल्थ वॉल्ट",
+      "doctorDesc": "ओपीडी डेस्क, क्लिनिकल नोट्स, प्रिस्क्रिप्शन और रेफ़रल",
+      "hospitalAdminDesc": "बेड, चिकित्सक, स्लॉट और चरण 1 नियुक्ति पुष्टि",
+      "superAdminDesc": "प्लेटफ़ॉर्म ऑनबोर्डिंग, चरण 2 पंजीकरण जांच और ऑडिट"
     },
     "superAdminAuditLogs": {
       "failedToLoadPlatformAudit": "प्लेटफ़ॉर्म ऑडिट ट्रेल लोड करने में विफल।",

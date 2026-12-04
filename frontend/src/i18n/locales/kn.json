@@ -2112,7 +2112,18 @@
       "saveEnforcePermissions": "ಅನುಮತಿಗಳನ್ನು ಉಳಿಸಿ ಮತ್ತು ಜಾರಿಗೊಳಿಸಿ",
       "backendSecurityProtocol": "ಬ್ಯಾಕೆಂಡ್ ಭದ್ರತಾ ಪ್ರೋಟೋಕಾಲ್:",
       "permissionMatrixUpdatesAreValidated": "ಬ್ಯಾಕೆಂಡ್ ರೂಟ್ ಗಾರ್ಡ್‌ಗಳಲ್ಲಿ JWT ಪಾತ್ರದ ಆಧಾರದ ಮೇಲೆ ಅನುಮತಿಗಳನ್ನು ನಿರ್ಧರಿಸಲಾಗಿದೆ.",
-      "inspectPlatformAuditTrail": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಆಡಿಟ್ ಟ್ರೇಲ್ ಪರಿಶೀಲಿಸಿ"
+      "inspectPlatformAuditTrail": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಆಡಿಟ್ ಟ್ರೇಲ್ ಪರಿಶೀಲಿಸಿ",
+      "vaultClinicalDenied": "ವಾಲ್ಟ್ ಫೈಲ್‌ಗಳು ಮತ್ತು ಕ್ಲಿನಿಕಲ್ ಟಿಪ್ಪಣಿಗಳು (ನಿರಾಕರಿಸಲಾಗಿದೆ; ರೋಗಿ ಮತ್ತು ಸಮ್ಮತಿಸಿದ ವೈದ್ಯರು ಮಾತ್ರ)",
+      "checkDoctorRegistration": "ವೈದ್ಯರ ನೋಂದಣಿ ಪರಿಶೀಲಿಸಿ (ಹಂತ 2)",
+      "readOnlyMatrixNotice": "ಅನುಮತಿಗಳನ್ನು ಸಹಿ ಮಾಡಿದ JWT ಪಾತ್ರದಿಂದ ಬ್ಯಾಕೆಂಡ್ ಕೋಡ್‌ನಲ್ಲಿ ವ್ಯಾಖ್ಯಾನಿಸಲಾಗಿದೆ ಮತ್ತು ರನ್‌ಟೈಮ್‌ನಲ್ಲಿ ಓದಲು ಮಾತ್ರ.",
+      "grantedBadge": "ಜಾರಿಯಲ್ಲಿದೆ",
+      "deniedBadge": "ನಿರಾಕರಿಸಲಾಗಿದೆ (403)",
+      "staticReadOnlyStatus": "ಓದಲು ಮಾತ್ರ (ಕೋಡ್‌ನಲ್ಲಿ)",
+      "permissionsGrantedCodeEnforced": "ಕೋಡ್-ಜಾರಿಗೊಳಿಸಿದ ಅನುಮತಿಗಳು",
+      "patientDesc": "ಬುಕಿಂಗ್, ಕುಟುಂಬ ಪ್ರೊಫೈಲ್‌ಗಳು, ರೆಫರಲ್‌ಗಳು ಮತ್ತು ಹೆಲ್ತ್ ವಾಲ್ಟ್",
+      "doctorDesc": "OPD ಡೆಸ್ಕ್, ಕ್ಲಿನಿಕಲ್ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ರೆಫರಲ್‌ಗಳು",
+      "hospitalAdminDesc": "ಹಾಸಿಗೆಗಳು, ವೈದ್ಯರು, ಸ್ಲಾಟ್‌ಗಳು ಮತ್ತು ಹಂತ 1 ಉದ್ಯೋಗ ದೃಢೀಕರಣ",
+      "superAdminDesc": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಆನ್‌ಬೋರ್ಡಿಂಗ್, ಹಂತ 2 ನೋಂದಣಿ ಪರಿಶೀಲನೆ ಮತ್ತು ಆಡಿಟ್"
     },
     "superAdminAuditLogs": {
       "failedToLoadPlatformAudit": "ವೇದಿಕೆ ಆಡಿಟ್ ಟ್ರಯಲ್ ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",

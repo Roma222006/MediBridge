@@ -27,6 +27,7 @@ const {
   escapeRegex,
   sanitizeCsvCell
 } = require('../utils/piiMask');
+const { getRoleMatrix } = require('../config/permissionsMatrix');
 
 async function createDoc(Model, doc, session) {
   if (session) {
@@ -1013,99 +1014,13 @@ class SuperAdminController {
   }
 
   // =========================================================================
-  // 5. ROLE & PERMISSION MANAGEMENT
+  // 5. ROLE & PERMISSION MATRIX (READ-ONLY CODE DEFINITION)
   // =========================================================================
   async getRoles(req, res, next) {
     try {
-      const defaultRoleDefinitions = [
-        {
-          role: 'patient',
-          name: 'Patient',
-          description: 'Individual citizens and family health managers accessing OPD booking and vault.',
-          permissions: [
-            'patient.dashboard.view',
-            'hospitals.discover',
-            'appointments.book',
-            'appointments.view_own',
-            'appointments.cancel_own',
-            'vault.manage',
-            'consent.grant_revoke',
-            'family.manage',
-            'referrals.view_own',
-            'followups.view_own'
-          ],
-          isProtected: true
-        },
-        {
-          role: 'doctor',
-          name: 'Clinical Doctor',
-          description: 'Licensed medical practitioners conducting OPD consultations and clinical triage.',
-          permissions: [
-            'doctor.dashboard.view',
-            'doctor.profile.edit',
-            'doctor.credentials.submit',
-            'availability.manage',
-            'appointments.view_assigned',
-            'clinical_desk.manage',
-            'prescriptions.write',
-            'diagnostics.request',
-            'referrals.initiate_accept',
-            'patient_records.view_consented'
-          ],
-          isProtected: true
-        },
-        {
-          role: 'hospital_admin',
-          name: 'Hospital Administrator',
-          description: 'Facility operations managers coordinating beds, staff, and institutional appointments.',
-          permissions: [
-            'hospital.dashboard.view',
-            'hospital.profile.manage',
-            'doctors.manage',
-            'doctors.verify_hospital_stage',
-            'departments.manage',
-            'services.manage',
-            'slots.manage',
-            'appointments.coordinate',
-            'cancellations.reassign',
-            'beds.broadcast_capacity',
-            'referrals.coordinate',
-            'hospital.reports.view',
-            'hospital.audit.view'
-          ],
-          isProtected: true
-        },
-        {
-          role: 'super_admin',
-          name: 'Super Administrator',
-          description: 'Platform administrators overseeing platform-wide coordination governance.',
-          permissions: [
-            'platform.dashboard.view',
-            'hospitals.manage_all',
-            'hospitals.approve_reject',
-            'users.manage_all',
-            'roles.manage_matrix',
-            'monitoring.view_telemetry',
-            'incidents.manage',
-            'audit.view_platform_chain',
-            'reports.generate_platform',
-            'system.configure_settings'
-          ],
-          isProtected: true
-        }
-      ];
+      const roles = getRoleMatrix();
 
-      // Ensure all 4 roles exist in database
-      for (const def of defaultRoleDefinitions) {
-        const existing = await RolePermission.findOne({ role: def.role });
-        if (!existing) {
-          await RolePermission.create(def);
-        }
-      }
-
-      const roles = await RolePermission.find({}).lean();
-
-      // Attach real active user counts
+      // Attach real active/total user counts per role
       const userCounts = await User.aggregate([
         { $group: { _id: '$role', count: { $sum: 1 } } }
       ]);
@@ -1121,69 +1036,8 @@ class SuperAdminController {
 
       res.json({
         success: true,
+        readOnly: true,
         data: enriched
-      });
-    } catch (err) {
-      next(err);
-    }
-  }
-
-  async updateRolePermissions(req, res, next) {
-    try {
-      const { roleName } = req.params;
-      const { permissions, reason } = req.body;
-
-      if (!Array.isArray(permissions)) {
-        return res.status(400).json({ success: false, error: { message: 'Permissions must be an array of strings.' } });
-      }
-
-      // Security Guard: Super Admin cannot strip their own core access
-      if (roleName === 'super_admin' && !permissions.includes('platform.dashboard.view')) {
-        return res.status(400).json({
-          success: false,
-          error: { message: 'Security Policy: Cannot remove core platform dashboard permission from Super Administrator role.' }
-        });
-      }
-
-      const roleDoc = await RolePermission.findOne({ role: roleName });
-      if (!roleDoc) {
-        return res.status(404).json({ success: false, error: { message: `Role ${roleName} not found.` } });
-      }
-
-      const prevPerms = [...roleDoc.permissions];
-      roleDoc.permissions = permissions;
-      roleDoc.lastModifiedBy = req.user._id;
-
-      roleDoc.history.push({
-        permissions: [...permissions],
-        modifiedBy: req.user._id,
-        reason: reason || 'Permissions matrix updated by Super Administrator',
-        timestamp: new Date()
-      });
-
-      await roleDoc.save();
-
-      // Audit Log
-      await AuditLog.create({
-        eventType: 'ROLE_PERMISSION_UPDATED',
-        actorId: req.user._id,
-        actorRole: req.user.role,
-        resourceType: 'RolePermission',
-        resourceId: roleName,
-        action: 'UPDATE_PERMISSIONS',
-        status: 'EXECUTED',
-        reason: reason || null,
-        metadata: {
-          role: roleName,
-          previousCount: prevPerms.length,
-          newCount: permissions.length
-        }
-      });
-
-      res.json({
-        success: true,
-        message: `Permissions updated for role ${roleName}.`,
-        data: roleDoc
       });
     } catch (err) {
       next(err);

@@ -284,7 +284,18 @@
     "saveEnforcePermissions": "அனுமதிகளைச் சேமித்து அமல்படுத்து",
     "backendSecurityProtocol": "பின்தளப் பாதுகாப்பு நெறிமுறை:",
     "permissionMatrixUpdatesAreValidated": "JWT பங்கு அடிப்படையில் பின்தள வழிப் பாதுகாப்பில் அனுமதிகள் வரையறுக்கப்படுகின்றன.",
-    "inspectPlatformAuditTrail": "தள தணிக்கைத் தடத்தை ஆய்வு செய்"
+    "inspectPlatformAuditTrail": "தள தணிக்கைத் தடத்தை ஆய்வு செய்",
+    "vaultClinicalDenied": "பெட்டக கோப்புகள் மற்றும் மருத்துவக் குறிப்புகள் (மறுக்கப்பட்டது; நோயாளி & அனுமதிக்கப்பட்ட மருத்துவர் மட்டும்)",
+    "checkDoctorRegistration": "மருத்துவர் பதிவை சரிபார்க்கவும் (நிலை 2)",
+    "readOnlyMatrixNotice": "அனுமதிகள் கையொப்பமிடப்பட்ட JWT பங்கிலிருந்து பின்தளக் குறியீட்டில் வரையறுக்கப்பட்டுள்ளன; இயக்க நேரத்தில் மாற்ற முடியாது.",
+    "grantedBadge": "செயலில்",
+    "deniedBadge": "மறுக்கப்பட்டது (403)",
+    "staticReadOnlyStatus": "படிக்க மட்டும் (குறியீட்டில்)",
+    "permissionsGrantedCodeEnforced": "குறியீட்டு அனுமதிகள்",
+    "patientDesc": "முன்பதிவு, குடும்ப சுயவிவரங்கள் & சுகாதார பெட்டகம்",
+    "doctorDesc": "மருத்துவ மேசை, குறிப்புகள் & பரிந்துரைகள்",
+    "hospitalAdminDesc": "படுக்கைகள், மருத்துவர்கள் & நிலை 1 பணி உறுதிப்படுத்தல்",
+    "superAdminDesc": "தள அனுமதிகள், நிலை 2 பதிவு சரிபார்ப்பு & தணிக்கை"
   },
   "superAdminAuditLogs": {
     "failedToLoadPlatformAudit": "தளத் தணிக்கைத் தடத்தை ஏற்ற முடியவில்லை.",

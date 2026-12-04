@@ -27,9 +27,8 @@ router.get('/users', (req, res, next) => superAdminController.getUsers(req, res,
 router.get('/users/:id', (req, res, next) => superAdminController.getUserById(req, res, next));
 router.patch('/users/:id/status', idempotencyMiddleware, (req, res, next) => superAdminController.updateUserStatus(req, res, next));
 
-// 5. Role & Permission Management
+// 5. Role & Permission Matrix (Read-Only Code Definition)
 router.get('/roles', (req, res, next) => superAdminController.getRoles(req, res, next));
-router.patch('/roles/:roleName', (req, res, next) => superAdminController.updateRolePermissions(req, res, next));
 
 // 6. Platform Monitoring & Incidents
 router.get('/monitoring', (req, res, next) => superAdminController.getPlatformHealth(req, res, next));

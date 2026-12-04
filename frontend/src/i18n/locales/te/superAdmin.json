@@ -284,7 +284,18 @@
     "saveEnforcePermissions": "అనుమతులను సేవ్ చేసి అమలు చేయండి",
     "backendSecurityProtocol": "బ్యాకెండ్ భద్రతా ప్రోటోకాల్:",
     "permissionMatrixUpdatesAreValidated": "బ్యాకెండ్ రూట్ గార్డ్‌లలో JWT పాత్ర ప్రకారం అనుమతులు నిర్వచించబడతాయి.",
-    "inspectPlatformAuditTrail": "ప్లాట్‌ఫారమ్ ఆడిట్ ట్రెయిల్‌ను తనిఖీ చేయండి"
+    "inspectPlatformAuditTrail": "ప్లాట్‌ఫారమ్ ఆడిట్ ట్రెయిల్‌ను తనిఖీ చేయండి",
+    "vaultClinicalDenied": "వాల్ట్ ఫైల్‌లు & క్లినికల్ నోట్స్ (నిషేధించబడింది; రోగి & సమ్మతి పొందిన వైద్యుడు మాత్రమే)",
+    "checkDoctorRegistration": "వైద్యుని నమోదును తనిఖీ చేయండి (దశ 2)",
+    "readOnlyMatrixNotice": "అనుమతులు సంతకం చేసిన JWT పాత్ర ద్వారా బ్యాకెండ్ కోడ్‌లో నిర్వచించబడ్డాయి మరియు రన్‌టైమ్‌లో మార్చబడవు.",
+    "grantedBadge": "అమలులో ఉంది",
+    "deniedBadge": "నిషేధించబడింది (403)",
+    "staticReadOnlyStatus": "రీడ్-ఓన్లీ (కోడ్‌లో నిర్వచించబడింది)",
+    "permissionsGrantedCodeEnforced": "కోడ్-అమలు చేయబడిన అనుమతులు",
+    "patientDesc": "బుకింగ్, కుటుంబ ప్రొఫైల్‌లు, రిఫరల్స్ & హెల్త్ వాల్ట్",
+    "doctorDesc": "OPD డెస్క్, క్లినికల్ నోట్స్, ప్రిస్క్రిప్షన్‌లు & రిఫరల్స్",
+    "hospitalAdminDesc": "పడకలు, వైద్యులు, స్లాట్‌లు & దశ 1 ఉద్యోగ నిర్ధారణ",
+    "superAdminDesc": "ప్లాట్‌ఫారమ్ ఆన్‌బోర్డింగ్, దశ 2 నమోదు తనిఖీ & ఆడిట్"
   },
   "superAdminAuditLogs": {
     "failedToLoadPlatformAudit": "వేదిక ఆడిట్ ట్రయల్‌ను లోడ్ చేయడంలో విఫలమైంది.",
