@@ -8,6 +8,8 @@ import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import ErrorBoundary from './components/ErrorBoundary';
+import { socket } from './services/socket';
+import { attachSocketSync } from './utils/syncBus';
 
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const HospitalDetailsPage = lazy(() => import('./pages/HospitalDetailsPage'));
@@ -232,6 +234,11 @@ function DocumentTitleSync() {
   const { pathname } = useLocation();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+
+  useEffect(() => {
+    const detach = attachSocketSync(socket);
+    return detach;
+  }, []);
 
   useEffect(() => {
     preloadNamespacesForRoute(pathname, user, i18n.resolvedLanguage || i18n.language);

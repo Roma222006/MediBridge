@@ -78,7 +78,17 @@
     "registrationStageLabel": "ಹಂತ 2 — ನೋಂದಣಿ ಪರಿಶೀಲನೆ:",
     "openLeaveRequests": "ಬಾಕಿ ರಜೆ ಮತ್ತು ಕವರ್ ವಿನಂತಿಗಳು",
     "employmentChecks": "ವೈದ್ಯರ ಉದ್ಯೋಗ ಪರಿಶೀಲನೆ",
-    "coverageAttention": "ಕವರ್ ಅಗತ್ಯವಿರುವ ಬುಕಿಂಗ್‌ಗಳು"
+    "coverageAttention": "ಕವರ್ ಅಗತ್ಯವಿರುವ ಬುಕಿಂಗ್‌ಗಳು",
+    "doctorsAvailableToday": "ಇಂದು ಲಭ್ಯವಿರುವ ವೈದ್ಯರು",
+    "activeDepartments": "ಸಕ್ರಿಯ ವಿಭಾಗಗಳು",
+    "departmentsTab": "ವಿಭಾಗಗಳು",
+    "doctorsTab": "ವೈದ್ಯರು",
+    "rejectVerification": "ತಿರಸ್ಕರಿಸಿ",
+    "rejectDoctorTitle": "ವೈದ್ಯರ ಪರಿಶೀಲನೆ ತಿರಸ್ಕರಿಸಿ",
+    "rejectReasonLabel": "ತಿರಸ್ಕರಣೆ ಕಾರಣ (ಕಡ್ಡಾಯ)",
+    "rejectReasonPlaceholder": "ಕಾಣೆಯಾದ ದಾಖಲೆ ಅಥವಾ ಕಾರಣವನ್ನು ನಮೂದಿಸಿ...",
+    "confirmReject": "ತಿರಸ್ಕರಣೆಯನ್ನು ದೃಢೀಕರಿಸಿ",
+    "rejectedFilter": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ದೃಢೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಸ್ಲಾಟ್ ಲಾಕ್ ಆಗಿದೆ. ರೋಗಿಗೆ ಅಧಿಸೂಚನೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
@@ -100,7 +110,7 @@
     "orthopedics": "ಮೂಳೆ ಮತ್ತು ಕೀಲು ಶಾಸ್ತ್ರ",
     "generalMedicine": "ಸಾಮಾನ್ಯ ವೈದ್ಯಕೀಯ ಶಾಸ್ತ್ರ",
     "pediatrics": "ಮಕ್ಕಳ ಆರೋಗ್ಯ ಶಾಸ್ತ್ರ",
-    "allModes": "ಎಲ್ಲಾ ವಿಧಾನಗಳು ▾",
+    "allModes": "ಎಲ್ಲಾ ವಿಧಾನಗಳು",
     "onlineVideoTeleconsult": "ಆನ್‌ಲೈನ್ ವೀಡಿಯೊ ಟೆಲಿಸಮಾಲೋಚನೆ",
     "tokenPatient": "ಟೋಕನ್ ಮತ್ತು ರೋಗಿ",
     "doctorDepartment": "ವೈದ್ಯರು ಮತ್ತು ವಿಭಾಗ",
@@ -122,7 +132,13 @@
     "k1145Am": "ಬೆಳಗ್ಗೆ 11:45",
     "k0230Pm": "ಮಧ್ಯಾಹ್ನ 02:30",
     "k0400Pm": "ಸಂಜೆ 04:00",
-    "confirmRescheduledSlot": "ಮರುನಿಗದಿಪಡಿಸಿದ ಸ್ಲಾಟ್ ದೃಢೀಕರಿಸಿ"
+    "confirmRescheduledSlot": "ಮರುನಿಗದಿಪಡಿಸಿದ ಸ್ಲಾಟ್ ದೃಢೀಕರಿಸಿ",
+    "sortByDateAsc": "ದಿನಾಂಕ (ಮೊದಲಿನದು)",
+    "sortByDateDesc": "ದಿನಾಂಕ (ಇತ್ತೀಚಿನದು)",
+    "pageLabel": "ಪುಟ",
+    "ofLabel": "/",
+    "previous": "ಹಿಂದಿನ",
+    "next": "ಮುಂದಿನ"
   },
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "ಆಸ್ಪತ್ರೆ ಕಾರ್ಯಾಚರಣೆಗಳ ಆಡಿಟ್ ಟ್ರಯಲ್ ಅನ್ನು CSV ಗೆ ರಫ್ತು ಮಾಡಲಾಗಿದೆ.",
@@ -295,7 +311,14 @@
     "opdClinicRooms": "OPD ಕ್ಲಿನಿಕ್ ಕೊಠಡಿಗಳು",
     "eGOpdWingB": "ಉದಾ. OPD ವಿಂಗ್ B, ಕೊಠಡಿಗಳು 120-124",
     "cancel": "ರದ್ದುಮಾಡಿ",
-    "createDepartment": "ವಿಭಾಗ ರಚಿಸಿ"
+    "createDepartment": "ವಿಭಾಗ ರಚಿಸಿ",
+    "uniqueHospitalDoctors": "ಒಟ್ಟು ಅನನ್ಯ ವೈದ್ಯರು",
+    "verifiedSpecialists": "ನೋಂದಣಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+    "pendingVerification": "ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ",
+    "departmentAssociated": "ವಿಭಾಗಗಳಿಗೆ ನಿಯೋಜಿಸಲಾಗಿದೆ",
+    "assignDoctors": "ವೈದ್ಯರನ್ನು ನಿಯೋಜಿಸಿ",
+    "assignDoctorsTitle": "ವಿಭಾಗಕ್ಕೆ ವೈದ್ಯರನ್ನು ನಿಯೋಜಿಸಿ",
+    "saveAssignments": "ನಿಯೋಜನೆಗಳನ್ನು ಉಳಿಸಿ"
   },
   "diagnosticServices": {
     "equipmentOperationalStatusUpdatedAnd": "ಉಪಕರಣದ ಕಾರ್ಯಾಚರಣೆ ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ ಮತ್ತು ಟ್ರಯಾಜ್‌ಗೆ ಪ್ರಸಾರ ಮಾಡಲಾಗಿದೆ.",
@@ -620,7 +643,9 @@
     "excludedSameSpecialty": "ಹೊರತುಪಡಿಸಿದ ಅದೇ ವಿಶೇಷತೆಯ ವೈದ್ಯರು:",
     "reasonOverlap": "ರಜೆ ಅತಿಕ್ರಮಣ",
     "reasonInsufficientSlots": "ಸಾಕಷ್ಟಿಲ್ಲದ ಖಾಲಿ ಸ್ಲಾಟ್‌ಗಳು",
-    "declineModalTitle": "ರಜೆ ವಿನಂತಿಯನ್ನು ತಿರಸ್ಕರಿಸಿ"
+    "declineModalTitle": "ರಜೆ ವಿನಂತಿಯನ್ನು ತಿರಸ್ಕರಿಸಿ",
+    "daysUnit": "ದಿನ(ಗಳು)",
+    "inConsultWarning": "ನಡೆಯುತ್ತಿರುವ ಸಮಾಲೋಚನೆ(ಗಳು)"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "ತುರ್ತು 108 ತೀವ್ರ ಟ್ರಾಮಾ ಒಳಬರುವ ರವಾನೆ",

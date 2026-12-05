@@ -78,7 +78,17 @@
     "registrationStageLabel": "चरण 2 — पंजीकरण जांच:",
     "openLeaveRequests": "खुले अवकाश व कवर अनुरोध",
     "employmentChecks": "डॉक्टर रोजगार जांच",
-    "coverageAttention": "कवर के लिए प्रतीक्षारत बुकिंग"
+    "coverageAttention": "कवर के लिए प्रतीक्षारत बुकिंग",
+    "doctorsAvailableToday": "आज उपलब्ध डॉक्टर",
+    "activeDepartments": "सक्रिय विभाग",
+    "departmentsTab": "विभाग",
+    "doctorsTab": "डॉक्टर",
+    "rejectVerification": "अस्वीकार करें",
+    "rejectDoctorTitle": "डॉक्टर सत्यापन अस्वीकार करें",
+    "rejectReasonLabel": "अस्वीकृति कारण (अनिवार्य)",
+    "rejectReasonPlaceholder": "अनुपलब्ध दस्तावेज़ या पात्रता कारण लिखें...",
+    "confirmReject": "अस्वीकृति की पुष्टि करें",
+    "rejectedFilter": "अस्वीकृत"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "अपॉइंटमेंट की पुष्टि हो गई और स्लॉट लॉक कर दिया गया। रोगी को सूचना भेज दी गई है।",
@@ -100,7 +110,7 @@
     "orthopedics": "हड्डी एवं जोड़ रोग (ऑर्थोपेडिक्स)",
     "generalMedicine": "सामान्य चिकित्सा",
     "pediatrics": "बाल रोग विज्ञान (पीडियाट्रिक्स)",
-    "allModes": "सभी माध्यम ▾",
+    "allModes": "सभी माध्यम",
     "onlineVideoTeleconsult": "ऑनलाइन वीडियो टेलीपरामर्श",
     "tokenPatient": "टोकन एवं रोगी",
     "doctorDepartment": "डॉक्टर एवं विभाग",
@@ -122,7 +132,13 @@
     "k1145Am": "11:45 AM",
     "k0230Pm": "02:30 PM",
     "k0400Pm": "04:00 PM",
-    "confirmRescheduledSlot": "पुनर्निर्धारित स्लॉट की पुष्टि करें"
+    "confirmRescheduledSlot": "पुनर्निर्धारित स्लॉट की पुष्टि करें",
+    "sortByDateAsc": "तिथि (पहले से)",
+    "sortByDateDesc": "तिथि (नवीनतम पहले)",
+    "pageLabel": "पृष्ठ",
+    "ofLabel": "का",
+    "previous": "पिछला",
+    "next": "अगला"
   },
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "अस्पताल संचालन ऑडिट ट्रेल CSV में निर्यात किया गया।",
@@ -295,7 +311,14 @@
     "opdClinicRooms": "OPD क्लिनिक कक्ष",
     "eGOpdWingB": "जैसे: OPD विंग B, कक्ष 120-124",
     "cancel": "रद्द करें",
-    "createDepartment": "विभाग बनाएँ"
+    "createDepartment": "विभाग बनाएँ",
+    "uniqueHospitalDoctors": "कुल अद्वितीय डॉक्टर",
+    "verifiedSpecialists": "पंजीकरण जांचा गया",
+    "pendingVerification": "सत्यापन लंबित",
+    "departmentAssociated": "विभागों में आवंटित",
+    "assignDoctors": "डॉक्टर आवंटित करें",
+    "assignDoctorsTitle": "विभाग में डॉक्टर आवंटित करें",
+    "saveAssignments": "आवंटन सहेजें"
   },
   "diagnosticServices": {
     "equipmentOperationalStatusUpdatedAnd": "उपकरण संचालन स्थिति अपडेट की गई और ट्रायज में प्रसारित की गई।",
@@ -620,7 +643,9 @@
     "excludedSameSpecialty": "छोड़े गए समान विशेषज्ञता डॉक्टर:",
     "reasonOverlap": "अवकाश टकराव",
     "reasonInsufficientSlots": "अपर्याप्त खाली स्लॉट",
-    "declineModalTitle": "अवकाश अनुरोध अस्वीकार करें"
+    "declineModalTitle": "अवकाश अनुरोध अस्वीकार करें",
+    "daysUnit": "दिन",
+    "inConsultWarning": "चल रही परामर्श"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "आपातकालीन 108 तीव्र ट्रॉमा आगमन डिस्पैच",

@@ -580,8 +580,10 @@ a:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 36px;
-    width: 36px;
+    min-height: 44px;
+    min-width: 44px;
+    height: 44px;
+    width: 44px;
     background: transparent;
     border: 1px solid var(--border-control);
     border-radius: var(--radius-button);
@@ -2079,6 +2081,100 @@ h4 {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+html,
+body,
+#root,
+.app-shell {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.ref-metric-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  cursor: pointer;
+  transition: border-color var(--motion-duration) var(--motion-ease),
+              background-color var(--motion-duration) var(--motion-ease);
+}
+
+.ref-metric-card-link:hover {
+  border-color: var(--color-primary);
+  background-color: var(--bg-app);
+}
+
+@media (max-width: 768px) {
+  .btn,
+  button.btn-action-view,
+  .tab-btn,
+  .header-menu-btn,
+  .sidebar-close-btn,
+  .lang-select,
+  .header-icon-btn,
+  .header-logout-btn,
+  .header-profile-dropdown,
+  .form-input,
+  .form-select,
+  .nav-link {
+    min-height: 44px !important;
+  }
+
+  .main-content input:not([type='checkbox']):not([type='radio']),
+  .main-content select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .table-container {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-container table {
+    font-size: 14px;
+  }
+
+  .table-container table th:first-child,
+  .table-container table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+  }
+
+  .table-container table thead th:first-child {
+    z-index: 12;
+    background: var(--bg-app);
+  }
+
+  .modal-overlay {
+    padding: 8px !important;
+    align-items: flex-end !important;
+  }
+
+  .modal-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 16px) !important;
+    border-radius: var(--radius-card) !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-body {
+    overflow-y: auto;
+    flex: 1 1 auto;
+  }
+
+  .modal-footer {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
+  }
 }
 
 @media (max-width: 600px) {

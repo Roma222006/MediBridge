@@ -78,7 +78,17 @@
     "registrationStageLabel": "Stage 2 — Registration check:",
     "openLeaveRequests": "Open Leave & Cover",
     "employmentChecks": "Doctor Employment Checks",
-    "coverageAttention": "Bookings Needing Cover"
+    "coverageAttention": "Bookings Needing Cover",
+    "doctorsAvailableToday": "Doctors Available Today",
+    "activeDepartments": "Active Departments",
+    "departmentsTab": "Departments",
+    "doctorsTab": "Doctors",
+    "rejectVerification": "Reject",
+    "rejectDoctorTitle": "Reject Doctor Verification",
+    "rejectReasonLabel": "Rejection Reason (Required)",
+    "rejectReasonPlaceholder": "Specify missing document or eligibility issue...",
+    "confirmReject": "Confirm Rejection",
+    "rejectedFilter": "Rejected"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "Appointment confirmed and slot locked. Notification sent to patient.",
@@ -100,7 +110,7 @@
     "orthopedics": "Orthopedics",
     "generalMedicine": "General Medicine",
     "pediatrics": "Pediatrics",
-    "allModes": "All Modes ▾",
+    "allModes": "All Modes",
     "onlineVideoTeleconsult": "Online Video Teleconsult",
     "tokenPatient": "Token & Patient",
     "doctorDepartment": "Doctor & Department",
@@ -122,7 +132,13 @@
     "k1145Am": "11:45 AM",
     "k0230Pm": "02:30 PM",
     "k0400Pm": "04:00 PM",
-    "confirmRescheduledSlot": "Confirm Rescheduled Slot"
+    "confirmRescheduledSlot": "Confirm Rescheduled Slot",
+    "sortByDateAsc": "Date (Earliest First)",
+    "sortByDateDesc": "Date (Latest First)",
+    "pageLabel": "Page",
+    "ofLabel": "of",
+    "previous": "Previous",
+    "next": "Next"
   },
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "Hospital operations audit trail exported to CSV.",
@@ -295,7 +311,14 @@
     "opdClinicRooms": "OPD Clinic Rooms",
     "eGOpdWingB": "e.g. OPD Wing B, Rooms 120-124",
     "cancel": "Cancel",
-    "createDepartment": "Create Department"
+    "createDepartment": "Create Department",
+    "uniqueHospitalDoctors": "Unique Hospital Doctors",
+    "verifiedSpecialists": "Registration Checked",
+    "pendingVerification": "Pending Verification",
+    "departmentAssociated": "Assigned to Departments",
+    "assignDoctors": "Assign Doctors",
+    "assignDoctorsTitle": "Assign Doctors to Department",
+    "saveAssignments": "Save Assignments"
   },
   "diagnosticServices": {
     "equipmentOperationalStatusUpdatedAnd": "Equipment operational status updated and broadcasted to triage.",
@@ -620,7 +643,9 @@
     "excludedSameSpecialty": "Excluded same-specialty doctors:",
     "reasonOverlap": "Overlapping leave",
     "reasonInsufficientSlots": "Insufficient free slots",
-    "declineModalTitle": "Decline Leave Request"
+    "declineModalTitle": "Decline Leave Request",
+    "daysUnit": "day(s)",
+    "inConsultWarning": "active consult(s)"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "Emergency 108 Acute Trauma Inbound Dispatch",

@@ -6,6 +6,7 @@ import { formatCurrencyINR, formatDate } from '../utils/formatters';
 import { useAuth } from '../context/AuthContext';
 import { CheckCircle2, AlertTriangle, X, Calendar, Clock, Hospital, User, FileText, Check } from 'lucide-react';
 import Button from './ui/Button';
+import { publishSync } from '../utils/syncBus';
 
 export default function BookingReviewModal({ slot, hospital, doctor, service, onClose, onBookingSuccess }) {
   const { t } = useTranslation();
@@ -80,6 +81,7 @@ export default function BookingReviewModal({ slot, hospital, doctor, service, on
 
       if (res.data?.success) {
         setConfirmedBooking(res.data.data);
+        publishSync(['appointments', 'schedules', 'dashboard', 'notifications', 'reports']);
         if (onBookingSuccess) onBookingSuccess(res.data.data);
       }
     } catch (err) {

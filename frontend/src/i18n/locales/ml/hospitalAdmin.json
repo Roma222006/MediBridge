@@ -78,7 +78,17 @@
     "registrationStageLabel": "ഘട്ടം 2 — രജിസ്ട്രേഷൻ പരിശോധന:",
     "openLeaveRequests": "അവശേഷിക്കുന്ന അവധി അപേക്ഷകൾ",
     "employmentChecks": "ഡോക്ടർ തൊഴിൽ പരിശോധന",
-    "coverageAttention": "കവർ ആവശ്യമായ ബുക്കിംഗുകൾ"
+    "coverageAttention": "കവർ ആവശ്യമായ ബുക്കിംഗുകൾ",
+    "doctorsAvailableToday": "ഇന്ന് ലഭ്യമായ ഡോക്ടർമാർ",
+    "activeDepartments": "സജീവ വിഭാഗങ്ങൾ",
+    "departmentsTab": "വിഭാഗങ്ങൾ",
+    "doctorsTab": "ഡോക്ടർമാർ",
+    "rejectVerification": "നിരസിക്കുക",
+    "rejectDoctorTitle": "ഡോക്ടർ പരിശോധന നിരസിക്കുക",
+    "rejectReasonLabel": "നിരസിക്കാനുള്ള കാരണം (നിർബന്ധം)",
+    "rejectReasonPlaceholder": "കുറവുള്ള രേഖയോ കാരണമോ രേഖപ്പെടുത്തുക...",
+    "confirmReject": "നിരസിക്കൽ സ്ഥിരീകരിക്കുക",
+    "rejectedFilter": "നിരസിച്ചു"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "അപ്പോയിന്റ്മെന്റ് സ്ഥിരീകരിക്കുകയും സ്ലോട്ട് ലോക്ക് ചെയ്യുകയും ചെയ്തു. രോഗിക്ക് അറിയിപ്പ് അയച്ചു.",
@@ -100,7 +110,7 @@
     "orthopedics": "ഓർത്തോപീഡിക്സ്",
     "generalMedicine": "ജനറൽ മെഡിസിൻ",
     "pediatrics": "പീഡിയാട്രിക്സ്",
-    "allModes": "എല്ലാ രീതികളും ▾",
+    "allModes": "എല്ലാ രീതികളും",
     "onlineVideoTeleconsult": "ഓൺലൈൻ വീഡിയോ ടെലികൺസൾട്ട്",
     "tokenPatient": "ടോക്കണും രോഗിയും",
     "doctorDepartment": "ഡോക്ടറും വിഭാഗവും",
@@ -122,7 +132,13 @@
     "k1145Am": "11:45 AM",
     "k0230Pm": "02:30 PM",
     "k0400Pm": "04:00 PM",
-    "confirmRescheduledSlot": "വീണ്ടും ഷെഡ്യൂൾ ചെയ്ത സ്ലോട്ട് സ്ഥിരീകരിക്കുക"
+    "confirmRescheduledSlot": "വീണ്ടും ഷെഡ്യൂൾ ചെയ്ത സ്ലോട്ട് സ്ഥിരീകരിക്കുക",
+    "sortByDateAsc": "തീയതി (പഴയത് ആദ്യം)",
+    "sortByDateDesc": "തീയതി (പുതിയത് ആദ്യം)",
+    "pageLabel": "പേജ്",
+    "ofLabel": "/",
+    "previous": "മുൻപത്തെ",
+    "next": "അടുത്തത്"
   },
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "ആശുപത്രി പ്രവർത്തന ഓഡിറ്റ് ട്രെയിൽ CSV ആയി എക്‌സ്‌പോർട്ട് ചെയ്തു.",
@@ -295,7 +311,14 @@
     "opdClinicRooms": "OPD ക്ലിനിക് മുറികൾ",
     "eGOpdWingB": "ഉദാ. OPD വിംഗ് B, മുറികൾ 120-124",
     "cancel": "റദ്ദാക്കുക",
-    "createDepartment": "വിഭാഗം സൃഷ്ടിക്കുക"
+    "createDepartment": "വിഭാഗം സൃഷ്ടിക്കുക",
+    "uniqueHospitalDoctors": "ആകെ തനതായ ഡോക്ടർമാർ",
+    "verifiedSpecialists": "രജിസ്ട്രേഷൻ പരിശോധിച്ചു",
+    "pendingVerification": "പരിശോധന ബാക്കിയുണ്ട്",
+    "departmentAssociated": "വിഭാഗങ്ങളിൽ നിയോഗിക്കപ്പെട്ടവർ",
+    "assignDoctors": "ഡോക്ടർമാരെ നിയോഗിക്കുക",
+    "assignDoctorsTitle": "വിഭാഗത്തിലേക്ക് ഡോക്ടർമാരെ നിയോഗിക്കുക",
+    "saveAssignments": "നിയോഗങ്ങൾ സംരക്ഷിക്കുക"
   },
   "diagnosticServices": {
     "equipmentOperationalStatusUpdatedAnd": "ഉപകരണത്തിന്റെ പ്രവർത്തന നില അപ്ഡേറ്റ് ചെയ്യുകയും ട്രയാജിലേക്ക് പ്രക്ഷേപണം ചെയ്യുകയും ചെയ്തു.",
@@ -620,7 +643,9 @@
     "excludedSameSpecialty": "ഒഴിവാക്കപ്പെട്ട ഒരേ സ്പെഷ്യാലിറ്റി ഡോക്ടർമാർ:",
     "reasonOverlap": "അവധി തീയതി കൂടിച്ചേരുന്നു",
     "reasonInsufficientSlots": "ആവശ്യത്തിന് ഒഴിവുള്ള സ്ലോട്ടുകളില്ല",
-    "declineModalTitle": "അവധി അപേക്ഷ നിരസിക്കുക"
+    "declineModalTitle": "അവധി അപേക്ഷ നിരസിക്കുക",
+    "daysUnit": "ദിവസം(ങ്ങൾ)",
+    "inConsultWarning": "നടക്കുന്ന കൺസൾട്ടേഷൻ(കൾ)"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "അടിയന്തര 108 അക്യൂട്ട് ട്രോമ ഇൻബൗണ്ട് ഡിസ്‌പാച്ച്",

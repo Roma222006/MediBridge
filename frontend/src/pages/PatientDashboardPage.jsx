@@ -77,6 +77,7 @@ import {
   classifyAppointmentBucket,
   parseSlotStartTimestampMs
 } from '../utils/slotTime';
+import { publishSync, subscribeSync } from '../utils/syncBus';
 
 // ============================================================================
 // COMPREHENSIVE CLINICAL DEMO DATASETS (Follow-ups / Family baselines)
@@ -448,11 +449,13 @@ export default function PatientDashboardPage() {
     const handleAppointmentSync = () => {
       loadData();
     };
+    const unsubSync = subscribeSync(['appointments', 'schedules', 'leaves', 'notifications', 'vault'], handleAppointmentSync);
     window.addEventListener('focus', handleAppointmentSync);
     if (socket) {
       socket.on('appointment_updated', handleAppointmentSync);
     }
     return () => {
+      unsubSync();
       window.removeEventListener('focus', handleAppointmentSync);
       if (socket) {
         socket.off('appointment_updated', handleAppointmentSync);
@@ -801,6 +804,7 @@ export default function PatientDashboardPage() {
         { headers: { 'Idempotency-Key': idempotencyKey } }
       );
       await loadData();
+      publishSync(['appointments', 'schedules', 'dashboard', 'notifications']);
       setMsg({
         type: 'success',
         text: t('patient.dashboard.appointmentCancelledSuccess', {
@@ -830,6 +834,7 @@ export default function PatientDashboardPage() {
         { headers: { 'Idempotency-Key': idempotencyKey } }
       );
       await loadData();
+      publishSync(['appointments', 'leaves', 'schedules', 'dashboard', 'notifications']);
       setMsg({
         type: 'success',
         text:
@@ -1080,6 +1085,7 @@ export default function PatientDashboardPage() {
       );
       const created = res.data?.data;
       await loadData();
+      publishSync(['appointments', 'schedules', 'dashboard', 'notifications']);
       setShowScheduleFollowUpModal(false);
       setMsg({
         type: 'success',
@@ -1164,6 +1170,7 @@ export default function PatientDashboardPage() {
         { headers: { 'Idempotency-Key': idempotencyKey } }
       );
       await loadData();
+      publishSync(['appointments', 'schedules', 'dashboard', 'notifications']);
       const chosenDate = rescheduleDate;
       const chosenTime = rescheduleTime;
       const docName = reschedulingFollowup.doctorName;

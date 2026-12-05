@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Calendar,
   Clock,
@@ -17,10 +17,12 @@ import {
   FileText
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import StatusBadge from '../StatusBadge';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../services/api';
 import { socket } from '../../services/socket';
 import { isSlotBookableClient } from '../../utils/slotTime';
+import { subscribeSync, publishSync } from '../../utils/syncBus';
 
 function getISTTodayDateStr() {
   return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().split('T')[0];
@@ -55,6 +57,9 @@ export default function AppointmentManagementView({ onToast }) {
 
   const [appointments, setAppointments] = useState([]);
   const [doctorFilter, setDoctorFilter] = useState('All');
+  const [sortOrder, setSortOrder] = useState('asc');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 20;
 
   const [selectedApt, setSelectedApt] = useState(null);
   const [showRescheduleModal, setShowRescheduleModal] = useState(false);
@@ -67,7 +72,7 @@ export default function AppointmentManagementView({ onToast }) {
   const [savingReschedule, setSavingReschedule] = useState(false);
   const [rescheduleError, setRescheduleError] = useState('');
 
-  const loadAppointments = async () => {
+  const loadAppointments = useCallback(async () => {
     try {
       const res = await api.get('/admin/appointments');
       if (res.data?.success) {
@@ -82,7 +87,12 @@ export default function AppointmentManagementView({ onToast }) {
             a.patientLabel ||
             (a.patientInitials ? `${a.patientInitials} (${a.patientAgeBand || 'Unknown'})` : 'Patient'),
           doctor: a.doctorName || a.doctorId?.name || 'Consulting Specialist',
-          department: a.doctorSpecialty || a.doctorId?.specialty || a.serviceName || 'General',
+          department:
+            a.doctorDepartment ||
+            a.doctorSpecialty ||
+            a.doctorId?.specialty ||
+            a.serviceName ||
+            'General Medicine',
           date: a.date,
           time: a.startTime,
           mode:
@@ -97,19 +107,31 @@ export default function AppointmentManagementView({ onToast }) {
     } catch (err) {
       console.warn('[AppointmentManagement] Fetch warning:', err.message);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadAppointments();
-    if (!socket) return undefined;
-    const onRealtimeAppt = () => {
+    const unsubSync = subscribeSync(['appointments', 'schedules', 'leaves', 'dashboard'], () => {
       loadAppointments();
-    };
-    socket.on('appointment_updated', onRealtimeAppt);
+    });
+    const onFocus = () => loadAppointments();
+    window.addEventListener('focus', onFocus);
+
+    if (socket) {
+      socket.on('appointment_updated', loadAppointments);
+    }
     return () => {
-      socket.off('appointment_updated', onRealtimeAppt);
+      unsubSync();
+      window.removeEventListener('focus', onFocus);
+      if (socket) {
+        socket.off('appointment_updated', loadAppointments);
+      }
     };
-  }, []);
+  }, [loadAppointments]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter, deptFilter, doctorFilter, modeFilter, sortOrder]);
 
   const fetchSlotsForAdminReschedule = async (doctorId, targetDate) => {
     if (!targetDate) {
@@ -154,6 +176,7 @@ export default function AppointmentManagementView({ onToast }) {
         { headers: { 'Idempotency-Key': idempotencyKey } }
       );
       await loadAppointments();
+      publishSync(['appointments', 'schedules', 'dashboard', 'notifications', 'reports', 'audit']);
       if (onToast) {
         onToast({
           type: 'success',
@@ -202,6 +225,7 @@ export default function AppointmentManagementView({ onToast }) {
         { headers: { 'Idempotency-Key': `admin_resched_${selectedApt.id}_${selectedNewSlotId}_${Date.now()}` } }
       );
       await loadAppointments();
+      publishSync(['appointments', 'schedules', 'dashboard', 'notifications', 'reports', 'audit']);
       setShowRescheduleModal(false);
       if (onToast) {
         onToast({
@@ -229,6 +253,7 @@ export default function AppointmentManagementView({ onToast }) {
         { headers: { 'Idempotency-Key': idempotencyKey } }
       );
       await loadAppointments();
+      publishSync(['appointments', 'schedules', 'dashboard', 'notifications', 'reports', 'audit']);
       if (onToast) {
         onToast({
           type: 'success',
@@ -244,6 +269,16 @@ export default function AppointmentManagementView({ onToast }) {
 
   const todayIST = serverDateIST || getISTTodayDateStr();
   const uniqueDoctors = Array.from(new Set(appointments.map((a) => a.doctor).filter(Boolean))).sort();
+  const uniqueDepartments = Array.from(
+    new Set([
+      'Cardiology',
+      'Neurology',
+      'Orthopaedics',
+      'General Medicine',
+      'Paediatrics',
+      ...appointments.map((a) => a.department).filter(Boolean)
+    ])
+  ).sort();
   const todayActiveCount =
     todayCountFromServer !== null
       ? todayCountFromServer
@@ -257,7 +292,9 @@ export default function AppointmentManagementView({ onToast }) {
         a.doctor.toLowerCase().includes(searchQuery.toLowerCase()) ||
         a.token.toLowerCase().includes(searchQuery.toLowerCase()) ||
         a.department.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesDept = deptFilter === 'All' || a.department === deptFilter;
+      const matchesDept =
+        deptFilter === 'All' ||
+        (a.department || '').toLowerCase() === deptFilter.toLowerCase();
       const matchesDoctor = doctorFilter === 'All' || a.doctor === doctorFilter;
       const matchesStatus =
         statusFilter === 'All' ||
@@ -265,7 +302,15 @@ export default function AppointmentManagementView({ onToast }) {
       const matchesMode = modeFilter === 'All' || a.mode === modeFilter;
       return matchesSearch && matchesDept && matchesDoctor && matchesStatus && matchesMode;
     })
-    .sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
+    .sort((a, b) => {
+      const left = `${a.date || ''} ${a.time || ''}`;
+      const right = `${b.date || ''} ${b.time || ''}`;
+      return sortOrder === 'desc' ? right.localeCompare(left) : left.localeCompare(right);
+    });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginated = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -429,9 +474,9 @@ export default function AppointmentManagementView({ onToast }) {
           onChange={(e) => setDeptFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '6px',
+            borderRadius: 'var(--radius-control)',
             border: '1px solid var(--border)',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--surface)',
             fontSize: '0.8125rem',
             fontWeight: '600',
             color: 'var(--text)',
@@ -440,11 +485,9 @@ export default function AppointmentManagementView({ onToast }) {
           }}
         >
           <option value="All">{t('admin.appointmentManagement.allDepartments')}</option>
-          <option value="Cardiology">{t('admin.appointmentManagement.cardiology')}</option>
-          <option value="Neurology">{t('admin.appointmentManagement.neurology')}</option>
-          <option value="Orthopedics">{t('admin.appointmentManagement.orthopedics')}</option>
-          <option value="General Medicine">{t('admin.appointmentManagement.generalMedicine')}</option>
-          <option value="Pediatrics">{t('admin.appointmentManagement.pediatrics')}</option>
+          {uniqueDepartments.map((dept) => (
+            <option key={dept} value={dept}>{dept}</option>
+          ))}
         </select>
 
         <select
@@ -452,9 +495,9 @@ export default function AppointmentManagementView({ onToast }) {
           onChange={(e) => setModeFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '6px',
+            borderRadius: 'var(--radius-control)',
             border: '1px solid var(--border)',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--surface)',
             fontSize: '0.8125rem',
             fontWeight: '600',
             color: 'var(--text)',
@@ -472,9 +515,9 @@ export default function AppointmentManagementView({ onToast }) {
           onChange={(e) => setDoctorFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '6px',
+            borderRadius: 'var(--radius-control)',
             border: '1px solid var(--border)',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--surface)',
             fontSize: '0.8125rem',
             fontWeight: '600',
             color: 'var(--text)',
@@ -486,6 +529,25 @@ export default function AppointmentManagementView({ onToast }) {
           {uniqueDoctors.map((docName) => (
             <option key={docName} value={docName}>{docName}</option>
           ))}
+        </select>
+
+        <select
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value)}
+          style={{
+            padding: '9px 16px',
+            borderRadius: 'var(--radius-control)',
+            border: '1px solid var(--border)',
+            backgroundColor: 'var(--surface)',
+            fontSize: '0.8125rem',
+            fontWeight: '600',
+            color: 'var(--text)',
+            cursor: 'pointer',
+            outline: 'none'
+          }}
+        >
+          <option value="asc">{t('admin.appointmentManagement.sortByDateAsc')}</option>
+          <option value="desc">{t('admin.appointmentManagement.sortByDateDesc')}</option>
         </select>
       </div>
 
@@ -513,7 +575,14 @@ export default function AppointmentManagementView({ onToast }) {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((a) => (
+              {paginated.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ padding: '24px 20px', textAlign: 'center', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                    {t('common.actions.noDataAvailable')}
+                  </td>
+                </tr>
+              ) : (
+                paginated.map((a) => (
                 <tr key={a.id} style={{ borderBottom: '1px solid var(--border)', transition: 'background-color 0.15s' }}>
                   <td style={{ padding: '16px 20px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -563,11 +632,11 @@ export default function AppointmentManagementView({ onToast }) {
                         alignItems: 'center',
                         gap: '6px',
                         padding: '4px 10px',
-                        borderRadius: '6px',
+                        borderRadius: 'var(--radius-control)',
                         fontSize: '0.75rem',
                         fontWeight: '700',
-                        backgroundColor: a.mode === 'Online' ? '#F3E8FF' : '#FCEFED',
-                        color: a.mode === 'Online' ? '#7E22CE' : 'var(--color-primary)'
+                        backgroundColor: a.mode === 'Online' ? 'var(--bg-subtle)' : 'var(--bg-app)',
+                        color: a.mode === 'Online' ? 'var(--color-heading)' : 'var(--color-primary)'
                       }}
                     >
                       {a.mode === 'Online' ? <Video size={13} /> : <Stethoscope size={13} />}
@@ -575,39 +644,7 @@ export default function AppointmentManagementView({ onToast }) {
                     </span>
                   </td>
                   <td style={{ padding: '16px 20px', whiteSpace: 'nowrap' }}>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        padding: '4px 12px',
-                        borderRadius: '6px',
-                        fontSize: '0.75rem',
-                        fontWeight: '700',
-                        backgroundColor:
-                          a.status === 'Completed' || a.status === 'Confirmed'
-                            ? '#DCFCE7'
-                            : a.status === 'Pending'
-                              ? '#FEF3C7'
-                              : a.status === 'In Consultation'
-                                ? '#E0E7FF'
-                                : a.status === 'Arrived at Clinic'
-                                  ? '#CFFAFE'
-                                  : '#FEE2E2',
-                        color:
-                          a.status === 'Completed' || a.status === 'Confirmed'
-                            ? '#15803D'
-                            : a.status === 'Pending'
-                              ? '#B77A32'
-                              : a.status === 'In Consultation'
-                                ? '#4338CA'
-                                : a.status === 'Arrived at Clinic'
-                                  ? '#0369A1'
-                                  : '#B83245'
-                      }}
-                    >
-                      {a.status === 'Confirmed' || a.status === 'Completed' ? <Check size={12} strokeWidth={2.5} /> : '●'} {a.status}
-                    </span>
+                    <StatusBadge status={a.rawStatus || 'CONFIRMED'} label={a.status} />
                   </td>
                   <td style={{ padding: '16px 20px', whiteSpace: 'nowrap' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -617,9 +654,9 @@ export default function AppointmentManagementView({ onToast }) {
                           onClick={() => handleMarkArrived(a.id)}
                           style={{
                             padding: '5px 11px',
-                            borderRadius: '6px',
+                            borderRadius: 'var(--radius-button)',
                             border: '1px solid var(--border)',
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--surface)',
                             color: 'var(--color-heading)',
                             fontSize: '0.75rem',
                             fontWeight: '700',
@@ -633,9 +670,9 @@ export default function AppointmentManagementView({ onToast }) {
                           onClick={() => handleOpenReschedule(a)}
                           style={{
                             padding: '5px 11px',
-                            borderRadius: '6px',
+                            borderRadius: 'var(--radius-button)',
                             border: '1px solid var(--border)',
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--surface)',
                             color: 'var(--color-heading)',
                             fontSize: '0.75rem',
                             fontWeight: '600',
@@ -649,10 +686,10 @@ export default function AppointmentManagementView({ onToast }) {
                           onClick={() => handleCancelApt(a.id)}
                           style={{
                             padding: '5px 10px',
-                            borderRadius: '6px',
-                            border: '1px solid #FCA5A5',
-                            backgroundColor: '#FFFFFF',
-                            color: '#B83245',
+                            borderRadius: 'var(--radius-button)',
+                            border: '1px solid var(--status-critical-solid)',
+                            backgroundColor: 'var(--surface)',
+                            color: 'var(--status-critical-text)',
                             fontSize: '0.75rem',
                             fontWeight: '600',
                             cursor: 'pointer'
@@ -662,10 +699,66 @@ export default function AppointmentManagementView({ onToast }) {
                     </div>
                   </td>
                 </tr>
-              ))}
+              )))}
             </tbody>
           </table>
         </div>
+        {filtered.length > pageSize && (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '10px',
+              padding: '12px 20px',
+              borderTop: '1px solid var(--border)',
+              backgroundColor: 'var(--surface-subtle)'
+            }}
+          >
+            <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600' }}>
+              {t('admin.appointmentManagement.pageLabel')} {safePage} {t('admin.appointmentManagement.ofLabel')} {totalPages} ({filtered.length})
+            </span>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: 'var(--radius-button)',
+                  border: '1px solid var(--border)',
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--color-heading)',
+                  fontSize: '0.8125rem',
+                  fontWeight: '600',
+                  cursor: safePage <= 1 ? 'not-allowed' : 'pointer',
+                  opacity: safePage <= 1 ? 0.5 : 1
+                }}
+              >
+                {t('admin.appointmentManagement.previous')}
+              </button>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: 'var(--radius-button)',
+                  border: '1px solid var(--border)',
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--color-heading)',
+                  fontSize: '0.8125rem',
+                  fontWeight: '600',
+                  cursor: safePage >= totalPages ? 'not-allowed' : 'pointer',
+                  opacity: safePage >= totalPages ? 0.5 : 1
+                }}
+              >
+                {t('admin.appointmentManagement.next')}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Reschedule Modal */}

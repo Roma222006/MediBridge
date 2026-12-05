@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../../services/api';
 import { Clock, UserCheck, Search, Check, AlertTriangle } from 'lucide-react';
 import Modal from '../ui/Modal';
+import StatusBadge from '../StatusBadge';
 import { useTranslation } from 'react-i18next';
+import { subscribeSync, publishSync } from '../../utils/syncBus';
 
 function makeIdemKey(prefix, id) {
   return `${prefix}-${id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -12,6 +14,7 @@ export default function LeaveManagementView({ onToast }) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [doctorFilter, setDoctorFilter] = useState('All');
   const [leaveRequests, setLeaveRequests] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -54,6 +57,8 @@ export default function LeaveManagementView({ onToast }) {
             affectedBookingsCount: r.affectedBookingsCount ?? 0,
             reassignedCount: r.reassignedCount ?? 0,
             unmatchedCount: r.unmatchedCount ?? 0,
+            daysCount: r.daysCount ?? 1,
+            inConsultationConflictCount: r.inConsultationConflictCount ?? 0,
             coverageState: r.coverageState || 'COVERED_NONE'
           }))
         );
@@ -72,6 +77,15 @@ export default function LeaveManagementView({ onToast }) {
 
   useEffect(() => {
     loadLeaveRequests();
+    const unsub = subscribeSync(['leaves', 'appointments', 'doctors', 'dashboard'], () => {
+      loadLeaveRequests();
+    });
+    const onFocus = () => loadLeaveRequests();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      unsub();
+      window.removeEventListener('focus', onFocus);
+    };
   }, [loadLeaveRequests]);
 
   const handleOpenCoverModal = async (leave) => {
@@ -147,6 +161,7 @@ export default function LeaveManagementView({ onToast }) {
       }
 
       await loadLeaveRequests();
+      publishSync(['leaves', 'schedules', 'appointments', 'doctors', 'dashboard', 'notifications', 'reports', 'audit']);
       setShowCoverModal(false);
     } catch (err) {
       const apiErr = err.response?.data?.error;
@@ -179,6 +194,7 @@ export default function LeaveManagementView({ onToast }) {
         reason: rejectReason
       });
       await loadLeaveRequests();
+      publishSync(['leaves', 'schedules', 'appointments', 'doctors', 'dashboard', 'notifications', 'reports', 'audit']);
       setShowRejectModal(false);
       setRejectReason('');
       if (onToast) {
@@ -206,9 +222,9 @@ export default function LeaveManagementView({ onToast }) {
             alignItems: 'center',
             gap: '4px',
             padding: '2px 8px',
-            borderRadius: '6px',
-            backgroundColor: '#DCFCE7',
-            color: '#15803D',
+            borderRadius: 'var(--radius-button)',
+            backgroundColor: 'var(--status-success-bg)',
+            color: 'var(--status-success-text)',
             fontSize: '0.7rem',
             fontWeight: '700'
           }}
@@ -225,9 +241,9 @@ export default function LeaveManagementView({ onToast }) {
             alignItems: 'center',
             gap: '4px',
             padding: '2px 8px',
-            borderRadius: '6px',
-            backgroundColor: '#FEF3C7',
-            color: '#92400E',
+            borderRadius: 'var(--radius-button)',
+            backgroundColor: 'var(--status-warning-bg)',
+            color: 'var(--status-warning-text)',
             fontSize: '0.7rem',
             fontWeight: '700'
           }}
@@ -244,9 +260,9 @@ export default function LeaveManagementView({ onToast }) {
             alignItems: 'center',
             gap: '4px',
             padding: '2px 8px',
-            borderRadius: '6px',
-            backgroundColor: '#FEF3C7',
-            color: '#92400E',
+            borderRadius: 'var(--radius-button)',
+            backgroundColor: 'var(--status-warning-bg)',
+            color: 'var(--status-warning-text)',
             fontSize: '0.7rem',
             fontWeight: '700'
           }}
@@ -262,6 +278,8 @@ export default function LeaveManagementView({ onToast }) {
     );
   };
 
+  const uniqueDoctors = Array.from(new Set(leaveRequests.map((l) => l.doctorName).filter(Boolean))).sort();
+
   const filtered = leaveRequests.filter((l) => {
     const q = searchQuery.toLowerCase();
     const matchesSearch =
@@ -270,7 +288,8 @@ export default function LeaveManagementView({ onToast }) {
       l.reason.toLowerCase().includes(q) ||
       l.coveringDoctorName.toLowerCase().includes(q);
     const matchesStatus = statusFilter === 'All' || l.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesDoctor = doctorFilter === 'All' || l.doctorName === doctorFilter;
+    return matchesSearch && matchesStatus && matchesDoctor;
   });
 
   const openPendingCount = leaveRequests.filter((l) => l.status === 'PENDING').length;
@@ -290,9 +309,9 @@ export default function LeaveManagementView({ onToast }) {
           <span
             style={{
               padding: '6px 14px',
-              borderRadius: '6px',
-              backgroundColor: '#FEF3C7',
-              color: '#92400E',
+              borderRadius: 'var(--radius-button)',
+              backgroundColor: 'var(--status-warning-bg)',
+              color: 'var(--status-warning-text)',
               fontSize: '0.8125rem',
               fontWeight: '700',
               display: 'inline-flex',
@@ -339,9 +358,9 @@ export default function LeaveManagementView({ onToast }) {
           onChange={(e) => setStatusFilter(e.target.value)}
           style={{
             padding: '9px 16px',
-            borderRadius: '6px',
+            borderRadius: 'var(--radius-control)',
             border: '1px solid var(--border)',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--surface)',
             fontSize: '0.8125rem',
             fontWeight: '600',
             color: 'var(--text)',
@@ -353,6 +372,27 @@ export default function LeaveManagementView({ onToast }) {
           <option value="PENDING">{t('admin.leaveManagement.pendingReview')}</option>
           <option value="APPROVED">{t('admin.leaveManagement.approved')}</option>
           <option value="REJECTED">{t('admin.leaveManagement.rejected')}</option>
+        </select>
+
+        <select
+          value={doctorFilter}
+          onChange={(e) => setDoctorFilter(e.target.value)}
+          style={{
+            padding: '9px 16px',
+            borderRadius: 'var(--radius-control)',
+            border: '1px solid var(--border)',
+            backgroundColor: 'var(--surface)',
+            fontSize: '0.8125rem',
+            fontWeight: '600',
+            color: 'var(--text)',
+            cursor: 'pointer',
+            outline: 'none'
+          }}
+        >
+          <option value="All">{`${t('common.actions.all')} — ${t('admin.leaveManagement.doctor')}`}</option>
+          {uniqueDoctors.map((docName) => (
+            <option key={docName} value={docName}>{docName}</option>
+          ))}
         </select>
       </div>
 
@@ -398,11 +438,16 @@ export default function LeaveManagementView({ onToast }) {
                     </td>
                     <td style={{ padding: '14px 18px' }}>
                       <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                        {l.dates}
+                        {l.dates} ({l.daysCount} {t('admin.leaveManagement.daysUnit')})
                       </div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                         {t('admin.leaveManagement.affectedCountLabel')} {l.affectedBookingsCount}
                       </div>
+                      {l.inConsultationConflictCount > 0 && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--status-critical-text)', fontWeight: '700', marginTop: '2px' }}>
+                          {l.inConsultationConflictCount} {t('admin.leaveManagement.inConsultWarning')}
+                        </div>
+                      )}
                     </td>
                     <td style={{ padding: '14px 18px' }}>
                       <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: 'var(--color-heading)' }}>
@@ -422,23 +467,10 @@ export default function LeaveManagementView({ onToast }) {
                       {renderCoverageChip(l)}
                     </td>
                     <td style={{ padding: '14px 18px' }}>
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '3px 10px',
-                          borderRadius: '6px',
-                          fontSize: '0.75rem',
-                          fontWeight: '700',
-                          backgroundColor:
-                            l.status === 'APPROVED' ? '#DCFCE7' : l.status === 'PENDING' ? '#FEF3C7' : '#FEE2E2',
-                          color:
-                            l.status === 'APPROVED' ? '#15803D' : l.status === 'PENDING' ? '#92400E' : '#B83245'
-                        }}
-                      >
-                        {l.status === 'APPROVED' ? <Check size={12} strokeWidth={2.5} /> : null} {l.status}
-                      </span>
+                      <StatusBadge
+                        status={l.status === 'APPROVED' ? 'ACTIVE' : l.status === 'REJECTED' ? 'REJECTED' : 'REASSIGNMENT_PENDING'}
+                        label={l.status}
+                      />
                     </td>
                     <td style={{ padding: '14px 18px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
@@ -468,10 +500,10 @@ export default function LeaveManagementView({ onToast }) {
                             onClick={() => handleOpenReject(l)}
                             style={{
                               padding: '5px 10px',
-                              borderRadius: '6px',
-                              border: '1px solid #FCA5A5',
-                              backgroundColor: '#FFFFFF',
-                              color: '#B83245',
+                              borderRadius: 'var(--radius-button)',
+                              border: '1px solid var(--status-critical-solid)',
+                              backgroundColor: 'var(--surface)',
+                              color: 'var(--status-critical-text)',
                               fontSize: '0.75rem',
                               fontWeight: '700',
                               cursor: 'pointer'

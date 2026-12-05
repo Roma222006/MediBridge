@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -37,6 +37,55 @@ export default function Sidebar({ isOpen, onClose }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const location = useLocation();
+  const asideRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const prevFocusRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      if (prevFocusRef.current && typeof prevFocusRef.current.focus === 'function') {
+        prevFocusRef.current.focus();
+        prevFocusRef.current = null;
+      }
+      return undefined;
+    }
+
+    prevFocusRef.current = document.activeElement;
+    const focusTimer = setTimeout(() => {
+      if (closeBtnRef.current && closeBtnRef.current.offsetParent !== null) {
+        closeBtnRef.current.focus();
+      }
+    }, 30);
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (onClose) onClose();
+        return;
+      }
+      if (e.key === 'Tab' && asideRef.current && window.innerWidth <= 1024) {
+        const focusables = [...asideRef.current.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
+          (el) => el.offsetParent !== null
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   const isCurrent = (path, tab) => {
     if (tab) {
@@ -61,7 +110,11 @@ export default function Sidebar({ isOpen, onClose }) {
         />
       )}
 
-      <aside className={`sidebar ${isOpen ? 'open' : ''}`} aria-label={t('common:nav.mainNavAria')}>
+      <aside
+        ref={asideRef}
+        className={`sidebar ${isOpen ? 'open' : ''}`}
+        aria-label={t('common:nav.mainNavAria')}
+      >
         {/* Brand Logo Header */}
         <div className="sidebar-brand">
           <Link to="/" className="brand-logo" onClick={onClose} style={{ textDecoration: 'none' }}>
@@ -72,6 +125,7 @@ export default function Sidebar({ isOpen, onClose }) {
             </span>
           </Link>
           <button
+            ref={closeBtnRef}
             type="button"
             className="sidebar-close-btn"
             onClick={onClose}

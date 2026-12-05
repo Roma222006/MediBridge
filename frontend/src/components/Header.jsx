@@ -17,6 +17,7 @@ import LanguageSelector from './LanguageSelector';
 import { localizeDisplayName, translateTerm } from '../i18n/terms';
 import { api } from '../services/api';
 import { socket } from '../services/socket';
+import { subscribeSync } from '../utils/syncBus';
 
 export default function Header({ onMenuClick }) {
   const { t } = useTranslation();
@@ -44,13 +45,20 @@ export default function Header({ onMenuClick }) {
     };
     loadAdminNotifications();
     const handleSync = () => loadAdminNotifications();
+    const unsubBus = subscribeSync(
+      ['notifications', 'dashboard', 'doctors', 'leaves', 'referrals'],
+      handleSync
+    );
     window.addEventListener('medibridge:notifications-updated', handleSync);
+    window.addEventListener('focus', handleSync);
     socket.on('new_referral_received', handleSync);
     socket.on('doctor_leave_announced', handleSync);
     socket.on('appointment_updated', handleSync);
     return () => {
       active = false;
+      unsubBus();
       window.removeEventListener('medibridge:notifications-updated', handleSync);
+      window.removeEventListener('focus', handleSync);
       socket.off('new_referral_received', handleSync);
       socket.off('doctor_leave_announced', handleSync);
       socket.off('appointment_updated', handleSync);

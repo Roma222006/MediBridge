@@ -1,143 +1,265 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Layers,
   Users,
-  Building2,
+  ShieldCheck,
+  Clock,
   PlusCircle,
   Search,
-  Check,
-  X,
-  Edit2,
-  Stethoscope,
-  Activity,
-  Bed
+  UserPlus
 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import StatusBadge from '../StatusBadge';
 import { useTranslation } from 'react-i18next';
-import { translateTerm } from '../../i18n/terms';
-import { useAdminWorkspaceState } from '../../hooks/useAdminWorkspaceState';
 import { api } from '../../services/api';
+import { publishSync, subscribeSync } from '../../utils/syncBus';
 
 export default function DepartmentManagementView({ onToast }) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [departments, setDepartments] = useState([]);
+  const [summary, setSummary] = useState({
+    activeDepartmentsCount: 0,
+    totalDepartmentsCount: 0,
+    uniqueDoctorsTotal: 0,
+    verifiedDoctors: 0,
+    pendingVerificationDoctors: 0,
+    departmentAssociatedDoctors: 0
+  });
   const [doctors, setDoctors] = useState([]);
-
-  useEffect(() => {
-    let active = true;
-    api
-      .get('/admin/doctors')
-      .then((res) => {
-        if (active && res.data?.success && Array.isArray(res.data.data)) {
-          setDoctors(res.data.data);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const [departments, persistDepartments] = useAdminWorkspaceState('departments', [
-    { id: 'dept-1', name: 'Cardiology', code: 'CARD', hod: 'Dr. Meera Raman', opdRooms: '201 - 208', status: 'Active' },
-    { id: 'dept-2', name: 'Neurology', code: 'NEUR', hod: 'Dr. Lavanya Iyer', opdRooms: '301 - 305', status: 'Active' },
-    { id: 'dept-3', name: 'Orthopaedics', code: 'ORTH', hod: 'Dr. Rohan Das', opdRooms: '107 - 112', status: 'Active' },
-    { id: 'dept-4', name: 'Paediatrics', code: 'PEDI', hod: 'Dr. Ishita Nair', opdRooms: '115 - 118', status: 'Active' }
-  ]);
-
-  const countDoctorsInDept = (deptName) => {
-    const norm = String(deptName || '').trim().toLowerCase();
-    return doctors.filter((doc) => {
-      const d = String(doc.department || doc.specialty || '').trim().toLowerCase();
-      return d === norm || (norm && d.includes(norm));
-    }).length;
-  };
+  const [loading, setLoading] = useState(true);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newDept, setNewDept] = useState({
     name: '',
     code: '',
     hod: '',
-    opdRooms: 'OPD Wing C'
+    opdRooms: ''
   });
 
-  const handleToggleStatus = async (id) => {
-    await persistDepartments((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, status: d.status === 'Active' ? 'Inactive' : 'Active' } : d))
-    );
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: t('admin.departmentManagement.departmentStatusUpdated')
-      });
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [assignDeptTarget, setAssignDeptTarget] = useState(null);
+  const [selectedDoctorIds, setSelectedDoctorIds] = useState(new Set());
+  const [savingAssign, setSavingAssign] = useState(false);
+
+  const loadDepartmentData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const [deptRes, docsRes] = await Promise.all([
+        api.get('/admin/departments'),
+        api.get('/admin/doctors')
+      ]);
+      if (deptRes.data?.success) {
+        setDepartments(Array.isArray(deptRes.data.data) ? deptRes.data.data : []);
+        if (deptRes.data.summary) setSummary(deptRes.data.summary);
+      }
+      if (docsRes.data?.success && Array.isArray(docsRes.data.data)) {
+        setDoctors(docsRes.data.data);
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({
+          type: 'error',
+          text: err.response?.data?.error?.message || 'Failed to load hospital departments.'
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [onToast]);
+
+  useEffect(() => {
+    loadDepartmentData();
+    const unsub = subscribeSync(['departments', 'doctors', 'dashboard', 'hospital'], () => {
+      loadDepartmentData();
+    });
+    const onFocus = () => loadDepartmentData();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      unsub();
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [loadDepartmentData]);
+
+  const handleToggleStatus = async (dept) => {
+    const nextStatus = dept.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    try {
+      const res = await api.patch(`/admin/departments/${encodeURIComponent(dept.id)}`, { status: nextStatus });
+      if (res.data?.success) {
+        setDepartments(res.data.data || []);
+        if (res.data.summary) setSummary(res.data.summary);
+        publishSync(['departments', 'doctors', 'dashboard', 'hospital', 'audit']);
+        if (onToast) {
+          onToast({
+            type: 'success',
+            text: t('admin.departmentManagement.departmentStatusUpdated')
+          });
+        }
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({
+          type: 'error',
+          text: err.response?.data?.error?.message || 'Unable to update department status.'
+        });
+      }
     }
   };
 
   const handleAddSubmit = async (e) => {
     e.preventDefault();
-    const entry = {
-      id: `dept-${Date.now()}`,
-      ...newDept,
-      status: 'Active'
-    };
-    await persistDepartments((prev) => [entry, ...prev]);
-    setShowAddModal(false);
-    setNewDept({ name: '', code: '', hod: '', opdRooms: 'OPD Wing C' });
-    if (onToast) {
-      onToast({
-        type: 'success',
-        text: `Department ${entry.name} established and saved to MongoDB.`
+    try {
+      const res = await api.post('/admin/departments', {
+        name: newDept.name.trim(),
+        code: newDept.code.trim(),
+        hod: newDept.hod.trim(),
+        opdRooms: newDept.opdRooms.trim()
       });
+      if (res.data?.success) {
+        setDepartments(res.data.data || []);
+        if (res.data.summary) setSummary(res.data.summary);
+        publishSync(['departments', 'doctors', 'dashboard', 'hospital', 'audit']);
+        setShowAddModal(false);
+        setNewDept({ name: '', code: '', hod: '', opdRooms: '' });
+        if (onToast) {
+          onToast({
+            type: 'success',
+            text: `${newDept.name.trim()} — ${t('admin.departmentManagement.departmentStatusUpdated')}`
+          });
+        }
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({
+          type: 'error',
+          text: err.response?.data?.error?.message || 'Failed to create department.'
+        });
+      }
+    }
+  };
+
+  const handleOpenAssignModal = (dept) => {
+    setAssignDeptTarget(dept);
+    const norm = String(dept.name || '').trim().toLowerCase();
+    const initialSet = new Set(
+      doctors
+        .filter((doc) => {
+          const docDepts =
+            Array.isArray(doc.departments) && doc.departments.length > 0
+              ? doc.departments
+              : [doc.department || doc.specialty];
+          return docDepts.some((d) => String(d || '').trim().toLowerCase() === norm);
+        })
+        .map((doc) => String(doc._id || doc.id))
+    );
+    setSelectedDoctorIds(initialSet);
+    setShowAssignModal(true);
+  };
+
+  const toggleDocSelection = (docId) => {
+    setSelectedDoctorIds((prev) => {
+      const next = new Set(prev);
+      const key = String(docId);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const handleSaveAssignments = async (e) => {
+    e.preventDefault();
+    if (!assignDeptTarget || savingAssign) return;
+    setSavingAssign(true);
+    const deptName = assignDeptTarget.name;
+    const norm = deptName.trim().toLowerCase();
+
+    try {
+      for (const doc of doctors) {
+        const docId = String(doc._id || doc.id);
+        const currentDepts = (
+          Array.isArray(doc.departments) && doc.departments.length > 0
+            ? doc.departments
+            : [doc.department || doc.specialty]
+        )
+          .map((x) => String(x || '').trim())
+          .filter(Boolean);
+        const currentlyHas = currentDepts.some((d) => d.toLowerCase() === norm);
+        const shouldHave = selectedDoctorIds.has(docId);
+        if (currentlyHas === shouldHave) continue;
+
+        const nextDepts = shouldHave
+          ? [...new Set([...currentDepts, deptName])]
+          : currentDepts.filter((d) => d.toLowerCase() !== norm);
+
+        await api.patch(`/admin/doctors/${docId}/departments`, { departments: nextDepts });
+      }
+
+      await loadDepartmentData();
+      publishSync(['departments', 'doctors', 'dashboard', 'hospital', 'audit']);
+      setShowAssignModal(false);
+      setAssignDeptTarget(null);
+      if (onToast) {
+        onToast({
+          type: 'success',
+          text: `${deptName} — ${t('admin.departmentManagement.departmentStatusUpdated')}`
+        });
+      }
+    } catch (err) {
+      if (onToast) {
+        onToast({
+          type: 'error',
+          text: err.response?.data?.error?.message || 'Failed to update doctor department assignments.'
+        });
+      }
+    } finally {
+      setSavingAssign(false);
     }
   };
 
   const filtered = departments.filter((d) => {
+    const q = searchQuery.toLowerCase();
     const matchesSearch =
       !searchQuery ||
-      d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      d.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      d.hod.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'All' || d.status === statusFilter;
+      (d.name || '').toLowerCase().includes(q) ||
+      (d.code || '').toLowerCase().includes(q) ||
+      (d.hod || '').toLowerCase().includes(q);
+    const matchesStatus =
+      statusFilter === 'All' ||
+      (statusFilter === 'Active' && d.status === 'ACTIVE') ||
+      (statusFilter === 'Inactive' && d.status === 'INACTIVE');
     return matchesSearch && matchesStatus;
   });
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.departmentManagement.clinicalDepartmentManagement')} </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.departmentManagement.overseeClinicalSpecialtyDivisionsAssign')} </p>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
+            {t('admin.departmentManagement.clinicalDepartmentManagement')}
+          </h1>
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+            {t('admin.departmentManagement.overseeClinicalSpecialtyDivisionsAssign')}
+          </p>
         </div>
         <button
           type="button"
+          className="btn btn-primary"
           onClick={() => setShowAddModal(true)}
-          style={{
-            backgroundColor: 'var(--color-primary)',
-            color: '#FFFFFF',
-            border: 'none',
-            borderRadius: '6px',
-            padding: '10px 22px',
-            fontSize: '0.875rem',
-            fontWeight: '700',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            cursor: 'pointer'
-          }}
         >
-          <PlusCircle size={16} /> {t('admin.departmentManagement.addDepartment')} </button>
+          <PlusCircle size={16} aria-hidden="true" />
+          <span>{t('admin.departmentManagement.addDepartment')}</span>
+        </button>
       </div>
 
-      {/* Metric Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+      {/* Synchronized Unique Hospital & Department Metric Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
         <div className="ref-metric-card">
           <div className="ref-metric-icon pink">
             <Layers size={22} strokeWidth={2} />
           </div>
           <div className="ref-metric-info">
-            <span className="ref-metric-value">{departments.length}</span>
+            <span className="ref-metric-value" data-testid="dept-active-count">{summary.activeDepartmentsCount}</span>
             <span className="ref-metric-label">{t('admin.departmentManagement.activeDepartments')}</span>
           </div>
         </div>
@@ -147,15 +269,35 @@ export default function DepartmentManagementView({ onToast }) {
             <Users size={22} strokeWidth={2} />
           </div>
           <div className="ref-metric-info">
-            <span className="ref-metric-value">{doctors.length}</span>
-            <span className="ref-metric-label">{t('admin.departmentManagement.specialistDoctors')}</span>
+            <span className="ref-metric-value" data-testid="dept-unique-doctors">{summary.uniqueDoctorsTotal}</span>
+            <span className="ref-metric-label">{t('admin.departmentManagement.uniqueHospitalDoctors')}</span>
+          </div>
+        </div>
+
+        <div className="ref-metric-card">
+          <div className="ref-metric-icon pink">
+            <ShieldCheck size={22} strokeWidth={2} />
+          </div>
+          <div className="ref-metric-info">
+            <span className="ref-metric-value">{summary.verifiedDoctors}</span>
+            <span className="ref-metric-label">{t('admin.departmentManagement.verifiedSpecialists')}</span>
+          </div>
+        </div>
+
+        <div className="ref-metric-card">
+          <div className="ref-metric-icon pink">
+            <Clock size={22} strokeWidth={2} />
+          </div>
+          <div className="ref-metric-info">
+            <span className="ref-metric-value">{summary.pendingVerificationDoctors}</span>
+            <span className="ref-metric-label">{t('admin.departmentManagement.pendingVerification')}</span>
           </div>
         </div>
       </div>
 
       {/* Filter Bar */}
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', flex: '1 1 280px' }}>
+        <div style={{ position: 'relative', flex: '1 1 260px' }}>
           <Search
             size={16}
             style={{
@@ -168,35 +310,19 @@ export default function DepartmentManagementView({ onToast }) {
           />
           <input
             type="text"
+            className="form-input"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('admin.departmentManagement.searchDepartmentNameCodeOr')}
-            style={{
-              width: '100%',
-              padding: '9px 12px 9px 36px',
-              borderRadius: '6px',
-              border: '1px solid var(--border)',
-              backgroundColor: '#FFFFFF',
-              fontSize: '0.875rem',
-              outline: 'none'
-            }}
+            style={{ paddingLeft: '36px' }}
           />
         </div>
 
         <select
+          className="form-select"
+          style={{ width: 'auto', minWidth: '170px' }}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          style={{
-            padding: '9px 16px',
-            borderRadius: '6px',
-            border: '1px solid var(--border)',
-            backgroundColor: '#FFFFFF',
-            fontSize: '0.8125rem',
-            fontWeight: '600',
-            color: 'var(--text)',
-            cursor: 'pointer',
-            outline: 'none'
-          }}
         >
           <option value="All">{t('admin.departmentManagement.allStatuses')}</option>
           <option value="Active">{t('admin.departmentManagement.active')}</option>
@@ -205,83 +331,70 @@ export default function DepartmentManagementView({ onToast }) {
       </div>
 
       {/* Departments Table */}
-      <div
-        className="card"
-        style={{
-          padding: 0,
-          overflow: 'hidden',
-          backgroundColor: '#FFFFFF',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-card)',
-        }}
-      >
-        <div className="table-container">
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div className="table-container" style={{ border: 'none' }}>
+          <table>
+            <thead>
               <tr>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.departmentCode')}</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.headOfDepartmentHod')}</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.doctors')}</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.opdRooms')}</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.status')}</th>
-                <th style={{ padding: '12px 18px', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--color-heading)', fontWeight: '700' }}>{t('admin.departmentManagement.action')}</th>
+                <th>{t('admin.departmentManagement.departmentCode')}</th>
+                <th>{t('admin.departmentManagement.headOfDepartmentHod')}</th>
+                <th>{t('admin.departmentManagement.doctors')}</th>
+                <th>{t('admin.departmentManagement.opdRooms')}</th>
+                <th>{t('admin.departmentManagement.status')}</th>
+                <th>{t('admin.departmentManagement.action')}</th>
               </tr>
             </thead>
             <tbody>
+              {!loading && filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                    {t('admin.departmentManagement.allStatuses')}
+                  </td>
+                </tr>
+              )}
               {filtered.map((d) => (
-                <tr key={d.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                  <td style={{ padding: '14px 18px' }}>
-                    <div style={{ fontWeight: '700', fontSize: '0.875rem', color: 'var(--color-heading)' }}>
-                      {d.name}
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.departmentManagement.code')} <strong>{d.code}</strong>
-                    </div>
-                  </td>
-                  <td style={{ padding: '14px 18px' }}>
-                    <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                      {d.hod}
+                <tr key={d.id}>
+                  <td>
+                    <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{d.name}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      {t('admin.departmentManagement.code')} <strong>{d.code}</strong>
                     </div>
                   </td>
-                  <td style={{ padding: '14px 18px', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--text)' }}>
-                    {countDoctorsInDept(d.name)} {t('admin.departmentManagement.specialists')}
+                  <td>
+                    <div style={{ fontWeight: '600', color: 'var(--color-heading)' }}>{d.hod}</div>
                   </td>
-                  <td style={{ padding: '14px 18px', fontSize: '0.8125rem', color: 'var(--text)' }}>
-                    {d.opdRooms}
-                  </td>
-                  <td style={{ padding: '14px 18px' }}>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        padding: '3px 10px',
-                        borderRadius: '6px',
-                        fontSize: '0.75rem',
-                        fontWeight: '700',
-                        backgroundColor: d.status === 'Active' ? '#DCFCE7' : '#FEE2E2',
-                        color: d.status === 'Active' ? '#15803D' : '#B83245'
-                      }}
-                    >
-                      {'●'} {translateTerm(d.status)}
+                  <td style={{ fontWeight: '700', color: 'var(--text)' }}>
+                    <span data-testid={`dept-doctor-count-${d.code}`}>
+                      {d.doctorCount} {t('admin.departmentManagement.specialists')}
                     </span>
                   </td>
-                  <td style={{ padding: '14px 18px' }}>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleStatus(d.id)}
-                      style={{
-                        padding: '5px 12px',
-                        borderRadius: '6px',
-                        border: '1px solid var(--border)',
-                        backgroundColor: '#FFFFFF',
-                        fontSize: '0.75rem',
-                        fontWeight: '700',
-                        color: 'var(--color-heading)',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {d.status === 'Active' ? t('admin.departmentManagement.deactivate') : t('admin.departmentManagement.activate')}
-                    </button>
+                  <td>{d.opdRooms || '-'}</td>
+                  <td>
+                    <StatusBadge
+                      status={d.status === 'ACTIVE' ? 'ACTIVE' : 'CANCELLED'}
+                      label={d.status === 'ACTIVE' ? t('admin.departmentManagement.active') : t('admin.departmentManagement.inactive')}
+                    />
+                  </td>
+                  <td>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="btn-action-view"
+                        onClick={() => handleOpenAssignModal(d)}
+                      >
+                        <UserPlus size={14} aria-hidden="true" />
+                        <span>{t('admin.departmentManagement.assignDoctors')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-action-view"
+                        onClick={() => handleToggleStatus(d)}
+                      >
+                        {d.status === 'ACTIVE'
+                          ? t('admin.departmentManagement.deactivate')
+                          : t('admin.departmentManagement.activate')}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -299,64 +412,122 @@ export default function DepartmentManagementView({ onToast }) {
         >
           <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.departmentName')}</label>
+              <label className="form-label">{t('admin.departmentManagement.departmentName')}</label>
               <input
                 type="text"
+                className="form-input"
                 value={newDept.name}
                 onChange={(e) => setNewDept({ ...newDept, name: e.target.value })}
                 placeholder={t('admin.departmentManagement.eGPulmonologyRespiratoryMedicine')}
-                style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                 required
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.shortCode')}</label>
+                <label className="form-label">{t('admin.departmentManagement.shortCode')}</label>
                 <input
                   type="text"
+                  className="form-input"
                   value={newDept.code}
                   onChange={(e) => setNewDept({ ...newDept, code: e.target.value.toUpperCase() })}
                   placeholder={t('admin.departmentManagement.eGPulm')}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.headOfDepartmentHod')}</label>
+                <label className="form-label">{t('admin.departmentManagement.headOfDepartmentHod')}</label>
                 <input
                   type="text"
+                  className="form-input"
                   value={newDept.hod}
                   onChange={(e) => setNewDept({ ...newDept, hod: e.target.value })}
                   placeholder={t('admin.departmentManagement.eGDrRameshKumar')}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8125rem', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{t('admin.departmentManagement.opdClinicRooms')}</label>
+              <label className="form-label">{t('admin.departmentManagement.opdClinicRooms')}</label>
               <input
                 type="text"
+                className="form-input"
                 value={newDept.opdRooms}
                 onChange={(e) => setNewDept({ ...newDept, opdRooms: e.target.value })}
                 placeholder={t('admin.departmentManagement.eGOpdWingB')}
-                style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}
-                required
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '10px' }}>
+            <div className="modal-footer" style={{ padding: '12px 0 0 0', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button
                 type="button"
+                className="btn btn-outline"
                 onClick={() => setShowAddModal(false)}
-                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--border)', background: '#FFFFFF', cursor: 'pointer' }}
-              > {t('admin.departmentManagement.cancel')} </button>
+              >
+                {t('admin.departmentManagement.cancel')}
+              </button>
+              <button type="submit" className="btn btn-primary">
+                {t('admin.departmentManagement.createDepartment')}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Assign Doctors Modal */}
+      {showAssignModal && assignDeptTarget && (
+        <Modal
+          isOpen={showAssignModal}
+          onClose={() => { setShowAssignModal(false); setAssignDeptTarget(null); }}
+          title={`${t('admin.departmentManagement.assignDoctorsTitle')} — ${assignDeptTarget.name}`}
+        >
+          <form onSubmit={handleSaveAssignments} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '320px', overflowY: 'auto' }}>
+              {doctors.map((doc) => {
+                const docId = String(doc._id || doc.id);
+                const checked = selectedDoctorIds.has(docId);
+                return (
+                  <label
+                    key={docId}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                      padding: '10px 12px',
+                      minHeight: '44px',
+                      border: '1px solid var(--border)',
+                      borderRadius: 'var(--radius-control)',
+                      backgroundColor: checked ? 'var(--bg-app)' : 'var(--surface)',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <span style={{ fontWeight: '600', color: 'var(--color-heading)', fontSize: '0.875rem' }}>
+                      {doc.name} <span style={{ color: 'var(--text-muted)', fontWeight: '400' }}>({doc.specialty})</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleDocSelection(docId)}
+                      style={{ width: '18px', height: '18px', accentColor: 'var(--color-primary)' }}
+                    />
+                  </label>
+                );
+              })}
+            </div>
+
+            <div className="modal-footer" style={{ padding: '12px 0 0 0', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button
-                type="submit"
-                style={{ padding: '8px 20px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--color-primary)', color: '#FFFFFF', fontWeight: '700', cursor: 'pointer' }}
-              > {t('admin.departmentManagement.createDepartment')} </button>
+                type="button"
+                className="btn btn-outline"
+                onClick={() => { setShowAssignModal(false); setAssignDeptTarget(null); }}
+              >
+                {t('admin.departmentManagement.cancel')}
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={savingAssign}>
+                {t('admin.departmentManagement.saveAssignments')}
+              </button>
             </div>
           </form>
         </Modal>

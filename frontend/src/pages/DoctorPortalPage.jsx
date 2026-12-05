@@ -55,6 +55,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatDate, formatTime, formatDateTime, formatSlotDateTime } from '../utils/formatters';
+import { publishSync, subscribeSync } from '../utils/syncBus';
 
 export default function DoctorPortalPage() {
   const { t } = useTranslation();
@@ -101,6 +102,7 @@ export default function DoctorPortalPage() {
         outcomeSummary: `Doctor updated status to ${nextStatus}`
       });
       await loadDoctorClinicalData();
+      publishSync(['appointments', 'dashboard', 'notifications', 'reports']);
       setMsg({ type: 'success', text: labelText || `Updated ${apt.patient} to ${nextStatus}.` });
     } catch (err) {
       setMsg({ type: 'error', text: err.response?.data?.error?.message || 'Unable to update appointment status.' });
@@ -125,6 +127,7 @@ export default function DoctorPortalPage() {
         throw new Error(res.data?.error?.message || 'Unable to cancel appointment.');
       }
       await loadDoctorClinicalData();
+      publishSync(['appointments', 'schedules', 'dashboard', 'notifications', 'reports']);
       setMsg({
         type: 'success',
         text: res.data?.message || `Cancelled appointment for ${cancelModalAppt.patient} and released slot.`
@@ -167,6 +170,7 @@ export default function DoctorPortalPage() {
       }
       setIsDoctorAvailable(res.data.data?.isOnDuty !== false);
       await loadDoctorClinicalData();
+      publishSync(['doctors', 'schedules', 'dashboard', 'departments']);
       setMsg({
         type: 'success',
         text: res.data.message || t('doctor.portal.dutyStatusUpdated')
@@ -264,6 +268,7 @@ export default function DoctorPortalPage() {
         idempotencyKey: `lv-${leaveStartDate}-${leaveEndDate}-${Date.now()}`
       });
       await loadDoctorClinicalData();
+      publishSync(['leaves', 'schedules', 'appointments', 'doctors', 'dashboard', 'notifications']);
       setShowLeaveModal(false);
       setLeaveReason('');
       setMsg({
@@ -705,13 +710,20 @@ export default function DoctorPortalPage() {
   useEffect(() => {
     if (!user) return undefined;
     loadDoctorClinicalData();
-    if (!socket) return undefined;
     const onRealtime = () => loadDoctorClinicalData();
-    socket.on('appointment_updated', onRealtime);
-    socket.on('slot_status_changed', onRealtime);
+    const unsubSync = subscribeSync(['appointments', 'schedules', 'leaves', 'doctors', 'notifications'], onRealtime);
+    window.addEventListener('focus', onRealtime);
+    if (socket) {
+      socket.on('appointment_updated', onRealtime);
+      socket.on('slot_status_changed', onRealtime);
+    }
     return () => {
-      socket.off('appointment_updated', onRealtime);
-      socket.off('slot_status_changed', onRealtime);
+      unsubSync();
+      window.removeEventListener('focus', onRealtime);
+      if (socket) {
+        socket.off('appointment_updated', onRealtime);
+        socket.off('slot_status_changed', onRealtime);
+      }
     };
   }, [user?._id]);
 
@@ -850,6 +862,7 @@ export default function DoctorPortalPage() {
       if (updateUser) {
         updateUser({ fullName: res.data?.data?.name || doctorSettings.fullName });
       }
+      publishSync(['doctors', 'departments', 'dashboard']);
       setMsg({
         type: 'success',
         text: res.data?.message || t('doctor.portal.doctorProfilePracticeSettingsAnd')
@@ -1468,6 +1481,7 @@ export default function DoctorPortalPage() {
                         scheduleConfig: cfgPayload
                       });
                       await loadDoctorClinicalData(slotInspectDate);
+                      publishSync(['schedules', 'appointments', 'dashboard']);
                       setMsg({
                         type: 'success',
                         text: `Schedule saved and ${genRes.data?.data?.createdCount ?? 0} multi-session slots generated starting ${slotInspectDate}.`
@@ -3670,6 +3684,7 @@ export default function DoctorPortalPage() {
                     }
 
                     setActiveDeskPatient(null);
+                    publishSync(['appointments', 'dashboard', 'notifications', 'reports']);
                     setMsg({
                       type: 'success',
                       text: t('doctor.portal.consultationCompletedForPatient', { name: activeDeskPatient.patient })

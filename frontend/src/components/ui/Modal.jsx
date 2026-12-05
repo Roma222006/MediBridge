@@ -13,6 +13,7 @@ export function Modal({
 }) {
   const { t } = useTranslation();
   const modalRef = useRef(null);
+  const prevFocusRef = useRef(null);
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -21,8 +22,12 @@ export function Modal({
       }
     }
     if (isOpen) {
+      prevFocusRef.current = document.activeElement;
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
+    } else if (prevFocusRef.current && typeof prevFocusRef.current.focus === 'function') {
+      prevFocusRef.current.focus();
+      prevFocusRef.current = null;
     }
     return () => {
       document.body.style.overflow = '';
@@ -56,7 +61,7 @@ export function Modal({
             className="btn btn-tertiary"
             onClick={onClose}
             aria-label={t('common.actions.closeDialog')}
-            style={{ height: '32px', width: '32px', padding: 0 }}
+            style={{ minHeight: '44px', minWidth: '44px', height: '44px', width: '44px', padding: 0 }}
           >
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>

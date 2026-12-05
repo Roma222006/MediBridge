@@ -78,7 +78,17 @@
     "registrationStageLabel": "நிலை 2 — பதிவு சரிபார்ப்பு:",
     "openLeaveRequests": "நிலுவையில் உள்ள விடுப்புகள்",
     "employmentChecks": "மருத்துவர் பணிநிலை சரிபார்ப்பு",
-    "coverageAttention": "மாற்று மருத்துவர் தேவைப்படும் முன்பதிவுகள்"
+    "coverageAttention": "மாற்று மருத்துவர் தேவைப்படும் முன்பதிவுகள்",
+    "doctorsAvailableToday": "இன்று கிடைக்கும் மருத்துவர்கள்",
+    "activeDepartments": "செயலில் உள்ள துறைகள்",
+    "departmentsTab": "துறைகள்",
+    "doctorsTab": "மருத்துவர்கள்",
+    "rejectVerification": "நிராகரி",
+    "rejectDoctorTitle": "மருத்துவர் சரிபார்ப்பை நிராகரி",
+    "rejectReasonLabel": "நிராகரிப்பு காரணம் (கட்டாயம்)",
+    "rejectReasonPlaceholder": "விடுபட்ட ஆவணம் அல்லது காரணத்தை குறிப்பிடவும்...",
+    "confirmReject": "நிராகரிப்பை உறுதிப்படுத்து",
+    "rejectedFilter": "நிராகரிக்கப்பட்டது"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "நேர ஒதுக்கீடு உறுதி செய்யப்பட்டு நேரம் பூட்டப்பட்டது. நோயாளருக்கு அறிவிப்பு அனுப்பப்பட்டது.",
@@ -100,7 +110,7 @@
     "orthopedics": "எலும்பியல்",
     "generalMedicine": "பொது மருத்துவம்",
     "pediatrics": "குழந்தை மருத்துவம்",
-    "allModes": "அனைத்து முறைகளும் ▾",
+    "allModes": "அனைத்து முறைகள்",
     "onlineVideoTeleconsult": "ஆன்லைன் வீடியோ தொலைமருத்துவம்",
     "tokenPatient": "டோக்கன் & நோயாளர்",
     "doctorDepartment": "மருத்துவர் & துறை",
@@ -122,7 +132,13 @@
     "k1145Am": "காலை 11:45",
     "k0230Pm": "மதியம் 02:30",
     "k0400Pm": "மாலை 04:00",
-    "confirmRescheduledSlot": "மாற்றியமைக்கப்பட்ட நேரத்தை உறுதி செய்"
+    "confirmRescheduledSlot": "மாற்றியமைக்கப்பட்ட நேரத்தை உறுதி செய்",
+    "sortByDateAsc": "தேதி (பழையது முதல்)",
+    "sortByDateDesc": "தேதி (புதியது முதல்)",
+    "pageLabel": "பக்கம்",
+    "ofLabel": "/",
+    "previous": "முந்தைய",
+    "next": "அடுத்த"
   },
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "மருத்துவமனை செயல்பாட்டுத் தணிக்கைத் தடம் CSV-க்கு ஏற்றுமதி செய்யப்பட்டது.",
@@ -295,7 +311,14 @@
     "opdClinicRooms": "OPD சிகிச்சை அறைகள்",
     "eGOpdWingB": "எ.கா. OPD பிரிவு B, அறைகள் 120-124",
     "cancel": "ரத்து செய்",
-    "createDepartment": "துறையை உருவாக்கு"
+    "createDepartment": "துறையை உருவாக்கு",
+    "uniqueHospitalDoctors": "மொத்த தனித்த மருத்துவர்கள்",
+    "verifiedSpecialists": "பதிவு சரிபார்க்கப்பட்டது",
+    "pendingVerification": "சரிபார்ப்பு நிலுவையில்",
+    "departmentAssociated": "துறைகளில் ஒதுக்கப்பட்டவர்கள்",
+    "assignDoctors": "மருத்துவர்களை ஒதுக்கு",
+    "assignDoctorsTitle": "துறைக்கு மருத்துவர்களை ஒதுக்கு",
+    "saveAssignments": "ஒதுக்கீடுகளை சேமி"
   },
   "diagnosticServices": {
     "equipmentOperationalStatusUpdatedAnd": "உபகரண செயல்பாட்டு நிலை புதுப்பிக்கப்பட்டு அவசரப் பிரிவுக்கு ஒளிபரப்பப்பட்டது.",
@@ -620,7 +643,9 @@
     "excludedSameSpecialty": "விலக்கப்பட்ட அதே துறை மருத்துவர்கள்:",
     "reasonOverlap": "ஒன்றோடொன்று சேரும் விடுப்பு",
     "reasonInsufficientSlots": "போதாத காலி நேரங்கள்",
-    "declineModalTitle": "விடுப்பு கோரிக்கையை நிராகரி"
+    "declineModalTitle": "விடுப்பு கோரிக்கையை நிராகரி",
+    "daysUnit": "நாள்(கள்)",
+    "inConsultWarning": "நடைபெறும் ஆலோசனை(கள்)"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "அவசர 108 தீவிர அதிர்ச்சி உள்வரும் அனுப்புதல்",

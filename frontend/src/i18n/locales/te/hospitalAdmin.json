@@ -78,7 +78,17 @@
     "registrationStageLabel": "దశ 2 — రిజిస్ట్రేషన్ తనిఖೀ:",
     "openLeaveRequests": "తెరిచిన సెలవు అభ్యర్థనలు",
     "employmentChecks": "డాక్టర్ ఉద్యోగ తనిఖీలు",
-    "coverageAttention": "కవర్ అవసరమైన బుకింగ్‌లు"
+    "coverageAttention": "కవర్ అవసరమైన బుకింగ్‌లు",
+    "doctorsAvailableToday": "ఈరోజు అందుబాటులో ఉన్న వైద్యులు",
+    "activeDepartments": "క్రియాశీల విభాగాలు",
+    "departmentsTab": "విభాగాలు",
+    "doctorsTab": "వైద్యులు",
+    "rejectVerification": "తిరస్కరించండి",
+    "rejectDoctorTitle": "వైద్యుల ధృవీకరణను తిరస్కరించండి",
+    "rejectReasonLabel": "తిరస్కరణ కారణం (తప్పనిసరి)",
+    "rejectReasonPlaceholder": "లోపించిన పత్రం లేదా కారణాన్ని పేర్కొనండి...",
+    "confirmReject": "తిరస్కరణను నిర్ధారించండి",
+    "rejectedFilter": "తిరస్కరించబడింది"
   },
   "appointmentManagement": {
     "appointmentConfirmedAndSlotLocked": "అపాయింట్‌మెంట్ నిర్ధారించబడింది మరియు స్లాట్ లాక్ చేయబడింది. రోగికి నోటిఫికేషన్ పంపబడింది.",
@@ -100,7 +110,7 @@
     "orthopedics": "ఆర్థోపెడిక్స్",
     "generalMedicine": "జనరల్ మెడిసిన్",
     "pediatrics": "పీడియాట్రిక్స్",
-    "allModes": "అన్ని విధానాలు ▾",
+    "allModes": "అన్ని విధానాలు",
     "onlineVideoTeleconsult": "ఆన్‌లైన్ వీడియో టెలికన్సల్ట్",
     "tokenPatient": "టోకెన్ & రోగి",
     "doctorDepartment": "వైద్యుడు & విభాగం",
@@ -122,7 +132,13 @@
     "k1145Am": "11:45 AM",
     "k0230Pm": "02:30 PM",
     "k0400Pm": "04:00 PM",
-    "confirmRescheduledSlot": "రీషెడ్యూల్ చేసిన స్లాట్‌ను నిర్ధారించండి"
+    "confirmRescheduledSlot": "రీషెడ్యూల్ చేసిన స్లాట్‌ను నిర్ధారించండి",
+    "sortByDateAsc": "తేదీ (ముందువి)",
+    "sortByDateDesc": "తేదీ (కొత్తవి ముందు)",
+    "pageLabel": "పేజీ",
+    "ofLabel": "/",
+    "previous": "మునుపటి",
+    "next": "తదుపరి"
   },
   "auditLogs": {
     "hospitalOperationsAuditTrailExported": "ఆసుపత్రి కార్యకలాపాల ఆడిట్ ట్రయల్ CSVకి ఎగుమతి చేయబడింది.",
@@ -295,7 +311,14 @@
     "opdClinicRooms": "OPD క్లినిక్ గదులు",
     "eGOpdWingB": "ఉదా. OPD వింగ్ B, గదులు 120-124",
     "cancel": "రద్దు చేయండి",
-    "createDepartment": "విభాగాన్ని సృష్టించండి"
+    "createDepartment": "విభాగాన్ని సృష్టించండి",
+    "uniqueHospitalDoctors": "మొత్తం ప్రత్యేక వైద్యులు",
+    "verifiedSpecialists": "నమోదు తనిఖీ పూర్తయింది",
+    "pendingVerification": "ధృవీకరణ పెండింగ్‌లో ఉంది",
+    "departmentAssociated": "విభాగాలకు కేటాయించబడినవారు",
+    "assignDoctors": "వైద్యులను కేటాయించండి",
+    "assignDoctorsTitle": "విభాగానికి వైద్యులను కేటాయించండి",
+    "saveAssignments": "కేటాయింపులను సేవ్ చేయండి"
   },
   "diagnosticServices": {
     "equipmentOperationalStatusUpdatedAnd": "పరికరాల కార్యాచరణ స్థితి నవీకరించబడింది మరియు ట్రయాజ్‌కు ప్రసారం చేయబడింది.",
@@ -620,7 +643,9 @@
     "excludedSameSpecialty": "మినహాయించబడిన అదే స్పెషాలిటీ డాక్టర్లు:",
     "reasonOverlap": "సెలవు అతివ్యాప్తి",
     "reasonInsufficientSlots": "సరిపోని ఖాళీ స్లాట్‌లు",
-    "declineModalTitle": "సెలవు అభ్యర్థనను తిరస్కరించండి"
+    "declineModalTitle": "సెలవు అభ్యర్థనను తిరస్కరించండి",
+    "daysUnit": "రోజు(లు)",
+    "inConsultWarning": "కొనసాగుతున్న సంప్రదింపు(లు)"
   },
   "notifications": {
     "emergency108AcuteTraumaInbound": "అత్యవసర 108 తీవ్రమైన ట్రామా ఇన్‌బౌండ్ డిస్పాచ్",
