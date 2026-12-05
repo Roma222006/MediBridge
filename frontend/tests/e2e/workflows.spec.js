@@ -11,7 +11,7 @@ test.beforeAll(() => {
   const seedEnv = {
     ...process.env,
     DEMO_MODE: 'true',
-    MONGODB_URI: 'mongodb://127.0.0.1:27017/medibridge_e2e'
+    MONGODB_URI: 'mongodb://127.0.0.1:27017/medibridge_e2e_demo'
   };
   execFileSync('node', ['src/seeds/seedDemoData.js', '--reset'], { cwd: backendDir, env: seedEnv, stdio: 'inherit' });
   execFileSync('node', ['src/seeds/seedSuperAdminData.js'], { cwd: backendDir, env: seedEnv, stdio: 'inherit' });
@@ -185,12 +185,11 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     const updateButtons = page.locator('button', { hasText: /Update/i });
     await updateButtons.nth(1).click();
 
-    // Modal inputs: Total, Occupied, Reserved
+    // Modal inputs: Total Capacity, Available Beds (Occupied = Total - Available)
     const modalInputs = page.locator('input[type="number"]');
     await expect(modalInputs.first()).toBeVisible();
     await modalInputs.nth(0).fill('30');
-    await modalInputs.nth(1).fill('18');
-    await modalInputs.nth(2).fill('0');
+    await modalInputs.nth(1).fill('12');
     await page.locator('button[type="submit"]').last().click();
     await expect(page.locator('text=/12/').first()).toBeVisible({ timeout: 10_000 });
 
@@ -620,6 +619,7 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     const uniqueDept = `Persisted Pulmonology ${Date.now()}`;
     await deptModal.locator('input[type="text"]').nth(0).fill(uniqueDept);
     await deptModal.locator('input[type="text"]').nth(1).fill('PULM');
+    await deptModal.locator('input[type="text"]').nth(2).fill('Dr. Meera Raman');
     await deptModal.locator('button[type="submit"]').click();
     await expect(page.locator(`text=${uniqueDept}`).first()).toBeVisible({ timeout: 12_000 });
     await page.reload();
@@ -1550,6 +1550,83 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     expect(mlBody).not.toMatch(/\b(PENDING_APPROVAL|EXECUTED|hospital_admin)\b/);
 
     await page.getByTestId('language-selector').selectOption('en');
+    await signOut(page);
+  });
+
+  test('36. Hospital Admin Phase 12 Gate: 11-item consolidated nav, DEMO banner, Audit verify, Profile & Settings tabs, 0 banned terms & 0 console errors', async ({ page }) => {
+    const consoleErrors = [];
+    const pageErrors = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+
+    // Global DEMO_MODE banner visible at top of layout
+    await expect(page.getByTestId('demo-mode-banner')).toBeVisible({ timeout: 10_000 });
+
+    // Exactly 11 consolidated navigation items in sidebar
+    const navItems = await page.locator('aside.sidebar nav.sidebar-nav ul.nav-list > li > a').count();
+    expect(navItems).toBe(11);
+
+    const adminTabs = [
+      'dashboard',
+      'doctors',
+      'doctor-availability',
+      'leave-management',
+      'appointments',
+      'beds',
+      'referrals',
+      'reports',
+      'notifications',
+      'audit',
+      'profile'
+    ];
+
+    for (const tab of adminTabs) {
+      await page.goto(tab === 'dashboard' ? '/admin-console' : `/admin-console?tab=${tab}`);
+      await page.waitForTimeout(250);
+
+      const missingKeys = await page.evaluate(() => window.__MEDIBRIDGE_MISSING_I18N_KEYS__ || []);
+      expect(missingKeys, `Missing i18n keys on Hospital Admin tab=${tab}`).toEqual([]);
+
+      const bodyText = await page.locator('#root').innerText();
+      expect(bodyText, `Banned claim leaked on tab=${tab}`).not.toMatch(
+        /DPDP|ABDM|ABHA|NABH|NDHM|CERT-In|PM-JAY|CMCHIS|CGHS|Verified Doctor|Broadcast to 108|zero-divert|Life Saving|State Health Network|Directorate/i
+      );
+
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const desktopOk = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2);
+      expect(desktopOk, `Desktop horizontal overflow on tab=${tab}`).toBe(true);
+    }
+
+    // Profile & Settings 2-tab switch check (no 108/SMS/WhatsApp toggles)
+    await page.goto('/admin-console?tab=profile');
+    await page.waitForTimeout(200);
+    await expect(page.getByRole('button', { name: /Policies & Settings|Settings/i }).first()).toBeVisible();
+    await page.getByRole('button', { name: /Policies & Settings|Settings/i }).first().click();
+    await page.waitForTimeout(150);
+    const settingsText = await page.locator('#root').innerText();
+    expect(settingsText).not.toMatch(/SMS|WhatsApp|108 Auto/i);
+
+    // Audit hash-chain verify button works cleanly
+    await page.goto('/admin-console?tab=audit');
+    await page.waitForTimeout(250);
+    const verifyBtn = page.getByRole('button', { name: /Verify/i }).first();
+    await expect(verifyBtn).toBeVisible();
+    await verifyBtn.click();
+    await expect(page.getByText(/Chain check passed|passed verification/i).first()).toBeVisible({ timeout: 10_000 });
+
+    // Appointments tab shows Today & no PENDING tab
+    await page.goto('/admin-console?tab=appointments');
+    await page.waitForTimeout(200);
+    const apptText = await page.locator('#root').innerText();
+    expect(apptText).not.toMatch(/\bPending\b/);
+
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors.filter((e) => !e.includes('favicon'))).toEqual([]);
+
     await signOut(page);
   });
 });

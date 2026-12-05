@@ -322,6 +322,25 @@ class AdminController {
       const { id } = req.params;
       const { status: targetStatus, reason = 'Hospital desk status update' } = req.body;
 
+      // Enforce tenant guard (404 on missing/foreign appointment) BEFORE business rule validation
+      const appointment = await Appointment.findById(id);
+      if (!appointment) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found.' }
+        });
+      }
+
+      if (
+        req.user.role === 'hospital_admin' &&
+        (!req.user.hospitalId || appointment.hospitalId.toString() !== req.user.hospitalId.toString())
+      ) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found in this hospital.' }
+        });
+      }
+
       if (targetStatus === 'CANCELLED') {
         return res.status(400).json({
           success: false,
@@ -347,24 +366,6 @@ class AdminController {
         return res.status(400).json({
           success: false,
           error: { code: 'INVALID_STATUS', message: 'Invalid appointment target status.' }
-        });
-      }
-
-      const appointment = await Appointment.findById(id);
-      if (!appointment) {
-        return res.status(404).json({
-          success: false,
-          error: { code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found.' }
-        });
-      }
-
-      if (
-        req.user.role === 'hospital_admin' &&
-        (!req.user.hospitalId || appointment.hospitalId.toString() !== req.user.hospitalId.toString())
-      ) {
-        return res.status(404).json({
-          success: false,
-          error: { code: 'APPOINTMENT_NOT_FOUND', message: 'Appointment not found in this hospital.' }
         });
       }
 
