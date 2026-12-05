@@ -265,23 +265,11 @@ function DocumentTitleSync() {
   return null;
 }
 
-function DemoModeBanner() {
-  const { demoMode } = useAuth();
-  const { t } = useTranslation();
-  if (!demoMode) return null;
-  return (
-    <div role="status" data-testid="demo-mode-banner" className="demo-mode-banner">
-      {t('common.header.demoBanner', { defaultValue: 'Demonstration environment. Synthetic data.' })}
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <DocumentTitleSync />
-        <DemoModeBanner />
         <PortalNamespaceGate>
           <Suspense fallback={<PageFallbackSpinner />}>
             <Routes>
