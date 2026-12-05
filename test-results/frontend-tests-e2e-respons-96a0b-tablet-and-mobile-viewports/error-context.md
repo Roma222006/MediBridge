@@ -6,8 +6,8 @@
 
 # Test info
 
-- Name: frontend\tests\e2e\workflows.spec.js >> Section 8: Cross-Portal Workflows & Strict Data Isolation >> 1. Booking workflow across portals (Patient books KMCH -> Doctor sees real appointment in Portal)
-- Location: frontend\tests\e2e\workflows.spec.js:46:3
+- Name: frontend\tests\e2e\responsive.spec.js >> Section 9: Multi-Viewport Responsive & Accessibility Verification >> R1. Patient Portal responsive layout across desktop, tablet and mobile viewports
+- Location: frontend\tests\e2e\responsive.spec.js:100:3
 
 # Error details
 

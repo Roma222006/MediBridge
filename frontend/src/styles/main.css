@@ -2110,7 +2110,9 @@ body,
   button.btn-action-view,
   .tab-btn,
   .header-menu-btn,
+  .header-notification-btn,
   .sidebar-close-btn,
+  .modal-close-btn,
   .lang-select,
   .header-icon-btn,
   .header-logout-btn,
@@ -2119,6 +2121,13 @@ body,
   .form-select,
   .nav-link {
     min-height: 44px !important;
+  }
+
+  .header-menu-btn,
+  .header-notification-btn,
+  .sidebar-close-btn,
+  .modal-close-btn {
+    min-width: 44px !important;
   }
 
   .main-content input:not([type='checkbox']):not([type='radio']),

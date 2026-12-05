@@ -1129,6 +1129,30 @@ async function seedDemoData(options = {}) {
     recordedBy: adminUsers.hosp_tiruppur_gh._id
   });
 
+  await upsertBySeedKey(DoctorLeaveRequest, 'leave_req_submitted_lavanya', {
+    hospitalId: hospitalsMap.hosp_kmch._id,
+    doctorId: doctorsByKey.doc_lavanya.doc._id,
+    startDate: istDateStr(8),
+    endDate: istDateStr(9),
+    daysCount: 2,
+    leaveType: 'Conference / Academic',
+    reason: 'Annual Neurology CME Seminar (Synthetic Demo)',
+    status: 'SUBMITTED'
+  });
+
+  await upsertBySeedKey(DoctorLeaveRequest, 'leave_req_declined_prakash', {
+    hospitalId: hospitalsMap.hosp_kmch._id,
+    doctorId: doctorsByKey.doc_prakash.doc._id,
+    startDate: istDateStr(-15),
+    endDate: istDateStr(-15),
+    daysCount: 1,
+    leaveType: 'Casual / Personal Leave',
+    reason: 'Personal leave during Orthopedics OPD shift (Synthetic Demo)',
+    adminNotes: 'Declined to maintain Orthopedics OPD coverage (Synthetic Demo).',
+    reviewedBy: adminUsers.hosp_kmch._id,
+    status: 'DECLINED'
+  });
+
   const slotSundaramB1 = await upsertBySeedKey(Slot, 'slot_sundaram_blk1', {
     hospitalId: hospitalsMap.hosp_kmch._id,
     doctorId: doctorsByKey.doc_sundaram.doc._id,

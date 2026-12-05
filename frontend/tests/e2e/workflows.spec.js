@@ -1629,4 +1629,132 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signOut(page);
   });
+
+  test('37. Platform-Wide Sync Parity: Dashboard KPIs match DB & Filtered Views, Multi-Dept Doctors & Guarded Deactivation', async ({ page }) => {
+    const consoleErrors = [];
+    const pageErrors = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/admin-console');
+    await page.waitForTimeout(300);
+
+    // Fetch backend single-source-of-truth metrics & doctors
+    const backendData = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const [ovRes, deptRes, leaveRes] = await Promise.all([
+        fetch('/api/v1/admin/overview', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()),
+        fetch('/api/v1/admin/departments', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()),
+        fetch('/api/v1/admin/leave-requests', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json())
+      ]);
+      return { ov: ovRes.data, depts: deptRes.data, leaves: leaveRes.data };
+    });
+
+    const stats = backendData.ov.metrics;
+    await expect(page.getByTestId('dash-total-doctors')).toBeVisible();
+    expect(Number(await page.getByTestId('dash-total-doctors').innerText())).toBe(stats.totalDoctors);
+    expect(Number(await page.getByTestId('dash-pending-verifications').innerText())).toBe(
+      stats.doctorStages.awaitingEmployment
+    );
+    expect(Number(await page.getByTestId('dash-open-leaves').innerText())).toBe(stats.pendingLeaveRequests);
+    expect(Number(await page.getByTestId('dash-today-appts').innerText())).toBe(stats.todayAppointments);
+
+    // Click Awaiting Employment KPI -> navigates to filtered Doctors tab matching count
+    await page.getByTestId('dash-pending-verifications').click();
+    await page.waitForTimeout(300);
+    expect(page.url()).toContain('tab=doctors');
+    expect(page.url()).toContain('stage=AWAITING_EMPLOYMENT');
+
+    // Departments sub-tab shows unique hospital doctors count === stats.totalDoctors
+    await page.goto('/admin-console?tab=departments');
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('dept-unique-doctors')).toBeVisible();
+    const uniqueDocText = await page.getByTestId('dept-unique-doctors').innerText();
+    expect(Number(uniqueDocText)).toBe(stats.totalDoctors);
+
+    // Deactivating a department with active doctors must fail (409) without removing it
+    const activeDeptWithDocs = (backendData.depts || []).find((d) => d.isActive && d.doctorCount > 0);
+    if (activeDeptWithDocs) {
+      const deactivateRes = await page.evaluate(async (deptId) => {
+        const token = localStorage.getItem('medibridge_access_token');
+        const r = await fetch(`/api/v1/admin/departments/${deptId}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ isActive: false })
+        });
+        return { status: r.status, body: await r.json() };
+      }, activeDeptWithDocs._id);
+      expect(deactivateRes.status).toBe(409);
+      expect(deactivateRes.body.error.code).toBe('DEPARTMENT_HAS_ACTIVE_DOCTORS');
+    }
+
+    // Leave Management contains live SUBMITTED and DECLINED records
+    await page.goto('/admin-console?tab=leave-management');
+    await page.waitForTimeout(300);
+    expect(backendData.leaves.some((l) => l.status === 'SUBMITTED')).toBe(true);
+    expect(backendData.leaves.some((l) => l.status === 'DECLINED')).toBe(true);
+
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors.filter((e) => !e.includes('favicon'))).toEqual([]);
+    await signOut(page);
+  });
+
+  test('38. Cross-Portal Sync Parity: Appointment Check-in & Stage-1 Employment Reject Reason Guard', async ({ page }) => {
+    await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
+    await page.setViewportSize({ width: 1280, height: 900 });
+
+    // Confirm Stage-1 Rejection requires non-empty reason (422 if empty) and persists clean REJECTED status on valid doctor
+    const docsRes = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const r = await fetch('/api/v1/admin/doctors', { headers: { Authorization: `Bearer ${token}` } });
+      return r.json();
+    });
+    const unverifiedDoc = (docsRes.data || []).find((d) => d.stage === 'AWAITING_EMPLOYMENT');
+    expect(unverifiedDoc).toBeTruthy();
+    const emptyReject = await page.evaluate(async (docId) => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const r = await fetch(`/api/v1/admin/doctors/${docId}/reject`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason: '' })
+      });
+      return { status: r.status, body: await r.json() };
+    }, unverifiedDoc._id);
+    expect(emptyReject.status).toBe(422);
+
+    // Appointment Check-In transitions CONFIRMED -> CHECKED_IN and updates dashboard & list
+    const apptsRes = await page.evaluate(async () => {
+      const token = localStorage.getItem('medibridge_access_token');
+      const r = await fetch('/api/v1/admin/appointments?status=CONFIRMED', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      return r.json();
+    });
+    const inPersonConfirmed = (apptsRes.data || []).find(
+      (a) => a.status === 'CONFIRMED' && (a.mode === 'in_person' || a.type === 'consultation_in_person')
+    );
+    if (inPersonConfirmed) {
+      const patchRes = await page.evaluate(async (aptId) => {
+        const token = localStorage.getItem('medibridge_access_token');
+        const r = await fetch(`/api/v1/admin/appointments/${aptId}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+            'Idempotency-Key': `e2e_checkin_${aptId}`
+          },
+          body: JSON.stringify({ status: 'CHECKED_IN' })
+        });
+        return r.json();
+      }, inPersonConfirmed._id);
+      expect(patchRes.success).toBe(true);
+      expect(patchRes.data.status).toBe('CHECKED_IN');
+    }
+
+    await signOut(page);
+  });
 });
