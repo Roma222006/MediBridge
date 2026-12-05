@@ -221,12 +221,25 @@ describe('Super-Admin Phase 8 Gate: Append-Only AuditLog, Outcome Normalization,
     expect(mfaSuccess).toBeTruthy();
     expect(mfaSuccess.actorRole).toBe('super_admin');
 
-    // DEMO_MODE=true bypasses MFA and records DEMO_LOGIN_SUCCESS
+    // Even when DEMO_MODE=true, a REAL non-demo super_admin STILL requires MFA!
     process.env.DEMO_MODE = 'true';
-    const demoBypass = await login('sa.mfa@medibridge.example', 'Password123!');
+    const realBlocked = await login('sa.mfa@medibridge.example', 'Password123!');
+    expect(realBlocked.status).toBe(401);
+    expect(realBlocked.body.error.code).toBe('MFA_REQUIRED');
+
+    // Only a synthetic isDemo super_admin on a designated demo DB skips MFA and logs audit bypass flag
+    await User.create({
+      email: 'sa.demo@medibridge.example',
+      phone: '+919000008010',
+      password: 'Password123!',
+      role: 'super_admin',
+      isDemo: true
+    });
+    const demoBypass = await login('sa.demo@medibridge.example', 'Password123!');
     expect(demoBypass.status).toBe(200);
     const demoSuccess = await AuditLog.findOne({ eventType: 'DEMO_LOGIN_SUCCESS' }).lean();
     expect(demoSuccess).toBeTruthy();
     expect(demoSuccess.actorRole).toBe('super_admin');
+    expect(demoSuccess.metadata?.demoBypass).toBe(true);
   });
 });

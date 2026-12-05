@@ -16,6 +16,7 @@ export function AuthProvider({ children }) {
   const [activeProfile, setActiveProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [demoMode, setDemoMode] = useState(false);
+  const [demoRoles, setDemoRoles] = useState([]);
   const [demoAccounts, setDemoAccounts] = useState([]);
 
   useEffect(() => {
@@ -25,6 +26,7 @@ export function AuthProvider({ children }) {
       .then((res) => {
         if (active && res.data?.success && res.data.data?.demoMode) {
           setDemoMode(true);
+          setDemoRoles(res.data.data.roles || []);
           setDemoAccounts(res.data.data.accounts || []);
         }
       })
@@ -163,6 +165,9 @@ export function AuthProvider({ children }) {
       if (keptDeviceLang) {
         localStorage.setItem(GUEST_STORAGE_KEY, keptDeviceLang);
       }
+      setUser(null);
+      setProfiles([]);
+      setActiveProfile(null);
       window.location.replace('/login');
     }
   };
@@ -186,24 +191,20 @@ export function AuthProvider({ children }) {
             ? '/admin-console?tab=platform'
             : '/patient-dashboard';
 
-    try {
-      const payload = isEmail ? { email: roleOrEmail } : { role: roleOrEmail };
-      const res = await api.post('/auth/demo-login', payload);
-      if (res.data?.success) {
-        const { user: userData, tokens } = res.data.data;
-        localStorage.setItem('medibridge_access_token', tokens.accessToken);
-        localStorage.setItem('medibridge_refresh_token', tokens.refreshToken);
-        localStorage.setItem('medibridge_user', JSON.stringify(userData));
-        setUser(userData);
-        await applyAccountLanguageOnSessionStart(userData);
-        if (userData.role === 'patient') {
-          await fetchPatientProfiles();
-        }
-        window.location.href = targetPath;
-        return userData;
+    const payload = isEmail ? { email: roleOrEmail } : { role: roleOrEmail };
+    const res = await api.post('/auth/demo-login', payload);
+    if (res.data?.success) {
+      const { user: userData, tokens } = res.data.data;
+      localStorage.setItem('medibridge_access_token', tokens.accessToken);
+      localStorage.setItem('medibridge_refresh_token', tokens.refreshToken);
+      localStorage.setItem('medibridge_user', JSON.stringify(userData));
+      setUser(userData);
+      await applyAccountLanguageOnSessionStart(userData);
+      if (userData.role === 'patient') {
+        await fetchPatientProfiles();
       }
-    } catch (err) {
-      console.error('Demo role switch failed:', err.message);
+      window.location.assign(targetPath);
+      return userData;
     }
     return null;
   };
@@ -216,6 +217,7 @@ export function AuthProvider({ children }) {
         activeProfile,
         loading,
         demoMode,
+        demoRoles,
         demoAccounts,
         login,
         logout,

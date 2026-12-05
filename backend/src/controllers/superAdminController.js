@@ -29,6 +29,7 @@ const {
   maskPhone,
   safeDisplayName,
   maskAuditMetadata,
+  formatPublicAuditEventType,
   escapeRegex,
   sanitizeCsvCell
 } = require('../utils/piiMask');
@@ -1160,6 +1161,7 @@ class SuperAdminController {
         .lean();
       const userAudits = rawUserAudits.map((a) => ({
         ...a,
+        eventType: formatPublicAuditEventType(a.eventType),
         metadata: maskAuditMetadata(a.metadata)
       }));
 
@@ -1748,6 +1750,7 @@ class SuperAdminController {
 
       const logs = rawLogs.map((l) => ({
         ...l,
+        eventType: formatPublicAuditEventType(l.eventType),
         status: l.status === 'EXECUTED' ? 'ALLOWED' : l.status,
         actorId: l.actorId
           ? {
@@ -1802,7 +1805,7 @@ class SuperAdminController {
         const row = [
           new Date(l.timestamp).toISOString(),
           l._id.toString(),
-          l.eventType || '',
+          formatPublicAuditEventType(l.eventType),
           l.actorRole || '',
           l.actorId?.email ? maskEmail(l.actorId.email) : 'system',
           l.hospitalId?.name || '',

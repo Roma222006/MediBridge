@@ -54,8 +54,44 @@ function assertDemoDatabaseSafe(mongoUri, options = {}) {
   return dbName;
 }
 
+function getActiveDatabaseName() {
+  try {
+    const mongoose = require('mongoose');
+    if (mongoose.connection && mongoose.connection.readyState === 1 && mongoose.connection.name) {
+      return String(mongoose.connection.name).trim();
+    }
+  } catch {
+    // fallback to URI extraction
+  }
+  return extractDbName(process.env.MONGODB_URI || process.env.MONGO_URI || '');
+}
+
+function isDesignatedDemoDatabase(uriOrDbName, options = {}) {
+  const { allowTestDb = true } = options;
+  const raw = String(uriOrDbName || '').trim();
+  const dbName = raw.includes('/') ? extractDbName(raw) : raw;
+  if (!dbName) return false;
+  if (STRICT_DEMO_DB_REGEX.test(dbName)) return true;
+  if (allowTestDb && process.env.NODE_ENV === 'test' && TEST_ONLY_DB_REGEX.test(dbName)) {
+    return true;
+  }
+  return false;
+}
+
+function assertProductionDemoSafe() {
+  const envName = String(process.env.NODE_ENV || '').toLowerCase();
+  if (envName === 'production' && isDemoModeEnabled()) {
+    throw new Error(
+      '[StartupGuard] REFUSED: Application cannot start in production with DEMO_MODE=true.'
+    );
+  }
+}
+
 module.exports = {
   extractDbName,
+  getActiveDatabaseName,
   isDemoModeEnabled,
-  assertDemoDatabaseSafe
+  isDesignatedDemoDatabase,
+  assertDemoDatabaseSafe,
+  assertProductionDemoSafe
 };

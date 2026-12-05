@@ -2226,3 +2226,128 @@ body,
     max-width: 100%;
   }
 }
+
+/* ====================================================================
+   LOGIN DEMO PRESENTATION & HEADER DEMO TAG (Token-only styling)
+   ==================================================================== */
+.login-demo-page {
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-app);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 28px 32px;
+  box-sizing: border-box;
+}
+
+.login-demo-topbar {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.login-demo-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.login-demo-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  background-color: var(--bg-app);
+  color: var(--color-heading);
+  border: 1px solid var(--accent-soft);
+  border-radius: var(--radius-control);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+.demo-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-role-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 10px;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-button);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--motion-ease),
+              border-color var(--motion-duration) var(--motion-ease);
+}
+
+.demo-role-btn:hover:not(:disabled) {
+  background-color: var(--bg-app);
+  border-color: var(--color-primary);
+}
+
+.demo-role-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.demo-role-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.header-demo-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--radius-badge);
+  border: 1px solid var(--border);
+  background-color: var(--bg-app);
+  color: var(--color-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .login-demo-page {
+    padding: 16px;
+  }
+
+  .header-demo-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 399px) {
+  .login-demo-page {
+    padding: 12px;
+  }
+
+  .login-demo-card {
+    padding: 18px 14px;
+  }
+
+  .demo-roles-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -5,9 +5,9 @@ import { Users } from 'lucide-react';
 
 export default function DemoAccountSwitcher() {
   const { t } = useTranslation();
-  const { demoMode, demoAccounts, switchDemoRole } = useAuth();
+  const { demoMode, demoRoles, switchDemoRole } = useAuth();
 
-  if (!demoMode || !demoAccounts || demoAccounts.length === 0) {
+  if (!demoMode || !demoRoles || demoRoles.length === 0) {
     return null;
   }
 
@@ -18,15 +18,15 @@ export default function DemoAccountSwitcher() {
         <span>{t('common.footer.demoBadge')}</span>
       </div>
       <div className="demo-switcher-buttons">
-        {demoAccounts.map((acc) => (
+        {demoRoles.map((roleKey) => (
           <button
-            key={acc.email}
+            key={roleKey}
             type="button"
-            onClick={() => switchDemoRole(acc.email)}
+            onClick={() => switchDemoRole(roleKey)}
             className="btn btn-sm btn-secondary"
             style={{ height: '28px', fontSize: 'var(--text-label)', padding: '0 8px' }}
           >
-            {acc.label}
+            {t(`auth.roles.${roleKey}`)}
           </button>
         ))}
       </div>

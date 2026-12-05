@@ -1,4 +1,5 @@
 const { computeTwoStageSummary } = require('./doctorVerification');
+const { formatPublicAuditEventType } = require('./piiMask');
 
 function toInitials(fullName) {
   if (!fullName || typeof fullName !== 'string') return 'P.';
@@ -314,7 +315,7 @@ function toAdminAuditLogDto(entry) {
   return {
     _id: entry._id,
     id: entry._id,
-    eventType: entry.eventType,
+    eventType: formatPublicAuditEventType(entry.eventType),
     action: entry.action,
     status: entry.status === 'EXECUTED' ? 'ALLOWED' : entry.status || 'ALLOWED',
     actorRole: entry.actorRole || 'system',

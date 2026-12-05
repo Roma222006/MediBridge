@@ -624,7 +624,6 @@
     "submitting": "സമർപ്പിക്കുന്നു...",
     "confirmReturn": "അപേക്ഷ തിരികെ അയയ്ക്കുക"
   },
-  "demoMfaBanner": "DEMO_MODE സജീവമാണ്: ഡെമോയ്ക്കായി സൂപ്പർ-അഡ്മിൻ MFA ഒഴിവാക്കി DEMO_LOGIN_SUCCESS ആയി രേഖപ്പെടുത്തുന്നു.",
   "mfaCodeLabel": "സൂപ്പർ-അഡ്മിൻ MFA കോഡ് *",
   "enums": {
     "approval": {

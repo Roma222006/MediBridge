@@ -8,7 +8,11 @@ const PatientProfile = require('../models/PatientProfile');
 const Doctor = require('../models/Doctor');
 const Hospital = require('../models/Hospital');
 const AuditLog = require('../models/AuditLog');
-const { isDemoModeEnabled } = require('../utils/demoGuard');
+const {
+  isDemoModeEnabled,
+  isDesignatedDemoDatabase,
+  getActiveDatabaseName
+} = require('../utils/demoGuard');
 
 const SUPPORTED_LANGUAGES = ['en', 'ta', 'hi', 'te', 'kn', 'ml'];
 
@@ -264,34 +268,46 @@ class AuthService {
     await user.resetLoginLock();
 
     if (user.role === 'super_admin') {
-      if (isDemoModeEnabled()) {
-        return this._issueSessionForUser(user, ipAddress, userAgent, 'DEMO_LOGIN_SUCCESS');
+      const canSkipDemoMfa =
+        isDemoModeEnabled() &&
+        Boolean(user.isDemo) &&
+        isDesignatedDemoDatabase(getActiveDatabaseName());
+
+      if (canSkipDemoMfa) {
+        return this._issueSessionForUser(user, ipAddress, userAgent, 'DEMO_LOGIN_SUCCESS', {
+          demoBypass: true,
+          mfaSkipped: true,
+          role: user.role,
+          isDemoAccount: true
+        });
       }
-      if (process.env.REQUIRE_SUPERADMIN_MFA === 'true' || process.env.NODE_ENV === 'production') {
-        const expectedCode = String(process.env.SUPERADMIN_MFA_CODE || '246810');
-        const providedCode = String(mfaCode || '').trim();
-        const isValidMfa =
-          providedCode.length === expectedCode.length &&
-          crypto.timingSafeEqual(Buffer.from(providedCode), Buffer.from(expectedCode));
-        if (!isValidMfa) {
-          await AuditLog.create({
-            eventType: 'SUPERADMIN_MFA_DENIED',
-            actorId: user._id,
-            actorRole: user.role,
-            resourceType: 'User',
-            resourceId: user._id.toString(),
-            action: 'MFA_VERIFY',
-            status: 'DENIED',
-            reason: providedCode ? 'Invalid MFA code' : 'MFA challenge required',
-            ipAddress,
-            userAgent
-          });
-          const err = new Error('Super-admin multi-factor authentication code is required or invalid.');
-          err.code = 'MFA_REQUIRED';
-          err.statusCode = 401;
-          throw err;
+      if (process.env.REQUIRE_SUPERADMIN_MFA === 'true' || process.env.NODE_ENV === 'production' || !canSkipDemoMfa) {
+        if (process.env.REQUIRE_SUPERADMIN_MFA === 'true' || process.env.NODE_ENV === 'production') {
+          const expectedCode = String(process.env.SUPERADMIN_MFA_CODE || '246810');
+          const providedCode = String(mfaCode || '').trim();
+          const isValidMfa =
+            providedCode.length === expectedCode.length &&
+            crypto.timingSafeEqual(Buffer.from(providedCode), Buffer.from(expectedCode));
+          if (!isValidMfa) {
+            await AuditLog.create({
+              eventType: 'SUPERADMIN_MFA_DENIED',
+              actorId: user._id,
+              actorRole: user.role,
+              resourceType: 'User',
+              resourceId: user._id.toString(),
+              action: 'MFA_VERIFY',
+              status: 'DENIED',
+              reason: providedCode ? 'Invalid MFA code' : 'MFA challenge required',
+              ipAddress,
+              userAgent
+            });
+            const err = new Error('Super-admin multi-factor authentication code is required or invalid.');
+            err.code = 'MFA_REQUIRED';
+            err.statusCode = 401;
+            throw err;
+          }
+          return this._issueSessionForUser(user, ipAddress, userAgent, 'MFA_LOGIN_SUCCESS');
         }
-        return this._issueSessionForUser(user, ipAddress, userAgent, 'MFA_LOGIN_SUCCESS');
       }
     }
 
@@ -300,32 +316,75 @@ class AuthService {
 
   async demoLogin({ email, role, ipAddress = null, userAgent = null }) {
     if (!isDemoModeEnabled()) {
-      const err = new Error('Demo login helper is disabled outside DEMO_MODE=true.');
-      err.code = 'DEMO_MODE_DISABLED';
+      const err = new Error('Demo login endpoint is disabled.');
+      err.code = 'NOT_FOUND';
+      err.statusCode = 404;
+      throw err;
+    }
+
+    if (!isDesignatedDemoDatabase(getActiveDatabaseName())) {
+      const err = new Error('Demo login is permitted only on a designated demo database.');
+      err.code = 'DEMO_DB_REQUIRED';
       err.statusCode = 403;
       throw err;
     }
 
     const defaultEmails = {
-      patient: 'roma.patient@medibridge.org',
-      doctor: 'dr.revathi@medibridge.org',
-      hospital_admin: 'admin.kmch@medibridge.org',
-      super_admin: 'superadmin@medibridge.org'
+      patient: ['roma.patient@medibridge.org', 'patient.a@medibridge.example'],
+      doctor: ['dr.revathi@medibridge.org', 'dr.meera@medibridge.example'],
+      hospital_admin: ['admin.kmch@medibridge.org', 'admin.h1@medibridge.example'],
+      super_admin: ['superadmin@medibridge.org', 'superadmin.demo@medibridge.example']
     };
 
-    const targetEmail = (email || defaultEmails[role] || '').trim().toLowerCase();
-    const user = await User.findOne({ email: targetEmail, isDemo: true });
-    if (!user || !user.isActive) {
-      const err = new Error('Demo account not found. Ensure synthetic seed has been run with DEMO_MODE=true.');
-      err.code = 'DEMO_ACCOUNT_NOT_FOUND';
-      err.statusCode = 404;
+    const allowedRoles = Object.keys(defaultEmails);
+    if (!email && (!role || !allowedRoles.includes(role))) {
+      const err = new Error('Invalid demo role requested.');
+      err.code = 'INVALID_DEMO_ROLE';
+      err.statusCode = 403;
       throw err;
     }
 
-    return this._issueSessionForUser(user, ipAddress, userAgent, 'DEMO_LOGIN_SUCCESS');
+    let user = null;
+    if (email) {
+      const cleanEmail = String(email).trim().toLowerCase();
+      const found = await User.findOne({ email: cleanEmail });
+      if (found && !found.isDemo) {
+        const err = new Error('Demo sign-in is restricted to synthetic demo accounts.');
+        err.code = 'DEMO_ACCOUNT_REQUIRED';
+        err.statusCode = 403;
+        throw err;
+      }
+      user = found;
+    } else {
+      const preferredList = defaultEmails[role] || [];
+      user =
+        (await User.findOne({ email: { $in: preferredList }, role, isDemo: true, isActive: true }).sort({
+          createdAt: 1
+        })) || (await User.findOne({ role, isDemo: true, isActive: true }).sort({ createdAt: 1 }));
+    }
+
+    if (!user || !user.isActive || !user.isDemo) {
+      const err = new Error('Demo account is unavailable for the selected role.');
+      err.code = 'DEMO_ACCOUNT_UNAVAILABLE';
+      err.statusCode = 403;
+      throw err;
+    }
+
+    return this._issueSessionForUser(user, ipAddress, userAgent, 'DEMO_LOGIN_SUCCESS', {
+      demoBypass: user.role === 'super_admin',
+      mfaSkipped: user.role === 'super_admin',
+      isDemoAccount: true,
+      role: user.role
+    });
   }
 
-  async _issueSessionForUser(user, ipAddress = null, userAgent = null, eventType = 'LOGIN_SUCCESS') {
+  async _issueSessionForUser(
+    user,
+    ipAddress = null,
+    userAgent = null,
+    eventType = 'LOGIN_SUCCESS',
+    auditMetadata = undefined
+  ) {
     const tokens = await this.generateTokens(user);
 
     await AuditLog.create({
@@ -337,7 +396,8 @@ class AuthService {
       action: 'LOGIN',
       status: 'ALLOWED',
       ipAddress,
-      userAgent
+      userAgent,
+      ...(auditMetadata ? { metadata: auditMetadata } : {})
     });
 
     let resolvedName = user.email.split('@')[0];

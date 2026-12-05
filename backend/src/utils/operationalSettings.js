@@ -143,11 +143,11 @@ function getSecurityPoliciesSummary() {
     {
       key: 'superadmin_mfa_mode',
       value: demoMode
-        ? 'Bypassed (DEMO_MODE=true)'
+        ? 'Synthetic demo accounts skip second step in demo DB; real accounts require MFA'
         : requireMfaEnv
           ? 'Required (REQUIRE_SUPERADMIN_MFA=true)'
           : 'Optional (REQUIRE_SUPERADMIN_MFA=false)',
-      enforcedBy: 'authService.login() & DEMO_MODE env',
+      enforcedBy: 'authService.login() & demo guard',
       readOnly: true
     }
   ];

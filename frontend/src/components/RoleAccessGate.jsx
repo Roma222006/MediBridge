@@ -17,7 +17,7 @@ import {
 
 export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
   const { t } = useTranslation();
-  const { user, login } = useAuth();
+  const { user, demoMode, switchDemoRole } = useAuth();
   const navigate = useNavigate();
   const [switching, setSwitching] = useState(false);
   const [error, setError] = useState(null);
@@ -26,104 +26,57 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
     switch (requiredPortal) {
       case 'doctor':
         return {
-          title: 'Doctor Clinical Desk',
-          roleName: 'Attending Physician',
-          badge: 'Doctor Portal (Restricted)',
+          title: t('auth.roles.doctor'),
+          roleKey: 'doctor',
+          roleName: t('auth.roles.doctor'),
+          badge: t('common.header.portalBadge', { role: t('auth.roles.doctor') }),
           icon: <Stethoscope size={28} style={{ color: 'var(--color-primary)' }} />,
-          description:
-            'Access to the clinical desk is restricted to Attending Physicians and Super-Administrators. This portal manages patient consultations, prescription records, patient-consented diagnostic records, and inter-hospital specialty handovers.',
-          quickOptions: [
-            {
-              name: 'Dr. M. Revathi',
-              title: 'Attending Cardiologist — KMCH Coimbatore',
-              email: 'dr.revathi@medibridge.org',
-              pass: 'DoctorPass123!'
-            },
-            {
-              name: 'Dr. P. Arumugam',
-              title: 'General Medicine — Kongu District GH Pollachi',
-              email: 'dr.arumugam@medibridge.org',
-              pass: 'DoctorPass123!'
-            }
-          ]
+          description: t('auth.roles.doctorDesc')
         };
       case 'hospital_admin':
         return {
-          title: 'Hospital Operations Console',
-          roleName: 'Hospital Administrator',
-          badge: 'Hospital Administration (Restricted)',
+          title: t('auth.roles.hospital_admin'),
+          roleKey: 'hospital_admin',
+          roleName: t('auth.roles.hospital_admin'),
+          badge: t('common.header.portalBadge', { role: t('auth.roles.hospital_admin') }),
           icon: <Building2 size={28} style={{ color: 'var(--color-primary)' }} />,
-          description:
-            'Access is restricted to authorized Hospital Administrators. This console manages live General and ICU bed capacities, scheduling of diagnostic slots, clinician leave coverage, and patient intake queues.',
-          quickOptions: [
-            {
-              name: 'KMCH Hospital Admin',
-              title: 'Tertiary Care Center — Peelamedu, Coimbatore',
-              email: 'admin.kmch@medibridge.org',
-              pass: 'AdminPass123!'
-            },
-            {
-              name: 'PSG Hospitals Admin',
-              title: 'Academic Medical Center — Peelamedu, Coimbatore',
-              email: 'admin.psg@medibridge.org',
-              pass: 'AdminPass123!'
-            }
-          ]
+          description: t('auth.roles.hospital_adminDesc')
         };
       case 'super_admin':
         return {
-          title: 'Super-Admin Platform Administration',
-          roleName: 'Super Administrator',
-          badge: 'Platform Administration (Restricted)',
+          title: t('auth.roles.super_admin'),
+          roleKey: 'super_admin',
+          roleName: t('auth.roles.super_admin'),
+          badge: t('common.header.portalBadge', { role: t('auth.roles.super_admin') }),
           icon: <ShieldCheck size={28} style={{ color: 'var(--color-primary)' }} />,
-          description:
-            'Access is restricted to Super-Administrators. This console manages hospital applications, account suspensions, stage-2 practitioner registration checks, and platform audit logs.',
-          quickOptions: [
-            {
-              name: 'Super Administrator',
-              title: 'Platform Administration & Registration Queue',
-              email: 'superadmin@medibridge.org',
-              pass: 'SuperAdmin123!'
-            }
-          ]
+          description: t('auth.roles.super_adminDesc')
         };
       case 'patient':
       default:
         return {
-          title: 'Patient Health Vault & Appointments',
-          roleName: 'Registered Patient',
-          badge: 'Patient Portal (Restricted)',
+          title: t('auth.roles.patient'),
+          roleKey: 'patient',
+          roleName: t('auth.roles.patient'),
+          badge: t('common.header.portalBadge', { role: t('auth.roles.patient') }),
           icon: <Calendar size={28} style={{ color: 'var(--color-primary)' }} />,
-          description:
-            'Access is restricted to Patients and Family Dependents. Manage your appointments, multi-profile dependents, consent records, and private diagnostic files.',
-          quickOptions: [
-            {
-              name: 'Roma R',
-              title: 'Patient & Family Care Account (Demo Plan B & Star Health)',
-              email: 'roma.patient@medibridge.org',
-              pass: 'PatientPass123!'
-            },
-            {
-              name: 'Ragavi R',
-              title: 'Patient Account',
-              email: 'ragavi.patient@medibridge.org',
-              pass: 'PatientPass123!'
-            }
-          ]
+          description: t('auth.roles.patientDesc')
         };
     }
   };
 
   const portal = getPortalInfo();
 
-  const handleQuickSwitch = async (email, password) => {
+  const handleQuickSwitch = async () => {
+    if (!demoMode) {
+      navigate('/login');
+      return;
+    }
     setSwitching(true);
     setError(null);
     try {
-      await login(email, password);
-      // Auth state update in AuthContext automatically re-evaluates ProtectedRoute
+      await switchDemoRole(portal.roleKey);
     } catch (err) {
-      setError(err.response?.data?.error?.message || 'Authentication failed. Please check credentials.');
+      setError(err.response?.data?.error?.message || t('errors.INVALID_CREDENTIALS'));
       setSwitching(false);
     }
   };
@@ -140,7 +93,7 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
       <div
         className="card"
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--surface)',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',
           padding: '36px 32px',
@@ -230,88 +183,47 @@ export default function RoleAccessGate({ requiredPortal, allowedRoles = [] }) {
           </div>
         )}
 
-        {/* One-Click Role Switcher */}
-        <div style={{ marginBottom: '28px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <span
-              style={{
-                fontSize: '0.8125rem',
-                fontWeight: '700',
-                color: 'var(--color-heading)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em'
-              }}
-            >
-              {t('auth:instantAccessLabel', { role: portal.roleName })}
-            </span>
-            <span className="badge badge-pill badge-neutral" style={{ fontSize: '0.7rem' }}>
-              {t('auth:preconfiguredRoles')}
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {portal.quickOptions.map((opt, idx) => (
-              <button
-                key={idx}
-                type="button"
-                disabled={switching}
-                onClick={() => handleQuickSwitch(opt.email, opt.pass)}
+        {/* Role Switcher (Demo mode only; never embeds credentials) */}
+        {demoMode && (
+          <div style={{ marginBottom: '28px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <span
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '14px 18px',
-                  borderRadius: 'var(--radius-md)',
-                  border: '1px solid var(--border)',
-                  backgroundColor: '#FFFFFF',
-                  cursor: switching ? 'not-allowed' : 'pointer',
-                  textAlign: 'left',
-                  transition: 'all 0.15s ease'
-                }}
-                onMouseEnter={(e) => {
-                  if (!switching) {
-                    e.currentTarget.style.borderColor = 'var(--color-primary)';
-                    e.currentTarget.style.backgroundColor = 'var(--color-pale-rose)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!switching) {
-                    e.currentTarget.style.borderColor = 'var(--border)';
-                    e.currentTarget.style.backgroundColor = '#FFFFFF';
-                  }
+                  fontSize: '0.8125rem',
+                  fontWeight: '700',
+                  color: 'var(--color-heading)'
                 }}
               >
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '0.9375rem', fontWeight: '700', color: 'var(--color-heading)' }}>
-                      {opt.name}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '0.7rem',
-                        fontWeight: '600',
-                        backgroundColor: 'var(--color-blush-pink)',
-                        color: 'var(--color-heading)',
-                        padding: '1px 6px',
-                        borderRadius: '4px'
-                      }}
-                    >
-                      {opt.email}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    {opt.title}
-                  </div>
-                </div>
+                {t('auth:instantAccessLabel', { role: portal.roleName })}
+              </span>
+              <span className="badge badge-pill badge-neutral" style={{ fontSize: '0.7rem' }}>
+                {t('auth:preconfiguredRoles')}
+              </span>
+            </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-primary)', fontWeight: '700', fontSize: '0.875rem' }}>
-                  <span>{switching ? 'Signing in...' : 'Sign In & Enter'}</span>
-                  <ArrowRight size={16} />
+            <button
+              type="button"
+              disabled={switching}
+              onClick={handleQuickSwitch}
+              className="demo-role-btn"
+              style={{ justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px' }}
+            >
+              <div>
+                <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: 'var(--color-heading)' }}>
+                  {portal.roleName}
                 </div>
-              </button>
-            ))}
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                  {portal.description}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-primary)', fontWeight: '700', fontSize: '0.875rem', flexShrink: 0 }}>
+                <span>{switching ? t('auth.signingIn') : t('auth.signIn')}</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </div>
+            </button>
           </div>
-        </div>
+        )}
 
         {/* Action Controls */}
         <div

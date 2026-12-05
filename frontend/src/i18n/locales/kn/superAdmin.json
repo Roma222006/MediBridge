@@ -624,7 +624,6 @@
     "submitting": "ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...",
     "confirmReturn": "ಅರ್ಜಿಯನ್ನು ಹಿಂದಿರುಗಿಸಿ"
   },
-  "demoMfaBanner": "DEMO_MODE ಸಕ್ರಿಯವಾಗಿದೆ: ಡೆಮೊಗಾಗಿ ಸೂಪರ್-ಅಡ್ಮಿನ್ MFA ಹಂತವನ್ನು ಬೈಪಾಸ್ ಮಾಡಲಾಗಿದೆ ಮತ್ತು DEMO_LOGIN_SUCCESS ಎಂದು ದಾಖಲಾಗುತ್ತದೆ.",
   "mfaCodeLabel": "ಸೂಪರ್-ಅಡ್ಮಿನ್ MFA ಕೋಡ್ *",
   "enums": {
     "approval": {

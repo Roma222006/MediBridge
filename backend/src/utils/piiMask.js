@@ -36,7 +36,19 @@ function maskAuditMetadata(meta) {
   if (typeof copy.targetEmail === 'string') copy.targetEmail = maskEmail(copy.targetEmail);
   if (typeof copy.email === 'string') copy.email = maskEmail(copy.email);
   if (typeof copy.phone === 'string') copy.phone = maskPhone(copy.phone);
+  if ('demoBypass' in copy) {
+    delete copy.demoBypass;
+    copy.syntheticDemoSession = true;
+  }
   return copy;
+}
+
+function formatPublicAuditEventType(eventType) {
+  if (!eventType) return '';
+  if (eventType === 'DEMO_LOGIN_SUCCESS') {
+    return 'Demo sign-in';
+  }
+  return eventType;
 }
 
 function escapeRegex(str) {
@@ -54,6 +66,7 @@ module.exports = {
   maskPhone,
   safeDisplayName,
   maskAuditMetadata,
+  formatPublicAuditEventType,
   escapeRegex,
   sanitizeCsvCell
 };

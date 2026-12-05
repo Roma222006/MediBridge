@@ -99,7 +99,8 @@
     "consentTitle": "సమ్మతి నియంత్రణ",
     "consentNotice": "యాక్టివ్ సమ్మతి నియంత్రణ ప్రారంభించబడింది.",
     "draftTranslationNotice": "డ్రాఫ్ట్ అనువాదం — సమీక్ష పెండింగ్‌లో ఉంది",
-    "demoBanner": "ప్రదర్శన వాతావరణం. కృత్రిమ డేటా."
+    "demoBanner": "ప్రదర్శన వాతావరణం. కృత్రిమ డేటా.",
+    "demoEnvTag": "డెమో వాతావరణం (Draft)"
   },
   "footer": {
     "platformTitle": "MediBridge ఆరోగ్య సంరక్షణ సమన్వయ వేదిక",

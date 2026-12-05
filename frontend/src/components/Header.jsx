@@ -21,7 +21,7 @@ import { subscribeSync } from '../utils/syncBus';
 
 export default function Header({ onMenuClick }) {
   const { t } = useTranslation();
-  const { user, profiles, activeProfile, switchProfile, logout } = useAuth();
+  const { user, profiles, activeProfile, switchProfile, logout, demoMode } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
@@ -154,6 +154,12 @@ export default function Header({ onMenuClick }) {
       </div>
 
       <div className="header-right">
+        {demoMode && user && (
+          <span data-testid="header-demo-tag" className="header-demo-tag">
+            {t('common.header.demoEnvTag')}
+          </span>
+        )}
+
         <LanguageSelector />
 
         {/* Current Portal Badge (Locked to authenticated role) */}

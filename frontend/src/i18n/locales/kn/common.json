@@ -99,7 +99,8 @@
     "consentTitle": "ಸಮ್ಮತಿ ನಿಯಂತ್ರಣ",
     "consentNotice": "ಸಕ್ರಿಯ ಸಮ್ಮತಿ ನಿಯಂತ್ರಣ ಸಕ್ರಿಯವಾಗಿದೆ.",
     "draftTranslationNotice": "ಕರಡು ಅನುವಾದ — ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ",
-    "demoBanner": "ಪ್ರದರ್ಶನ ಪರಿಸರ. ಕೃತಕ ಡೇಟಾ."
+    "demoBanner": "ಪ್ರದರ್ಶನ ಪರಿಸರ. ಕೃತಕ ಡೇಟಾ.",
+    "demoEnvTag": "ಪ್ರದರ್ಶನ ಪರಿಸರ (Draft)"
   },
   "footer": {
     "platformTitle": "MediBridge ಆರೋಗ್ಯ ಸೇವೆ ಸಮನ್ವಯ ವೇದಿಕೆ",

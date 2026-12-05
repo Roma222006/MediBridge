@@ -10,6 +10,7 @@ const PlatformIncident = require('../models/PlatformIncident');
 const SystemSetting = require('../models/SystemSetting');
 const { getBedStaleThresholdMinutes } = require('../utils/operationalSettings');
 const { getTodayIST, addDaysToDateStr } = require('../utils/dateTime');
+const { formatPublicAuditEventType } = require('../utils/piiMask');
 
 const VALID_PERIODS = {
   '7': 7,
@@ -485,7 +486,10 @@ class PlatformMetricsService {
         outboxWorker: 'OPERATIONAL',
         pendingOutboxCount
       },
-      recentActivity,
+      recentActivity: (recentActivity || []).map((entry) => ({
+        ...entry,
+        eventType: formatPublicAuditEventType(entry.eventType)
+      })),
       pendingActions: {
         hospitals: pendingHospitalList,
         incidents: openIncidents

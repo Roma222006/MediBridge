@@ -319,8 +319,8 @@ describe('Final Round Bug Fixes, Tenant Isolation & 100-Parallel Race Verificati
     process.env.DEMO_MODE = 'false';
     const demoBlocked = await request(app)
       .post('/api/v1/auth/demo-login')
-      .send({ email: 'roma.patient@medibridge.org' });
-    expect(demoBlocked.status).toBe(403);
+      .send({ role: 'patient' });
+    expect(demoBlocked.status).toBe(404);
     process.env.DEMO_MODE = prevDemo;
   });
 

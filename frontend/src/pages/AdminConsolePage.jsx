@@ -493,28 +493,6 @@ export default function AdminConsolePage() {
           ================================================================ */}
       {user?.role === 'super_admin' && (
         <>
-          {demoMode && (
-            <div
-              data-testid="superadmin-demo-banner"
-              style={{
-                padding: '10px 14px',
-                borderRadius: '8px',
-                marginBottom: '16px',
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                color: '#92400E',
-                fontSize: '0.8125rem',
-                fontWeight: '600',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}
-            >
-              <AlertTriangle size={16} style={{ flexShrink: 0 }} />
-              <span>{t('superAdmin.demoMfaBanner')}</span>
-            </div>
-          )}
-
           <Suspense fallback={<div style={{ padding: '24px', color: 'var(--text-muted)' }}>{t('common.actions.loading')}</div>}>
           {(currentTab === 'dashboard' || currentTab === 'platform') && (
             <SuperAdminDashboardView

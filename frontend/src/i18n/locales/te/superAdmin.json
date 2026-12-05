@@ -624,7 +624,6 @@
     "submitting": "సమర్పిస్తోంది...",
     "confirmReturn": "దరఖాస్తును తిరిగి పంపండి"
   },
-  "demoMfaBanner": "DEMO_MODE యాక్టివ్: డెమో కోసం సూపర్-అడ్మిన్ MFA దాటవేయబడింది మరియు DEMO_LOGIN_SUCCESS గా నమోదవుతుంది.",
   "mfaCodeLabel": "సూపర్-అడ్మిన్ MFA కోడ్ *",
   "enums": {
     "approval": {

@@ -1,33 +1,32 @@
 const authService = require('../services/authService');
-const { isDemoModeEnabled } = require('../utils/demoGuard');
+const { isDemoModeEnabled, isDesignatedDemoDatabase, getActiveDatabaseName } = require('../utils/demoGuard');
 
 class AuthController {
   async getDemoConfig(req, res) {
-    const demoMode = isDemoModeEnabled();
-    if (!demoMode) {
+    const demoAllowed = isDemoModeEnabled() && isDesignatedDemoDatabase(getActiveDatabaseName());
+    if (!demoAllowed) {
       return res.json({
         success: true,
-        data: { demoMode: false, accounts: [] }
+        data: { demoMode: false, roles: [], accounts: [] }
       });
     }
     res.json({
       success: true,
       data: {
         demoMode: true,
-        accounts: [
-          { role: 'patient', label: 'Patient (Lead: Roma R)', email: 'roma.patient@medibridge.org' },
-          { role: 'patient', label: 'Patient (Peer: Ragavi R)', email: 'ragavi.patient@medibridge.org' },
-          { role: 'doctor', label: 'Doctor (City: Dr. M. Revathi)', email: 'dr.revathi@medibridge.org' },
-          { role: 'doctor', label: 'Doctor (Rural: Dr. P. Arumugam)', email: 'dr.arumugam@medibridge.org' },
-          { role: 'hospital_admin', label: 'Hospital Admin (KMCH)', email: 'admin.kmch@medibridge.org' },
-          { role: 'super_admin', label: 'Super Admin', email: 'superadmin@medibridge.org' }
-        ]
+        roles: ['patient', 'doctor', 'hospital_admin', 'super_admin']
       }
     });
   }
 
   async demoLogin(req, res, next) {
     try {
+      if (!isDemoModeEnabled()) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'NOT_FOUND', message: 'Endpoint not found.' }
+        });
+      }
       const { email, role } = req.body || {};
       const result = await authService.demoLogin({
         email,

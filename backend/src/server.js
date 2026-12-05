@@ -3,6 +3,7 @@ const { Server } = require('socket.io');
 const app = require('./app');
 const config = require('./config');
 const { connectDB, disconnectDB } = require('./config/database');
+const { assertProductionDemoSafe } = require('./utils/demoGuard');
 
 const server = http.createServer(app);
 
@@ -106,6 +107,7 @@ io.on('connection', (socket) => {
 
 async function startServer() {
   try {
+    assertProductionDemoSafe();
     await connectDB(config.mongoUri);
     server.listen(config.port, () => {
       console.log(`[MediBridge Server] Running on port ${config.port} in ${config.env} mode.`);
@@ -143,4 +145,4 @@ if (require.main === module) {
   startServer();
 }
 
-module.exports = { app, server, io };
+module.exports = { app, server, io, startServer };

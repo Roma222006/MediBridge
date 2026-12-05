@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/check-demo-build.js",
     "build": "vite build",
     "preview": "vite preview",
     "i18n:check": "node scripts/check-i18n.js",
