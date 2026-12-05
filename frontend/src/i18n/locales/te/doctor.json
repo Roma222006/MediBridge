@@ -301,7 +301,18 @@
     "accessAllowedLabel": "అనుమతించబడింది",
     "accessDeniedLabel": "నిరాకరించబడింది",
     "noFollowUpsScheduled": "తదుపరి సందర్శనలు ఏవీ షెడ్యూల్ కాలేదు.",
-    "opensBeforeStartLabel": "ప్రారంభానికి 10 నిమిషాల ముందు తెరుచుకుంటుంది"
+    "opensBeforeStartLabel": "ప్రారంభానికి 10 నిమిషాల ముందు తెరుచుకుంటుంది",
+    "rxSearchPlaceholder": "Rx ID, రోగి, మందు లేదా నిర్ధారణ శోధించండి... (Draft)",
+    "allStatusesFilter": "అన్ని స్థితులు (Draft)",
+    "syntheticDemoTag": "సింథటిక్ డెమో (Draft)",
+    "followUpDateLabel": "ఫాలో-అప్: (Draft)",
+    "viewAction": "చూడండి (Draft)",
+    "printAction": "ప్రింట్ (Draft)",
+    "instructionsLabel": "క్లినికల్ సూచనలు (Draft)",
+    "rxDetailsModalTitle": "ప్రిస్క్రిప్షన్ వివరాలు (Draft)",
+    "prescribedByDoctorLabel": "సూచించిన వైద్యుడు (Draft)",
+    "patientIdLabel": "రోగి ID (Draft)",
+    "rxDateLabel": "ప్రిస్క్రిప్షన్ తేదీ (Draft)"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "శుభోదయం. మీ MediBridge టెలికన్సల్టేషన్ సెషన్‌కు స్వాగతం. మీరు నన్ను సరిగ్గా వినగలుగుతున్నారా మరియు చూడగలుగుతున్నారా?",
@@ -382,6 +393,20 @@
     "savedOnServer": "సర్వర్‌లో సేవ్ చేయబడింది",
     "unsavedStatus": "సేవ్ చేయబడలేదు",
     "sessionStatusLabel": "సెషన్ స్థితి",
-    "selectFrequencyPlaceholder": "ఫ్రీక్వెన్సీని ఎంచుకోండి (ఐచ్ఛికం)"
+    "selectFrequencyPlaceholder": "ఫ్రీక్వెన్సీని ఎంచుకోండి (ఐచ్ఛికం)",
+    "connectionStatusLabel": "కనెక్షన్ (Draft)",
+    "stateConnecting": "కనెక్ట్ అవుతోంది... (Draft)",
+    "stateConnected": "కనెక్ట్ అయింది (Draft)",
+    "stateReconnecting": "మళ్ళీ కనెక్ట్ అవుతోంది... (Draft)",
+    "stateDisconnected": "కనెక్షన్ అంతరాయం (Draft)",
+    "stateFailed": "కనెక్షన్ విఫలమైంది (Draft)",
+    "stateEnded": "సంప్రదింపు ముగిసింది (Draft)",
+    "cameraPermissionDenied": "కెమెరా అనుమతి నిరాకరించబడింది. (Draft)",
+    "micPermissionDenied": "మైక్రోఫోన్ అనుమతి నిరాకరించబడింది. (Draft)",
+    "mediaAccessDenied": "కెమెరా మరియు మైక్రోఫోన్ యాక్సెస్ నిరాకరించబడింది లేదా అందుబాటులో లేదు. (Draft)",
+    "endingCallLabel": "కాల్ ముగుస్తోంది... (Draft)",
+    "callEndedByPeer": "ఇతర పాల్గొనేవారు వీడియో సంప్రదింపును ముగించారు. (Draft)",
+    "networkOfflineWarning": "నెట్‌వర్క్ కనెక్షన్ పోయింది. పునరుద్ధరించడానికి ప్రయత్నిస్తోంది... (Draft)",
+    "enableAudioPlayback": "రిమోట్ ఆడియోను ప్రారంభించడానికి క్లిక్ చేయండి (Draft)"
   }
 }

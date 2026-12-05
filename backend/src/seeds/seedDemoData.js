@@ -15,6 +15,7 @@ const Slot = require('../models/Slot');
 const Appointment = require('../models/Appointment');
 const FollowUp = require('../models/FollowUp');
 const ConsultationNote = require('../models/ConsultationNote');
+const Prescription = require('../models/Prescription');
 const PatientProfile = require('../models/PatientProfile');
 const Referral = require('../models/Referral');
 const HealthRecord = require('../models/HealthRecord');
@@ -67,7 +68,9 @@ async function upsertBySeedKey(Model, seedKey, data) {
             ? { incidentNumber: data.incidentNumber }
             : data.consentId
               ? { consentId: data.consentId }
-              : null;
+              : data.rxNumber
+                ? { rxNumber: data.rxNumber }
+                : null;
   if (naturalFilter) {
     await Model.deleteMany({
       ...naturalFilter,
@@ -111,6 +114,7 @@ async function purgeDemoRecords() {
     Appointment,
     FollowUp,
     ConsultationNote,
+    Prescription,
     Slot,
     Referral,
     HealthRecord,
@@ -1666,6 +1670,138 @@ async function seedDemoData(options = {}) {
     status: 'COMPLETED',
     createdByDoctorUserId: doctorsByKey.doc_revathi.user._id
   });
+
+  // Seed realistic synthetic Prescriptions across demo doctors cleanly & idempotently
+  const demoPrescriptionsSpec = [
+    {
+      seedKey: 'rx_demo_revathi_1',
+      hospitalId: hospitalsMap.hosp_kmch._id,
+      doctorId: doctorsByKey.doc_revathi.doc._id,
+      doctorName: doctorsByKey.doc_revathi.name,
+      patientProfileId: patientsByKey.pat_roma.selfProfile._id,
+      patientCode: 'MB-PAT-DEMO101',
+      appointmentId: completedConsultAppt?._id || null,
+      rxNumber: 'RX-2612-DEMO01',
+      patientName: patientsByKey.pat_roma.selfProfile.fullName,
+      patientAge: '30 yrs / Female',
+      date: istDateStr(-4),
+      followUpDate: istDateStr(14),
+      diagnosis: 'Essential Hypertension (Sample Demo)',
+      instructions: 'Monitor fasting blood pressure twice weekly and reduce dietary sodium below 2g/day.',
+      status: 'Saved to patient vault',
+      medications: [
+        { name: 'Tab Amlodipine', dose: '5mg', freq: '1-0-0 (Morning)', duration: '30 Days', instructions: 'Take after breakfast with water' },
+        { name: 'Tab Atorvastatin', dose: '10mg', freq: '0-0-1 (Night)', duration: '30 Days', instructions: 'Take after dinner' }
+      ]
+    },
+    {
+      seedKey: 'rx_demo_revathi_2',
+      hospitalId: hospitalsMap.hosp_kmch._id,
+      doctorId: doctorsByKey.doc_revathi.doc._id,
+      doctorName: doctorsByKey.doc_revathi.name,
+      patientProfileId: romaFatherProfile._id,
+      patientCode: 'MB-PAT-DEMO102',
+      appointmentId: null,
+      rxNumber: 'RX-2612-DEMO02',
+      patientName: romaFatherProfile.fullName,
+      patientAge: '62 yrs / Male',
+      date: istDateStr(-2),
+      followUpDate: istDateStr(10),
+      diagnosis: 'Stable Effort Angina (Sample Demo)',
+      instructions: 'Avoid strenuous exertion; report chest tightness immediately via emergency hotline 108/112.',
+      status: 'Active',
+      medications: [
+        { name: 'Tab Metoprolol Succinate', dose: '25mg', freq: '1-0-0 (Morning)', duration: '30 Days', instructions: 'Do not skip morning dose' },
+        { name: 'Tab Ecosprin', dose: '75mg', freq: '0-1-0 (Afternoon)', duration: '30 Days', instructions: 'Take strictly after lunch' },
+        { name: 'Tab Pantoprazole', dose: '40mg', freq: '1-0-0 (Before Breakfast)', duration: '15 Days', instructions: 'Take 30 mins before breakfast' }
+      ]
+    },
+    {
+      seedKey: 'rx_demo_revathi_3',
+      hospitalId: hospitalsMap.hosp_kmch._id,
+      doctorId: doctorsByKey.doc_revathi.doc._id,
+      doctorName: doctorsByKey.doc_revathi.name,
+      patientProfileId: patientsByKey.pat_ragavi.selfProfile._id,
+      patientCode: 'MB-PAT-DEMO103',
+      appointmentId: null,
+      rxNumber: 'RX-2612-DEMO03',
+      patientName: patientsByKey.pat_ragavi.selfProfile.fullName,
+      patientAge: '28 yrs / Female',
+      date: istDateStr(-6),
+      followUpDate: istDateStr(21),
+      diagnosis: 'Sinus Tachycardia & Vitamin D Deficiency (Sample Demo)',
+      instructions: 'Maintain adequate oral hydration (2.5L/day) and limit caffeine intake.',
+      status: 'Saved to patient vault',
+      medications: [
+        { name: 'Cap Cholecalciferol (Vit D3)', dose: '60000 IU', freq: 'Once Weekly', duration: '8 Weeks', instructions: 'Take after Sunday lunch with milk' }
+      ]
+    },
+    {
+      seedKey: 'rx_demo_revathi_4',
+      hospitalId: hospitalsMap.hosp_kmch._id,
+      doctorId: doctorsByKey.doc_revathi.doc._id,
+      doctorName: doctorsByKey.doc_revathi.name,
+      patientProfileId: patientsByKey.pat_rithika.selfProfile._id,
+      patientCode: 'MB-PAT-DEMO104',
+      appointmentId: null,
+      rxNumber: 'RX-2612-DEMO04',
+      patientName: patientsByKey.pat_rithika.selfProfile.fullName,
+      patientAge: '34 yrs / Female',
+      date: istDateStr(-10),
+      followUpDate: '',
+      diagnosis: 'Mild Dyslipidemia Preventive Regimen (Sample Demo)',
+      instructions: 'Repeat fasting lipid profile after 90 days of lifestyle modification.',
+      status: 'Completed',
+      medications: [
+        { name: 'Tab Rosuvastatin', dose: '10mg', freq: '0-0-1 (Night)', duration: '60 Days', instructions: 'Take after evening meal' }
+      ]
+    },
+    {
+      seedKey: 'rx_demo_sundaram_1',
+      hospitalId: hospitalsMap.hosp_kmch._id,
+      doctorId: doctorsByKey.doc_sundaram.doc._id,
+      doctorName: doctorsByKey.doc_sundaram.name,
+      patientProfileId: patientsByKey.pat_roma.selfProfile._id,
+      patientCode: 'MB-PAT-DEMO101',
+      appointmentId: null,
+      rxNumber: 'RX-2612-DEMO05',
+      patientName: patientsByKey.pat_roma.selfProfile.fullName,
+      patientAge: '30 yrs / Female',
+      date: istDateStr(-3),
+      followUpDate: istDateStr(3),
+      diagnosis: 'Cardiology Lipid & BP Control Review (Sample Demo)',
+      instructions: 'Bring 7-day morning BP diary to upcoming teleconsultation follow-up.',
+      status: 'Saved to patient vault',
+      medications: [
+        { name: 'Tab Telmisartan', dose: '40mg', freq: '1-0-0 (Morning)', duration: '30 Days', instructions: 'Take at consistent time daily' }
+      ]
+    },
+    {
+      seedKey: 'rx_demo_arumugam_1',
+      hospitalId: hospitalsMap.hosp_pollachi._id,
+      doctorId: doctorsByKey.doc_arumugam.doc._id,
+      doctorName: doctorsByKey.doc_arumugam.name,
+      patientProfileId: patientsByKey.pat_ragavi.selfProfile._id,
+      patientCode: 'MB-PAT-DEMO103',
+      appointmentId: null,
+      rxNumber: 'RX-2612-DEMO06',
+      patientName: patientsByKey.pat_ragavi.selfProfile.fullName,
+      patientAge: '28 yrs / Female',
+      date: istDateStr(-5),
+      followUpDate: istDateStr(7),
+      diagnosis: 'Seasonal Allergic Rhinitis (Sample Demo)',
+      instructions: 'Saline nasal rinse twice daily; avoid cold dust exposure.',
+      status: 'Active',
+      medications: [
+        { name: 'Tab Levocetirizine', dose: '5mg', freq: '0-0-1 (Night)', duration: '10 Days', instructions: 'Take before sleep' },
+        { name: 'Nasal Spray Fluticasone', dose: '50mcg', freq: '1-0-1 (2 Puffs)', duration: '14 Days', instructions: 'Two puffs each nostril morning & night' }
+      ]
+    }
+  ];
+  for (const rxSpec of demoPrescriptionsSpec) {
+    const { seedKey, ...rxBody } = rxSpec;
+    await upsertBySeedKey(Prescription, seedKey, rxBody);
+  }
 
   console.log('[Seed] Seeding Notifications, Audit Logs, Role Permissions, System Settings & SuperAdmin Incidents...');
   const notifSpecs = [

@@ -528,6 +528,12 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
     // 2. Hospital Admin logs into Admin Console -> Appointments, sees Patient's booking & reschedules via real Modal
     await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
     await page.goto('/admin-console?tab=appointments');
+    const allApptTab = page.locator('button', { hasText: /^All\s*\(/i }).first();
+    await expect(allApptTab).toBeVisible({ timeout: 10_000 });
+    await allApptTab.click();
+    const apptSearch = page.locator('input[placeholder*="token" i], input[placeholder*="Search" i]').first();
+    await expect(apptSearch).toBeVisible({ timeout: 10_000 });
+    await apptSearch.fill(bookingRefText);
     await expect(page.locator(`text=${bookingRefText}`).first()).toBeVisible({ timeout: 12_000 });
 
     const apptRow = page.locator('tr', { hasText: bookingRefText }).first();

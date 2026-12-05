@@ -301,7 +301,18 @@
     "accessAllowedLabel": "ಅನುಮತಿಸಲಾಗಿದೆ",
     "accessDeniedLabel": "ನಿರಕರಿಸಲಾಗಿದೆ",
     "noFollowUpsScheduled": "ಯಾವುದೇ ಫಾಲೋ-ಅಪ್ ಭೇಟಿಗಳು ನಿಗದಿಯಾಗಿಲ್ಲ.",
-    "opensBeforeStartLabel": "ಪ್ರಾರಂಭಕ್ಕೆ 10 ನಿಮಿಷ ಮೊದಲು ತೆರೆಯುತ್ತದೆ"
+    "opensBeforeStartLabel": "ಪ್ರಾರಂಭಕ್ಕೆ 10 ನಿಮಿಷ ಮೊದಲು ತೆರೆಯುತ್ತದೆ",
+    "rxSearchPlaceholder": "Rx ID, ರೋಗಿ, ಔಷಧಿ ಅಥವಾ ರೋಗನಿರ್ಣಯ ಹುಡುಕಿ... (Draft)",
+    "allStatusesFilter": "ಎಲ್ಲಾ ಸ್ಥಿತಿಗಳು (Draft)",
+    "syntheticDemoTag": "ಸಿಂಥೆಟಿಕ್ ಡೆಮೊ (Draft)",
+    "followUpDateLabel": "ಫಾಲೋ-ಅಪ್: (Draft)",
+    "viewAction": "ವೀಕ್ಷಿಸಿ (Draft)",
+    "printAction": "ಮುದ್ರಿಸಿ (Draft)",
+    "instructionsLabel": "ವೈದ್ಯಕೀಯ ಸೂಚನೆಗಳು (Draft)",
+    "rxDetailsModalTitle": "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ವಿವರಗಳು (Draft)",
+    "prescribedByDoctorLabel": "ಸೂಚಿಸಿದ ವೈದ್ಯರು (Draft)",
+    "patientIdLabel": "ರೋಗಿ ID (Draft)",
+    "rxDateLabel": "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ದಿನಾಂಕ (Draft)"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "ಶುಭೋದಯ. ನಿಮ್ಮ MediBridge ಟೆಲಿಸಮಾಲೋಚನೆ ಸೆಷನ್‌ಗೆ ಸ್ವಾಗತ. ನಿಮಗೆ ನನ್ನ ಧ್ವನಿ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸುತ್ತಿದೆಯೇ ಮತ್ತು ವೀಡಿಯೊ ಕಾಣಿಸುತ್ತಿದೆಯೇ?",
@@ -382,6 +393,20 @@
     "savedOnServer": "ಸರ್ವರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",
     "unsavedStatus": "ಉಳಿಸಲಾಗಿಲ್ಲ",
     "sessionStatusLabel": "ಸೆಷನ್ ಸ್ಥಿತಿ",
-    "selectFrequencyPlaceholder": "ಆವರ್ತನವನ್ನು ಆಯ್ಕೆಮಾಡಿ (ಐಚ್ಛಿಕ)"
+    "selectFrequencyPlaceholder": "ಆವರ್ತನವನ್ನು ಆಯ್ಕೆಮಾಡಿ (ಐಚ್ಛಿಕ)",
+    "connectionStatusLabel": "ಸಂಪರ್ಕ (Draft)",
+    "stateConnecting": "ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ... (Draft)",
+    "stateConnected": "ಸಂಪರ್ಕಗೊಂಡಿದೆ (Draft)",
+    "stateReconnecting": "ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ... (Draft)",
+    "stateDisconnected": "ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ (Draft)",
+    "stateFailed": "ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ (Draft)",
+    "stateEnded": "ಸಮಾಲೋಚನೆ ಕೊನೆಗೊಂಡಿದೆ (Draft)",
+    "cameraPermissionDenied": "ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. (Draft)",
+    "micPermissionDenied": "ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. (Draft)",
+    "mediaAccessDenied": "ಕ್ಯಾಮೆರಾ ಮತ್ತು ಮೈಕ್ರೊಫೋನ್ ಪ್ರವೇಶ ನಿರಾಕರಿಸಲಾಗಿದೆ ಅಥವಾ ಲಭ್ಯವಿಲ್ಲ. (Draft)",
+    "endingCallLabel": "ಕರೆ ಕೊನೆಗೊಳ್ಳುತ್ತಿದೆ... (Draft)",
+    "callEndedByPeer": "ಇನ್ನೊಬ್ಬ ಭಾಗವಹಿಸುವವರು ವೀಡಿಯೊ ಸಮಾಲೋಚನೆಯನ್ನು ಕೊನೆಗೊಳಿಸಿದ್ದಾರೆ. (Draft)",
+    "networkOfflineWarning": "ನೆಟ್‌ವರ್ಕ್ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ಮರುಸ್ಥಾಪಿಸಲು ಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ... (Draft)",
+    "enableAudioPlayback": "ರಿಮೋಟ್ ಆಡಿಯೋ ಸಕ್ರಿಯಗೊಳಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ (Draft)"
   }
 }

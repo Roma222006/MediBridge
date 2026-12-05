@@ -64,7 +64,7 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setTextColor(70, 65, 70);
   doc.text(`Date of Issue: ${rx.date || new Date().toISOString().split('T')[0]}`, 196, 44.5, { align: 'right' });
   doc.text(`Consultation Mode: ${rx.mode || 'In-Person OPD Consultation'}`, 196, 48.5, { align: 'right' });
-  const patPlatformId = `MB-PAT-${String(rx.patientProfileId || rx.id || '').slice(-8).toUpperCase() || 'DEMO'}`;
+  const patPlatformId = rx.patientCode || `MB-PAT-${String(rx.patientProfileId || rx.id || '').slice(-8).toUpperCase() || 'DEMO'}`;
   doc.text(`Patient ID: ${patPlatformId}`, 196, 52.5, { align: 'right' });
 
   // 4. PATIENT DEMOGRAPHICS & CLINICAL DIAGNOSIS BOX
@@ -163,6 +163,14 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
     doc.text(m.freq || '1-0-0 (Morning)', 125, y);
     doc.text(m.duration || '30 Days', 172, y);
 
+    if (m.instructions) {
+      y += 4.5;
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(6.8);
+      doc.setTextColor(100, 95, 100);
+      doc.text(`Note: ${m.instructions}`, 25, y);
+    }
+
     y += 7.5;
   });
 
@@ -176,12 +184,16 @@ export async function generatePrescriptionPDF(rx, doctor = {}) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.2);
   doc.setTextColor(...deepPlum);
-  doc.text('Clinician Notes:', 18, y + 5.5);
+  doc.text('Clinician Notes & Follow-up:', 18, y + 5.5);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(...charcoal);
-  doc.text(rx.notes || 'Saved to patient vault as a demonstration record.', 18, y + 11.5);
+  const adviceLines = doc.splitTextToSize(rx.notes || rx.instructions || 'Saved to patient vault as a demonstration record.', 174);
+  doc.text(adviceLines.slice(0, 2), 18, y + 11.5);
+  if (rx.followUpDate) {
+    doc.text(`Scheduled Follow-up Date: ${rx.followUpDate}`, 18, y + 23.5);
+  }
 
   // 8. EMERGENCY PROTOCOL
   y += 32;

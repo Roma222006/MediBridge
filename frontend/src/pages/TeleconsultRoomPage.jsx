@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { formatDate, formatTime } from '../utils/formatters';
-import { socket } from '../services/socket';
+import { socket, ensureSocketConnected } from '../services/socket';
 import { useAuth } from '../context/AuthContext';
 import { generatePrescriptionPDF } from '../utils/prescriptionPdf';
 import {
@@ -35,9 +35,10 @@ import {
 import PageHeader from '../components/PageHeader';
 import Button from '../components/ui/Button';
 import { useTranslation } from 'react-i18next';
+import { loadPortalNamespaces } from '../i18n/config';
 
 export default function TeleconsultRoomPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -54,13 +55,27 @@ export default function TeleconsultRoomPage() {
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [streamActive, setStreamActive] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
+  const [connectionState, setConnectionState] = useState('connecting');
+  const [mediaError, setMediaError] = useState(null);
+  const [audioPlaybackBlocked, setAudioPlaybackBlocked] = useState(false);
+  const [isEndingCall, setIsEndingCall] = useState(false);
   const [peerName, setPeerName] = useState('');
   const localVideoRef = useRef(null);
   const localStreamRef = useRef(null);
+  const screenStreamRef = useRef(null);
   const remoteVideoRef = useRef(null);
   const remoteStreamRef = useRef(null);
   const peerConnectionRef = useRef(null);
   const pendingIceCandidatesRef = useRef([]);
+  const mediaInitPromiseRef = useRef(Promise.resolve());
+  const makingOfferRef = useRef(false);
+  const endingCallRef = useRef(false);
+  const callEndedRef = useRef(false);
+  const mountedRef = useRef(true);
+  const wasOfflineRef = useRef(false);
+  const roomHandlersRef = useRef(null);
+  const userRef = useRef(user);
+  userRef.current = user;
 
   const isDoctor = user?.role === 'doctor';
   const [doctorIdentity, setDoctorIdentity] = useState(null);
@@ -104,126 +119,342 @@ export default function TeleconsultRoomPage() {
 
   const localDraftKey = `teleconsult_draft_${id}`;
 
+  const cleanupWebRTCCall = () => {
+    const handlers = roomHandlersRef.current;
+    if (handlers) {
+      socket.off('participant_joined', handlers.onParticipantJoined);
+      socket.off('webrtc_ready', handlers.onWebrtcReady);
+      socket.off('webrtc_offer', handlers.onOffer);
+      socket.off('webrtc_answer', handlers.onAnswer);
+      socket.off('webrtc_ice_candidate', handlers.onIceCandidate);
+      socket.off('teleconsult_chat', handlers.onChat);
+      socket.off('participant_left', handlers.onParticipantLeft);
+      socket.off('teleconsult_ended', handlers.onCallEnded);
+      socket.off('session_concluded', handlers.onCallEnded);
+      socket.off('connect', handlers.onSocketReconnect);
+      roomHandlersRef.current = null;
+    }
+
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((track) => {
+        try {
+          track.stop();
+        } catch {}
+      });
+      localStreamRef.current = null;
+    }
+
+    if (screenStreamRef.current) {
+      screenStreamRef.current.getTracks().forEach((track) => {
+        try {
+          track.stop();
+        } catch {}
+      });
+      screenStreamRef.current = null;
+    }
+
+    if (remoteStreamRef.current) {
+      remoteStreamRef.current.getTracks().forEach((track) => {
+        try {
+          track.stop();
+        } catch {}
+      });
+      remoteStreamRef.current = null;
+    }
+
+    if (peerConnectionRef.current) {
+      const pc = peerConnectionRef.current;
+      pc.onicecandidate = null;
+      pc.ontrack = null;
+      pc.oniceconnectionstatechange = null;
+      pc.onconnectionstatechange = null;
+      try {
+        pc.getSenders().forEach((sender) => {
+          if (sender.track) {
+            try {
+              sender.track.stop();
+            } catch {}
+          }
+        });
+      } catch {}
+      try {
+        pc.close();
+      } catch {}
+      peerConnectionRef.current = null;
+    }
+
+    if (localVideoRef.current) {
+      localVideoRef.current.srcObject = null;
+    }
+    if (remoteVideoRef.current) {
+      remoteVideoRef.current.srcObject = null;
+    }
+
+    pendingIceCandidatesRef.current = [];
+    if (mountedRef.current) {
+      setStreamActive(false);
+      setRemoteConnected(false);
+      setIsScreenSharing(false);
+    }
+  };
+
   useEffect(() => {
-    initSession();
-    initWebRTCStream();
+    mountedRef.current = true;
+    endingCallRef.current = false;
+    callEndedRef.current = false;
+    setIsEndingCall(false);
+    setConnectionState(typeof navigator !== 'undefined' && navigator.onLine === false ? 'disconnected' : 'connecting');
 
-    // Announce entry into the teleconsultation room
-    const myName = user?.fullName || (isDoctor ? 'Dr. Attending' : 'Patient');
-    socket.emit('join_teleconsult_room', {
-      roomId: id,
-      participantName: myName,
-      role: user?.role,
-      userId: user?._id || user?.id
-    });
+    let cancelled = false;
 
-    // Listen for other participant joining
-    socket.on('participant_joined', async (data) => {
+    const sendOffer = async (options = {}) => {
+      const pc = peerConnectionRef.current;
+      if (!pc || callEndedRef.current || makingOfferRef.current) return;
+      await mediaInitPromiseRef.current;
+      if (!peerConnectionRef.current || callEndedRef.current) return;
+      if (pc.signalingState !== 'stable' && !options.iceRestart) return;
+      try {
+        makingOfferRef.current = true;
+        const offer = await pc.createOffer(options.iceRestart ? { iceRestart: true } : undefined);
+        if (callEndedRef.current || !peerConnectionRef.current) return;
+        await pc.setLocalDescription(offer);
+        socket.emit('webrtc_offer', { roomId: id, offer: pc.localDescription });
+      } catch (err) {
+        console.error('[WebRTC] Error initiating offer:', err);
+      } finally {
+        makingOfferRef.current = false;
+      }
+    };
+
+    const onParticipantJoined = async (data = {}) => {
+      if (callEndedRef.current || !data.socketId) return;
       setPeerName(data.participantName || (isDoctor ? 'Patient' : 'Attending Physician'));
+      if (peerConnectionRef.current?.iceConnectionState === 'connected' || peerConnectionRef.current?.connectionState === 'connected') {
+        setConnectionState('connected');
+      }
       setActionMsg({
         type: 'info',
         text: `${data.participantName || 'The other participant'} has joined the secure video consultation.`
       });
-
-      // The attending physician automatically initiates the WebRTC offer
-      if (isDoctor && peerConnectionRef.current) {
-        try {
-          const offer = await peerConnectionRef.current.createOffer();
-          await peerConnectionRef.current.setLocalDescription(offer);
-          socket.emit('webrtc_offer', { roomId: id, offer });
-        } catch (err) {
-          console.error('[WebRTC] Error initiating offer:', err);
-        }
+      if (isDoctor) {
+        const hasPrevRemote = Boolean(peerConnectionRef.current?.remoteDescription);
+        await sendOffer(hasPrevRemote ? { iceRestart: true } : {});
       }
-    });
+    };
 
-    // Handle incoming WebRTC Offer
-    socket.on('webrtc_offer', async ({ offer }) => {
-      if (peerConnectionRef.current && offer) {
-        try {
-          await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(offer));
+    const onWebrtcReady = async (data = {}) => {
+      if (callEndedRef.current) return;
+      if (data.participantName) setPeerName(data.participantName);
+      if (isDoctor) {
+        const hasPrevRemote = Boolean(peerConnectionRef.current?.remoteDescription);
+        await sendOffer(hasPrevRemote ? { iceRestart: true } : {});
+      }
+    };
+
+    const onOffer = async ({ offer } = {}) => {
+      if (callEndedRef.current || !offer) return;
+      await mediaInitPromiseRef.current;
+      const pc = peerConnectionRef.current;
+      if (!pc || callEndedRef.current) return;
+      try {
+        if (pc.signalingState !== 'stable') {
+          await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
+        }
+        await pc.setRemoteDescription(new RTCSessionDescription(offer));
+        while (pendingIceCandidatesRef.current.length > 0) {
+          const c = pendingIceCandidatesRef.current.shift();
+          await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+        }
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        socket.emit('webrtc_answer', { roomId: id, answer: pc.localDescription });
+      } catch (err) {
+        console.error('[WebRTC] Error handling offer:', err);
+      }
+    };
+
+    const onAnswer = async ({ answer } = {}) => {
+      if (callEndedRef.current || !answer) return;
+      await mediaInitPromiseRef.current;
+      const pc = peerConnectionRef.current;
+      if (!pc || callEndedRef.current) return;
+      try {
+        if (pc.signalingState === 'have-local-offer') {
+          await pc.setRemoteDescription(new RTCSessionDescription(answer));
           while (pendingIceCandidatesRef.current.length > 0) {
             const c = pendingIceCandidatesRef.current.shift();
-            await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+            await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
           }
-          const answer = await peerConnectionRef.current.createAnswer();
-          await peerConnectionRef.current.setLocalDescription(answer);
-          socket.emit('webrtc_answer', { roomId: id, answer });
-        } catch (err) {
-          console.error('[WebRTC] Error handling offer:', err);
         }
+      } catch (err) {
+        console.error('[WebRTC] Error setting remote answer:', err);
       }
-    });
+    };
 
-    // Handle incoming WebRTC Answer
-    socket.on('webrtc_answer', async ({ answer }) => {
-      if (peerConnectionRef.current && answer) {
+    const onIceCandidate = async ({ candidate } = {}) => {
+      if (!candidate || callEndedRef.current) return;
+      const pc = peerConnectionRef.current;
+      if (pc && pc.remoteDescription && pc.remoteDescription.type) {
         try {
-          await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(answer));
-          while (pendingIceCandidatesRef.current.length > 0) {
-            const c = pendingIceCandidatesRef.current.shift();
-            await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-          }
+          await pc.addIceCandidate(new RTCIceCandidate(candidate));
         } catch (err) {
-          console.error('[WebRTC] Error setting remote answer:', err);
+          console.warn('[WebRTC] ICE candidate could not be applied:', err);
         }
+      } else {
+        pendingIceCandidatesRef.current.push(candidate);
       }
-    });
+    };
 
-    // Handle incoming ICE candidate
-    socket.on('webrtc_ice_candidate', async ({ candidate }) => {
-      if (candidate) {
-        if (peerConnectionRef.current && peerConnectionRef.current.remoteDescription) {
-          try {
-            await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
-          } catch (err) {
-            console.warn('[WebRTC] ICE candidate could not be applied:', err);
-          }
-        } else {
-          pendingIceCandidatesRef.current.push(candidate);
-        }
-      }
-    });
-
-    // Handle incoming real-time chat messages from peer
-    socket.on('teleconsult_chat', (incomingMsg) => {
+    const onChat = (incomingMsg) => {
       setChatMessages((prev) => [...prev, incomingMsg]);
-    });
+    };
 
-    // Handle participant disconnection
-    socket.on('participant_left', (data) => {
+    const onParticipantLeft = (data = {}) => {
+      if (callEndedRef.current) return;
       setRemoteConnected(false);
+      setConnectionState('disconnected');
+      if (remoteVideoRef.current) {
+        remoteVideoRef.current.srcObject = null;
+      }
       setActionMsg({
         type: 'info',
         text: `${data.participantName || 'Participant'} has disconnected from this teleconsult session.`
       });
-    });
+    };
 
-    socket.on('session_concluded', () => {
+    const onCallEnded = () => {
+      if (callEndedRef.current || endingCallRef.current) return;
+      callEndedRef.current = true;
+      endingCallRef.current = true;
+      setIsEndingCall(true);
+      setConnectionState('ended');
       setActionMsg({
         type: 'info',
-        text: t('doctor.teleconsult.theAttendingPhysicianHasConcluded')
+        text: t('doctor.teleconsult.callEndedByPeer')
       });
-    });
-
-    return () => {
       socket.emit('leave_teleconsult_room', { roomId: id });
-      socket.off('participant_joined');
-      socket.off('webrtc_offer');
-      socket.off('webrtc_answer');
-      socket.off('webrtc_ice_candidate');
-      socket.off('teleconsult_chat');
-      socket.off('participant_left');
-      socket.off('session_concluded');
-      if (peerConnectionRef.current) {
-        peerConnectionRef.current.close();
-        peerConnectionRef.current = null;
-      }
-      if (localStreamRef.current) {
-        localStreamRef.current.getTracks().forEach((track) => track.stop());
+      cleanupWebRTCCall();
+      const returnUrl = userRef.current?.role === 'doctor' ? '/doctor-portal?tab=desk' : '/patient-dashboard?tab=followups';
+      setTimeout(() => {
+        if (mountedRef.current) {
+          navigate(returnUrl, { state: { teleconsultEnded: true } });
+        }
+      }, 250);
+    };
+
+    const onSocketReconnect = () => {
+      if (callEndedRef.current || endingCallRef.current) return;
+      wasOfflineRef.current = false;
+      const myName = userRef.current?.fullName || (isDoctor ? 'Dr. Attending' : 'Patient');
+      socket.emit('join_teleconsult_room', {
+        roomId: id,
+        participantName: myName,
+        role: userRef.current?.role,
+        userId: userRef.current?._id || userRef.current?.id
+      });
+      socket.emit('webrtc_ready', { roomId: id });
+      setActionMsg((prev) => (prev?.text === t('doctor.teleconsult.networkOfflineWarning') ? null : prev));
+      const pc = peerConnectionRef.current;
+      if (pc && (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed' || pc.connectionState === 'connected')) {
+        setConnectionState('connected');
+      } else if (isDoctor && pc && (pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed')) {
+        sendOffer({ iceRestart: true });
       }
     };
-  }, [id, user]);
+
+    const handleOffline = () => {
+      if (callEndedRef.current) return;
+      wasOfflineRef.current = true;
+      setConnectionState('disconnected');
+      setActionMsg({
+        type: 'info',
+        text: t('doctor.teleconsult.networkOfflineWarning')
+      });
+    };
+
+    const handleOnline = () => {
+      if (callEndedRef.current) return;
+      setConnectionState('reconnecting');
+      if (wasOfflineRef.current) {
+        wasOfflineRef.current = false;
+        // Force fresh transport immediately rather than waiting 25-45s for half-open ping timeout
+        if (socket.connected) {
+          socket.disconnect();
+        }
+      }
+      ensureSocketConnected().then((ok) => {
+        if (ok && !callEndedRef.current) {
+          onSocketReconnect();
+        }
+      });
+    };
+
+    roomHandlersRef.current = {
+      onParticipantJoined,
+      onWebrtcReady,
+      onOffer,
+      onAnswer,
+      onIceCandidate,
+      onChat,
+      onParticipantLeft,
+      onCallEnded,
+      onSocketReconnect
+    };
+
+    socket.on('participant_joined', onParticipantJoined);
+    socket.on('webrtc_ready', onWebrtcReady);
+    socket.on('webrtc_offer', onOffer);
+    socket.on('webrtc_answer', onAnswer);
+    socket.on('webrtc_ice_candidate', onIceCandidate);
+    socket.on('teleconsult_chat', onChat);
+    socket.on('participant_left', onParticipantLeft);
+    socket.on('teleconsult_ended', onCallEnded);
+    socket.on('session_concluded', onCallEnded);
+    socket.on('connect', onSocketReconnect);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+
+    (async () => {
+      const joined = await initSession();
+      if (cancelled || !joined || callEndedRef.current) return;
+
+      await ensureSocketConnected();
+      if (cancelled || callEndedRef.current) return;
+
+      await initWebRTCStream(joined.iceServers);
+      if (cancelled || callEndedRef.current) return;
+
+      const myName = userRef.current?.fullName || (isDoctor ? 'Dr. Attending' : 'Patient');
+      socket.emit('join_teleconsult_room', {
+        roomId: id,
+        participantName: myName,
+        role: userRef.current?.role,
+        userId: userRef.current?._id || userRef.current?.id
+      });
+      socket.emit('webrtc_ready', { roomId: id });
+    })();
+
+    return () => {
+      cancelled = true;
+      mountedRef.current = false;
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+      if (!callEndedRef.current) {
+        socket.emit('leave_teleconsult_room', { roomId: id });
+      }
+      cleanupWebRTCCall();
+    };
+  }, [id]);
+
+  // Ensure local <video> always receives srcObject after DOM mount or stream toggle
+  useEffect(() => {
+    const videoEl = localVideoRef.current;
+    const activeStream = isScreenSharing ? screenStreamRef.current : localStreamRef.current;
+    if (videoEl && activeStream && activeStream instanceof MediaStream && videoEl.srcObject !== activeStream) {
+      videoEl.srcObject = activeStream;
+      videoEl.play().catch(() => {});
+    }
+  }, [loading, streamActive, videoEnabled, isScreenSharing]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -234,6 +465,7 @@ export default function TeleconsultRoomPage() {
 
   const initSession = async () => {
     setJoinError(null);
+    await loadPortalNamespaces('doctor', i18n.language || 'en').catch(() => {});
     if (isDoctor) {
       api
         .get('/doctor/profile')
@@ -251,7 +483,7 @@ export default function TeleconsultRoomPage() {
     if (!isMongoId) {
       setJoinError(t('doctor.teleconsult.invalidSessionReference'));
       setLoading(false);
-      return;
+      return null;
     }
 
     try {
@@ -263,7 +495,7 @@ export default function TeleconsultRoomPage() {
           setDoctorIdentity(joined.doctorProfile);
         }
 
-        if (user?.role === 'doctor') {
+        if (userRef.current?.role === 'doctor') {
           try {
             const notesRes = await api.get(`/teleconsult/session/${id}/notes`);
             const savedNote = notesRes.data?.data?.note || notesRes.data?.data;
@@ -299,17 +531,18 @@ export default function TeleconsultRoomPage() {
         }
 
         setLoading(false);
-        return;
+        return joined;
       }
     } catch (err) {
       setJoinError(
         err.response?.data?.error?.message || t('doctor.teleconsult.unableToJoinSession')
       );
       setLoading(false);
-      return;
+      return null;
     }
 
     setLoading(false);
+    return null;
   };
 
   const fetchVaultForRoom = async () => {
@@ -342,52 +575,179 @@ export default function TeleconsultRoomPage() {
     }
   }, [activeTab, sessionData]);
 
-  const initWebRTCStream = async () => {
-    try {
-      // 1. Initialize PeerConnection with standard public STUN servers
-      const pc = new RTCPeerConnection({
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
-        ]
-      });
-      peerConnectionRef.current = pc;
-
-      // Forward ICE candidates to signaling server
-      pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          socket.emit('webrtc_ice_candidate', {
-            roomId: id,
-            candidate: event.candidate
-          });
+  const initWebRTCStream = async (serverIceServers) => {
+    const task = (async () => {
+      try {
+        if (peerConnectionRef.current) {
+          try {
+            peerConnectionRef.current.close();
+          } catch {}
+          peerConnectionRef.current = null;
         }
-      };
 
-      // Receive remote stream
-      pc.ontrack = (event) => {
-        if (event.streams && event.streams[0]) {
-          remoteStreamRef.current = event.streams[0];
-          if (remoteVideoRef.current) {
-            remoteVideoRef.current.srcObject = event.streams[0];
+        const iceServers =
+          Array.isArray(serverIceServers) && serverIceServers.length > 0
+            ? serverIceServers
+            : [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+              ];
+
+        const pc = new RTCPeerConnection({ iceServers });
+        peerConnectionRef.current = pc;
+
+        pc.onicecandidate = (event) => {
+          if (event.candidate && !callEndedRef.current) {
+            socket.emit('webrtc_ice_candidate', {
+              roomId: id,
+              candidate: event.candidate
+            });
+          }
+        };
+
+        pc.oniceconnectionstatechange = () => {
+          if (callEndedRef.current) return;
+          const st = pc.iceConnectionState;
+          if (st === 'connected' || st === 'completed') {
+            setConnectionState('connected');
+            setRemoteConnected(true);
+            setActionMsg((prev) => (prev?.text === t('doctor.teleconsult.networkOfflineWarning') ? null : prev));
+          } else if (st === 'checking' || st === 'new') {
+            setConnectionState('connecting');
+          } else if (st === 'disconnected') {
+            setConnectionState('reconnecting');
+          } else if (st === 'failed') {
+            setConnectionState('failed');
+          }
+        };
+
+        pc.onconnectionstatechange = () => {
+          if (callEndedRef.current) return;
+          const st = pc.connectionState;
+          if (st === 'connected') {
+            setConnectionState('connected');
+            setRemoteConnected(true);
+            setActionMsg((prev) => (prev?.text === t('doctor.teleconsult.networkOfflineWarning') ? null : prev));
+          } else if (st === 'disconnected') {
+            setConnectionState('reconnecting');
+          } else if (st === 'failed') {
+            setConnectionState('failed');
+          }
+        };
+
+        pc.ontrack = (event) => {
+          if (callEndedRef.current) return;
+          const stream = event.streams && event.streams[0]
+            ? event.streams[0]
+            : (remoteStreamRef.current || new MediaStream());
+          if (!remoteStreamRef.current || remoteStreamRef.current !== stream) {
+            remoteStreamRef.current = stream;
+          }
+          if (event.track && !stream.getTracks().some((tr) => tr.id === event.track.id)) {
+            stream.addTrack(event.track);
+          }
+          if (remoteVideoRef.current && stream instanceof MediaStream) {
+            remoteVideoRef.current.srcObject = stream;
+            const playPromise = remoteVideoRef.current.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(() => {
+                if (mountedRef.current) setAudioPlaybackBlocked(true);
+              });
+            }
           }
           setRemoteConnected(true);
-        }
-      };
+          setConnectionState('connected');
+        };
 
-      // 2. Capture local camera and mic
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        localStreamRef.current = stream;
-        if (localVideoRef.current) {
-          localVideoRef.current.srcObject = stream;
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          let stream = null;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            if (mountedRef.current) setMediaError(null);
+          } catch (primaryErr) {
+            const primaryMsg = String(primaryErr?.message || '').toLowerCase();
+            // Probe individually so we know accurately whether camera or microphone was denied
+            try {
+              const audioOnly = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+              stream = audioOnly;
+              setVideoEnabled(false);
+              setMediaError({
+                code: 'CAMERA_DENIED',
+                message: t('doctor.teleconsult.cameraPermissionDenied')
+              });
+            } catch {
+              try {
+                const videoOnly = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                stream = videoOnly;
+                setAudioEnabled(false);
+                setMediaError({
+                  code: 'MIC_DENIED',
+                  message: t('doctor.teleconsult.micPermissionDenied')
+                });
+              } catch {
+                const errCode = primaryMsg.includes('video') || primaryMsg.includes('camera')
+                  ? 'CAMERA_DENIED'
+                  : primaryMsg.includes('audio') || primaryMsg.includes('mic')
+                    ? 'MIC_DENIED'
+                    : 'MEDIA_UNAVAILABLE';
+                setMediaError({
+                  code: errCode,
+                  message:
+                    errCode === 'CAMERA_DENIED'
+                      ? t('doctor.teleconsult.cameraPermissionDenied')
+                      : errCode === 'MIC_DENIED'
+                        ? t('doctor.teleconsult.micPermissionDenied')
+                        : t('doctor.teleconsult.mediaAccessDenied')
+                });
+              }
+            }
+          }
+
+          if (callEndedRef.current) {
+            if (stream) stream.getTracks().forEach((tr) => tr.stop());
+            return;
+          }
+
+          if (stream) {
+            localStreamRef.current = stream;
+            if (stream instanceof MediaStream) {
+              stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+            }
+            if (stream.getVideoTracks().length === 0) {
+              pc.addTransceiver('video', { direction: 'recvonly' });
+            }
+            if (stream.getAudioTracks().length === 0) {
+              pc.addTransceiver('audio', { direction: 'recvonly' });
+            }
+            if (localVideoRef.current && stream instanceof MediaStream) {
+              localVideoRef.current.srcObject = stream;
+              localVideoRef.current.play().catch(() => {});
+            }
+            setStreamActive(stream.getVideoTracks().length > 0);
+          } else {
+            pc.addTransceiver('video', { direction: 'recvonly' });
+            pc.addTransceiver('audio', { direction: 'recvonly' });
+            setStreamActive(false);
+          }
+        } else {
+          setMediaError({
+            code: 'MEDIA_UNAVAILABLE',
+            message: t('doctor.teleconsult.mediaAccessDenied')
+          });
+          setStreamActive(false);
         }
-        stream.getTracks().forEach((track) => pc.addTrack(track, stream));
-        setStreamActive(true);
+      } catch (err) {
+        console.warn('[WebRTC] Initialization error:', err.message);
+        setMediaError({
+          code: 'MEDIA_UNAVAILABLE',
+          message: t('doctor.teleconsult.mediaAccessDenied')
+        });
+        setStreamActive(false);
       }
-    } catch (err) {
-      console.warn('[WebRTC] Camera access denied or inactive; simulation mode active:', err.message);
-      setStreamActive(false);
-    }
+    })();
+
+    mediaInitPromiseRef.current = task;
+    return task;
   };
 
   const toggleVideo = () => {
@@ -408,28 +768,50 @@ export default function TeleconsultRoomPage() {
     setAudioEnabled(!audioEnabled);
   };
 
+  const restoreCameraTrack = () => {
+    if (screenStreamRef.current) {
+      screenStreamRef.current.getTracks().forEach((tr) => {
+        try {
+          tr.stop();
+        } catch {}
+      });
+      screenStreamRef.current = null;
+    }
+    const camTrack = localStreamRef.current?.getVideoTracks()?.[0] || null;
+    const videoSender = peerConnectionRef.current?.getSenders().find((s) => s.track?.kind === 'video');
+    if (videoSender && camTrack) {
+      videoSender.replaceTrack(camTrack).catch(() => {});
+    }
+    setIsScreenSharing(false);
+    if (localVideoRef.current) {
+      localVideoRef.current.srcObject = localStreamRef.current || null;
+      localVideoRef.current.play().catch(() => {});
+    }
+  };
+
   const toggleScreenShare = async () => {
     if (!isScreenSharing) {
       try {
         const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        screenStreamRef.current = screenStream;
+        const screenTrack = screenStream.getVideoTracks()[0];
+        const videoSender = peerConnectionRef.current?.getSenders().find((s) => s.track?.kind === 'video');
+        if (videoSender && screenTrack) {
+          await videoSender.replaceTrack(screenTrack).catch(() => {});
+        }
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = screenStream;
+          localVideoRef.current.play().catch(() => {});
         }
         setIsScreenSharing(true);
-        screenStream.getVideoTracks()[0].onended = () => {
-          setIsScreenSharing(false);
-          if (localVideoRef.current && localStreamRef.current) {
-            localVideoRef.current.srcObject = localStreamRef.current;
-          }
+        screenTrack.onended = () => {
+          restoreCameraTrack();
         };
-      } catch (err) {
+      } catch {
         console.warn('[WebRTC] Screen share cancelled');
       }
     } else {
-      setIsScreenSharing(false);
-      if (localVideoRef.current && localStreamRef.current) {
-        localVideoRef.current.srcObject = localStreamRef.current;
-      }
+      restoreCameraTrack();
     }
   };
 
@@ -515,25 +897,23 @@ export default function TeleconsultRoomPage() {
   };
 
   const handleEndSession = async () => {
+    if (endingCallRef.current) return;
+    endingCallRef.current = true;
+    callEndedRef.current = true;
+    setIsEndingCall(true);
+    setConnectionState('ended');
+
     if (isDoctor && /^[0-9a-fA-F]{24}$/.test(id)) {
-      try {
-        await api.post(`/teleconsult/session/${id}/end`, {
-          recommendInPerson
-        });
-      } catch (err) {
-        setActionMsg({
-          type: 'error',
-          text: err.response?.data?.error?.message || t('doctor.teleconsult.saveNotesBeforeEnding')
-        });
-        return;
-      }
+      await api
+        .post(`/teleconsult/session/${id}/end`, { recommendInPerson })
+        .catch(() => null);
     }
-    socket.emit('leave_teleconsult_room', { roomId: id });
-    if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach((track) => track.stop());
-    }
-    const returnUrl = user?.role === 'doctor' ? '/doctor-portal?tab=desk' : '/patient-dashboard?tab=followups';
-    navigate(returnUrl);
+
+    socket.emit('teleconsult_end_call', { roomId: id });
+    cleanupWebRTCCall();
+
+    const returnUrl = userRef.current?.role === 'doctor' ? '/doctor-portal?tab=desk' : '/patient-dashboard?tab=followups';
+    navigate(returnUrl, { state: { teleconsultEnded: true } });
   };
 
   const formatTimer = (totalSec) => {
@@ -628,9 +1008,37 @@ export default function TeleconsultRoomPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <h1 style={{ margin: 0, fontSize: '1.125rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('doctor.teleconsult.teleconsultationRoom')} {sessionData?.referenceNumber || 'TC-202611-8841'}
               </h1>
-              <span className="badge badge-pill badge-neutral" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: remoteConnected ? 'var(--status-success-solid)' : '#B77A32' }} />
-                <span>{remoteConnected ? 'Peer Connected' : 'Teleconsult Session'}</span>
+              <span
+                className="badge badge-pill badge-neutral"
+                data-testid="teleconsult-connection-state"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              >
+                <span
+                  style={{
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '50%',
+                    backgroundColor:
+                      connectionState === 'connected'
+                        ? 'var(--status-success-solid)'
+                        : connectionState === 'failed' || connectionState === 'ended'
+                          ? 'var(--status-critical-solid)'
+                          : '#B77A32'
+                  }}
+                />
+                <span>
+                  {connectionState === 'connected'
+                    ? t('doctor.teleconsult.stateConnected')
+                    : connectionState === 'reconnecting'
+                      ? t('doctor.teleconsult.stateReconnecting')
+                      : connectionState === 'disconnected'
+                        ? t('doctor.teleconsult.stateDisconnected')
+                        : connectionState === 'failed'
+                          ? t('doctor.teleconsult.stateFailed')
+                          : connectionState === 'ended'
+                            ? t('doctor.teleconsult.stateEnded')
+                            : t('doctor.teleconsult.stateConnecting')}
+                </span>
               </span>
             </div>
             <p style={{ margin: '2px 0 0 0', fontSize: '0.8125rem', color: 'var(--text-muted)' }}> {t('doctor.teleconsult.consultationWith')} <strong lang="en">{sessionData?.peerName || sessionData?.participantName}</strong> {'•'} <span lang="en">{sessionData?.hospitalName || sessionData?.doctorProfile?.hospitalName || ''}</span>
@@ -659,15 +1067,58 @@ export default function TeleconsultRoomPage() {
 
           <button
             type="button"
+            data-testid="end-call-btn"
+            disabled={isEndingCall}
             onClick={handleEndSession}
             className="btn btn-sm btn-danger"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', height: '36px', borderRadius: '6px', padding: '0 16px' }}
           >
             <PhoneOff size={15} />
-            <span>{t('doctor.teleconsult.endCall')}</span>
+            <span>{isEndingCall ? t('doctor.teleconsult.endingCallLabel') : t('doctor.teleconsult.endCall')}</span>
           </button>
         </div>
       </div>
+
+      {/* Media Permission / Device Warning */}
+      {mediaError && (
+        <div
+          role="alert"
+          data-testid="teleconsult-media-error"
+          style={{
+            padding: '10px 16px',
+            borderRadius: '8px',
+            marginBottom: '12px',
+            fontSize: '0.8125rem',
+            fontWeight: '600',
+            backgroundColor: '#FFFBEB',
+            color: '#92400E',
+            border: '1px solid #FDE68A',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}
+        >
+          <AlertTriangle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <span>{mediaError.message}</span>
+        </div>
+      )}
+
+      {audioPlaybackBlocked && (
+        <div style={{ marginBottom: '12px' }}>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline"
+            onClick={() => {
+              if (remoteVideoRef.current) {
+                remoteVideoRef.current.muted = false;
+                remoteVideoRef.current.play().then(() => setAudioPlaybackBlocked(false)).catch(() => {});
+              }
+            }}
+          >
+            {t('doctor.teleconsult.enableAudioPlayback')}
+          </button>
+        </div>
+      )}
 
       {/* Toast Alert Message */}
       {actionMsg && (
@@ -747,13 +1198,15 @@ export default function TeleconsultRoomPage() {
               {/* Real WebRTC Remote Video Element */}
               <video
                 ref={remoteVideoRef}
+                data-testid="teleconsult-remote-video"
                 autoPlay
                 playsInline
                 style={{
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
-                  display: remoteConnected ? 'block' : 'none'
+                  opacity: remoteConnected ? 1 : 0,
+                  pointerEvents: remoteConnected ? 'auto' : 'none'
                 }}
               />
 
@@ -801,6 +1254,7 @@ export default function TeleconsultRoomPage() {
             >
               <video
                 ref={localVideoRef}
+                data-testid="teleconsult-local-video"
                 autoPlay
                 playsInline
                 muted
@@ -808,8 +1262,8 @@ export default function TeleconsultRoomPage() {
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
-                  display: videoEnabled && streamActive ? 'block' : 'none',
-                  transform: 'scaleX(-1)'
+                  display: videoEnabled && (streamActive || isScreenSharing) ? 'block' : 'none',
+                  transform: isScreenSharing ? 'none' : 'scaleX(-1)'
                 }}
               />
               {(!videoEnabled || !streamActive) && (
@@ -900,6 +1354,8 @@ export default function TeleconsultRoomPage() {
 
               <button
                 type="button"
+                data-testid="end-call-toolbar-btn"
+                disabled={isEndingCall}
                 onClick={handleEndSession}
                 style={{
                   width: '44px',
@@ -911,7 +1367,7 @@ export default function TeleconsultRoomPage() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  cursor: 'pointer'
+                  cursor: isEndingCall ? 'wait' : 'pointer'
                 }}
                 title={t('doctor.teleconsult.concludeVisit')}
               >

@@ -21,6 +21,29 @@ function computeAgeDisplay(dateOfBirth, gender) {
   return [ageStr, cleanGender].filter(Boolean).join(' / ') || 'Adult';
 }
 
+function getConfiguredIceServers() {
+  if (process.env.WEBRTC_ICE_SERVERS_JSON) {
+    try {
+      const parsed = JSON.parse(process.env.WEBRTC_ICE_SERVERS_JSON);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    } catch {
+      // Fallback safely if JSON is malformed
+    }
+  }
+  const servers = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ];
+  if (process.env.TURN_URL && process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL) {
+    servers.push({
+      urls: process.env.TURN_URL,
+      username: process.env.TURN_USERNAME,
+      credential: process.env.TURN_CREDENTIAL
+    });
+  }
+  return servers;
+}
+
 class TeleconsultController {
   async joinSession(req, res, next) {
     try {
@@ -187,6 +210,7 @@ class TeleconsultController {
             : 'Teleconsultation bridge active.',
           doctorProfile: docProfile,
           doctorVerificationBadge: docProfile?.verificationBadgeText || 'Demo, not verified',
+          iceServers: getConfiguredIceServers(),
           tierDelivered: 'Tier 1 (Booking-linked session, participant-bound token, waiting room state & join authorization)'
         }
       });

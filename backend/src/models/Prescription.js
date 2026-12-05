@@ -32,6 +32,16 @@ const prescriptionSchema = new mongoose.Schema(
       unique: true,
       trim: true
     },
+    doctorName: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    patientCode: {
+      type: String,
+      trim: true,
+      default: ''
+    },
     patientName: {
       type: String,
       required: true,
@@ -45,10 +55,20 @@ const prescriptionSchema = new mongoose.Schema(
       type: String,
       required: true
     },
+    followUpDate: {
+      type: String,
+      trim: true,
+      default: ''
+    },
     diagnosis: {
       type: String,
       required: true,
       trim: true
+    },
+    instructions: {
+      type: String,
+      trim: true,
+      default: ''
     },
     status: {
       type: String,
@@ -59,9 +79,15 @@ const prescriptionSchema = new mongoose.Schema(
         name: { type: String, required: true },
         dose: { type: String, default: '' },
         freq: { type: String, default: '' },
-        duration: { type: String, default: '' }
+        duration: { type: String, default: '' },
+        instructions: { type: String, default: '' }
       }
-    ]
+    ],
+    seedKey: {
+      type: String,
+      default: null,
+      index: true
+    }
   },
   { timestamps: true }
 );

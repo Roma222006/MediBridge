@@ -33,15 +33,37 @@ io.on('connection', (socket) => {
   });
 
   // WebRTC Teleconsultation Signaling Channels
-  socket.on('join_teleconsult_room', ({ roomId, participantName, role, userId }) => {
+  socket.on('join_teleconsult_room', ({ roomId, participantName, role, userId } = {}) => {
+    if (!roomId) return;
+    if (socket.teleconsultRoomId && socket.teleconsultRoomId !== roomId) {
+      socket.leave(`teleconsult:${socket.teleconsultRoomId}`);
+    }
     const roomKey = `teleconsult:${roomId}`;
+    const existingPeers = Array.from(io.sockets.adapter.rooms.get(roomKey) || []).filter((id) => id !== socket.id);
+
     socket.join(roomKey);
     socket.teleconsultRoomId = roomId;
     socket.participantName = participantName;
     socket.participantRole = role;
+    socket.teleconsultUserId = userId;
     if (config.env !== 'test') {
       console.log(`[Socket.IO] ${role || 'Participant'} ${participantName || socket.id} joined ${roomKey}`);
     }
+
+    // Tell the newly joined socket about any peer already waiting in the room
+    existingPeers.forEach((peerSocketId) => {
+      const peerSocket = io.sockets.sockets.get(peerSocketId);
+      if (peerSocket) {
+        socket.emit('participant_joined', {
+          socketId: peerSocketId,
+          participantName: peerSocket.participantName,
+          role: peerSocket.participantRole,
+          userId: peerSocket.teleconsultUserId,
+          alreadyPresent: true
+        });
+      }
+    });
+
     // Notify other peers in this teleconsult room
     socket.to(roomKey).emit('participant_joined', {
       socketId: socket.id,
@@ -51,7 +73,18 @@ io.on('connection', (socket) => {
     });
   });
 
-  socket.on('webrtc_offer', ({ roomId, offer }) => {
+  socket.on('webrtc_ready', ({ roomId } = {}) => {
+    if (!roomId) return;
+    const roomKey = `teleconsult:${roomId}`;
+    socket.to(roomKey).emit('webrtc_ready', {
+      socketId: socket.id,
+      participantName: socket.participantName,
+      role: socket.participantRole
+    });
+  });
+
+  socket.on('webrtc_offer', ({ roomId, offer } = {}) => {
+    if (!roomId || !offer) return;
     const roomKey = `teleconsult:${roomId}`;
     socket.to(roomKey).emit('webrtc_offer', {
       socketId: socket.id,
@@ -59,7 +92,8 @@ io.on('connection', (socket) => {
     });
   });
 
-  socket.on('webrtc_answer', ({ roomId, answer }) => {
+  socket.on('webrtc_answer', ({ roomId, answer } = {}) => {
+    if (!roomId || !answer) return;
     const roomKey = `teleconsult:${roomId}`;
     socket.to(roomKey).emit('webrtc_answer', {
       socketId: socket.id,
@@ -67,7 +101,8 @@ io.on('connection', (socket) => {
     });
   });
 
-  socket.on('webrtc_ice_candidate', ({ roomId, candidate }) => {
+  socket.on('webrtc_ice_candidate', ({ roomId, candidate } = {}) => {
+    if (!roomId || !candidate) return;
     const roomKey = `teleconsult:${roomId}`;
     socket.to(roomKey).emit('webrtc_ice_candidate', {
       socketId: socket.id,
@@ -75,14 +110,37 @@ io.on('connection', (socket) => {
     });
   });
 
-  socket.on('teleconsult_chat', ({ roomId, message }) => {
+  socket.on('teleconsult_chat', ({ roomId, message } = {}) => {
+    if (!roomId || !message) return;
     const roomKey = `teleconsult:${roomId}`;
     socket.to(roomKey).emit('teleconsult_chat', message);
   });
 
-  socket.on('leave_teleconsult_room', ({ roomId }) => {
+  socket.on('teleconsult_end_call', ({ roomId } = {}) => {
+    if (!roomId) return;
+    const roomKey = `teleconsult:${roomId}`;
+    socket.to(roomKey).emit('teleconsult_ended', {
+      roomId,
+      endedBySocketId: socket.id,
+      endedByRole: socket.participantRole,
+      endedByName: socket.participantName
+    });
+    socket.leave(roomKey);
+    if (socket.teleconsultRoomId === roomId) {
+      socket.teleconsultRoomId = null;
+      socket.participantName = null;
+      socket.participantRole = null;
+      socket.teleconsultUserId = null;
+    }
+  });
+
+  socket.on('leave_teleconsult_room', ({ roomId } = {}) => {
+    if (!roomId) return;
     const roomKey = `teleconsult:${roomId}`;
     socket.leave(roomKey);
+    if (socket.teleconsultRoomId === roomId) {
+      socket.teleconsultRoomId = null;
+    }
     socket.to(roomKey).emit('participant_left', {
       socketId: socket.id,
       participantName: socket.participantName,
@@ -98,6 +156,7 @@ io.on('connection', (socket) => {
         participantName: socket.participantName,
         role: socket.participantRole
       });
+      socket.teleconsultRoomId = null;
     }
     if (config.env !== 'test') {
       console.log(`[Socket.IO] Client disconnected: ${socket.id}`);

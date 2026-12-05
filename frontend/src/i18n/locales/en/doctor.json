@@ -301,7 +301,18 @@
     "accessAllowedLabel": "Allowed",
     "accessDeniedLabel": "Denied",
     "noFollowUpsScheduled": "No follow-up visits scheduled.",
-    "opensBeforeStartLabel": "Opens 10 min before"
+    "opensBeforeStartLabel": "Opens 10 min before",
+    "rxSearchPlaceholder": "Search Rx ID, patient, medication, or diagnosis...",
+    "allStatusesFilter": "All Statuses",
+    "syntheticDemoTag": "Synthetic Demo",
+    "followUpDateLabel": "Follow-up:",
+    "viewAction": "View",
+    "printAction": "Print",
+    "instructionsLabel": "Clinical Instructions",
+    "rxDetailsModalTitle": "Prescription Details",
+    "prescribedByDoctorLabel": "Prescribed by",
+    "patientIdLabel": "Patient ID",
+    "rxDateLabel": "Prescription Date"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "Good morning. Welcome to your MediBridge teleconsultation session. Can you hear and see me properly?",
@@ -382,6 +393,20 @@
     "savedOnServer": "Saved on server",
     "unsavedStatus": "Unsaved",
     "sessionStatusLabel": "Session Status",
-    "selectFrequencyPlaceholder": "Select frequency (optional)"
+    "selectFrequencyPlaceholder": "Select frequency (optional)",
+    "connectionStatusLabel": "Connection",
+    "stateConnecting": "Connecting...",
+    "stateConnected": "Connected",
+    "stateReconnecting": "Reconnecting...",
+    "stateDisconnected": "Connection interrupted",
+    "stateFailed": "Connection failed",
+    "stateEnded": "Consultation ended",
+    "cameraPermissionDenied": "Camera permission denied. Allow camera access in browser settings to send video.",
+    "micPermissionDenied": "Microphone permission denied. Allow microphone access in browser settings to send audio.",
+    "mediaAccessDenied": "Camera and microphone access denied or unavailable. Audio/video capture inactive.",
+    "endingCallLabel": "Ending call...",
+    "callEndedByPeer": "The other participant ended the video consultation.",
+    "networkOfflineWarning": "Network connection lost. Attempting to restore consultation...",
+    "enableAudioPlayback": "Click to enable remote audio"
   }
 }

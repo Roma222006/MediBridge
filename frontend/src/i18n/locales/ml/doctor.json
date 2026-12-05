@@ -301,7 +301,18 @@
     "accessAllowedLabel": "അനുവദിച്ചു",
     "accessDeniedLabel": "നിരസിച്ചു",
     "noFollowUpsScheduled": "തുടർ സന്ദർശനങ്ങളൊന്നും ഷെഡ്യൂൾ ചെയ്തിട്ടില്ല.",
-    "opensBeforeStartLabel": "ആരംഭത്തിന് 10 മിനിറ്റ് മുമ്പ് തുറക്കും"
+    "opensBeforeStartLabel": "ആരംഭത്തിന് 10 മിനിറ്റ് മുമ്പ് തുറക്കും",
+    "rxSearchPlaceholder": "Rx ID, രോഗി, മരുന്ന് അല്ലെങ്കിൽ രോഗനിർണയം തിരയുക... (Draft)",
+    "allStatusesFilter": "എല്ലാ അവസ്ഥകളും (Draft)",
+    "syntheticDemoTag": "സിന്തറ്റിക് ഡെമോ (Draft)",
+    "followUpDateLabel": "ഫോളോ-അപ്പ്: (Draft)",
+    "viewAction": "കാണുക (Draft)",
+    "printAction": "പ്രിന്റ് (Draft)",
+    "instructionsLabel": "ക്ലിനിക്കൽ നിർദ്ദേശങ്ങൾ (Draft)",
+    "rxDetailsModalTitle": "പ്രിസ്ക്രിപ്ഷൻ വിശദാംശങ്ങൾ (Draft)",
+    "prescribedByDoctorLabel": "നിർദ്ദേശിച്ച ഡോക്ടർ (Draft)",
+    "patientIdLabel": "രോഗി ID (Draft)",
+    "rxDateLabel": "പ്രിസ്ക്രിപ്ഷൻ തീയതി (Draft)"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "സുപ്രഭാതം. നിങ്ങളുടെ MediBridge ടെലികൺസൾട്ടേഷൻ സെഷനിലേക്ക് സ്വാഗതം. എന്നെ വ്യക്തമായി കേൾക്കാനും കാണാനും കഴിയുന്നുണ്ടോ?",
@@ -382,6 +393,20 @@
     "savedOnServer": "സെർവറിൽ സംരക്ഷിച്ചു",
     "unsavedStatus": "സംരക്ഷിച്ചിട്ടില്ല",
     "sessionStatusLabel": "സെഷൻ നില",
-    "selectFrequencyPlaceholder": "ആവൃത്തി തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)"
+    "selectFrequencyPlaceholder": "ആവൃത്തി തിരഞ്ഞെടുക്കുക (ഓപ്ഷണൽ)",
+    "connectionStatusLabel": "കണക്ഷൻ (Draft)",
+    "stateConnecting": "കണക്റ്റ് ചെയ്യുന്നു... (Draft)",
+    "stateConnected": "കണക്റ്റ് ചെയ്തു (Draft)",
+    "stateReconnecting": "വീണ്ടും കണക്റ്റ് ചെയ്യുന്നു... (Draft)",
+    "stateDisconnected": "കണക്ഷൻ തടസ്സപ്പെട്ടു (Draft)",
+    "stateFailed": "കണക്ഷൻ പരാജയപ്പെട്ടു (Draft)",
+    "stateEnded": "കൺസൾട്ടേഷൻ അവസാനിച്ചു (Draft)",
+    "cameraPermissionDenied": "ക്യാമറ അനുമതി നിഷേധിച്ചു. (Draft)",
+    "micPermissionDenied": "മൈക്രോഫോൺ അനുമതി നിഷേധിച്ചു. (Draft)",
+    "mediaAccessDenied": "ക്യാമറയും മൈക്രോഫോൺ ആക്‌സസും നിഷേധിച്ചു അല്ലെങ്കിൽ ലഭ്യമല്ല. (Draft)",
+    "endingCallLabel": "കോൾ അവസാനിപ്പിക്കുന്നു... (Draft)",
+    "callEndedByPeer": "മറ്റേ പങ്കാളി വീഡിയോ കൺസൾട്ടേഷൻ അവസാനിപ്പിച്ചു. (Draft)",
+    "networkOfflineWarning": "നെറ്റ്‌വർക്ക് കണക്ഷൻ നഷ്ടപ്പെട്ടു. പുനഃസ്ഥാപിക്കാൻ ശ്രമിക്കുന്നു... (Draft)",
+    "enableAudioPlayback": "റിമോട്ട് ഓഡിയോ പ്രവർത്തനക്ഷമമാക്കാൻ ക്ലിക്ക് ചെയ്യുക (Draft)"
   }
 }

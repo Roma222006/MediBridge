@@ -1598,7 +1598,12 @@ class DoctorPortalController {
         .sort({ createdAt: -1 })
         .limit(100)
         .lean();
-      res.json({ success: true, count: list.length, data: list });
+      const enriched = list.map((rx) => ({
+        ...rx,
+        doctorName: rx.doctorName || doctor.name,
+        patientCode: rx.patientCode || `MB-PAT-${String(rx.patientProfileId || rx._id).slice(-8).toUpperCase()}`
+      }));
+      res.json({ success: true, count: enriched.length, data: enriched });
     } catch (err) {
       next(err);
     }
@@ -1613,7 +1618,18 @@ class DoctorPortalController {
           error: { code: 'DOCTOR_NOT_FOUND', message: 'Doctor profile not found.' }
         });
       }
-      const { patientName, patientAge, diagnosis, medications, date, rxNumber, patientProfileId, appointmentId } = req.body;
+      const {
+        patientName,
+        patientAge,
+        diagnosis,
+        medications,
+        date,
+        followUpDate,
+        instructions,
+        rxNumber,
+        patientProfileId,
+        appointmentId
+      } = req.body;
       if (!patientName || !diagnosis) {
         return res.status(400).json({
           success: false,
@@ -1667,20 +1683,25 @@ class DoctorPortalController {
             name: String(m.name).trim(),
             dose: String(m.dose || '').trim(),
             freq: String(m.freq || '').trim(),
-            duration: String(m.duration || '').trim()
+            duration: String(m.duration || '').trim(),
+            instructions: String(m.instructions || '').trim()
           }))
         : [];
 
       const created = await Prescription.create({
         hospitalId: doctor.hospitalId,
         doctorId: doctor._id,
+        doctorName: doctor.name,
         patientProfileId: resolvedProfileId,
+        patientCode: resolvedProfileId ? `MB-PAT-${String(resolvedProfileId).slice(-8).toUpperCase()}` : '',
         appointmentId: verifiedAppt?._id || appointmentId || null,
         rxNumber: code,
         patientName: String(patientName).trim(),
         patientAge: computedAge || '',
         date: cleanDate,
+        followUpDate: followUpDate ? String(followUpDate).trim() : '',
         diagnosis: String(diagnosis).trim(),
+        instructions: instructions ? String(instructions).trim() : '',
         status: 'Saved to patient vault',
         medications: cleanMeds
       });

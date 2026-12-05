@@ -288,6 +288,9 @@ export default function DoctorPortalPage() {
   // 4. PRESCRIPTIONS & CLINICAL DESK STATE (server-driven, empty by default)
   // ==========================================================================
   const [prescriptionsList, setPrescriptionsList] = useState([]);
+  const [rxSearch, setRxSearch] = useState('');
+  const [rxStatusFilter, setRxStatusFilter] = useState('ALL');
+  const [selectedRxForView, setSelectedRxForView] = useState(null);
   const [showAddRxModal, setShowAddRxModal] = useState(false);
   const [newRxPatient, setNewRxPatient] = useState('');
   const [newRxDiagnosis, setNewRxDiagnosis] = useState('');
@@ -645,12 +648,17 @@ export default function DoctorPortalPage() {
           id: rx._id,
           appointmentId: rx.appointmentId || null,
           patientProfileId: rx.patientProfileId || null,
+          patientCode: rx.patientCode || `MB-PAT-${String(rx.patientProfileId || rx._id).slice(-8).toUpperCase()}`,
+          doctorName: rx.doctorName || '',
           rxNumber: rx.rxNumber,
           patientName: rx.patientName,
           patientAge: rx.patientAge || '—',
           date: rx.date,
+          followUpDate: rx.followUpDate || '',
           diagnosis: rx.diagnosis,
+          instructions: rx.instructions || '',
           status: rx.status || t('doctor.portal.savedToPatientVaultStatus'),
+          isDemo: Boolean(rx.isDemo),
           medications: rx.medications || []
         }));
         setPrescriptionsList(dbRx);
@@ -1669,6 +1677,30 @@ export default function DoctorPortalPage() {
               borderRadius: '8px',
             }}
           >
+            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border)', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', backgroundColor: '#FAF6F7' }}>
+              <div style={{ position: 'relative', flex: '1 1 240px', minWidth: '200px' }}>
+                <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} aria-hidden="true" />
+                <input
+                  type="text"
+                  data-testid="rx-search-input"
+                  value={rxSearch}
+                  onChange={(e) => setRxSearch(e.target.value)}
+                  placeholder={t('doctor.portal.rxSearchPlaceholder')}
+                  style={{ width: '100%', height: '36px', padding: '0 12px 0 32px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem', backgroundColor: '#FFFFFF' }}
+                />
+              </div>
+              <select
+                data-testid="rx-status-filter"
+                value={rxStatusFilter}
+                onChange={(e) => setRxStatusFilter(e.target.value)}
+                style={{ height: '36px', padding: '0 10px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.8125rem', backgroundColor: '#FFFFFF', color: 'var(--text)' }}
+              >
+                <option value="ALL">{t('doctor.portal.allStatusesFilter')}</option>
+                {Array.from(new Set(prescriptionsList.map((r) => r.status).filter(Boolean))).map((st) => (
+                  <option key={st} value={st}>{st}</option>
+                ))}
+              </select>
+            </div>
             <div className="table-container">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead style={{ backgroundColor: '#FAF6F7', borderBottom: '1px solid var(--border)' }}>
@@ -1682,33 +1714,73 @@ export default function DoctorPortalPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {prescriptionsList.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} style={{ padding: '28px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-                        {t('doctor.portal.noPrescriptionsIssuedYet')}
-                      </td>
-                    </tr>
-                  ) : (
-                    prescriptionsList.map((rx) => (
-                      <tr key={rx.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '14px 20px', fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>
-                          {rx.rxNumber}
+                  {(() => {
+                    const q = rxSearch.trim().toLowerCase();
+                    const filteredRx = prescriptionsList.filter((rx) => {
+                      if (rxStatusFilter !== 'ALL' && rx.status !== rxStatusFilter) return false;
+                      if (!q) return true;
+                      const hay = [
+                        rx.rxNumber,
+                        rx.patientName,
+                        rx.patientCode,
+                        rx.doctorName,
+                        rx.diagnosis,
+                        rx.instructions,
+                        ...(rx.medications || []).map((m) => `${m.name} ${m.dose} ${m.freq}`)
+                      ].join(' ').toLowerCase();
+                      return hay.includes(q);
+                    });
+                    if (filteredRx.length === 0) {
+                      return (
+                        <tr>
+                          <td colSpan={6} style={{ padding: '28px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                            {t('doctor.portal.noPrescriptionsIssuedYet')}
+                          </td>
+                        </tr>
+                      );
+                    }
+                    return filteredRx.map((rx) => (
+                      <tr key={rx.id} data-testid={`rx-row-${rx.rxNumber || rx.id}`} style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={{ padding: '14px 20px' }}>
+                          <div style={{ fontFamily: 'monospace', fontWeight: '700', color: 'var(--color-heading)' }}>{rx.rxNumber}</div>
+                          {rx.doctorName && (
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>{localizeDisplayName(rx.doctorName)}</div>
+                          )}
+                          {rx.isDemo && (
+                            <span className="badge badge-pill badge-neutral" style={{ marginTop: '4px', fontSize: '0.65rem' }}>
+                              {t('doctor.portal.syntheticDemoTag')}
+                            </span>
+                          )}
                         </td>
                         <td style={{ padding: '14px 20px' }}>
                           <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{localizeDisplayName(rx.patientName)}</div>
+                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>{rx.patientCode}</div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                             {rx.patientAge && rx.patientAge !== '—' ? `${rx.patientAge} • ` : ''}{rx.date}
                           </div>
+                          {rx.followUpDate && (
+                            <div style={{ fontSize: '0.7rem', color: 'var(--color-primary)', fontWeight: '600', marginTop: '2px' }}>
+                              {t('doctor.portal.followUpDateLabel')} {rx.followUpDate}
+                            </div>
+                          )}
                         </td>
                         <td style={{ padding: '14px 20px', fontSize: '0.8125rem' }}>
-                          {rx.diagnosis || '—'}
+                          <div>{rx.diagnosis || '—'}</div>
+                          {rx.instructions && (
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>{rx.instructions}</div>
+                          )}
                         </td>
                         <td style={{ padding: '14px 20px' }}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                             {(rx.medications || []).map((m, idx) => (
-                              <span key={idx} style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--color-heading)' }}>
-                                {'•'} {m.name}{m.dose ? ` (${m.dose})` : ''}{m.freq ? ` - ${m.freq}` : ''}
-                              </span>
+                              <div key={idx} style={{ fontSize: '0.75rem' }}>
+                                <span style={{ fontWeight: '600', color: 'var(--color-heading)' }}>
+                                  {'•'} {m.name}{m.dose ? ` (${m.dose})` : ''}{m.freq ? ` - ${m.freq}` : ''}{m.duration ? ` • ${m.duration}` : ''}
+                                </span>
+                                {m.instructions && (
+                                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', paddingLeft: '10px' }}>{m.instructions}</div>
+                                )}
+                              </div>
                             ))}
                           </div>
                         </td>
@@ -1716,26 +1788,82 @@ export default function DoctorPortalPage() {
                           <span className="badge badge-pill badge-success">{rx.status}</span>
                         </td>
                         <td style={{ padding: '14px 20px' }}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              generatePrescriptionPDF(rx, doctorSettings);
-                              setMsg({ type: 'success', text: `Generated & downloaded demonstration prescription PDF for ${rx.rxNumber} (${rx.patientName}).` });
-                            }}
-                            className="btn btn-sm btn-outline"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                          >
-                            <Download size={13} />
-                            <span>{t('doctor.portal.pdf')}</span>
-                          </button>
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedRxForView(rx)}
+                              className="btn btn-sm btn-outline"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                            >
+                              <Eye size={13} aria-hidden="true" />
+                              <span>{t('doctor.portal.viewAction')}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                generatePrescriptionPDF(rx, { ...doctorSettings, fullName: rx.doctorName || doctorSettings.fullName });
+                                setMsg({ type: 'success', text: `Generated & downloaded demonstration prescription PDF for ${rx.rxNumber} (${rx.patientName}).` });
+                              }}
+                              className="btn btn-sm btn-outline"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                            >
+                              <Download size={13} aria-hidden="true" />
+                              <span>{t('doctor.portal.pdf')}</span>
+                            </button>
+                          </div>
                         </td>
                       </tr>
-                    ))
-                  )}
+                    ));
+                  })()}
                 </tbody>
               </table>
             </div>
           </div>
+          {selectedRxForView && (
+            <Modal
+              isOpen={Boolean(selectedRxForView)}
+              onClose={() => setSelectedRxForView(null)}
+              title={`${t('doctor.portal.rxDetailsModalTitle')} — ${selectedRxForView.rxNumber}`}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.875rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', padding: '12px', borderRadius: '8px', backgroundColor: 'var(--bg-app)', border: '1px solid var(--border)' }}>
+                  <div><strong>{t('doctor.portal.patientName')}:</strong> {localizeDisplayName(selectedRxForView.patientName)}</div>
+                  <div><strong>{t('doctor.portal.patientIdLabel')}:</strong> {selectedRxForView.patientCode}</div>
+                  <div><strong>{t('doctor.portal.prescribedByDoctorLabel')}:</strong> {localizeDisplayName(selectedRxForView.doctorName || doctorSettings.fullName)}</div>
+                  <div><strong>{t('doctor.portal.rxReference')}:</strong> {selectedRxForView.rxNumber}</div>
+                  <div><strong>{t('doctor.portal.rxDateLabel')}:</strong> {selectedRxForView.date}</div>
+                  <div><strong>{t('doctor.portal.followUpDateLabel')}</strong> {selectedRxForView.followUpDate || '—'}</div>
+                </div>
+                <div><strong>{t('doctor.portal.diagnosis')}:</strong> {selectedRxForView.diagnosis}</div>
+                {selectedRxForView.instructions && (
+                  <div><strong>{t('doctor.portal.instructionsLabel')}:</strong> {selectedRxForView.instructions}</div>
+                )}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  {(selectedRxForView.medications || []).map((m, idx) => (
+                    <div key={idx} style={{ padding: '8px 10px', borderRadius: '6px', backgroundColor: '#FAF6F7', border: '1px solid var(--border)' }}>
+                      <div style={{ fontWeight: '700', color: 'var(--color-heading)' }}>{idx + 1}. {m.name} {m.dose}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        {[m.freq, m.duration, m.instructions].filter(Boolean).join(' • ')}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', paddingTop: '8px', borderTop: '1px solid var(--border)' }}>
+                  <Button type="button" variant="outline" icon={Printer} onClick={() => window.print()}>
+                    {t('doctor.portal.printAction')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    icon={Download}
+                    onClick={() => generatePrescriptionPDF(selectedRxForView, { ...doctorSettings, fullName: selectedRxForView.doctorName || doctorSettings.fullName })}
+                  >
+                    {t('doctor.portal.downloadPrescriptionPdf')}
+                  </Button>
+                </div>
+              </div>
+            </Modal>
+          )}
         </div>
       )}
 
@@ -3859,12 +3987,17 @@ export default function DoctorPortalPage() {
                     id: created?._id || `rx-${Date.now()}`,
                     appointmentId: created?.appointmentId || payload.appointmentId,
                     patientProfileId: created?.patientProfileId || payload.patientProfileId,
+                    patientCode: created?.patientCode || `MB-PAT-${String(created?.patientProfileId || created?._id || '').slice(-8).toUpperCase()}`,
+                    doctorName: created?.doctorName || doctorSettings.fullName || '',
                     rxNumber: created?.rxNumber || '',
                     patientName: created?.patientName || payload.patientName,
                     patientAge: created?.patientAge || payload.patientAge || '—',
                     date: created?.date || payload.date,
+                    followUpDate: created?.followUpDate || '',
                     diagnosis: created?.diagnosis || payload.diagnosis,
+                    instructions: created?.instructions || '',
                     status: created?.status || t('doctor.portal.savedToPatientVaultStatus'),
+                    isDemo: Boolean(created?.isDemo),
                     medications: created?.medications || payload.medications
                   },
                   ...prev

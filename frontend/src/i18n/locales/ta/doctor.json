@@ -301,7 +301,18 @@
     "accessAllowedLabel": "அனுமதிக்கப்பட்டது",
     "accessDeniedLabel": "மறுக்கப்பட்டது",
     "noFollowUpsScheduled": "தொடர் ஆலோசனைகள் எதுவும் திட்டமிடப்படவில்லை.",
-    "opensBeforeStartLabel": "தொடங்க 10 நிமிடம் முன் திறக்கும்"
+    "opensBeforeStartLabel": "தொடங்க 10 நிமிடம் முன் திறக்கும்",
+    "rxSearchPlaceholder": "Rx எண், நோயாளி, மருந்து அல்லது நோயறிதலைத் தேடுங்கள்... (Draft)",
+    "allStatusesFilter": "அனைத்து நிலைகளும் (Draft)",
+    "syntheticDemoTag": "செயற்கை டெமோ (Draft)",
+    "followUpDateLabel": "தொடர் தேதி: (Draft)",
+    "viewAction": "பார்க்கவும் (Draft)",
+    "printAction": "அச்சிடு (Draft)",
+    "instructionsLabel": "மருத்துவ வழிமுறைகள் (Draft)",
+    "rxDetailsModalTitle": "மருந்துச்சீட்டு விவரங்கள் (Draft)",
+    "prescribedByDoctorLabel": "பரிந்துரைத்த மருத்துவர் (Draft)",
+    "patientIdLabel": "நோயாளி எண் (Draft)",
+    "rxDateLabel": "மருந்துச்சீட்டு தேதி (Draft)"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "காலை வணக்கம். உங்கள் MediBridge தொலைமருத்துவ ஆலோசனை அமர்வுக்கு நல்வரவு. என் குரலும் காட்சியும் தெளிவாகத் தெரிகிறதா?",
@@ -382,6 +393,20 @@
     "savedOnServer": "சேவையகத்தில் சேமிக்கப்பட்டது",
     "unsavedStatus": "சேமிக்கப்படவில்லை",
     "sessionStatusLabel": "அமர்வு நிலை",
-    "selectFrequencyPlaceholder": "முறையைத் தேர்ந்தெடுக்கவும் (விருப்பம்)"
+    "selectFrequencyPlaceholder": "முறையைத் தேர்ந்தெடுக்கவும் (விருப்பம்)",
+    "connectionStatusLabel": "இணைப்பு (Draft)",
+    "stateConnecting": "இணைக்கப்படுகிறது... (Draft)",
+    "stateConnected": "இணைக்கப்பட்டது (Draft)",
+    "stateReconnecting": "மீண்டும் இணைக்கப்படுகிறது... (Draft)",
+    "stateDisconnected": "இணைப்பு துண்டிக்கப்பட்டது (Draft)",
+    "stateFailed": "இணைப்பு தோல்வி (Draft)",
+    "stateEnded": "ஆலோசனை முடிந்தது (Draft)",
+    "cameraPermissionDenied": "கேமரா அனுமதி மறுக்கப்பட்டது. வீடியோ அனுப்ப உலாவி அமைப்புகளில் கேமராவை அனுமதிக்கவும். (Draft)",
+    "micPermissionDenied": "மைக்ரோஃபோன் அனுமதி மறுக்கப்பட்டது. ஒலி அனுப்ப உலாவி அமைப்புகளில் மைக்ரோஃபோனை அனுமதிக்கவும். (Draft)",
+    "mediaAccessDenied": "கேமரா மற்றும் மைக்ரோஃபோன் அனுமதி மறுக்கப்பட்டது அல்லது கிடைக்கவில்லை. (Draft)",
+    "endingCallLabel": "அழைப்பு முடிக்கப்படுகிறது... (Draft)",
+    "callEndedByPeer": "மற்ற பங்கேற்பாளர் வீடியோ ஆலோசனையை முடித்துவிட்டார். (Draft)",
+    "networkOfflineWarning": "இணைய இணைப்பு துண்டிக்கப்பட்டது. மீண்டும் இணைக்க முயற்சிக்கிறது... (Draft)",
+    "enableAudioPlayback": "தொலைநிலை ஒலியை இயக்க கிளிக் செய்யவும் (Draft)"
   }
 }

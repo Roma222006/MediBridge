@@ -301,7 +301,18 @@
     "accessAllowedLabel": "अनुमत",
     "accessDeniedLabel": "अस्वीकृत",
     "noFollowUpsScheduled": "कोई अनुवर्ती परामर्श निर्धारित नहीं है।",
-    "opensBeforeStartLabel": "10 मिनट पहले खुलेगा"
+    "opensBeforeStartLabel": "10 मिनट पहले खुलेगा",
+    "rxSearchPlaceholder": "Rx आईडी, रोगी, दवा या निदान खोजें... (Draft)",
+    "allStatusesFilter": "सभी स्थितियाँ (Draft)",
+    "syntheticDemoTag": "सिंथेटिक डेमो (Draft)",
+    "followUpDateLabel": "फॉलो-अप: (Draft)",
+    "viewAction": "देखें (Draft)",
+    "printAction": "प्रिंट (Draft)",
+    "instructionsLabel": "क्लिनिकल निर्देश (Draft)",
+    "rxDetailsModalTitle": "प्रिस्क्रिप्शन विवरण (Draft)",
+    "prescribedByDoctorLabel": "चिकित्सक द्वारा (Draft)",
+    "patientIdLabel": "रोगी आईडी (Draft)",
+    "rxDateLabel": "प्रिस्क्रिप्शन तिथि (Draft)"
   },
   "teleconsult": {
     "goodMorningWelcomeToYour": "सुप्रभात। आपके MediBridge टेलीपरामर्श सत्र में स्वागत है। क्या आप मुझे ठीक से सुन और देख पा रहे हैं?",
@@ -382,6 +393,20 @@
     "savedOnServer": "सर्वर पर सहेजा गया",
     "unsavedStatus": "असहेजा हुआ",
     "sessionStatusLabel": "सत्र स्थिति",
-    "selectFrequencyPlaceholder": "आवृत्ति चुनें (वैकल्पिक)"
+    "selectFrequencyPlaceholder": "आवृत्ति चुनें (वैकल्पिक)",
+    "connectionStatusLabel": "कनेक्शन (Draft)",
+    "stateConnecting": "कनेक्ट हो रहा है... (Draft)",
+    "stateConnected": "कनेक्टेड (Draft)",
+    "stateReconnecting": "पुनः कनेक्ट हो रहा है... (Draft)",
+    "stateDisconnected": "कनेक्शन बाधित (Draft)",
+    "stateFailed": "कनेक्शन विफल (Draft)",
+    "stateEnded": "परामर्श समाप्त (Draft)",
+    "cameraPermissionDenied": "कैमरा अनुमति अस्वीकृत। वीडियो भेजने के लिए ब्राउज़र सेटिंग्स में कैमरा अनुमति दें। (Draft)",
+    "micPermissionDenied": "माइक्रोफ़ोन अनुमति अस्वीकृत। ऑडियो भेजने के लिए ब्राउज़र सेटिंग्स में माइक्रोफ़ोन अनुमति दें। (Draft)",
+    "mediaAccessDenied": "कैमरा और माइक्रोफ़ोन एक्सेस अस्वीकृत या अनुपलब्ध है। (Draft)",
+    "endingCallLabel": "कॉल समाप्त हो रही है... (Draft)",
+    "callEndedByPeer": "दूसरे प्रतिभागी ने वीडियो परामर्श समाप्त कर दिया है। (Draft)",
+    "networkOfflineWarning": "नेटवर्क कनेक्शन टूट गया। पुनः कनेक्ट करने का प्रयास... (Draft)",
+    "enableAudioPlayback": "रिमोट ऑडियो चालू करने के लिए क्लिक करें (Draft)"
   }
 }
