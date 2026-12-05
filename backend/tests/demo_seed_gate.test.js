@@ -296,7 +296,7 @@ describe('Demo Seed & Reset Gate (Part 1 Panel Demo Scenarios)', () => {
     expect(compRes.body.data.status).toBe('COMPLETED');
 
     // E) Two-stage verification on Dr. Lavanya (Stage 2 pending -> Registration checked)
-    expect(drLavanya.verificationStatus).toBe('UNDER_REVIEW');
+    expect(drLavanya.verificationStatus).toBe('DEMO_NOT_VERIFIED');
     expect(drLavanya.reviewStage).toBe('PLATFORM_STAGE');
     const stage2Res = await request(app)
       .post(`/api/v1/admin/doctors/${drLavanya._id}/verify-platform`)
@@ -329,7 +329,7 @@ describe('Demo Seed & Reset Gate (Part 1 Panel Demo Scenarios)', () => {
     expect(h1DocOnH2Ref.status).toBe(404);
   });
 
-  test('4. Unified demo-v1 Super-Admin world: 8 hospitals, 26 users, 12 doctors, 56 past appointments, 12 referrals, 30d/90d/all divergence, H3 stale incident & H5 exclusion', async () => {
+  test('4. Unified demo-v1 Super-Admin & H1 parity: 8 hospitals, 26 users, 12 doctors, 56/27 past appointments, 12/8 referrals, 30d/90d/all divergence, H1 beds/bell/audit & H3 stale incident', async () => {
     await resetDemo({ mongoUri: 'mongodb://127.0.0.1:27017/medibridge_test' });
 
     const loginAs = async (email, password) => {
@@ -337,15 +337,35 @@ describe('Demo Seed & Reset Gate (Part 1 Panel Demo Scenarios)', () => {
       expect(res.status).toBe(200);
       return res.body.data.tokens.accessToken;
     };
-    const tokenSuper = await loginAs('superadmin.demo@medibridge.example', 'DemoSuperPass123!');
+    const [tokenSuper, tokenAdminH1] = await Promise.all([
+      loginAs('superadmin.demo@medibridge.example', 'DemoSuperPass123!'),
+      loginAs('admin.h1@medibridge.example', 'DemoAdminPass123!')
+    ]);
 
-    const [rep30, rep90, repAll, stage2Queue, monitorRes, searchRes] = await Promise.all([
+    const [
+      rep30,
+      rep90,
+      repAll,
+      stage2Queue,
+      monitorRes,
+      searchRes,
+      h1Rep30,
+      h1Rep90,
+      h1RepAll,
+      h1NotifRes,
+      h1AuditVerifyRes
+    ] = await Promise.all([
       request(app).get('/api/v1/super-admin/reports?period=30d').set('Authorization', `Bearer ${tokenSuper}`),
       request(app).get('/api/v1/super-admin/reports?period=90d').set('Authorization', `Bearer ${tokenSuper}`),
       request(app).get('/api/v1/super-admin/reports?period=all').set('Authorization', `Bearer ${tokenSuper}`),
       request(app).get('/api/v1/super-admin/doctors/registration-checks').set('Authorization', `Bearer ${tokenSuper}`),
       request(app).get('/api/v1/super-admin/monitoring').set('Authorization', `Bearer ${tokenSuper}`),
-      request(app).get('/api/v1/search?district=Erode')
+      request(app).get('/api/v1/search?district=Erode'),
+      request(app).get('/api/v1/admin/reports?period=30d').set('Authorization', `Bearer ${tokenAdminH1}`),
+      request(app).get('/api/v1/admin/reports?period=90d').set('Authorization', `Bearer ${tokenAdminH1}`),
+      request(app).get('/api/v1/admin/reports?period=all').set('Authorization', `Bearer ${tokenAdminH1}`),
+      request(app).get('/api/v1/admin/notifications').set('Authorization', `Bearer ${tokenAdminH1}`),
+      request(app).get('/api/v1/admin/audit-logs/verify').set('Authorization', `Bearer ${tokenAdminH1}`)
     ]);
 
     expect(rep30.status).toBe(200);
@@ -359,13 +379,69 @@ describe('Demo Seed & Reset Gate (Part 1 Panel Demo Scenarios)', () => {
     expect(all.appointments.allTime.pastTotal).toBe(56);
     expect(all.referrals.allTime.dispatched).toBe(12);
 
-    // Distinct 30d vs 90d vs all divergence
+    // Distinct 30d vs 90d vs all divergence (Platform)
     expect(rep30.body.data.appointments.inPeriod.pastTotal).toBe(20);
-    expect(rep90.body.data.appointments.inPeriod.pastTotal).toBe(38);
+    expect(rep90.body.data.appointments.inPeriod.pastTotal).toBe(48);
     expect(all.appointments.inPeriod.pastTotal).toBe(56);
-    expect(rep30.body.data.hospitals.inPeriod.submitted).toBe(3);
-    expect(rep90.body.data.hospitals.inPeriod.submitted).toBe(6);
+    expect(rep30.body.data.appointments.inPeriod.completed).toBe(16);
+    expect(rep90.body.data.appointments.inPeriod.completed).toBe(39);
+    expect(all.appointments.inPeriod.completed).toBe(46);
+    expect(rep30.body.data.appointments.inPeriod.cancelled).toBe(4);
+    expect(rep90.body.data.appointments.inPeriod.cancelled).toBe(9);
+    expect(all.appointments.inPeriod.cancelled).toBe(10);
+    expect(rep30.body.data.hospitals.inPeriod.submitted).toBe(2);
+    expect(rep90.body.data.hospitals.inPeriod.submitted).toBe(5);
     expect(all.hospitals.inPeriod.submitted).toBe(8);
+    expect(rep30.body.data.hospitals.inPeriod.approved).toBe(0);
+    expect(rep90.body.data.hospitals.inPeriod.approved).toBe(2);
+    expect(all.hospitals.inPeriod.approved).toBe(5);
+    expect(rep30.body.data.users.inPeriod.total).toBe(7);
+    expect(rep90.body.data.users.inPeriod.total).toBe(17);
+    expect(all.users.inPeriod.total).toBe(26);
+    expect(rep30.body.data.referrals.inPeriod.dispatched).toBe(5);
+    expect(rep90.body.data.referrals.inPeriod.dispatched).toBe(11);
+    expect(all.referrals.inPeriod.dispatched).toBe(12);
+
+    // H1 Expected Reports (30d / 90d / all)
+    expect(h1Rep30.status).toBe(200);
+    expect(h1Rep90.status).toBe(200);
+    expect(h1RepAll.status).toBe(200);
+    expect(h1Rep30.body.data.appointments.pastTotal).toBe(10);
+    expect(h1Rep90.body.data.appointments.pastTotal).toBe(23);
+    expect(h1RepAll.body.data.appointments.pastTotal).toBe(27);
+    expect(h1Rep30.body.data.appointments.completed).toBe(8);
+    expect(h1Rep90.body.data.appointments.completed).toBe(19);
+    expect(h1RepAll.body.data.appointments.completed).toBe(22);
+    expect(h1Rep30.body.data.appointments.cancelled).toBe(2);
+    expect(h1Rep90.body.data.appointments.cancelled).toBe(4);
+    expect(h1RepAll.body.data.appointments.cancelled).toBe(5);
+    expect(h1Rep30.body.data.appointments.teleconsult).toBe(2);
+    expect(h1Rep90.body.data.appointments.teleconsult).toBe(5);
+    expect(h1RepAll.body.data.appointments.teleconsult).toBe(6);
+    expect(h1Rep30.body.data.doctors.leavesHandled).toBe(0);
+    expect(h1Rep90.body.data.doctors.leavesHandled).toBe(1);
+    expect(h1RepAll.body.data.doctors.leavesHandled).toBe(1);
+    expect(h1Rep30.body.data.appointments.movedToCoverCount).toBe(0);
+    expect(h1Rep90.body.data.appointments.movedToCoverCount).toBe(2);
+    expect(h1RepAll.body.data.appointments.movedToCoverCount).toBe(2);
+    expect(h1Rep30.body.data.referrals.dispatched).toBe(3);
+    expect(h1Rep90.body.data.referrals.dispatched).toBe(7);
+    expect(h1RepAll.body.data.referrals.dispatched).toBe(8);
+    expect(h1RepAll.body.data.doctors.registrationChecked).toBe(1);
+    expect(h1RepAll.body.data.doctors.employmentConfirmedOnly).toBe(3);
+    expect(h1RepAll.body.data.doctors.awaitingEmploymentConfirmation).toBe(1);
+    expect(h1RepAll.body.data.beds.general).toEqual(expect.objectContaining({ available: 22, total: 180 }));
+    expect(h1RepAll.body.data.beds.icu).toEqual(expect.objectContaining({ available: 5, total: 24 }));
+
+    // H1 Notifications Bell = 2 unread out of 4 total
+    expect(h1NotifRes.status).toBe(200);
+    expect(h1NotifRes.body.unreadCount).toBe(2);
+    expect(h1NotifRes.body.data).toHaveLength(4);
+
+    // H1 Audit chain >= 10 events & intact SHA-256 chain
+    expect(h1AuditVerifyRes.status).toBe(200);
+    expect(h1AuditVerifyRes.body.data.valid).toBe(true);
+    expect(h1AuditVerifyRes.body.data.checkedCount).toBeGreaterThanOrEqual(10);
 
     // Stage-2 Doctor Registration Checks queue
     expect(stage2Queue.status).toBe(200);

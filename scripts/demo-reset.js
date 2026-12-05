@@ -17,6 +17,7 @@ const { SEED_BATCH, seedDemo } = require('./seed-demo');
 const BATCH_MODELS = [
   'Appointment',
   'AuditLog',
+  'BedReport',
   'ConsentArtifact',
   'ConsultationNote',
   'CredentialDocument',
@@ -92,6 +93,7 @@ async function resetDemo(options = {}) {
     const transactionalModels = [
       'Appointment',
       'AuditLog',
+      'BedReport',
       'ConsentArtifact',
       'ConsultationNote',
       'CredentialDocument',
