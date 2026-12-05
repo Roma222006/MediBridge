@@ -45,6 +45,12 @@ test.describe('Login Screen & Demo Mode Presentation Readiness', () => {
     const domText = await page.locator('#root').innerText();
     expect(domText).not.toMatch(/\bbypass\b|DEMO_MODE|DEMO_LOGIN_SUCCESS/i);
 
+    const hasBgImage = await page.evaluate(() => {
+      const bg = getComputedStyle(document.querySelector('.login-demo-page')).backgroundImage;
+      return Boolean(bg && bg !== 'none' && bg.includes('url('));
+    });
+    expect(hasBgImage).toBe(true);
+
     // Check responsive widths (1280, 768, 390, 360) with zero horizontal scroll & >=44px role buttons
     for (const width of [1280, 768, 390, 360]) {
       await page.setViewportSize({ width, height: 900 });

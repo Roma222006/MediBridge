@@ -18,6 +18,7 @@ import {
   Info,
   RotateCcw
 } from 'lucide-react';
+import hospitalBg from '../assets/hospital-login-bg.jpg';
 import LanguageSelector from '../components/LanguageSelector';
 
 const DEMO_ROLE_CARDS = [
@@ -152,7 +153,10 @@ export default function LoginPage() {
   const busy = submitting || Boolean(demoLoadingRole);
 
   return (
-    <div className="login-demo-page auth-floating-page">
+    <div
+      className="login-demo-page auth-floating-page"
+      style={{ backgroundImage: `url(${hospitalBg})` }}
+    >
       <div className="login-demo-card auth-floating-card">
         {/* Language Selector Row */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
