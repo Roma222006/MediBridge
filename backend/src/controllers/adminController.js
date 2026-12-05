@@ -25,6 +25,14 @@ const {
   deriveDoctorStage
 } = require('../utils/adminDto');
 const { bedService } = require('../services/bedService');
+const metricsService = require('../services/metricsService');
+const departmentService = require('../services/departmentService');
+const {
+  APPOINTMENT_STATUS,
+  LEAVE_REQUEST_STATUS,
+  DOCTOR_VERIFICATION_STATUS,
+  isValidEnumValue
+} = require('../constants/statuses');
 const BedReport = require('../models/BedReport');
 
 function resolveScopedHospitalId(req) {
@@ -91,63 +99,15 @@ class AdminController {
         });
       }
 
-      const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
-      const [
-        bedsSummary,
-        slotsToday,
-        pendingReferrals,
-        activeLeaves,
-        recentAudit,
-        hospitalDoctors,
-        todayAppointments,
-        pendingLeaveRequests,
-        reassignmentPendingCount,
-        suspendedHospitalAlertsCount
-      ] = await Promise.all([
-        bedService.getLatestBedSummary(hospitalId),
-        Slot.find({ hospitalId, date: todayMatch }).lean(),
-        Referral.countDocuments({
-          receivingHospitalId: hospitalId,
-          status: { $in: ['SENT', 'RECEIVED', 'UNDER_REVIEW'] }
-        }),
-        DoctorLeave.countDocuments({
-          hospitalId,
-          startDate: { $lte: today },
-          endDate: { $gte: today },
-          status: 'ACTIVE'
-        }),
-        AuditLog.find({ hospitalId }).sort({ timestamp: -1 }).limit(20).lean(),
-        Doctor.find({ hospitalId, isActive: true })
-          .select('verificationStatus reviewStage employmentConfirmedAt registrationCheckedAt verifiedAt')
-          .lean(),
-        Appointment.countDocuments({ hospitalId, date: todayMatch, status: { $ne: 'CANCELLED' } }),
-        DoctorLeaveRequest.countDocuments({ hospitalId, status: 'SUBMITTED' }),
-        Appointment.countDocuments({ hospitalId, status: 'REASSIGNMENT_PENDING' }),
-        Appointment.countDocuments({ hospitalId, requiresAdminCoordination: true, coordinationReason: 'HOSPITAL_SUSPENDED' })
-      ]);
-
-      const totalDoctors = hospitalDoctors.length;
-      let registrationCheckedDoctors = 0;
-      let employmentConfirmedDoctors = 0;
-      let awaitingEmploymentDoctors = 0;
-      for (const d of hospitalDoctors) {
-        const st = deriveDoctorStage(d, computeTwoStageSummary(d));
-        if (st === 'REGISTRATION_CHECKED') registrationCheckedDoctors += 1;
-        else if (st === 'EMPLOYMENT_CONFIRMED') employmentConfirmedDoctors += 1;
-        else awaitingEmploymentDoctors += 1;
-      }
-      const verifiedDoctors = registrationCheckedDoctors;
-      const pendingDoctorVerifications = awaitingEmploymentDoctors;
-
-      const totalSlotsToday = slotsToday.length;
-      const availableSlotsToday = slotsToday.filter((s) => s.status === 'AVAILABLE').length;
-      const bookedSlotsToday = slotsToday.filter((s) => s.status === 'BOOKED').length;
+      const dashboard = await metricsService.computeHospitalDashboardMetrics(hospitalId, {
+        todayMatchOverride: todayMatch
+      });
 
       const hospitalDto = toAdminHospitalDto(hospital);
-      if (hospitalDto && bedsSummary) {
+      if (hospitalDto && dashboard.bedsSummary) {
         hospitalDto.bedCapacity = {
-          general: bedsSummary.general,
-          icu: bedsSummary.icu
+          general: dashboard.bedsSummary.general,
+          icu: dashboard.bedsSummary.icu
         };
       }
 
@@ -155,32 +115,12 @@ class AdminController {
         success: true,
         data: {
           hospital: hospitalDto,
-          beds: bedsSummary,
-          slots: {
-            total: totalSlotsToday,
-            available: availableSlotsToday,
-            booked: bookedSlotsToday
-          },
-          metrics: {
-            totalDoctors,
-            verifiedDoctors,
-            pendingDoctorVerifications,
-            doctorStages: {
-              registrationChecked: registrationCheckedDoctors,
-              employmentConfirmed: employmentConfirmedDoctors,
-              awaitingEmployment: awaitingEmploymentDoctors
-            },
-            todayAppointments,
-            pendingRequests: pendingLeaveRequests + pendingReferrals,
-            pendingLeaveRequests,
-            pendingReferrals,
-            activeLeaves,
-            reassignmentPendingCount,
-            suspendedHospitalAlertsCount
-          },
-          pendingReferrals,
-          activeLeaves,
-          recentAudit: recentAudit.map(toAdminAuditLogDto)
+          beds: dashboard.bedsSummary,
+          slots: dashboard.slots,
+          metrics: dashboard.metrics,
+          pendingReferrals: dashboard.pendingReferrals,
+          activeLeaves: dashboard.activeLeaves,
+          recentAudit: dashboard.recentAudit
         }
       });
     } catch (err) {
@@ -267,7 +207,16 @@ class AdminController {
       const targetHospitalId = resolveScopedHospitalId(req);
 
       if (!targetHospitalId) {
-        return res.json({ success: true, count: 0, data: [], meta: { serverDateIST: getTodayIST(0), todayCount: 0 } });
+        return res.json({
+          success: true,
+          count: 0,
+          total: 0,
+          page: 1,
+          limit: 50,
+          totalPages: 1,
+          data: [],
+          meta: { serverDateIST: getTodayIST(0), todayCount: 0 }
+        });
       }
 
       const todayIST = getTodayIST(0);
@@ -278,34 +227,98 @@ class AdminController {
           : todayIST;
 
       const query = { hospitalId: targetHospitalId };
-      if (req.query.status) query.status = req.query.status;
+      if (req.query.status && String(req.query.status).toUpperCase() !== 'ALL') {
+        const statusVal = String(req.query.status).trim().toUpperCase();
+        if (!isValidEnumValue(APPOINTMENT_STATUS, statusVal)) {
+          return res.status(422).json({
+            success: false,
+            error: { code: 'INVALID_STATUS', message: `Unsupported appointment status "${req.query.status}".` }
+          });
+        }
+        query.status = statusVal;
+      }
+      if (req.query.doctorId) {
+        query.doctorId = req.query.doctorId;
+      }
+      if (req.query.mode && String(req.query.mode).toLowerCase() !== 'all') {
+        const m = String(req.query.mode).toLowerCase();
+        if (m === 'tele' || m === 'teleconsult' || m === 'consultation_tele') {
+          query.type = 'consultation_tele';
+        } else if (m === 'in_person' || m === 'consultation_in_person') {
+          query.type = 'consultation_in_person';
+        }
+      }
+      if (req.query.department && String(req.query.department).toLowerCase() !== 'all') {
+        const deptRegex = new RegExp(`^${String(req.query.department).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+        const matchingDocs = await Doctor.find({
+          hospitalId: targetHospitalId,
+          $or: [{ department: deptRegex }, { departments: deptRegex }, { specialty: deptRegex }]
+        })
+          .select('_id')
+          .lean();
+        query.doctorId = { $in: matchingDocs.map((d) => d._id) };
+      }
       if (req.query.today === 'true') {
         query.date = todayMatch;
-        if (!req.query.status) query.status = { $ne: 'CANCELLED' };
+        if (!query.status) query.status = { $ne: APPOINTMENT_STATUS.CANCELLED };
       } else if (req.query.date) {
         query.date = req.query.date;
       }
 
-      const [appointments, todayCount] = await Promise.all([
+      const sortField = req.query.sortBy === 'createdAt' ? 'createdAt' : req.query.sortBy === 'status' ? 'status' : 'date';
+      const sortDir = req.query.sortDir === 'desc' ? -1 : 1;
+      const sortSpec =
+        sortField === 'date'
+          ? { date: sortDir, startTime: sortDir, createdAt: -1 }
+          : { [sortField]: sortDir, date: 1, startTime: 1 };
+
+      const pageNum = Math.max(1, parseInt(req.query.page, 10) || 1);
+      const limitNum = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || (req.query.page ? 25 : 200)));
+      const searchQ = req.query.search ? String(req.query.search).trim().toLowerCase() : '';
+
+      const [rawAppointments, totalRawCount, todayCount] = await Promise.all([
         Appointment.find(query)
           .populate('patientProfileId', 'fullName age dateOfBirth')
-          .populate('doctorId', 'name specialty')
+          .populate('doctorId', 'name specialty department')
           .populate('serviceId', 'name specialty price')
-          .sort({ date: 1, startTime: 1, createdAt: -1 })
-          .limit(200)
+          .sort(sortSpec)
+          .skip(searchQ ? 0 : (pageNum - 1) * limitNum)
+          .limit(searchQ ? 500 : limitNum)
           .lean(),
+        Appointment.countDocuments(query),
         Appointment.countDocuments({
           hospitalId: targetHospitalId,
           date: todayMatch,
-          status: { $ne: 'CANCELLED' }
+          status: { $ne: APPOINTMENT_STATUS.CANCELLED }
         })
       ]);
 
-      const safeAppointments = appointments.map(toAdminAppointmentDto);
+      let safeAppointments = rawAppointments.map(toAdminAppointmentDto);
+      let total = totalRawCount;
+
+      if (searchQ) {
+        safeAppointments = safeAppointments.filter(
+          (a) =>
+            (a.referenceNumber || '').toLowerCase().includes(searchQ) ||
+            (a.doctorName || '').toLowerCase().includes(searchQ) ||
+            (a.doctorDepartment || '').toLowerCase().includes(searchQ) ||
+            (a.patientLabel || '').toLowerCase().includes(searchQ) ||
+            (a.patientInitials || '').toLowerCase().includes(searchQ)
+        );
+        total = safeAppointments.length;
+        const startIdx = (pageNum - 1) * limitNum;
+        safeAppointments = safeAppointments.slice(startIdx, startIdx + limitNum);
+      }
+
+      const totalPages = Math.max(1, Math.ceil(total / limitNum));
 
       res.json({
         success: true,
         count: safeAppointments.length,
+        total,
+        page: pageNum,
+        limit: limitNum,
+        totalPages,
         data: safeAppointments,
         meta: {
           serverDateIST: todayIST,
@@ -916,58 +929,89 @@ class AdminController {
     try {
       const hospitalId = resolveScopedHospitalId(req);
       const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
-      const requests = await DoctorLeaveRequest.find({ hospitalId })
-        .populate('doctorId', 'name specialty')
-        .populate('coveringDoctorId', 'name specialty')
+      const query = { hospitalId };
+      if (req.query.doctorId) query.doctorId = req.query.doctorId;
+      if (req.query.status && String(req.query.status).toUpperCase() !== 'ALL') {
+        const stVal = String(req.query.status).trim().toUpperCase();
+        if (!isValidEnumValue(LEAVE_REQUEST_STATUS, stVal)) {
+          return res.status(422).json({
+            success: false,
+            error: { code: 'INVALID_STATUS', message: `Unsupported leave request status "${req.query.status}".` }
+          });
+        }
+        query.status = stVal;
+      }
+      const requests = await DoctorLeaveRequest.find(query)
+        .populate('doctorId', 'name specialty department')
+        .populate('coveringDoctorId', 'name specialty department')
         .sort({ createdAt: -1 })
         .lean();
 
-      const safeRequests = await Promise.all(
+      const safeRequestsRaw = await Promise.all(
         requests.map(async (r) => {
           const docId = r.doctorId?._id || r.doctorId;
-          const [pendingOrConfirmedCount, pendingReassignCount, coveredCount] = await Promise.all([
-            Appointment.countDocuments({
-              hospitalId,
-              doctorId: docId,
-              date: { $gte: r.startDate, $lte: r.endDate },
-              status: { $in: ['CONFIRMED', 'CHECKED_IN'] }
-            }),
-            Appointment.countDocuments({
-              hospitalId,
-              doctorId: docId,
-              date: { $gte: r.startDate, $lte: r.endDate },
-              status: 'REASSIGNMENT_PENDING'
-            }),
-            r.recordedEventId
-              ? Appointment.countDocuments({
-                  hospitalId,
-                  'reassignmentDetails.eventId': r.recordedEventId,
-                  'reassignmentDetails.resolutionChoice': 'AUTO_COVER_MOVED'
-                })
-              : 0
-          ]);
+          const [pendingOrConfirmedCount, pendingReassignCount, inConsultationConflictCount, coveredCount] =
+            await Promise.all([
+              Appointment.countDocuments({
+                hospitalId,
+                doctorId: docId,
+                date: { $gte: r.startDate, $lte: r.endDate },
+                status: { $in: [APPOINTMENT_STATUS.CONFIRMED, APPOINTMENT_STATUS.CHECKED_IN] }
+              }),
+              Appointment.countDocuments({
+                hospitalId,
+                doctorId: docId,
+                date: { $gte: r.startDate, $lte: r.endDate },
+                status: APPOINTMENT_STATUS.REASSIGNMENT_PENDING
+              }),
+              Appointment.countDocuments({
+                hospitalId,
+                doctorId: docId,
+                date: { $gte: r.startDate, $lte: r.endDate },
+                status: APPOINTMENT_STATUS.IN_CONSULTATION
+              }),
+              r.recordedEventId
+                ? Appointment.countDocuments({
+                    hospitalId,
+                    'reassignmentDetails.eventId': r.recordedEventId,
+                    'reassignmentDetails.resolutionChoice': 'AUTO_COVER_MOVED'
+                  })
+                : 0
+            ]);
 
           const affectedBookingsCount =
-            r.status === 'SUBMITTED'
+            r.status === LEAVE_REQUEST_STATUS.SUBMITTED
               ? pendingOrConfirmedCount
               : pendingReassignCount + coveredCount || r.affectedAppointmentsCount || 0;
 
           return toAdminLeaveRequestDto(r, {
             affectedBookingsCount,
             coveredCount,
-            pendingReassignmentCount: pendingReassignCount
+            pendingReassignmentCount: pendingReassignCount,
+            inConsultationConflictCount
           });
         })
       );
+
+      const searchQ = req.query.search ? String(req.query.search).trim().toLowerCase() : '';
+      const safeRequests = searchQ
+        ? safeRequestsRaw.filter(
+            (r) =>
+              (r.doctorName || '').toLowerCase().includes(searchQ) ||
+              (r.doctorSpecialty || '').toLowerCase().includes(searchQ) ||
+              (r.leaveType || '').toLowerCase().includes(searchQ) ||
+              (r.reason || '').toLowerCase().includes(searchQ)
+          )
+        : safeRequestsRaw;
 
       res.json({
         success: true,
         count: safeRequests.length,
         data: safeRequests,
         meta: {
-          submittedCount: safeRequests.filter((r) => r.status === 'SUBMITTED').length,
-          recordedCount: safeRequests.filter((r) => r.status === 'RECORDED_BY_ADMIN').length,
-          declinedCount: safeRequests.filter((r) => r.status === 'DECLINED').length
+          submittedCount: safeRequests.filter((r) => r.status === LEAVE_REQUEST_STATUS.SUBMITTED).length,
+          recordedCount: safeRequests.filter((r) => r.status === LEAVE_REQUEST_STATUS.RECORDED_BY_ADMIN).length,
+          declinedCount: safeRequests.filter((r) => r.status === LEAVE_REQUEST_STATUS.DECLINED).length
         }
       });
     } catch (err) {
@@ -1286,7 +1330,7 @@ class AdminController {
     try {
       const { id } = req.params;
       const { reason } = req.body;
-      const hospitalId = req.user.hospitalId;
+      const hospitalId = resolveScopedHospitalId(req);
       const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
       const request = await DoctorLeaveRequest.findOne({ _id: id, hospitalId });
 
@@ -1297,11 +1341,62 @@ class AdminController {
         });
       }
 
-      request.status = 'DECLINED';
-      request.adminNotes = reason || 'Declined due to hospital coverage requirements';
+      if (request.status === LEAVE_REQUEST_STATUS.RECORDED_BY_ADMIN) {
+        return res.status(409).json({
+          success: false,
+          error: { code: 'ALREADY_HANDLED', message: 'Cannot decline a leave request that has already been approved and recorded.' }
+        });
+      }
+      if (request.status === LEAVE_REQUEST_STATUS.DECLINED) {
+        return res.json({
+          success: true,
+          idempotent: true,
+          message: 'Doctor leave request already declined.',
+          data: toAdminLeaveRequestDto(request)
+        });
+      }
+
+      const prevStatus = request.status;
+      request.status = LEAVE_REQUEST_STATUS.DECLINED;
+      request.adminNotes = String(reason || '').trim() || 'Declined due to hospital coverage requirements';
       request.reviewedBy = req.user._id;
       request.reviewedAt = new Date();
       await request.save();
+
+      const doctor = await Doctor.findById(request.doctorId).select('userId name').lean();
+      if (doctor?.userId) {
+        await Notification.create({
+          userId: doctor.userId,
+          hospitalId,
+          type: 'LEAVE_STATUS',
+          priority: 'URGENT',
+          title: 'Leave Request Declined',
+          message: `Your leave request (${request.startDate} to ${request.endDate}) was declined: ${request.adminNotes}`,
+          link: '/doctor-portal?tab=leave',
+          metadata: { leaveRequestId: String(request._id), audience: 'doctor' }
+        }).catch(() => {});
+      }
+
+      await AuditLog.create({
+        eventType: 'DOCTOR_LEAVE_DECLINED',
+        actorId: req.user._id,
+        actorRole: req.user.role,
+        hospitalId,
+        resourceType: 'DoctorLeaveRequest',
+        resourceId: String(request._id),
+        action: 'DECLINE_LEAVE',
+        status: 'ALLOWED',
+        beforeState: { status: prevStatus },
+        afterState: { status: LEAVE_REQUEST_STATUS.DECLINED, reason: request.adminNotes }
+      }).catch(() => {});
+
+      const io = req.app.get('io');
+      if (io && hospitalId) {
+        io.to(`hospital:${hospitalId}`).emit('sync_invalidated', {
+          topics: ['leaves', 'dashboard', 'notifications', 'audit'],
+          hospitalId: String(hospitalId)
+        });
+      }
 
       res.json({
         success: true,
@@ -1486,6 +1581,14 @@ class AdminController {
         ).catch(() => {});
       }
 
+      const io = req.app.get('io');
+      if (io && doctor.hospitalId) {
+        io.to(`hospital:${doctor.hospitalId}`).emit('sync_invalidated', {
+          topics: ['doctors', 'departments', 'dashboard', 'notifications', 'reports', 'audit'],
+          doctorId: String(doctor._id)
+        });
+      }
+
       res.json({
         success: true,
         message: 'Hospital employment confirmed. Doctor submitted to platform stage for registration check.',
@@ -1597,10 +1700,11 @@ class AdminController {
         });
       }
 
-      doctor.verificationStatus = 'ADDITIONAL_INFO_REQUIRED';
+      const prevVerStatus = doctor.verificationStatus;
+      doctor.verificationStatus = DOCTOR_VERIFICATION_STATUS.ADDITIONAL_INFO_REQUIRED;
       doctor.verificationHistory.push({
         stage: req.user.role === 'super_admin' ? 'platform' : 'hospital',
-        status: 'ADDITIONAL_INFO_REQUIRED',
+        status: DOCTOR_VERIFICATION_STATUS.ADDITIONAL_INFO_REQUIRED,
         reviewerId: req.user._id,
         reviewerRole: req.user.role,
         comments: comments || 'Additional credential documents or clarification required for verification.',
@@ -1608,6 +1712,41 @@ class AdminController {
       });
 
       await doctor.save();
+      invalidatePublicSearchCache();
+
+      if (doctor.userId) {
+        await Notification.create({
+          userId: doctor.userId,
+          hospitalId: doctor.hospitalId,
+          type: 'GENERAL',
+          priority: 'URGENT',
+          title: 'Additional Credential Information Requested',
+          message: comments || 'Please upload updated credential documents for verification.',
+          link: '/doctor-portal?tab=credentials',
+          metadata: { doctorId: String(doctor._id), audience: 'doctor' }
+        }).catch(() => {});
+      }
+
+      await AuditLog.create({
+        eventType: 'DOCTOR_INFO_REQUESTED',
+        actorId: req.user._id,
+        actorRole: req.user.role,
+        hospitalId: doctor.hospitalId,
+        resourceType: 'Doctor',
+        resourceId: doctor._id.toString(),
+        action: 'REQUEST_DOCTOR_INFO',
+        status: 'ALLOWED',
+        beforeState: { verificationStatus: prevVerStatus },
+        afterState: { verificationStatus: DOCTOR_VERIFICATION_STATUS.ADDITIONAL_INFO_REQUIRED }
+      }).catch(() => {});
+
+      const io = req.app.get('io');
+      if (io && doctor.hospitalId) {
+        io.to(`hospital:${doctor.hospitalId}`).emit('sync_invalidated', {
+          topics: ['doctors', 'dashboard', 'notifications', 'audit'],
+          doctorId: String(doctor._id)
+        });
+      }
 
       res.json({
         success: true,
@@ -1622,7 +1761,13 @@ class AdminController {
   async rejectDoctorVerification(req, res, next) {
     try {
       const { doctorId } = req.params;
-      const { comments } = req.body;
+      const reason = String(req.body?.comments || req.body?.reason || '').trim();
+      if (!reason) {
+        return res.status(422).json({
+          success: false,
+          error: { code: 'REASON_REQUIRED', message: 'A rejection reason is required.' }
+        });
+      }
       const doctor = await Doctor.findById(doctorId);
       if (!doctor) {
         return res.status(404).json({
@@ -1638,17 +1783,53 @@ class AdminController {
         });
       }
 
-      doctor.verificationStatus = 'REJECTED';
+      const prevVerStatus = doctor.verificationStatus;
+      doctor.verificationStatus = DOCTOR_VERIFICATION_STATUS.REJECTED;
       doctor.verificationHistory.push({
         stage: req.user.role === 'super_admin' ? 'platform' : 'hospital',
-        status: 'REJECTED',
+        status: DOCTOR_VERIFICATION_STATUS.REJECTED,
         reviewerId: req.user._id,
         reviewerRole: req.user.role,
-        comments: comments || 'Doctor credential verification rejected.',
+        comments: reason,
         timestamp: new Date()
       });
 
       await doctor.save();
+      invalidatePublicSearchCache();
+
+      if (doctor.userId) {
+        await Notification.create({
+          userId: doctor.userId,
+          hospitalId: doctor.hospitalId,
+          type: 'GENERAL',
+          priority: 'URGENT',
+          title: 'Credential Verification Rejected',
+          message: `Verification could not be completed: ${reason}`,
+          link: '/doctor-portal?tab=credentials',
+          metadata: { doctorId: String(doctor._id), audience: 'doctor' }
+        }).catch(() => {});
+      }
+
+      await AuditLog.create({
+        eventType: 'DOCTOR_VERIFICATION_REJECTED',
+        actorId: req.user._id,
+        actorRole: req.user.role,
+        hospitalId: doctor.hospitalId,
+        resourceType: 'Doctor',
+        resourceId: doctor._id.toString(),
+        action: 'REJECT_VERIFICATION',
+        status: 'ALLOWED',
+        beforeState: { verificationStatus: prevVerStatus },
+        afterState: { verificationStatus: DOCTOR_VERIFICATION_STATUS.REJECTED, reason }
+      }).catch(() => {});
+
+      const io = req.app.get('io');
+      if (io && doctor.hospitalId) {
+        io.to(`hospital:${doctor.hospitalId}`).emit('sync_invalidated', {
+          topics: ['doctors', 'departments', 'dashboard', 'notifications', 'reports', 'audit'],
+          doctorId: String(doctor._id)
+        });
+      }
 
       res.json({
         success: true,
@@ -1663,26 +1844,59 @@ class AdminController {
   async getDoctors(req, res, next) {
     try {
       const targetHospitalId = resolveScopedHospitalId(req);
-      const query =
-        req.user.role === 'super_admin' && !targetHospitalId
-          ? {}
-          : { hospitalId: targetHospitalId };
-      if (req.query.stage) {
-        query.reviewStage = String(req.query.stage);
+      let query;
+      if (req.user.role === 'super_admin' && !targetHospitalId && !req.query.stage) {
+        query = {};
+      } else {
+        query = metricsService.buildHospitalDoctorQuery(targetHospitalId, req.query.stage || 'ALL');
       }
-      if (req.query.status) {
-        query.verificationStatus = String(req.query.status);
+      if (req.query.status && String(req.query.status).toUpperCase() !== 'ALL') {
+        const stVal = String(req.query.status).trim().toUpperCase();
+        if (!isValidEnumValue(DOCTOR_VERIFICATION_STATUS, stVal)) {
+          return res.status(422).json({
+            success: false,
+            error: { code: 'INVALID_STATUS', message: `Unsupported doctor verification status "${req.query.status}".` }
+          });
+        }
+        query.verificationStatus = stVal;
       }
-      const doctors = await Doctor.find(query)
-        .populate('hospitalId', 'name licenseNumber address district')
-        .sort({ name: 1 })
-        .lean();
+      if (req.query.department && String(req.query.department).toLowerCase() !== 'all') {
+        const deptRegex = new RegExp(`^${String(req.query.department).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+        query.$and = [
+          ...(query.$and || []),
+          { $or: [{ department: deptRegex }, { departments: deptRegex }, { specialty: deptRegex }] }
+        ];
+      }
+      if (req.query.search && String(req.query.search).trim()) {
+        const rx = new RegExp(String(req.query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        query.$and = [
+          ...(query.$and || []),
+          { $or: [{ name: rx }, { specialty: rx }, { department: rx }, { opdRoom: rx }] }
+        ];
+      }
+
+      const pageNum = Math.max(1, parseInt(req.query.page, 10) || 1);
+      const limitNum = req.query.limit ? Math.min(200, Math.max(1, parseInt(req.query.limit, 10))) : 200;
+
+      const [doctors, total] = await Promise.all([
+        Doctor.find(query)
+          .populate('hospitalId', 'name licenseNumber address district')
+          .sort({ name: 1 })
+          .skip((pageNum - 1) * limitNum)
+          .limit(limitNum)
+          .lean(),
+        Doctor.countDocuments(query)
+      ]);
 
       const enrichedDoctors = doctors.map((doc) => toAdminDoctorDto(doc, req.user.role));
 
       res.json({
         success: true,
         count: enrichedDoctors.length,
+        total,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.max(1, Math.ceil(total / limitNum)),
         data: enrichedDoctors
       });
     } catch (err) {
@@ -2171,6 +2385,10 @@ class AdminController {
           error: { code: 'HOSPITAL_NOT_FOUND', message: 'Hospital not found.' }
         });
       }
+      if (section === 'departments') {
+        const deptRes = await departmentService.getHospitalDepartmentsSummary(hospitalId);
+        return res.json({ success: true, data: deptRes.departments, summary: deptRes.summary });
+      }
       const value = hospital.workspaceData?.[section] ?? null;
       res.json({ success: true, data: value });
     } catch (err) {
@@ -2267,6 +2485,104 @@ class AdminController {
         });
       }
       res.json({ success: true, data: hospital.workspaceData[section] });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getDepartments(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      if (!hospitalId) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'HOSPITAL_NOT_FOUND', message: 'Hospital not found.' }
+        });
+      }
+      const result = await departmentService.getHospitalDepartmentsSummary(hospitalId);
+      res.json({
+        success: true,
+        count: result.departments.length,
+        summary: result.summary,
+        data: result.departments
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async createDepartment(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const result = await departmentService.createDepartment(hospitalId, req.body || {}, req.user);
+      const io = req.app.get('io');
+      if (io && hospitalId) {
+        io.to(`hospital:${hospitalId}`).emit('sync_invalidated', {
+          topics: ['departments', 'doctors', 'dashboard', 'hospital', 'audit'],
+          hospitalId: String(hospitalId)
+        });
+      }
+      res.status(201).json({
+        success: true,
+        summary: result.summary,
+        data: result.departments
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateDepartment(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const result = await departmentService.updateDepartment(
+        hospitalId,
+        req.params.deptId,
+        req.body || {},
+        req.user
+      );
+      const io = req.app.get('io');
+      if (io && hospitalId) {
+        io.to(`hospital:${hospitalId}`).emit('sync_invalidated', {
+          topics: ['departments', 'doctors', 'dashboard', 'hospital', 'audit'],
+          hospitalId: String(hospitalId)
+        });
+      }
+      res.json({
+        success: true,
+        summary: result.summary,
+        data: result.departments
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async assignDoctorDepartments(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const { departments = [] } = req.body || {};
+      const result = await departmentService.assignDoctorDepartments(
+        hospitalId,
+        req.params.doctorId,
+        departments,
+        req.user
+      );
+      const io = req.app.get('io');
+      if (io && hospitalId) {
+        io.to(`hospital:${hospitalId}`).emit('sync_invalidated', {
+          topics: ['departments', 'doctors', 'dashboard', 'audit'],
+          hospitalId: String(hospitalId)
+        });
+      }
+      res.json({
+        success: true,
+        data: {
+          doctor: toAdminDoctorDto(result.doctor, req.user.role),
+          departments: result.summary.departments,
+          summary: result.summary.summary
+        }
+      });
     } catch (err) {
       next(err);
     }

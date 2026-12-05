@@ -41,6 +41,7 @@ const referralService = require(path.join(BACKEND_DIR, 'src/services/referralSer
 const vaultService = require(path.join(BACKEND_DIR, 'src/services/vaultService'));
 const { bedService } = require(path.join(BACKEND_DIR, 'src/services/bedService'));
 const reassignmentService = require(path.join(BACKEND_DIR, 'src/services/reassignmentService'));
+const departmentService = require(path.join(BACKEND_DIR, 'src/services/departmentService'));
 
 const SEED_BATCH = 'demo-v1';
 const SYNTHETIC_FILE_TEXT = 'Synthetic sample, no medical content';
@@ -1622,6 +1623,84 @@ async function seedDemo(options = {}) {
     ),
     OutboxEvent.updateMany({ aggregateId: histLeaveResult.leave.eventId }, { $set: { isDemo: true, seedBatch: SEED_BATCH } })
   ]);
+
+  // Additional realistic synthetic Leave Requests for H1 (Pending SUBMITTED w/ overlapping booking + DECLINED history)
+  const dayPlus4 = getTodayIST(4);
+  const dayPlus5 = getTodayIST(5);
+  const rohanLeaveSlot = await Slot.create({
+    seedKey: 'demo_v1_slot_rohan_d4_overlap',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    hospitalId: h1._id,
+    doctorId: drRohan.doctor._id,
+    serviceId: svcH1Ortho._id,
+    date: dayPlus4,
+    startTime: '10:30',
+    endTime: '11:00',
+    type: 'consultation_in_person',
+    status: 'AVAILABLE'
+  });
+  await bookSlotViaService({
+    slot: rohanLeaveSlot,
+    patientProfile: patF.profile,
+    userId: patF.user._id
+  });
+  await DoctorLeaveRequest.create({
+    seedKey: 'demo_v1_leave_req_pending_rohan',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    hospitalId: h1._id,
+    doctorId: drRohan.doctor._id,
+    startDate: dayPlus4,
+    endDate: dayPlus5,
+    daysCount: 2,
+    leaveType: 'Conference / Academic',
+    reason: 'Annual Orthopaedics workshop participation (Synthetic Demo)',
+    affectedAppointmentsCount: 1,
+    status: 'SUBMITTED'
+  });
+
+  const declinedLeaveDate = addDaysToDateStr(todayStr, -18);
+  const declinedLeaveReq = await DoctorLeaveRequest.create({
+    seedKey: 'demo_v1_leave_req_declined_karthik',
+    seedBatch: SEED_BATCH,
+    isDemo: true,
+    hospitalId: h1._id,
+    doctorId: drKarthik.doctor._id,
+    startDate: declinedLeaveDate,
+    endDate: declinedLeaveDate,
+    daysCount: 1,
+    leaveType: 'Casual / Personal Leave',
+    reason: 'Personal leave request during single-doctor Cardiology shift (Synthetic Demo)',
+    adminNotes: 'Declined to maintain Cardiology OPD coverage on that shift (Synthetic Demo).',
+    reviewedBy: adminH1._id,
+    reviewedAt: daysAgoDate(19),
+    status: 'DECLINED'
+  });
+  await DoctorLeaveRequest.collection.updateOne(
+    { _id: declinedLeaveReq._id },
+    { $set: { createdAt: daysAgoDate(20), updatedAt: daysAgoDate(19) } }
+  );
+
+  // Persist initial MongoDB departments workspace from real hospital departments & doctors
+  for (const h of [h1, h2, h3, h4]) {
+    const deptSum = await departmentService.getHospitalDepartmentsSummary(h._id);
+    await Hospital.updateOne(
+      { _id: h._id },
+      {
+        $set: {
+          'workspaceData.departments': deptSum.departments.map((d) => ({
+            id: d.id,
+            name: d.name,
+            code: d.code,
+            hod: d.hod,
+            opdRooms: d.opdRooms,
+            status: d.status
+          }))
+        }
+      }
+    );
+  }
 
   // Historical leave notification cleanup handled cleanly in step 14B below
 

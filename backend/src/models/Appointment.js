@@ -158,6 +158,8 @@ appointmentSchema.plugin(demoPlugin);
 // Compound indexes for schedule checking and query performance
 appointmentSchema.index({ patientProfileId: 1, date: 1, status: 1 });
 appointmentSchema.index({ hospitalId: 1, date: 1, status: 1 });
+appointmentSchema.index({ hospitalId: 1, doctorId: 1, date: 1, status: 1 });
+appointmentSchema.index({ hospitalId: 1, type: 1, date: 1 });
 appointmentSchema.index({ doctorId: 1, date: 1, status: 1 });
 appointmentSchema.index(
   { 'cancellationDetails.idempotencyKey': 1 },

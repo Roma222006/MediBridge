@@ -23,6 +23,11 @@ const doctorLeaveRequestSchema = new mongoose.Schema(
       type: String, // 'YYYY-MM-DD'
       required: true
     },
+    daysCount: {
+      type: Number,
+      default: 1,
+      min: 1
+    },
     reason: {
       type: String,
       required: true,

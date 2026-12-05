@@ -12,6 +12,17 @@ const PatientProfile = require('../models/PatientProfile');
 const Referral = require('../models/Referral');
 const HealthRecord = require('../models/HealthRecord');
 const ConsentArtifact = require('../models/ConsentArtifact');
+const DoctorLeave = require('../models/DoctorLeave');
+const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
+const metricsService = require('../services/metricsService');
+const departmentService = require('../services/departmentService');
+const {
+  DOCTOR_VERIFICATION_STATUS,
+  APPOINTMENT_STATUS,
+  LEAVE_REQUEST_STATUS,
+  REFERRAL_STATUS,
+  isValidEnumValue
+} = require('../constants/statuses');
 
 function intervalsOverlap(start1, end1, start2, end2) {
   const toMin = (s) => {
@@ -43,7 +54,9 @@ async function verifySeedIntegrity(options = {}) {
     profiles,
     referrals,
     records,
-    consents
+    consents,
+    leaves,
+    leaveRequests
   ] = await Promise.all([
     Hospital.find({}).lean(),
     Doctor.find({}).lean(),
@@ -53,7 +66,9 @@ async function verifySeedIntegrity(options = {}) {
     PatientProfile.find({}).lean(),
     Referral.find({}).lean(),
     HealthRecord.find({}).lean(),
-    ConsentArtifact.find({}).lean()
+    ConsentArtifact.find({}).lean(),
+    DoctorLeave.find({}).lean(),
+    DoctorLeaveRequest.find({}).lean()
   ]);
 
   const hospitalIds = new Set(hospitals.map((h) => h._id.toString()));
@@ -191,6 +206,69 @@ async function verifySeedIntegrity(options = {}) {
   const directDocTotal = await Doctor.countDocuments({});
   if (directHospTotal !== hospitals.length || directDocTotal !== doctors.length) {
     errors.push('Dashboard aggregate count mismatch against direct Hospital/Doctor collections.');
+  }
+
+  // 7. Duplicate doctor checks (regNumber or same name+hospital) & status constant checks
+  const seenRegs = new Set();
+  const seenDocNameHosp = new Set();
+  for (const d of doctors) {
+    if (d.regNumber) {
+      if (seenRegs.has(d.regNumber)) errors.push(`Duplicate doctor regNumber: ${d.regNumber}`);
+      seenRegs.add(d.regNumber);
+    }
+    const nhKey = `${String(d.hospitalId)}:${String(d.name || '').trim().toLowerCase()}`;
+    if (seenDocNameHosp.has(nhKey)) errors.push(`Duplicate doctor in hospital: ${nhKey}`);
+    seenDocNameHosp.add(nhKey);
+    if (!isValidEnumValue(DOCTOR_VERIFICATION_STATUS, d.verificationStatus)) {
+      errors.push(`Doctor ${d._id} has unknown verificationStatus "${d.verificationStatus}".`);
+    }
+  }
+  for (const a of appointments) {
+    if (!isValidEnumValue(APPOINTMENT_STATUS, a.status)) {
+      errors.push(`Appointment ${a.referenceNumber} has unknown status "${a.status}".`);
+    }
+  }
+  for (const lr of leaveRequests) {
+    if (!isValidEnumValue(LEAVE_REQUEST_STATUS, lr.status)) {
+      errors.push(`DoctorLeaveRequest ${lr._id} has unknown status "${lr.status}".`);
+    }
+  }
+  for (const r of referrals) {
+    if (!isValidEnumValue(REFERRAL_STATUS, r.status)) {
+      errors.push(`Referral ${r.referralNumber} has unknown status "${r.status}".`);
+    }
+  }
+
+  // 8. Overlapping active DoctorLeave check per doctor
+  const leavesByDoctor = new Map();
+  for (const l of leaves.filter((x) => x.status === 'ACTIVE')) {
+    const key = String(l.doctorId);
+    const prevList = leavesByDoctor.get(key) || [];
+    for (const prev of prevList) {
+      if (l.startDate <= prev.endDate && l.endDate >= prev.startDate) {
+        errors.push(`Overlapping ACTIVE leaves for doctor ${key}: ${prev.eventId} and ${l.eventId}.`);
+      }
+    }
+    prevList.push(l);
+    leavesByDoctor.set(key, prevList);
+  }
+
+  // 9. Hospital Admin dashboard parity vs direct DB & department distinct count check
+  for (const h of hospitals.filter((x) => x.approvalStatus === 'APPROVED' && x.accountStatus === 'ACTIVE')) {
+    const [dashMetrics, deptSummary, directActiveDocs] = await Promise.all([
+      metricsService.computeHospitalDashboardMetrics(h._id),
+      departmentService.getHospitalDepartmentsSummary(h._id),
+      Doctor.countDocuments({ hospitalId: h._id, isActive: true })
+    ]);
+    if (dashMetrics.metrics.totalDoctors !== directActiveDocs) {
+      errors.push(`Hospital ${h.name} dashboard totalDoctors (${dashMetrics.metrics.totalDoctors}) != DB count (${directActiveDocs}).`);
+    }
+    if (deptSummary.summary.uniqueDoctorsTotal !== directActiveDocs) {
+      errors.push(`Hospital ${h.name} department uniqueDoctorsTotal (${deptSummary.summary.uniqueDoctorsTotal}) != DB count (${directActiveDocs}).`);
+    }
+    if (dashMetrics.metrics.activeDepartmentsCount !== deptSummary.summary.activeDepartmentsCount) {
+      errors.push(`Hospital ${h.name} activeDepartmentsCount mismatch.`);
+    }
   }
 
   const summary = {

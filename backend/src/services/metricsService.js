@@ -3,17 +3,236 @@ const BedReport = require('../models/BedReport');
 const Doctor = require('../models/Doctor');
 const DoctorLeave = require('../models/DoctorLeave');
 const DoctorLeaveRequest = require('../models/DoctorLeaveRequest');
+const AuditLog = require('../models/AuditLog');
 const Referral = require('../models/Referral');
 const Service = require('../models/Service');
+const Slot = require('../models/Slot');
 const { parsePeriodParam } = require('./platformMetricsService');
 const { bedService, formatReportTimestamp } = require('./bedService');
-const { deriveDoctorStage } = require('../utils/adminDto');
+const departmentService = require('./departmentService');
+const { deriveDoctorStage, toAdminAuditLogDto } = require('../utils/adminDto');
+const { computeTwoStageSummary } = require('../utils/doctorVerification');
+const { getTodayIST, getDateDayOfWeek } = require('../utils/dateTime');
+const {
+  DOCTOR_VERIFICATION_STATUS,
+  DOCTOR_STAGE,
+  APPOINTMENT_STATUS,
+  LEAVE_REQUEST_STATUS,
+  LEAVE_STATUS,
+  REFERRAL_STATUS
+} = require('../constants/statuses');
+
+function buildHospitalDoctorQuery(hospitalId, stageFilter = 'ALL') {
+  const base = hospitalId ? { hospitalId } : {};
+  const st = String(stageFilter || 'ALL').trim().toUpperCase();
+
+  if (st === 'INACTIVE') {
+    return { ...base, isActive: false };
+  }
+
+  const activeBase = { ...base, isActive: true };
+  if (st === 'ALL' || !st) {
+    return activeBase;
+  }
+  if (st === DOCTOR_STAGE.REGISTRATION_CHECKED || st === 'VERIFIED') {
+    return {
+      ...activeBase,
+      $or: [
+        { verificationStatus: DOCTOR_VERIFICATION_STATUS.VERIFIED },
+        { registrationCheckedAt: { $ne: null } }
+      ]
+    };
+  }
+  if (st === DOCTOR_STAGE.REJECTED) {
+    return { ...activeBase, verificationStatus: DOCTOR_VERIFICATION_STATUS.REJECTED };
+  }
+  if (st === DOCTOR_STAGE.EMPLOYMENT_CONFIRMED || st === 'PLATFORM_STAGE') {
+    return {
+      ...activeBase,
+      verificationStatus: { $nin: [DOCTOR_VERIFICATION_STATUS.VERIFIED, DOCTOR_VERIFICATION_STATUS.REJECTED] },
+      registrationCheckedAt: null,
+      $or: [
+        { employmentConfirmedAt: { $ne: null } },
+        { reviewStage: 'PLATFORM_STAGE' },
+        { verificationStatus: DOCTOR_VERIFICATION_STATUS.UNDER_REVIEW }
+      ]
+    };
+  }
+  if (st === DOCTOR_STAGE.AWAITING_EMPLOYMENT || st === 'HOSPITAL_STAGE') {
+    return {
+      ...activeBase,
+      verificationStatus: {
+        $nin: [
+          DOCTOR_VERIFICATION_STATUS.VERIFIED,
+          DOCTOR_VERIFICATION_STATUS.REJECTED,
+          DOCTOR_VERIFICATION_STATUS.UNDER_REVIEW
+        ]
+      },
+      registrationCheckedAt: null,
+      employmentConfirmedAt: null,
+      reviewStage: { $ne: 'PLATFORM_STAGE' }
+    };
+  }
+  if (st === 'PENDING') {
+    return {
+      ...activeBase,
+      verificationStatus: { $nin: [DOCTOR_VERIFICATION_STATUS.VERIFIED, DOCTOR_VERIFICATION_STATUS.REJECTED] },
+      registrationCheckedAt: null
+    };
+  }
+  return activeBase;
+}
+
+async function computeHospitalDashboardMetrics(hospitalId, { todayMatchOverride = null } = {}) {
+  const todayIST = getTodayIST(0);
+  const todayUTC = new Date().toISOString().split('T')[0];
+  const todayMatch =
+    todayMatchOverride ||
+    (process.env.NODE_ENV === 'test' && todayIST !== todayUTC
+      ? { $in: [todayIST, todayUTC] }
+      : todayIST);
+  const todayDow = getDateDayOfWeek(todayIST);
+
+  const [
+    bedsSummary,
+    slotsToday,
+    pendingReferrals,
+    activeLeavesDocs,
+    recentAudit,
+    allHospitalDoctors,
+    todayAppointments,
+    apptStatusRows,
+    pendingLeaveRequests,
+    reassignmentPendingCount,
+    suspendedHospitalAlertsCount,
+    deptSummaryResult
+  ] = await Promise.all([
+    bedService.getLatestBedSummary(hospitalId),
+    Slot.find({ hospitalId, date: todayMatch }).select('doctorId status').lean(),
+    Referral.countDocuments({
+      receivingHospitalId: hospitalId,
+      status: { $in: [REFERRAL_STATUS.SENT, REFERRAL_STATUS.RECEIVED, REFERRAL_STATUS.UNDER_REVIEW] }
+    }),
+    DoctorLeave.find({
+      hospitalId,
+      startDate: { $lte: todayIST },
+      endDate: { $gte: todayIST },
+      status: LEAVE_STATUS.ACTIVE
+    })
+      .select('doctorId')
+      .lean(),
+    AuditLog.find({ hospitalId }).sort({ timestamp: -1, _id: -1 }).limit(20).lean(),
+    Doctor.find({ hospitalId })
+      .select(
+        'verificationStatus reviewStage employmentConfirmedAt registrationCheckedAt verifiedAt isActive isOnDuty availableDays'
+      )
+      .lean(),
+    Appointment.countDocuments({
+      hospitalId,
+      date: todayMatch,
+      status: { $ne: APPOINTMENT_STATUS.CANCELLED }
+    }),
+    Appointment.aggregate([{ $match: { hospitalId } }, { $group: { _id: '$status', count: { $sum: 1 } } }]),
+    DoctorLeaveRequest.countDocuments({ hospitalId, status: LEAVE_REQUEST_STATUS.SUBMITTED }),
+    Appointment.countDocuments({ hospitalId, status: APPOINTMENT_STATUS.REASSIGNMENT_PENDING }),
+    Appointment.countDocuments({
+      hospitalId,
+      requiresAdminCoordination: true,
+      coordinationReason: 'HOSPITAL_SUSPENDED'
+    }),
+    departmentService.getHospitalDepartmentsSummary(hospitalId)
+  ]);
+
+  const activeDoctors = allHospitalDoctors.filter((d) => d.isActive !== false);
+  const inactiveDoctors = allHospitalDoctors.length - activeDoctors.length;
+
+  let registrationCheckedDoctors = 0;
+  let employmentConfirmedDoctors = 0;
+  let awaitingEmploymentDoctors = 0;
+  let rejectedDoctors = 0;
+
+  const leaveDocIds = new Set(activeLeavesDocs.map((l) => String(l.doctorId)));
+  const docsWithOpenSlotToday = new Set(
+    slotsToday.filter((s) => s.status === 'AVAILABLE' && s.doctorId).map((s) => String(s.doctorId))
+  );
+
+  let doctorsCurrentlyAvailableToday = 0;
+
+  for (const d of activeDoctors) {
+    const st = deriveDoctorStage(d, computeTwoStageSummary(d));
+    if (st === DOCTOR_STAGE.REGISTRATION_CHECKED) registrationCheckedDoctors += 1;
+    else if (st === DOCTOR_STAGE.EMPLOYMENT_CONFIRMED) employmentConfirmedDoctors += 1;
+    else if (st === DOCTOR_STAGE.REJECTED) rejectedDoctors += 1;
+    else awaitingEmploymentDoctors += 1;
+
+    const isBookable =
+      d.verificationStatus === DOCTOR_VERIFICATION_STATUS.VERIFIED ||
+      d.verificationStatus === DOCTOR_VERIFICATION_STATUS.DEMO_NOT_VERIFIED;
+    const isOnDuty = d.isOnDuty !== false;
+    const notOnLeaveToday = !leaveDocIds.has(String(d._id));
+    const availDays = Array.isArray(d.availableDays) && d.availableDays.length ? d.availableDays : [1, 2, 3, 4, 5, 6];
+    const hasScheduleToday =
+      docsWithOpenSlotToday.has(String(d._id)) || (todayDow !== null && availDays.includes(todayDow));
+
+    if (isBookable && isOnDuty && notOnLeaveToday && hasScheduleToday) {
+      doctorsCurrentlyAvailableToday += 1;
+    }
+  }
+
+  const appointmentsByStatus = {};
+  let totalAppointments = 0;
+  for (const row of apptStatusRows) {
+    appointmentsByStatus[row._id] = row.count;
+    totalAppointments += row.count;
+  }
+
+  const totalSlotsToday = slotsToday.length;
+  const availableSlotsToday = slotsToday.filter((s) => s.status === 'AVAILABLE').length;
+  const bookedSlotsToday = slotsToday.filter((s) => s.status === 'BOOKED').length;
+
+  return {
+    bedsSummary,
+    slots: {
+      total: totalSlotsToday,
+      available: availableSlotsToday,
+      booked: bookedSlotsToday
+    },
+    metrics: {
+      totalDoctors: activeDoctors.length,
+      inactiveDoctors,
+      rejectedDoctors,
+      verifiedDoctors: registrationCheckedDoctors,
+      pendingDoctorVerifications: awaitingEmploymentDoctors,
+      pendingVerificationTotal: awaitingEmploymentDoctors + employmentConfirmedDoctors,
+      doctorsCurrentlyAvailableToday,
+      doctorStages: {
+        registrationChecked: registrationCheckedDoctors,
+        employmentConfirmed: employmentConfirmedDoctors,
+        awaitingEmployment: awaitingEmploymentDoctors
+      },
+      activeDepartmentsCount: deptSummaryResult.summary.activeDepartmentsCount,
+      departmentAssociatedDoctors: deptSummaryResult.summary.departmentAssociatedDoctors,
+      todayAppointments,
+      totalAppointments,
+      appointmentsByStatus,
+      pendingRequests: pendingLeaveRequests + pendingReferrals,
+      pendingLeaveRequests,
+      pendingReferrals,
+      activeLeaves: leaveDocIds.size,
+      reassignmentPendingCount,
+      suspendedHospitalAlertsCount
+    },
+    pendingReferrals,
+    activeLeaves: leaveDocIds.size,
+    recentAudit: recentAudit.map(toAdminAuditLogDto)
+  };
+}
 
 async function computeHospitalReport(hospitalId, { period = '30d', department = 'All' } = {}) {
   const window = parsePeriodParam(period);
   const dept = department && department !== 'All' ? String(department).trim() : null;
 
-  let doctorFilter = { hospitalId };
+  let doctorFilter = { hospitalId, isActive: true };
   let serviceFilter = { hospitalId };
   if (dept) {
     const deptRegex = new RegExp(`^${dept.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
@@ -126,17 +345,20 @@ async function computeHospitalReport(hospitalId, { period = '30d', department = 
   let registrationChecked = 0;
   let employmentConfirmedOnly = 0;
   let awaitingEmploymentConfirmation = 0;
+  let rejected = 0;
   for (const d of allDoctors) {
     const stage = deriveDoctorStage(d);
     if (stage === 'REGISTRATION_CHECKED') registrationChecked++;
     else if (stage === 'EMPLOYMENT_CONFIRMED') employmentConfirmedOnly++;
+    else if (stage === 'REJECTED') rejected++;
     else awaitingEmploymentConfirmation++;
   }
   const docStages = {
     total: allDoctors.length,
     checked: registrationChecked,
     employmentConfirmedOnly,
-    awaitingEmploymentConfirmation
+    awaitingEmploymentConfirmation,
+    rejected
   };
 
   const referralCounts = {
@@ -251,5 +473,7 @@ async function computeHospitalReport(hospitalId, { period = '30d', department = 
 }
 
 module.exports = {
+  buildHospitalDoctorQuery,
+  computeHospitalDashboardMetrics,
   computeHospitalReport
 };

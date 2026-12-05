@@ -318,6 +318,29 @@ class ReassignmentService {
       throw err;
     }
 
+    if (!startDate || !endDate || String(endDate) < String(startDate)) {
+      const err = new Error('Leave end date cannot precede start date.');
+      err.code = 'INVALID_DATE_RANGE';
+      err.statusCode = 422;
+      throw err;
+    }
+
+    const overlappingLeave = await DoctorLeave.findOne({
+      hospitalId,
+      doctorId,
+      status: 'ACTIVE',
+      startDate: { $lte: endDate },
+      endDate: { $gte: startDate }
+    }).lean();
+    if (overlappingLeave) {
+      const err = new Error(
+        `Doctor already has an active approved leave overlapping ${overlappingLeave.startDate} to ${overlappingLeave.endDate}.`
+      );
+      err.code = 'OVERLAPPING_LEAVE_EXISTS';
+      err.statusCode = 409;
+      throw err;
+    }
+
     let approvedCoverDoctor = null;
     if (coveringDoctorId) {
       approvedCoverDoctor = await this.validateCoveringDoctor({
@@ -342,15 +365,23 @@ class ReassignmentService {
         createdAuditLogIds: []
       };
 
-      // 1. Find overlapping confirmed/checked-in appointments
-      const affectedAppointments = await Appointment.find({
-        hospitalId,
-        doctorId,
-        date: { $gte: startDate, $lte: endDate },
-        status: { $in: ['CONFIRMED', 'CHECKED_IN'] }
-      })
-        .sort({ date: 1, startTime: 1 })
-        .session(session || null);
+      // 1. Find overlapping confirmed/checked-in appointments (exclude IN_CONSULTATION from reassignment)
+      const [affectedAppointments, inConsultationConflictCount] = await Promise.all([
+        Appointment.find({
+          hospitalId,
+          doctorId,
+          date: { $gte: startDate, $lte: endDate },
+          status: { $in: ['CONFIRMED', 'CHECKED_IN'] }
+        })
+          .sort({ date: 1, startTime: 1 })
+          .session(session || null),
+        Appointment.countDocuments({
+          hospitalId,
+          doctorId,
+          date: { $gte: startDate, $lte: endDate },
+          status: 'IN_CONSULTATION'
+        }).session(session || null)
+      ]);
 
       if (requireFullCoverage && affectedAppointments.length > 0 && !approvedCoverDoctor) {
         const err = new Error(
@@ -743,6 +774,7 @@ class ReassignmentService {
                 eventId,
                 affectedCount: affectedAppointments.length,
                 movedToCoverCount,
+                inConsultationConflictCount,
                 coveringDoctorId: approvedCoverDoctor?._id || null
               }
             }
@@ -751,10 +783,30 @@ class ReassignmentService {
         );
         if (auditDoc) journal.createdAuditLogIds.push(auditDoc._id);
 
+        if (doctor.userId) {
+          const [docNotif] = await Notification.create(
+            [
+              {
+                userId: doctor.userId,
+                hospitalId,
+                type: 'LEAVE_STATUS',
+                priority: inConsultationConflictCount > 0 ? 'URGENT' : 'ROUTINE',
+                title: 'Leave Approved & Schedule Updated',
+                message: `Your leave (${startDate} to ${endDate}) was approved. ${movedToCoverCount} appointment(s) covered${inConsultationConflictCount > 0 ? `; ${inConsultationConflictCount} active consultation(s) unaffected.` : '.'}`,
+                link: '/doctor-portal?tab=leave',
+                metadata: { eventId, leaveId: String(leave._id), audience: 'doctor' }
+              }
+            ],
+            sessionOpts
+          );
+          if (docNotif) journal.createdNotificationIds.push(docNotif._id);
+        }
+
         return {
           leave,
           affectedAppointmentsCount: affectedAppointments.length,
           movedToCoverCount,
+          inConsultationConflictCount,
           affectedAppointments
         };
       } catch (innerErr) {

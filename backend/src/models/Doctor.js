@@ -60,6 +60,10 @@ const doctorSchema = new mongoose.Schema(
       type: String,
       default: 'General'
     },
+    departments: {
+      type: [String],
+      default: []
+    },
     consultModes: {
       inPerson: { type: Boolean, default: true },
       teleconsult: { type: Boolean, default: true }
@@ -205,8 +209,26 @@ const doctorSchema = new mongoose.Schema(
   }
 );
 
+doctorSchema.pre('save', function syncDoctorDepartments(next) {
+  const list = Array.isArray(this.departments)
+    ? [...new Set(this.departments.map((d) => String(d || '').trim()).filter(Boolean))]
+    : [];
+  const primary = String(this.department || this.specialty || '').trim();
+  if (list.length === 0 && primary) {
+    this.departments = [primary];
+  } else if (list.length > 0) {
+    this.departments = list;
+    if (!this.department || !list.includes(this.department)) {
+      this.department = list[0];
+    }
+  }
+  next();
+});
+
 doctorSchema.plugin(tenantPlugin);
 doctorSchema.plugin(demoPlugin);
 doctorSchema.index({ hospitalId: 1, specialty: 1, isActive: 1, verificationStatus: 1 });
+doctorSchema.index({ hospitalId: 1, department: 1, isActive: 1 });
+doctorSchema.index({ hospitalId: 1, departments: 1, isActive: 1 });
 
 module.exports = mongoose.model('Doctor', doctorSchema);

@@ -202,8 +202,8 @@ async function computePractitionerStageMetrics(window) {
         })
   ]);
 
-  // Ensure the 3 buckets strictly partition totalDoctors and sum to totalDoctors
-  const awaitingEmploymentAll = Math.max(0, totalDoctors - registrationCheckedAll - awaitingRegCheckAll);
+  // Ensure the 4 buckets strictly partition totalDoctors (excluding REJECTED from awaitingEmployment)
+  const awaitingEmploymentAll = Math.max(0, totalDoctors - registrationCheckedAll - awaitingRegCheckAll - rejectedAll);
 
   return {
     allTime: {

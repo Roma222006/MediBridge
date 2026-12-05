@@ -95,6 +95,7 @@ function toAdminAppointmentDto(appt) {
     doctorId: doctor ? doctor._id : appt.doctorId,
     doctorName: doctor?.name || 'Doctor',
     doctorSpecialty: doctor?.specialty || service?.department || 'General',
+    doctorDepartment: doctor?.department || doctor?.specialty || service?.department || 'General',
     serviceId: service ? service._id : appt.serviceId,
     serviceName: service?.name || 'OPD Consultation',
     slotId: appt.slotId,
@@ -109,12 +110,16 @@ function toAdminAppointmentDto(appt) {
     coveringForDoctorId: appt.coveringForDoctorId || null,
     requiresAdminCoordination: Boolean(appt.requiresAdminCoordination),
     coordinationReason: appt.coordinationReason || null,
+    statusHistory: Array.isArray(appt.statusHistory) ? appt.statusHistory.slice(-10) : [],
     createdAt: appt.createdAt,
     updatedAt: appt.updatedAt
   };
 }
 
 function deriveDoctorStage(doc, summary) {
+  if (doc?.verificationStatus === 'REJECTED') {
+    return 'REJECTED';
+  }
   if (summary?.registrationCheckedAt || doc.verificationStatus === 'VERIFIED') {
     return 'REGISTRATION_CHECKED';
   }
@@ -140,6 +145,7 @@ function toAdminDoctorDto(doc, actorRole = 'hospital_admin') {
     specialty: doc.specialty,
     subSpecialty: doc.subSpecialty || null,
     department: doc.department || doc.specialty,
+    departments: Array.isArray(doc.departments) && doc.departments.length > 0 ? doc.departments : [doc.department || doc.specialty].filter(Boolean),
     designation: doc.designation || 'Consultant',
     opdRoom: doc.opdRoom || '',
     experienceYears: doc.experienceYears,
@@ -157,6 +163,7 @@ function toAdminDoctorDto(doc, actorRole = 'hospital_admin') {
     employmentStatusLabel: summary.employmentStatusLabel,
     registrationStatusLabel: summary.registrationStatusLabel,
     verificationBadgeText: summary.verificationBadgeText,
+    verificationHistory: Array.isArray(doc.verificationHistory) ? doc.verificationHistory.slice(-10) : [],
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt
   };
@@ -180,6 +187,18 @@ function toAdminLeaveRequestDto(reqDoc, liveStats = null) {
   const affectedBookingsCount = liveStats?.affectedBookingsCount ?? reqDoc.affectedAppointmentsCount ?? reqDoc.affectedBookingsCount ?? 0;
   const coveredCount = liveStats?.coveredCount ?? reqDoc.reassignedCount ?? 0;
   const pendingReassignmentCount = liveStats?.pendingReassignmentCount ?? reqDoc.unmatchedCount ?? 0;
+  const inConsultationConflictCount = liveStats?.inConsultationConflictCount ?? 0;
+
+  let daysCount = reqDoc.daysCount;
+  if (!daysCount && reqDoc.startDate && reqDoc.endDate) {
+    const startMs = Date.parse(`${reqDoc.startDate}T00:00:00Z`);
+    const endMs = Date.parse(`${reqDoc.endDate}T00:00:00Z`);
+    if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs) {
+      daysCount = Math.round((endMs - startMs) / 86400000) + 1;
+    } else {
+      daysCount = 1;
+    }
+  }
 
   let coverageState = 'COVERED_NONE';
   if (reqDoc.status === 'DECLINED') {
@@ -204,6 +223,7 @@ function toAdminLeaveRequestDto(reqDoc, liveStats = null) {
     coveringDoctorSpecialty: covering?.specialty || null,
     startDate: reqDoc.startDate,
     endDate: reqDoc.endDate,
+    daysCount: daysCount || 1,
     startTime: reqDoc.startTime || null,
     endTime: reqDoc.endTime || null,
     leaveType: reqDoc.leaveType || 'Doctor Leave Request',
@@ -214,6 +234,7 @@ function toAdminLeaveRequestDto(reqDoc, liveStats = null) {
     affectedBookingsCount,
     reassignedCount: coveredCount,
     unmatchedCount: pendingReassignmentCount,
+    inConsultationConflictCount,
     coverageState,
     requestedAt: reqDoc.requestedAt || reqDoc.createdAt,
     reviewedAt: reqDoc.reviewedAt || null,
