@@ -11,6 +11,7 @@ import {
 import Modal from '../ui/Modal';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../services/api';
+import { publishSync, subscribeSync } from '../../utils/syncBus';
 
 function buildWardsFromSummary(summary) {
   const gen = summary?.general || { total: 0, occupied: 0, available: 0, occupancyPct: 0 };
@@ -74,6 +75,8 @@ export default function BedManagementView({ onToast }) {
 
   useEffect(() => {
     loadBedCapacity();
+    const unsub = subscribeSync(['beds', 'dashboard', 'hospital'], loadBedCapacity);
+    return () => unsub();
   }, []);
 
   const submitBedReport = async (payload) => {
@@ -85,6 +88,7 @@ export default function BedManagementView({ onToast }) {
       setSummary(res.data.data);
       setWards(buildWardsFromSummary(res.data.data));
       window.dispatchEvent(new Event('storage'));
+      publishSync(['beds', 'dashboard', 'reports', 'hospital', 'audit']);
       return res.data.data;
     }
     return null;
@@ -182,15 +186,14 @@ export default function BedManagementView({ onToast }) {
               backgroundColor: 'var(--color-primary)',
               color: '#FFFFFF',
               border: 'none',
-              borderRadius: '9999px',
-              padding: '10px 22px',
+              borderRadius: 'var(--radius-button)',
+              padding: '10px 20px',
               fontSize: '0.875rem',
               fontWeight: '700',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
-              cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(184, 61, 131, 0.25)'
+              cursor: 'pointer'
             }}
           >
             <RefreshCw size={16} /> {isSaving ? t('admin.hospitalProfile.saving') : t('admin.bedManagement.broadcastTo108Network')}

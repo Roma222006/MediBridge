@@ -271,16 +271,11 @@ const HospitalCard = memo(function HospitalCard({ h, t }) {
                 gap: '4px',
                 fontSize: '0.7rem',
                 fontWeight: '600',
-                color: h.bedCapacity?.isStale ? '#B77A32' : 'var(--text-muted)'
+                color: 'var(--text-muted)'
               }}
             >
               <Clock size={12} />
               <span>{t('patient.search.reportedCapacity')} {'•'} {t('patient.search.lastUpdated', { time: lastUpdatedStr })}</span>
-              {h.bedCapacity?.isStale && (
-                <span style={{ padding: '1px 6px', borderRadius: '6px', backgroundColor: '#FEF3C7', color: '#92400E', fontWeight: '700' }}>
-                  {t('patient.search.staleTelemetry')}
-                </span>
-              )}
             </span>
           </div>
         </div>

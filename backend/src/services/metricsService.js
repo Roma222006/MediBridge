@@ -83,7 +83,10 @@ function buildHospitalDoctorQuery(hospitalId, stageFilter = 'ALL') {
   return activeBase;
 }
 
-async function computeHospitalDashboardMetrics(hospitalId, { todayMatchOverride = null } = {}) {
+async function computeHospitalDashboardMetrics(
+  hospitalId,
+  { todayMatchOverride = null, hospitalDoc = null } = {}
+) {
   const todayIST = getTodayIST(0);
   const todayUTC = new Date().toISOString().split('T')[0];
   const todayMatch =
@@ -104,8 +107,7 @@ async function computeHospitalDashboardMetrics(hospitalId, { todayMatchOverride 
     apptStatusRows,
     pendingLeaveRequests,
     reassignmentPendingCount,
-    suspendedHospitalAlertsCount,
-    deptSummaryResult
+    suspendedHospitalAlertsCount
   ] = await Promise.all([
     bedService.getLatestBedSummary(hospitalId),
     Slot.find({ hospitalId, date: todayMatch }).select('doctorId status').lean(),
@@ -124,7 +126,7 @@ async function computeHospitalDashboardMetrics(hospitalId, { todayMatchOverride 
     AuditLog.find({ hospitalId }).sort({ timestamp: -1, _id: -1 }).limit(20).lean(),
     Doctor.find({ hospitalId })
       .select(
-        'verificationStatus reviewStage employmentConfirmedAt registrationCheckedAt verifiedAt isActive isOnDuty availableDays'
+        'name specialty department departments opdRoom verificationStatus reviewStage employmentConfirmedAt registrationCheckedAt verifiedAt isActive isOnDuty availableDays'
       )
       .lean(),
     Appointment.countDocuments({
@@ -139,9 +141,13 @@ async function computeHospitalDashboardMetrics(hospitalId, { todayMatchOverride 
       hospitalId,
       requiresAdminCoordination: true,
       coordinationReason: 'HOSPITAL_SUSPENDED'
-    }),
-    departmentService.getHospitalDepartmentsSummary(hospitalId)
+    })
   ]);
+
+  const deptSummaryResult = await departmentService.getHospitalDepartmentsSummary(hospitalId, {
+    hospitalDoc,
+    doctorsList: allHospitalDoctors
+  });
 
   const activeDoctors = allHospitalDoctors.filter((d) => d.isActive !== false);
   const inactiveDoctors = allHospitalDoctors.length - activeDoctors.length;

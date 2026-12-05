@@ -79,12 +79,16 @@ function syncHospitalDepartmentsField(hospital, deptList) {
 }
 
 class DepartmentService {
-  async getHospitalDepartmentsSummary(hospitalId) {
+  async getHospitalDepartmentsSummary(hospitalId, { hospitalDoc = null, doctorsList = null } = {}) {
     const [hospital, doctors] = await Promise.all([
-      Hospital.findById(hospitalId).select('name departments workspaceData').lean(),
-      Doctor.find({ hospitalId })
-        .select('name specialty department departments opdRoom isActive isOnDuty verificationStatus reviewStage employmentConfirmedAt registrationCheckedAt verifiedAt')
-        .lean()
+      hospitalDoc
+        ? Promise.resolve(hospitalDoc)
+        : Hospital.findById(hospitalId).select('name departments workspaceData').lean(),
+      doctorsList
+        ? Promise.resolve(doctorsList)
+        : Doctor.find({ hospitalId })
+            .select('name specialty department departments opdRoom isActive isOnDuty verificationStatus reviewStage employmentConfirmedAt registrationCheckedAt verifiedAt')
+            .lean()
     ]);
 
     if (!hospital) {

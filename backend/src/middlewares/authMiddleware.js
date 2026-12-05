@@ -38,7 +38,11 @@ async function authMiddleware(req, res, next) {
       });
     }
 
-    const user = await User.findById(decoded.userId);
+    const user = await User.findById(
+      decoded.userId,
+      '_id role hospitalId isActive tokenVersion email phone fullName name preferredLanguage',
+      { lean: true }
+    );
     if (!user || !user.isActive) {
       return res.status(401).json({
         success: false,

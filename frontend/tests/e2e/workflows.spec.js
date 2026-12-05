@@ -1563,8 +1563,9 @@ test.describe.serial('Section 8: Cross-Portal Workflows & Strict Data Isolation'
 
     await signIn(page, 'admin.kmch@medibridge.org', 'AdminPass123!');
 
-    // Top DemoModeBanner intentionally omitted per UI request
+    // Top DemoModeBanner & dashboard stale warning banner intentionally omitted per UI request
     await expect(page.getByTestId('demo-mode-banner')).toHaveCount(0);
+    await expect(page.getByTestId('dashboard-stale-beds-banner')).toHaveCount(0);
 
     // Exactly 11 consolidated navigation items in sidebar
     const navItems = await page.locator('aside.sidebar nav.sidebar-nav ul.nav-list > li > a').count();

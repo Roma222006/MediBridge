@@ -12,11 +12,11 @@ services:
       - key: PORT
         value: 10000
       - key: MONGODB_URI
-        value: mongodb+srv://roma:Roma2006@cluster0.4vngwbz.mongodb.net/medibridge?retryWrites=true&w=majority
+        sync: false
       - key: JWT_ACCESS_SECRET
-        value: medibridge_access_secret_super_secure_key_15m
+        sync: false
       - key: JWT_REFRESH_SECRET
-        value: medibridge_refresh_secret_super_secure_key_7d
+        sync: false
       - key: JWT_ACCESS_EXPIRES_IN
         value: 30d
       - key: JWT_REFRESH_EXPIRES_DAYS

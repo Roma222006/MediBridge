@@ -156,6 +156,7 @@ appointmentSchema.plugin(tenantPlugin);
 appointmentSchema.plugin(demoPlugin);
 
 // Compound indexes for schedule checking and query performance
+appointmentSchema.index({ patientProfileId: 1, createdAt: -1 });
 appointmentSchema.index({ patientProfileId: 1, date: 1, status: 1 });
 appointmentSchema.index({ hospitalId: 1, date: 1, status: 1 });
 appointmentSchema.index({ hospitalId: 1, doctorId: 1, date: 1, status: 1 });

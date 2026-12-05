@@ -590,7 +590,7 @@ class BookingService {
   }
 
   async getPatientBookings(userId) {
-    const profiles = await PatientProfile.find({ userId }).select('_id');
+    const profiles = await PatientProfile.find({ userId }).select('_id').lean();
     const profileIds = profiles.map((p) => p._id);
 
     return Appointment.find({ patientProfileId: { $in: profileIds } })
@@ -603,7 +603,7 @@ class BookingService {
   }
 
   async getPatientFollowUps(userId) {
-    const profiles = await PatientProfile.find({ userId }).select('_id');
+    const profiles = await PatientProfile.find({ userId }).select('_id').lean();
     const profileIds = profiles.map((p) => p._id);
     if (profileIds.length === 0) return [];
 

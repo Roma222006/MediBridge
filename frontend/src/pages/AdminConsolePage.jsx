@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { socket } from '../services/socket';
@@ -45,29 +45,29 @@ import {
   ClipboardList
 } from 'lucide-react';
 
-// Modular Hospital Admin Subcomponents
-import HospitalProfileView from '../components/admin/HospitalProfileView';
-import DoctorAvailabilityView from '../components/admin/DoctorAvailabilityView';
-import LeaveManagementView from '../components/admin/LeaveManagementView';
-import DepartmentManagementView from '../components/admin/DepartmentManagementView';
-import AppointmentManagementView from '../components/admin/AppointmentManagementView';
-import BedManagementView from '../components/admin/BedManagementView';
-import ReferralManagementView from '../components/admin/ReferralManagementView';
-import ReportsAnalyticsView from '../components/admin/ReportsAnalyticsView';
-import NotificationsView from '../components/admin/NotificationsView';
-import AuditLogsView from '../components/admin/AuditLogsView';
+// Lazy-loaded Hospital Admin Subcomponents (cuts initial Admin bundle & speeds up mount)
+const HospitalProfileView = lazy(() => import('../components/admin/HospitalProfileView'));
+const DoctorAvailabilityView = lazy(() => import('../components/admin/DoctorAvailabilityView'));
+const LeaveManagementView = lazy(() => import('../components/admin/LeaveManagementView'));
+const DepartmentManagementView = lazy(() => import('../components/admin/DepartmentManagementView'));
+const AppointmentManagementView = lazy(() => import('../components/admin/AppointmentManagementView'));
+const BedManagementView = lazy(() => import('../components/admin/BedManagementView'));
+const ReferralManagementView = lazy(() => import('../components/admin/ReferralManagementView'));
+const ReportsAnalyticsView = lazy(() => import('../components/admin/ReportsAnalyticsView'));
+const NotificationsView = lazy(() => import('../components/admin/NotificationsView'));
+const AuditLogsView = lazy(() => import('../components/admin/AuditLogsView'));
 
-// Modular Super Admin Subcomponents
-import SuperAdminDashboardView from '../components/superadmin/SuperAdminDashboardView';
-import HospitalManagementView from '../components/superadmin/HospitalManagementView';
-import HospitalApprovalsView from '../components/superadmin/HospitalApprovalsView';
-import UserManagementView from '../components/superadmin/UserManagementView';
-import RoleManagementView from '../components/superadmin/RoleManagementView';
-import PlatformMonitoringView from '../components/superadmin/PlatformMonitoringView';
-import SuperAdminAuditLogsView from '../components/superadmin/SuperAdminAuditLogsView';
-import SuperAdminReportsView from '../components/superadmin/SuperAdminReportsView';
-import SystemSettingsView from '../components/superadmin/SystemSettingsView';
-import DoctorRegistrationChecksView from '../components/superadmin/DoctorRegistrationChecksView';
+// Lazy-loaded Super Admin Subcomponents
+const SuperAdminDashboardView = lazy(() => import('../components/superadmin/SuperAdminDashboardView'));
+const HospitalManagementView = lazy(() => import('../components/superadmin/HospitalManagementView'));
+const HospitalApprovalsView = lazy(() => import('../components/superadmin/HospitalApprovalsView'));
+const UserManagementView = lazy(() => import('../components/superadmin/UserManagementView'));
+const RoleManagementView = lazy(() => import('../components/superadmin/RoleManagementView'));
+const PlatformMonitoringView = lazy(() => import('../components/superadmin/PlatformMonitoringView'));
+const SuperAdminAuditLogsView = lazy(() => import('../components/superadmin/SuperAdminAuditLogsView'));
+const SuperAdminReportsView = lazy(() => import('../components/superadmin/SuperAdminReportsView'));
+const SystemSettingsView = lazy(() => import('../components/superadmin/SystemSettingsView'));
+const DoctorRegistrationChecksView = lazy(() => import('../components/superadmin/DoctorRegistrationChecksView'));
 import { useTranslation } from 'react-i18next';
 import { translateTerm, localizeDisplayName } from '../i18n/terms';
 import { formatDate, formatTime } from '../utils/formatters';
@@ -167,8 +167,17 @@ export default function AdminConsolePage() {
 
   const loadInitialData = async () => {
     try {
-      const res = await api.get('/admin/overview');
-      if (res.data?.success) {
+      const needsDoctorsList =
+        user?.role !== 'super_admin' &&
+        (currentTab === 'dashboard' || currentTab === 'doctors' || currentTab === 'doctor-verification');
+
+      const [overviewResult, doctorsResult] = await Promise.allSettled([
+        api.get('/admin/overview'),
+        needsDoctorsList ? api.get('/admin/doctors') : Promise.resolve(null)
+      ]);
+
+      if (overviewResult.status === 'fulfilled' && overviewResult.value?.data?.success) {
+        const res = overviewResult.value;
         const d = res.data.data;
         setOverview(d);
         const gen = d.beds?.general || d.hospital?.bedCapacity?.general || { total: 0, available: 0 };
@@ -209,41 +218,35 @@ export default function AdminConsolePage() {
           );
         }
       }
-      if (user?.role !== 'super_admin') {
-        try {
-          const docsRes = await api.get('/admin/doctors');
-          if (docsRes.data?.success) {
-            const mappedDocs = (docsRes.data.data || []).map((doc) => ({
-              id: doc._id,
-              _id: doc._id,
-              name: doc.name,
-              specialty: doc.specialty,
-              department: doc.department || doc.specialty,
-              departments: doc.departments || [doc.department || doc.specialty].filter(Boolean),
-              stage: doc.stage || 'AWAITING_EMPLOYMENT',
-              verificationStatus: doc.verificationStatus,
-              employmentStatusLabel: doc.employmentStatusLabel || 'Pending hospital confirmation',
-              registrationStatusLabel: doc.registrationStatusLabel || 'Pending registration check',
-              verificationBadgeText:
-                doc.stage === 'REGISTRATION_CHECKED'
-                  ? doc.verificationBadgeText
-                  : doc.stage === 'REJECTED'
-                    ? 'Verification rejected'
-                    : doc.stage === 'EMPLOYMENT_CONFIRMED'
-                      ? 'Employment confirmed • Registration check: awaiting super-admin'
-                      : doc.verificationStatus === 'DEMO_NOT_VERIFIED'
-                        ? 'Demo, not verified'
-                        : 'Awaiting employment confirmation',
-              availability: doc.isActive === false ? 'Unavailable' : 'Available',
-              isActive: doc.isActive !== false,
-              isOnDuty: doc.isOnDuty !== false,
-              scheduleConfig: doc.scheduleConfig
-            }));
-            setScreen8Doctors(mappedDocs);
-          }
-        } catch (docErr) {
-          console.warn('[AdminConsole] Doctors fetch warning:', docErr.message);
-        }
+      if (doctorsResult.status === 'fulfilled' && doctorsResult.value?.data?.success) {
+        const docsRes = doctorsResult.value;
+        const mappedDocs = (docsRes.data.data || []).map((doc) => ({
+          id: doc._id,
+          _id: doc._id,
+          name: doc.name,
+          specialty: doc.specialty,
+          department: doc.department || doc.specialty,
+          departments: doc.departments || [doc.department || doc.specialty].filter(Boolean),
+          stage: doc.stage || 'AWAITING_EMPLOYMENT',
+          verificationStatus: doc.verificationStatus,
+          employmentStatusLabel: doc.employmentStatusLabel || 'Pending hospital confirmation',
+          registrationStatusLabel: doc.registrationStatusLabel || 'Pending registration check',
+          verificationBadgeText:
+            doc.stage === 'REGISTRATION_CHECKED'
+              ? doc.verificationBadgeText
+              : doc.stage === 'REJECTED'
+                ? 'Verification rejected'
+                : doc.stage === 'EMPLOYMENT_CONFIRMED'
+                  ? 'Employment confirmed • Registration check: awaiting super-admin'
+                  : doc.verificationStatus === 'DEMO_NOT_VERIFIED'
+                    ? 'Demo, not verified'
+                    : 'Awaiting employment confirmation',
+          availability: doc.isActive === false ? 'Unavailable' : 'Available',
+          isActive: doc.isActive !== false,
+          isOnDuty: doc.isOnDuty !== false,
+          scheduleConfig: doc.scheduleConfig
+        }));
+        setScreen8Doctors(mappedDocs);
       }
     } catch (err) {
       console.warn('[AdminConsole] Overview fetch warning:', err.message);
@@ -512,6 +515,7 @@ export default function AdminConsolePage() {
             </div>
           )}
 
+          <Suspense fallback={<div style={{ padding: '24px', color: 'var(--text-muted)' }}>{t('common.actions.loading')}</div>}>
           {(currentTab === 'dashboard' || currentTab === 'platform') && (
             <SuperAdminDashboardView
               onNavigateTab={(tab) => navigate(`/admin-console?tab=${tab}`)}
@@ -554,6 +558,7 @@ export default function AdminConsolePage() {
           {(currentTab === 'settings' || currentTab === 'system') && (
             <SystemSettingsView onToast={setMsg} />
           )}
+          </Suspense>
         </>
       )}
 
@@ -586,28 +591,6 @@ export default function AdminConsolePage() {
               <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.console.hospitalAdminDashboardLicense')} <strong lang="en">{overview?.hospital?.district || 'Demo District'}</strong> {overview?.hospital?.type || 'Hospital'} </p>
             </div>
           </div>
-
-          {overview?.beds?.isStale && overview?.beds?.staleBannerText && (
-            <div
-              role="alert"
-              data-testid="dashboard-stale-beds-banner"
-              style={{
-                padding: '12px 16px',
-                borderRadius: '6px',
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                color: '#92400E',
-                fontSize: '0.875rem',
-                fontWeight: '700',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}
-            >
-              <AlertTriangle size={16} />
-              <span>{overview.beds.staleBannerText}</span>
-            </div>
-          )}
 
           {(overview?.beds?.warnings?.icuLow || overview?.beds?.warnings?.generalLow) && (
             <div
@@ -836,8 +819,15 @@ export default function AdminConsolePage() {
 
             {/* Right Card: Bed Availability (Donut Chart) */}
             <div className="card" style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: '24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-                <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.console.bedAvailability')} </h3>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.console.bedAvailability')} </h3>
+                  {overview?.beds?.general?.ageDisplay && (
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      {overview.beds.general.ageDisplay}
+                    </span>
+                  )}
+                </div>
                 <Link to="/admin-console?tab=beds" style={{ fontSize: '0.8125rem', color: 'var(--color-primary)', fontWeight: '700', textDecoration: 'none' }}> {t('admin.console.manageBeds')} </Link>
               </div>
 
@@ -893,7 +883,7 @@ export default function AdminConsolePage() {
           HOSPITAL ADMIN PORTAL OPERATIONS (Only for hospital_admin)
           ================================================================ */}
       {user?.role !== 'super_admin' && (
-        <>
+        <Suspense fallback={<div style={{ padding: '24px', color: 'var(--text-muted)' }}>{t('common.actions.loading')}</div>}>
           {/* ================================================================
               MODULE 1: PROFILE & SETTINGS (Consolidated per Phase 10)
               ================================================================ */}
@@ -1159,7 +1149,7 @@ export default function AdminConsolePage() {
           {currentTab === 'audit' && (
             <AuditLogsView onToast={setMsg} />
           )}
-        </>
+        </Suspense>
       )}
 
       {/* ================================================================

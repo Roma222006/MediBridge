@@ -88,6 +88,12 @@ app.get('/ready', (req, res) => {
   return res.status(503).json({ status: 'NOT_READY', database: 'disconnected' });
 });
 
+// Prevent intermediary/CDN caching of API & authenticated healthcare responses
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store, private');
+  next();
+});
+
 // Mount Routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/patient-profiles', patientProfileRoutes);

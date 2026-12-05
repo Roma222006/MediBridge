@@ -100,7 +100,8 @@ class AdminController {
       }
 
       const dashboard = await metricsService.computeHospitalDashboardMetrics(hospitalId, {
-        todayMatchOverride: todayMatch
+        todayMatchOverride: todayMatch,
+        hospitalDoc: hospital
       });
 
       const hospitalDto = toAdminHospitalDto(hospital);
