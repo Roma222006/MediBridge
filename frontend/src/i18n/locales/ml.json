@@ -1695,7 +1695,12 @@
       "roboticSurgerySuite": "റോബോട്ടിക് സർജറി സ്യൂട്ട്",
       "empanelledGovernmentPrivateInsuranceSchemes": "എംപാനൽ ചെയ്ത സർക്കാർ, സ്വകാര്യ ഇൻഷുറൻസ് പദ്ധതികൾ",
       "cashlessActive": "ക്യാഷ്‌ലെസ് സജീവം",
-      "noActiveServicesConfigured": "സജീവമായ വിഭാഗങ്ങളും സേവനങ്ങളും കോൺഫിഗർ ചെയ്‌തുകഴിഞ്ഞാൽ ഇവിടെ സ്വയമേവ ദൃശ്യമാകും."
+      "noActiveServicesConfigured": "സജീവമായ വിഭാഗങ്ങളും സേവനങ്ങളും കോൺഫിഗർ ചെയ്‌തുകഴിഞ്ഞാൽ ഇവിടെ സ്വയമേവ ദൃശ്യമാകും.",
+      "neutralSubtitle": "ആശുപത്രി വിവരങ്ങൾ, റിസപ്ഷൻ ഫോൺ, OPD സമയം, നയങ്ങൾ എന്നിവ കൈകാര്യം ചെയ്യുക.",
+      "tabProfile": "ആശുപത്രി പ്രൊഫൈൽ",
+      "tabSettings": "നയങ്ങളും ക്രമീകരണങ്ങളും",
+      "saveFailedError": "പ്രൊഫൈൽ സംരക്ഷിക്കാനായില്ല.",
+      "addressContactCardTitle": "വിലാസവും റിസപ്ഷൻ കോൺടാക്റ്റും"
     },
     "hospitalSettings": {
       "hospitalAdministrativePoliciesAndOperational": "ആശുപത്രി ഭരണ നയങ്ങളും പ്രവർത്തന ക്രമീകരണങ്ങളും വിജയകരമായി സേവ് ചെയ്തു.",
@@ -1761,7 +1766,14 @@
       "weekday3": "ബുധൻ",
       "weekday4": "വ്യാഴം",
       "weekday5": "വെള്ളി",
-      "weekday6": "ശನಿ"
+      "weekday6": "ശನಿ",
+      "inAppOutboxNotifHeading": "ഇൻ-ആപ്പ്, ഔട്ട്‌ബോക്സ് അറിയിപ്പ് മുൻഗണനകൾ",
+      "inAppReferralAlertTitle": "ഇൻ-ആപ്പ് റഫറൽ അറിയിപ്പുകൾ",
+      "inAppReferralAlertDesc": "പുതിയ റഫറൽ ലഭിക്കുമ്പോൾ അഡ്മിനുകളെ അറിയിക്കുന്നു.",
+      "outboxLeaveNoticeTitle": "അവധി കവറിനായുള്ള ഔട്ട്‌ബോക്സ് ക്യൂ",
+      "outboxLeaveNoticeDesc": "ഔട്ട്‌ബോക്സ് ക്യൂവിൽ അവധി, കവർ സംഭവങ്ങൾ രേഖപ്പെടുത്തുന്നു.",
+      "doctorChangedLockedTitle": "രോഗിക്കുള്ള ഡോക്ടർ മാറ്റ അറിയിപ്പ് (എപ്പോഴും ഓൺ)",
+      "doctorChangedLockedDesc": "നിർബന്ധിത സുരക്ഷ: കവറിംഗ് ഡോക്ടറെ നൽകുമ്പോൾ രോഗിയെ എപ്പോഴും അറിയിക്കും."
     },
     "leaveManagement": {
       "doctorLeaveRequestApprovedOutpatient": "ഡോക്ടർ അവധി അഭ്യർത്ഥന അംഗീകരിച്ചു. ഔട്ട്പേഷ്യന്റ് സ്ലോട്ടുകൾ താൽക്കാലികമായി നിർത്തി, പകരക്കാരൻ ഡോക്ടറെ നിയമിച്ചു.",

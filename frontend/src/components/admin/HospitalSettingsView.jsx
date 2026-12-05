@@ -27,7 +27,7 @@ const DEFAULT_OPD_SCHEDULE = {
   0: { enabled: false, start: '09:00', end: '13:00' }
 };
 
-export default function HospitalSettingsView({ onToast }) {
+export default function HospitalSettingsView({ onToast, embedded = false }) {
   const { t } = useTranslation();
   const [settings, persistSettings, setSettings] = useAdminWorkspaceState('settings', {
     opdSchedule: DEFAULT_OPD_SCHEDULE,
@@ -35,7 +35,10 @@ export default function HospitalSettingsView({ onToast }) {
     cancellationWindow: 2,
     enableTelemedicine: true,
     icuWarningThreshold: 2,
-    generalWarningBelowPct: 10
+    generalWarningBelowPct: 10,
+    inAppReferralAlert: true,
+    outboxLeaveNotice: true,
+    doctorChangedPatientAlert: true
   });
 
   const [isSaving, setIsSaving] = useState(false);
@@ -61,7 +64,8 @@ export default function HospitalSettingsView({ onToast }) {
     try {
       await persistSettings({
         ...settings,
-        opdSchedule
+        opdSchedule,
+        doctorChangedPatientAlert: true
       });
       if (onToast) {
         onToast({
@@ -82,13 +86,18 @@ export default function HospitalSettingsView({ onToast }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-        <div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}> {t('admin.hospitalSettings.hospitalOperatingPoliciesGovernanceSettings')} </h1>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.configureClinicTimingsPatientBooking')} </p>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ display: 'flex', justifyContent: embedded ? 'flex-end' : 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+        {!embedded && (
+          <div>
+            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-heading)', margin: '0 0 4px 0' }}>
+              {t('admin.hospitalSettings.hospitalOperatingPoliciesGovernanceSettings')}
+            </h1>
+            <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+              {t('admin.hospitalSettings.configureClinicTimingsPatientBooking')}
+            </p>
+          </div>
+        )}
         <button
           type="button"
           onClick={handleSave}
@@ -294,58 +303,73 @@ export default function HospitalSettingsView({ onToast }) {
           </div>
         </div>
 
-        {/* CARD 4: Patient Communication & Reminders */}
+        {/* CARD 4: In-App & Outbox Notification Preferences */}
         <div
           className="card"
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid var(--border)',
             borderRadius: 'var(--radius-card)',
-            padding: '24px',
+            padding: '24px'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
             <MessageSquare size={20} style={{ color: 'var(--color-primary)' }} />
-            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}> {t('admin.hospitalSettings.patientSmsWhatsappAlerts')} </h3>
+            <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: '800', color: 'var(--color-heading)' }}>
+              {t('admin.hospitalSettings.inAppOutboxNotifHeading')}
+            </h3>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: '6px' }}>
               <div>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}> {t('admin.hospitalSettings.instantSmsBookingConfirmation')} </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.sendsSmsWithTokenNumber')} </span>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}>
+                  {t('admin.hospitalSettings.inAppReferralAlertTitle')}
+                </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  {t('admin.hospitalSettings.inAppReferralAlertDesc')}
+                </span>
               </div>
               <input
                 type="checkbox"
-                checked={settings.smsBookingConfirmation}
-                onChange={(e) => setSettings({ ...settings, smsBookingConfirmation: e.target.checked })}
+                checked={settings.inAppReferralAlert !== false}
+                onChange={(e) => setSettings({ ...settings, inAppReferralAlert: e.target.checked })}
                 style={{ width: '18px', height: '18px', accentColor: 'var(--color-primary)' }}
               />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: '6px' }}>
               <div>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}> {t('admin.hospitalSettings.whatsappReminder1HourPrior')} </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.remindsThePatient60Minutes')} </span>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}>
+                  {t('admin.hospitalSettings.outboxLeaveNoticeTitle')}
+                </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  {t('admin.hospitalSettings.outboxLeaveNoticeDesc')}
+                </span>
               </div>
               <input
                 type="checkbox"
-                checked={settings.whatsappTokenReminder}
-                onChange={(e) => setSettings({ ...settings, whatsappTokenReminder: e.target.checked })}
+                checked={settings.outboxLeaveNotice !== false}
+                onChange={(e) => setSettings({ ...settings, outboxLeaveNotice: e.target.checked })}
                 style={{ width: '18px', height: '18px', accentColor: 'var(--color-primary)' }}
               />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: '#FAF6F7', borderRadius: '6px', border: '1px solid var(--border)' }}>
               <div>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}> {t('admin.hospitalSettings.doctorDelayReplacementAlerts')} </span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}> {t('admin.hospitalSettings.immediatelyNotifiesPatientIfTheir')} </span>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--color-heading)', display: 'block' }}>
+                  {t('admin.hospitalSettings.doctorChangedLockedTitle')}
+                </span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  {t('admin.hospitalSettings.doctorChangedLockedDesc')}
+                </span>
               </div>
               <input
                 type="checkbox"
-                checked={settings.smsDoctorDelayAlert}
-                onChange={(e) => setSettings({ ...settings, smsDoctorDelayAlert: e.target.checked })}
-                style={{ width: '18px', height: '18px', accentColor: 'var(--color-primary)' }}
+                checked
+                disabled
+                readOnly
+                style={{ width: '18px', height: '18px', accentColor: 'var(--color-primary)', cursor: 'not-allowed' }}
               />
             </div>
           </div>

@@ -1695,7 +1695,12 @@
       "roboticSurgerySuite": "Robotic Surgery Suite",
       "empanelledGovernmentPrivateInsuranceSchemes": "Empanelled Government & Private Insurance Schemes",
       "cashlessActive": "Cashless Active",
-      "noActiveServicesConfigured": "Active departments and service offerings appear here automatically once configured."
+      "noActiveServicesConfigured": "Active departments and service offerings appear here automatically once configured.",
+      "neutralSubtitle": "Manage institutional details, reception contact, structured OPD hours, and operational policies.",
+      "tabProfile": "Hospital Profile",
+      "tabSettings": "Policies & Settings",
+      "saveFailedError": "Failed to save hospital profile.",
+      "addressContactCardTitle": "Address & Reception Contact"
     },
     "hospitalSettings": {
       "hospitalAdministrativePoliciesAndOperational": "Hospital administrative policies and operational settings saved successfully.",
@@ -1761,7 +1766,14 @@
       "weekday3": "Wednesday",
       "weekday4": "Thursday",
       "weekday5": "Friday",
-      "weekday6": "Saturday"
+      "weekday6": "Saturday",
+      "inAppOutboxNotifHeading": "In-App & Outbox Notification Preferences",
+      "inAppReferralAlertTitle": "In-App Inbound Referral Alerts",
+      "inAppReferralAlertDesc": "Notifies hospital administrators inside the console when a new referral is received.",
+      "outboxLeaveNoticeTitle": "Outbox Queue Dispatch for Leave Cover",
+      "outboxLeaveNoticeDesc": "Records leave and cover reassignment events cleanly in the outbox dispatch queue.",
+      "doctorChangedLockedTitle": "Patient Doctor-Changed Notification (Always On)",
+      "doctorChangedLockedDesc": "Mandatory safety safeguard: patients are always notified inside the outbox whenever a covering doctor is assigned."
     },
     "leaveManagement": {
       "doctorLeaveRequestApprovedOutpatient": "Doctor leave request approved. Outpatient slots paused and covering doctor assigned.",

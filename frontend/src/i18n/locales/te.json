@@ -1695,7 +1695,12 @@
       "roboticSurgerySuite": "రోబోటిక్ సర్జరీ సూట్",
       "empanelledGovernmentPrivateInsuranceSchemes": "ఎంపానెల్ చేయబడిన ప్రభుత్వ & ప్రైవేట్ బీమా పథకాలు",
       "cashlessActive": "నగదు రహిత సక్రియం",
-      "noActiveServicesConfigured": "క్రియాశీల విభాగాలు మరియు సేవా వివరాలు కాన్ఫిగర్ చేసిన తర్వాత ఇక్కడ స్వయంచాలకంగా కనిపిస్తాయి."
+      "noActiveServicesConfigured": "క్రియాశీల విభాగాలు మరియు సేవా వివరాలు కాన్ఫిగర్ చేసిన తర్వాత ఇక్కడ స్వయంచాలకంగా కనిపిస్తాయి.",
+      "neutralSubtitle": "ఆసుపత్రి వివరాలు, రిసెప్షన్ ఫోన్, OPD వేళలు మరియు విధానాలను నిర్వహించండి.",
+      "tabProfile": "ఆసుపత్రి ప్రొఫైల్",
+      "tabSettings": "విధానాలు & సెట్టింగ్‌లు",
+      "saveFailedError": "ప్రొఫైల్ సేవ్ చేయడంలో విఫలమైంది.",
+      "addressContactCardTitle": "చిరునామా & రిసెప్షన్ సంప్రదింపు"
     },
     "hospitalSettings": {
       "hospitalAdministrativePoliciesAndOperational": "ఆసుపత్రి పరిపాలనా విధానాలు మరియు కార్యాచరణ సెట్టింగ్‌లు విజయవంతంగా సేవ్ చేయబడ్డాయి.",
@@ -1761,7 +1766,14 @@
       "weekday3": "బుಧవారం",
       "weekday4": "గురువారం",
       "weekday5": "శుక్రవారం",
-      "weekday6": "శనివారం"
+      "weekday6": "శనివారం",
+      "inAppOutboxNotifHeading": "ఇన్-యాప్ & అవుట్‌బాక్స్ నోటిఫికేషన్ ప్రాధాన్యతలు",
+      "inAppReferralAlertTitle": "ఇన్-యాప్ రిఫరల్ అలర్ట్‌లు",
+      "inAppReferralAlertDesc": "కొత్త రిఫరల్ వచ్చినప్పుడు అడ్మిన్లకు తెలియజేస్తుంది.",
+      "outboxLeaveNoticeTitle": "సెలవు కవర్ అవుట్‌బాక్స్ క్యూ",
+      "outboxLeaveNoticeDesc": "అవుట్‌బాక్స్ క్యూలో సెలవు మరియు కవర్ ఈవెంట్లను నమోదు చేస్తుంది.",
+      "doctorChangedLockedTitle": "రోగికి డాక్టర్ మార్పు నోటిఫికేషన్ (ఎల్లప్పుడూ ఆన్)",
+      "doctorChangedLockedDesc": "తప్పనిసరి భద్రత: కవరింగ్ డాక్టర్‌ను కేటాయించినప్పుడు రోగికి ఎల్లప్పుడూ తెలియజేయబడుతుంది."
     },
     "leaveManagement": {
       "doctorLeaveRequestApprovedOutpatient": "వైద్యుల సెలవు అభ్యర్థన ఆమోదించబడింది. అవుట్‌పేషెంట్ స్లాట్‌లు ఆపబడ్డాయి మరియు కవరింగ్ వైద్యుడు నియమించబడ్డారు.",

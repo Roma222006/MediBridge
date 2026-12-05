@@ -321,222 +321,126 @@ export default function Sidebar({ isOpen, onClose }) {
           )}
 
           {/* ========================================================
-              3. HOSPITAL ADMIN SIDEBAR (Organized Grouped Navigation)
+              3. HOSPITAL ADMIN SIDEBAR (11 Final Consolidated Items)
               ======================================================== */}
           {user?.role === 'hospital_admin' && (
-            <>
-              {/* GROUP 1: HOSPITAL OVERVIEW */}
-              <div className="nav-group">
-                <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {t('common.nav.hospitalOverview')}
-                </span>
-                <ul className="nav-list">
-                  <li>
-                    <Link
-                      to="/admin-console"
-                      className={`nav-link ${isCurrent('/admin-console') && (!location.search || location.search.includes('tab=dashboard')) ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <LayoutDashboard size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.dashboard')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=profile"
-                      className={`nav-link ${isCurrent('/admin-console', 'profile') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <Building2 size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.hospitalProfile')}</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* GROUP 2: DOCTOR MANAGEMENT */}
-              <div className="nav-group">
-                <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {t('common.nav.doctorManagement')}
-                </span>
-                <ul className="nav-list">
-                  <li>
-                    <Link
-                      to="/admin-console?tab=doctors"
-                      className={`nav-link ${isCurrent('/admin-console', 'doctors') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <UserCheck size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.doctorManagement')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=doctor-availability"
-                      className={`nav-link ${isCurrent('/admin-console', 'doctor-availability') || isCurrent('/admin-console', 'slots') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <CalendarCheck size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.doctorAvailability')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=leave-management"
-                      className={`nav-link ${isCurrent('/admin-console', 'leave-management') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <CalendarX size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.leaveManagement')}</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* GROUP 3: HOSPITAL STRUCTURE */}
-              <div className="nav-group">
-                <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {t('common.nav.hospitalStructure')}
-                </span>
-                <ul className="nav-list">
-                  <li>
-                    <Link
-                      to="/admin-console?tab=departments"
-                      className={`nav-link ${isCurrent('/admin-console', 'departments') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <Layers size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.departmentManagement')}</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* GROUP 4: APPOINTMENT OPERATIONS */}
-              <div className="nav-group">
-                <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {t('common.nav.appointmentOperations')}
-                </span>
-                <ul className="nav-list">
-                  <li>
-                    <Link
-                      to="/admin-console?tab=appointments"
-                      className={`nav-link ${isCurrent('/admin-console', 'appointments') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <Calendar size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.appointmentManagement')}</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* GROUP 5: RESOURCE MANAGEMENT */}
-              <div className="nav-group">
-                <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {t('common.nav.resourceManagement')}
-                </span>
-                <ul className="nav-list">
-                  <li>
-                    <Link
-                      to="/admin-console?tab=beds"
-                      className={`nav-link ${isCurrent('/admin-console', 'beds') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <Bed size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.bedManagement')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=facilities"
-                      className={`nav-link ${isCurrent('/admin-console', 'facilities') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <Hospital size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.facilityAvailability')}</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* GROUP 6: PATIENT COORDINATION */}
-              <div className="nav-group">
-                <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {t('common.nav.patientCoordination')}
-                </span>
-                <ul className="nav-list">
-                  <li>
-                    <Link
-                      to="/admin-console?tab=referrals"
-                      className={`nav-link ${isCurrent('/admin-console', 'referrals') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <Send size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.referralManagement')}</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* GROUP 7: REPORTS AND COMMUNICATION */}
-              <div className="nav-group">
-                <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {t('common.nav.reportsCommunication')}
-                </span>
-                <ul className="nav-list">
-                  <li>
-                    <Link
-                      to="/admin-console?tab=reports"
-                      className={`nav-link ${isCurrent('/admin-console', 'reports') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <BarChart3 size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.operationalReports')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=notifications"
-                      className={`nav-link ${isCurrent('/admin-console', 'notifications') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <Bell size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.notifications')}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/admin-console?tab=audit"
-                      className={`nav-link ${isCurrent('/admin-console', 'audit') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <ScrollText size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.auditLogs')}</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* GROUP 8: SETTINGS */}
-              <div className="nav-group">
-                <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {t('common.nav.settings')}
-                </span>
-                <ul className="nav-list">
-                  <li>
-                    <Link
-                      to="/admin-console?tab=settings"
-                      className={`nav-link ${isCurrent('/admin-console', 'settings') ? 'active' : ''}`}
-                      onClick={onClose}
-                    >
-                      <Settings size={17} strokeWidth={1.75} />
-                      <span>{t('common.nav.hospitalSettings')}</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            </>
+            <div className="nav-group">
+              <span className="nav-group-label" style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--color-heading)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {t('common.nav.hospitalOverview')}
+              </span>
+              <ul className="nav-list">
+                <li>
+                  <Link
+                    to="/admin-console"
+                    className={`nav-link ${isCurrent('/admin-console') && (!location.search || location.search.includes('tab=dashboard')) ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <LayoutDashboard size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.dashboard')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin-console?tab=doctors"
+                    className={`nav-link ${isCurrent('/admin-console', 'doctors') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <UserCheck size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.doctorManagement')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin-console?tab=doctor-availability"
+                    className={`nav-link ${isCurrent('/admin-console', 'doctor-availability') || isCurrent('/admin-console', 'slots') || isCurrent('/admin-console', 'services') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <CalendarCheck size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.doctorAvailability')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin-console?tab=leave-management"
+                    className={`nav-link ${isCurrent('/admin-console', 'leave-management') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <CalendarX size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.leaveManagement')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin-console?tab=appointments"
+                    className={`nav-link ${isCurrent('/admin-console', 'appointments') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <Calendar size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.appointmentManagement')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin-console?tab=beds"
+                    className={`nav-link ${isCurrent('/admin-console', 'beds') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <Bed size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.bedManagement')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin-console?tab=referrals"
+                    className={`nav-link ${isCurrent('/admin-console', 'referrals') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <Send size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.referralManagement')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin-console?tab=reports"
+                    className={`nav-link ${isCurrent('/admin-console', 'reports') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <BarChart3 size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.operationalReports')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin-console?tab=notifications"
+                    className={`nav-link ${isCurrent('/admin-console', 'notifications') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <Bell size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.notifications')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin-console?tab=audit"
+                    className={`nav-link ${isCurrent('/admin-console', 'audit') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <ScrollText size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.auditLogs')}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin-console?tab=profile"
+                    className={`nav-link ${isCurrent('/admin-console', 'profile') || isCurrent('/admin-console', 'settings') ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <Settings size={17} strokeWidth={1.75} />
+                    <span>{t('common.nav.profileSettings')}</span>
+                  </Link>
+                </li>
+              </ul>
+            </div>
           )}
 
           {/* ========================================================

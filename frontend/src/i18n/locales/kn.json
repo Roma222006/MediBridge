@@ -1695,7 +1695,12 @@
       "roboticSurgerySuite": "ರೋಬೋಟಿಕ್ ಶಸ್ತ್ರಚಿಕಿತ್ಸೆ ಸೂಟ್",
       "empanelledGovernmentPrivateInsuranceSchemes": "ಎಂಪ್ಯಾನೆಲ್ ಮಾಡಿದ ಸರ್ಕಾರಿ ಮತ್ತು ಖಾಸಗಿ ವಿಮಾ ಯೋಜನೆಗಳು",
       "cashlessActive": "ನಗದು ರಹಿತ ಸಕ್ರಿಯ",
-      "noActiveServicesConfigured": "ಸಕ್ರಿಯ ವಿಭಾಗಗಳು ಮತ್ತು ಸೇವೆಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ ನಂತರ ಇಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಾಣಿಸುತ್ತವೆ."
+      "noActiveServicesConfigured": "ಸಕ್ರಿಯ ವಿಭಾಗಗಳು ಮತ್ತು ಸೇವೆಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ ನಂತರ ಇಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಾಣಿಸುತ್ತವೆ.",
+      "neutralSubtitle": "ಆಸ್ಪತ್ರೆ ವಿವರಗಳು, ಸ್ವಾಗತ ದೂರವಾಣಿ, OPD ಸಮಯ ಮತ್ತು ನೀತಿಗಳನ್ನು ನಿರ್ವಹಿಸಿ.",
+      "tabProfile": "ಆಸ್ಪತ್ರೆ ಪ್ರೊಫೈಲ್",
+      "tabSettings": "ನೀತಿಗಳು ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+      "saveFailedError": "ಪ್ರೊಫೈಲ್ ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ.",
+      "addressContactCardTitle": "ವಿಳಾಸ ಮತ್ತು ಸ್ವಾಗತ ಸಂಪರ್ಕ"
     },
     "hospitalSettings": {
       "hospitalAdministrativePoliciesAndOperational": "ಆಸ್ಪತ್ರೆಯ ಆಡಳಿತಾತ್ಮಕ ನೀತಿಗಳು ಮತ್ತು ಕಾರ್ಯಾಚರಣೆಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ.",
@@ -1761,7 +1766,14 @@
       "weekday3": "ಬುಧವಾರ",
       "weekday4": "ಗುರುವಾರ",
       "weekday5": "ಶುಕ್ರವಾರ",
-      "weekday6": "ಶನಿವಾರ"
+      "weekday6": "ಶನಿವಾರ",
+      "inAppOutboxNotifHeading": "ಇನ್-ಆ್ಯಪ್ ಮತ್ತು ಔಟ್‌ಬಾಕ್ಸ್ ಅಧಿಸೂಚನೆ ಆಯ್ಕೆಗಳು",
+      "inAppReferralAlertTitle": "ಇನ್-ಆ್ಯಪ್ ರೆಫರಲ್ ಎಚ್ಚರಿಕೆಗಳು",
+      "inAppReferralAlertDesc": "ಹೊಸ ರೆಫರಲ್ ಬಂದಾಗ ನಿರ್ವಾಹಕರಿಗೆ ತಿಳಿಸುತ್ತದೆ.",
+      "outboxLeaveNoticeTitle": "ರಜೆ ಕವರ್‌ಗಾಗಿ ಔಟ್‌ಬಾಕ್ಸ್ ಸರದಿ",
+      "outboxLeaveNoticeDesc": "ಔಟ್‌ಬಾಕ್ಸ್ ಸರದಿಯಲ್ಲಿ ರಜೆ ಮತ್ತು ಕವರ್ ಘಟನೆಗಳನ್ನು ದಾಖಲಿಸುತ್ತದೆ.",
+      "doctorChangedLockedTitle": "ರೋಗಿಗೆ ವೈದ್ಯರ ಬದಲಾವಣೆ ಅಧಿಸೂಚನೆ (ಯಾವಾಗಲೂ ಆನ್)",
+      "doctorChangedLockedDesc": "ಕಡ್ಡಾಯ ಸುರಕ್ಷತೆ: ಕವರಿಂಗ್ ವೈದ್ಯರನ್ನು ನಿಯೋಜಿಸಿದಾಗ ರೋಗಿಗೆ ಯಾವಾಗಲೂ ತಿಳಿಸಲಾಗುತ್ತದೆ."
     },
     "leaveManagement": {
       "doctorLeaveRequestApprovedOutpatient": "ವೈದ್ಯರ ರಜೆ ವಿನಂತಿಯನ್ನು ಅನುಮೋದಿಸಲಾಗಿದೆ. ಹೊರರೋಗಿ ಸ್ಲಾಟ್‌ಗಳನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಕವರ್ ಮಾಡುವ ವೈದ್ಯರನ್ನು ನಿಯೋಜಿಸಲಾಗಿದೆ.",

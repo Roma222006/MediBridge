@@ -52,12 +52,9 @@ import LeaveManagementView from '../components/admin/LeaveManagementView';
 import DepartmentManagementView from '../components/admin/DepartmentManagementView';
 import AppointmentManagementView from '../components/admin/AppointmentManagementView';
 import BedManagementView from '../components/admin/BedManagementView';
-import FacilityManagementView from '../components/admin/FacilityManagementView';
 import ReferralManagementView from '../components/admin/ReferralManagementView';
-import PatientCoordinationView from '../components/admin/PatientCoordinationView';
 import ReportsAnalyticsView from '../components/admin/ReportsAnalyticsView';
 import NotificationsView from '../components/admin/NotificationsView';
-import HospitalSettingsView from '../components/admin/HospitalSettingsView';
 import AuditLogsView from '../components/admin/AuditLogsView';
 
 // Modular Super Admin Subcomponents
@@ -809,9 +806,11 @@ export default function AdminConsolePage() {
       {user?.role !== 'super_admin' && (
         <>
           {/* ================================================================
-              MODULE 1: HOSPITAL PROFILE
+              MODULE 1: PROFILE & SETTINGS (Consolidated per Phase 10)
               ================================================================ */}
-          {currentTab === 'profile' && <HospitalProfileView onToast={setMsg} />}
+          {(currentTab === 'profile' || currentTab === 'settings') && (
+            <HospitalProfileView onToast={setMsg} defaultTab={currentTab === 'settings' ? 'settings' : 'profile'} />
+          )}
 
           {/* ================================================================
           MODULE 2: DOCTOR MANAGEMENT + STAGE 1 EMPLOYMENT CONFIRMATION (D-02)
@@ -1008,13 +1007,6 @@ export default function AdminConsolePage() {
           )}
 
           {/* ================================================================
-          MODULE 14: FACILITY AVAILABILITY
-          ================================================================ */}
-          {currentTab === 'facilities' && (
-            <FacilityManagementView onToast={setMsg} />
-          )}
-
-          {/* ================================================================
           MODULE 15: REFERRAL MANAGEMENT
           ================================================================ */}
           {currentTab === 'referrals' && (
@@ -1022,13 +1014,6 @@ export default function AdminConsolePage() {
           )}
 
           {/* Module 16: Patient Check-in merged into Appointments Today tab above */}
-
-          {/* ================================================================
-          MODULE 17: PATIENT COORDINATION
-          ================================================================ */}
-          {currentTab === 'patient-coordination' && (
-            <PatientCoordinationView onToast={setMsg} />
-          )}
 
           {/* ================================================================
           MODULE 18: OPERATIONAL REPORTS
@@ -1049,13 +1034,6 @@ export default function AdminConsolePage() {
           ================================================================ */}
           {currentTab === 'audit' && (
             <AuditLogsView onToast={setMsg} />
-          )}
-
-          {/* ================================================================
-          MODULE 21: HOSPITAL SETTINGS
-          ================================================================ */}
-          {currentTab === 'settings' && (
-            <HospitalSettingsView onToast={setMsg} />
           )}
         </>
       )}

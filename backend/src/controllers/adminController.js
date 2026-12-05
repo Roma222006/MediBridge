@@ -2207,6 +2207,11 @@ class AdminController {
       }
       const payload = req.body?.data !== undefined ? req.body.data : req.body;
       if (section === 'settings' && payload && typeof payload === 'object') {
+        payload.doctorChangedPatientAlert = true;
+        delete payload.smsBookingConfirmation;
+        delete payload.whatsappTokenReminder;
+        delete payload.emergencyHotline;
+        delete payload.maxDoctorTokens;
         if (payload.opdSchedule && typeof payload.opdSchedule === 'object') {
           const { timeToMinutes } = require('../utils/dateTime');
           for (const dayKey of Object.keys(payload.opdSchedule)) {

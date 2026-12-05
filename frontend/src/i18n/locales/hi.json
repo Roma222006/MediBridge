@@ -1695,7 +1695,12 @@
       "roboticSurgerySuite": "रोबोटिक सर्जरी सुइट",
       "empanelledGovernmentPrivateInsuranceSchemes": "पैनलबद्ध सरकारी एवं निजी बीमा योजनाएँ",
       "cashlessActive": "कैशलेस सक्रिय",
-      "noActiveServicesConfigured": "सक्रिय विभाग और सेवा पेशकश कॉन्फ़िगर किए जाने के बाद स्वचालित रूप से यहाँ दिखाई देंगी।"
+      "noActiveServicesConfigured": "सक्रिय विभाग और सेवा पेशकश कॉन्फ़िगर किए जाने के बाद स्वचालित रूप से यहाँ दिखाई देंगी।",
+      "neutralSubtitle": "संस्थागत विवरण, रिसेप्शन नंबर, ओपीडी समय और नीतियां प्रबंधित करें।",
+      "tabProfile": "अस्पताल प्रोफ़ाइल",
+      "tabSettings": "नीतियां और सेटिंग्स",
+      "saveFailedError": "प्रोफ़ाइल सहेजने में विफल।",
+      "addressContactCardTitle": "पता और रिसेप्शन संपर्क"
     },
     "hospitalSettings": {
       "hospitalAdministrativePoliciesAndOperational": "अस्पताल प्रशासनिक नीतियाँ और संचालन सेटिंग्स सफलतापूर्वक सहेजी गईं।",
@@ -1761,7 +1766,14 @@
       "weekday3": "बुधवार",
       "weekday4": "गुरुवार",
       "weekday5": "शुक्रवार",
-      "weekday6": "शनिवार"
+      "weekday6": "शनिवार",
+      "inAppOutboxNotifHeading": "इन-ऐप और आउटबॉक्स सूचना प्राथमिकताएं",
+      "inAppReferralAlertTitle": "इन-ऐप इनबाउंड रेफरल अलर्ट",
+      "inAppReferralAlertDesc": "नया रेफरल प्राप्त होने पर प्रशासकों को सूचित करता है।",
+      "outboxLeaveNoticeTitle": "अवकाश कवर के लिए आउटबॉक्स कतार",
+      "outboxLeaveNoticeDesc": "आउटबॉक्स कतार में अवकाश और कवर घटनाओं को रिकॉर्ड करता है।",
+      "doctorChangedLockedTitle": "रोगी डॉक्टर-परिवर्तन सूचना (हमेशा चालू)",
+      "doctorChangedLockedDesc": "अनिवार्य सुरक्षा नियम: कवरिंग डॉक्टर असाइन होने पर रोगी को हमेशा सूचित किया जाता है।"
     },
     "leaveManagement": {
       "doctorLeaveRequestApprovedOutpatient": "डॉक्टर अवकाश अनुरोध स्वीकृत। बाह्य रोगी स्लॉट रोके गए और कवरिंग डॉक्टर नियुक्त किए गए।",
