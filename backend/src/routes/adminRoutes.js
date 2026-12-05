@@ -15,8 +15,14 @@ router.post('/beds', (req, res, next) => adminController.recordBedReport(req, re
 router.get('/beds/:id', (req, res, next) => adminController.getBedById(req, res, next));
 router.patch('/hospital-profile', (req, res, next) => adminController.updateHospitalProfile(req, res, next));
 router.get('/appointments', (req, res, next) => adminController.getAppointments(req, res, next));
+router.post('/appointments/export', (req, res, next) => adminController.recordAppointmentExport(req, res, next));
 router.get('/appointments/:id', (req, res, next) => adminController.getAppointmentById(req, res, next));
 router.patch('/appointments/:id/status', (req, res, next) => adminController.updateAppointmentStatus(req, res, next));
+router.get('/reports', (req, res, next) => adminController.getReports(req, res, next));
+router.post('/reports/export', (req, res, next) => adminController.exportReportsAudit(req, res, next));
+router.get('/notifications', (req, res, next) => adminController.getNotifications(req, res, next));
+router.patch('/notifications/read-all', (req, res, next) => adminController.markAllNotificationsRead(req, res, next));
+router.patch('/notifications/:id/read', (req, res, next) => adminController.markNotificationRead(req, res, next));
 router.get('/platform/overview', rbacMiddleware('super_admin'), (req, res, next) =>
   adminController.getPlatformOverview(req, res, next)
 );
@@ -37,6 +43,8 @@ router.post('/services', (req, res, next) => adminController.createService(req, 
 router.get('/services', (req, res, next) => adminController.getServices(req, res, next));
 router.patch('/services/:serviceId', (req, res, next) => adminController.updateServiceStatus(req, res, next));
 router.get('/audit-logs', (req, res, next) => adminController.getAuditLogs(req, res, next));
+router.get('/audit-logs/verify', (req, res, next) => adminController.verifyAuditChain(req, res, next));
+router.post('/audit-logs/export', (req, res, next) => adminController.recordAuditExport(req, res, next));
 router.get('/audit-logs/:id', (req, res, next) => adminController.getAuditLogById(req, res, next));
 router.get('/leave-requests', (req, res, next) => adminController.getDoctorLeaveRequests(req, res, next));
 router.get('/leave-requests/:id', (req, res, next) => adminController.getDoctorLeaveRequestById(req, res, next));

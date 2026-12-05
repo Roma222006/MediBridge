@@ -285,6 +285,7 @@ export default function AppointmentManagementView({ onToast }) {
                 const str = String(val ?? '').replace(/"/g, '""');
                 return /^[=+\-@]/.test(str) ? `"'${str}"` : `"${str}"`;
               };
+              api.post('/admin/appointments/export', { rowCount: filtered.length }).catch(() => {});
               const header = 'Token,Doctor,Date,Slot,Mode,Status\n';
               const rows = filtered
                 .map((row) =>

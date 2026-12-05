@@ -165,18 +165,6 @@ class BookingService {
       throw err;
     }
 
-    await AuditLog.create({
-      eventType: 'SLOT_HELD',
-      actorId: userId,
-      actorRole: 'patient',
-      hospitalId: slot.hospitalId,
-      patientId: profile._id,
-      resourceType: 'Slot',
-      resourceId: slot._id.toString(),
-      action: 'HOLD',
-      status: 'ALLOWED'
-    });
-
     return {
       slotId: slot._id,
       holdExpiresAt: slot.holdExpiresAt,
@@ -504,15 +492,17 @@ class BookingService {
     });
 
     await AuditLog.create({
-      eventType: 'APPOINTMENT_CONFIRMED',
+      eventType: 'APPOINTMENT_BOOKED',
       actorId: userId,
       actorRole: 'patient',
       hospitalId: slot.hospitalId,
       patientId: profile._id,
       resourceType: 'Appointment',
       resourceId: appointment._id.toString(),
-      action: 'BOOK',
+      action: 'BOOK_APPOINTMENT',
       status: 'ALLOWED',
+      beforeState: { slotStatus: 'FREE' },
+      afterState: { slotStatus: 'BOOKED', referenceNumber: appointment.referenceNumber },
       metadata: { referenceNumber: appointment.referenceNumber }
     });
 

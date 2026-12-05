@@ -273,8 +273,23 @@ function sanitizeStateObject(obj) {
   return out;
 }
 
+function formatAuditTimestampDisplay(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return '';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const ist = new Date(d.getTime() + 5.5 * 3600 * 1000);
+  const dd = String(ist.getUTCDate()).padStart(2, '0');
+  const mmm = months[ist.getUTCMonth()];
+  const yyyy = ist.getUTCFullYear();
+  const hh = String(ist.getUTCHours()).padStart(2, '0');
+  const mm = String(ist.getUTCMinutes()).padStart(2, '0');
+  return `${dd} ${mmm} ${yyyy}, ${hh}:${mm}`;
+}
+
 function toAdminAuditLogDto(entry) {
   if (!entry) return null;
+  const ts = entry.timestamp || entry.createdAt;
   return {
     _id: entry._id,
     id: entry._id,
@@ -290,7 +305,8 @@ function toAdminAuditLogDto(entry) {
     afterState: sanitizeStateObject(entry.afterState),
     hash: entry.hash || null,
     prevHash: entry.prevHash || null,
-    timestamp: entry.timestamp || entry.createdAt,
+    timestamp: ts,
+    timestampDisplay: formatAuditTimestampDisplay(ts),
     createdAt: entry.createdAt
   };
 }

@@ -654,18 +654,240 @@ class AdminController {
   async getAuditLogs(req, res, next) {
     try {
       const hospitalId = resolveScopedHospitalId(req);
-      const logs = await AuditLog.find({ hospitalId })
-        .sort({ timestamp: -1 })
-        .limit(50)
-        .lean();
+      const [logs, totalCount, employmentConfirmations, bedReports, leaveCover, referrals, exportsCount] =
+        await Promise.all([
+          AuditLog.find({ hospitalId }).sort({ timestamp: -1, _id: -1 }).limit(100).lean(),
+          AuditLog.countDocuments({ hospitalId }),
+          AuditLog.countDocuments({
+            hospitalId,
+            eventType: { $in: ['DOCTOR_EMPLOYMENT_CONFIRMED', 'DOCTOR_HOSPITAL_STAGE_VERIFIED'] }
+          }),
+          AuditLog.countDocuments({
+            hospitalId,
+            eventType: { $in: ['BED_REPORT_RECORDED', 'BED_CAPACITY_UPDATED'] }
+          }),
+          AuditLog.countDocuments({
+            hospitalId,
+            eventType: { $in: ['DOCTOR_LEAVE_RECORDED', 'COVER_ASSIGNED'] }
+          }),
+          AuditLog.countDocuments({
+            hospitalId,
+            resourceType: 'Referral'
+          }),
+          AuditLog.countDocuments({
+            hospitalId,
+            eventType: { $in: ['REPORTS_EXPORTED', 'AUDIT_LOG_EXPORTED', 'APPOINTMENT_REGISTER_EXPORTED'] }
+          })
+        ]);
 
       const safeLogs = logs.map(toAdminAuditLogDto);
 
       res.json({
         success: true,
         count: safeLogs.length,
-        data: safeLogs
+        data: safeLogs,
+        summary: {
+          total: totalCount,
+          employmentConfirmations,
+          bedReports,
+          leaveCover,
+          referrals,
+          exports: exportsCount
+        }
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async verifyAuditChain(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const result = await AuditLog.verifyHospitalAuditChain(hospitalId);
+      const { formatReportTimestamp } = require('../services/bedService');
+      res.json({
+        success: true,
+        data: {
+          ...result,
+          checkedAtDisplay: formatReportTimestamp(result.checkedAt)
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async recordAuditExport(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const count = Number(req.body?.rowCount || 0);
+      await AuditLog.create({
+        eventType: 'AUDIT_LOG_EXPORTED',
+        actorId: req.user._id,
+        actorRole: req.user.role,
+        hospitalId,
+        resourceType: 'AuditLog',
+        resourceId: hospitalId ? hospitalId.toString() : null,
+        action: 'EXPORT_AUDIT_LOG_CSV',
+        status: 'ALLOWED',
+        beforeState: null,
+        afterState: { exportedRows: count }
+      });
+      res.json({ success: true });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async recordAppointmentExport(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const count = Number(req.body?.rowCount || 0);
+      await AuditLog.create({
+        eventType: 'APPOINTMENT_REGISTER_EXPORTED',
+        actorId: req.user._id,
+        actorRole: req.user.role,
+        hospitalId,
+        resourceType: 'Appointment',
+        resourceId: hospitalId ? hospitalId.toString() : null,
+        action: 'EXPORT_APPOINTMENT_REGISTER_CSV',
+        status: 'ALLOWED',
+        beforeState: null,
+        afterState: { exportedRows: count }
+      });
+      res.json({ success: true });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getReports(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const { computeHospitalReport } = require('../services/metricsService');
+      const data = await computeHospitalReport(hospitalId, {
+        period: req.query.period || '30d',
+        department: req.query.department || 'All'
+      });
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async exportReportsAudit(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const period = String(req.body?.period || '30d');
+      const department = String(req.body?.department || 'All');
+      const format = String(req.body?.format || 'csv').toUpperCase();
+      await AuditLog.create({
+        eventType: 'REPORTS_EXPORTED',
+        actorId: req.user._id,
+        actorRole: req.user.role,
+        hospitalId,
+        resourceType: 'Hospital',
+        resourceId: hospitalId ? hospitalId.toString() : null,
+        action: `EXPORT_AGGREGATE_REPORT_${format}`,
+        status: 'ALLOWED',
+        beforeState: null,
+        afterState: { period, department, format }
+      });
+      res.json({ success: true, serverTime: new Date().toISOString() });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getNotifications(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const rawItems = await Notification.find({
+        hospitalId,
+        $or: [
+          { userId: req.user._id },
+          { 'metadata.audience': 'hospital_admin' },
+          { type: { $in: ['REFERRAL_NEW', 'HOSPITAL_APPROVAL'] } }
+        ]
+      })
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .lean();
+
+      const nowMs = Date.now();
+      const { formatBedAge } = require('../services/bedService');
+      const items = rawItems.map((n) => ({
+        _id: n._id,
+        id: n._id,
+        type: n.type,
+        priority: n.priority || 'ROUTINE',
+        title: n.title,
+        message: n.message,
+        link: n.link || null,
+        isRead: Boolean(n.isRead),
+        createdAt: n.createdAt,
+        ageDisplay: n.createdAt ? formatBedAge(Math.max(0, Math.floor((nowMs - new Date(n.createdAt).getTime()) / 60000))) : '0 min'
+      }));
+
+      const unreadCount = items.filter((n) => !n.isRead).length;
+      res.json({
+        success: true,
+        unreadCount,
+        count: items.length,
+        data: items
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async markNotificationRead(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      const { id } = req.params;
+      const isRead = req.body?.isRead !== undefined ? Boolean(req.body.isRead) : true;
+      const doc = await Notification.findOneAndUpdate(
+        { _id: id, hospitalId },
+        { $set: { isRead } },
+        { new: true }
+      ).lean();
+      if (!doc) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'RESOURCE_NOT_FOUND', message: 'Notification not found.' }
+        });
+      }
+      const unreadCount = await Notification.countDocuments({
+        hospitalId,
+        isRead: false,
+        $or: [
+          { userId: req.user._id },
+          { 'metadata.audience': 'hospital_admin' },
+          { type: { $in: ['REFERRAL_NEW', 'HOSPITAL_APPROVAL'] } }
+        ]
+      });
+      res.json({ success: true, data: doc, unreadCount });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async markAllNotificationsRead(req, res, next) {
+    try {
+      const hospitalId = resolveScopedHospitalId(req);
+      await Notification.updateMany(
+        {
+          hospitalId,
+          isRead: false,
+          $or: [
+            { userId: req.user._id },
+            { 'metadata.audience': 'hospital_admin' },
+            { type: { $in: ['REFERRAL_NEW', 'HOSPITAL_APPROVAL'] } }
+          ]
+        },
+        { $set: { isRead: true } }
+      );
+      res.json({ success: true, unreadCount: 0 });
     } catch (err) {
       next(err);
     }
@@ -2006,6 +2228,7 @@ class AdminController {
           }
         }
       }
+      const previousSection = hospital.workspaceData?.[section] || null;
       hospital.workspaceData = {
         ...(hospital.workspaceData || {}),
         [section]: payload
@@ -2014,6 +2237,28 @@ class AdminController {
       await hospital.save();
       if (section === 'settings') {
         invalidatePublicSearchCache();
+        await AuditLog.create({
+          eventType: 'HOSPITAL_SETTINGS_UPDATED',
+          actorId: req.user._id,
+          actorRole: req.user.role,
+          hospitalId,
+          resourceType: 'Hospital',
+          resourceId: hospitalId.toString(),
+          action: 'UPDATE_HOSPITAL_SETTINGS',
+          status: 'ALLOWED',
+          beforeState: {
+            cancellationWindow: previousSection?.cancellationWindow ?? null,
+            enableTelemedicine: previousSection?.enableTelemedicine ?? true,
+            icuWarningThreshold: previousSection?.icuWarningThreshold ?? 2,
+            generalWarningBelowPct: previousSection?.generalWarningBelowPct ?? 10
+          },
+          afterState: {
+            cancellationWindow: payload?.cancellationWindow ?? null,
+            enableTelemedicine: payload?.enableTelemedicine ?? true,
+            icuWarningThreshold: payload?.icuWarningThreshold ?? 2,
+            generalWarningBelowPct: payload?.generalWarningBelowPct ?? 10
+          }
+        });
       }
       res.json({ success: true, data: hospital.workspaceData[section] });
     } catch (err) {

@@ -45,13 +45,13 @@ function buildError(message, code, statusCode) {
   return err;
 }
 
-function assertTransition(currentStatus, nextStatus) {
+function assertTransition(currentStatus, nextStatus, { conflictOnError = false } = {}) {
   const allowed = REFERRAL_TRANSITIONS[currentStatus] || [];
   if (!allowed.includes(nextStatus)) {
     throw buildError(
       `Invalid referral transition from '${currentStatus}' to '${nextStatus}'.`,
       'INVALID_TRANSITION',
-      422
+      conflictOnError ? 409 : 422
     );
   }
 }
@@ -225,6 +225,29 @@ class ReferralService {
         sessionOpts
       );
 
+      const receivingAdmins = await User.find({
+        hospitalId: receivingHospitalId,
+        role: 'hospital_admin',
+        isActive: true
+      })
+        .select('_id')
+        .lean();
+      if (receivingAdmins.length > 0) {
+        await Notification.create(
+          receivingAdmins.map((adm) => ({
+            userId: adm._id,
+            hospitalId: receivingHospitalId,
+            title: `Inbound Referral Received (${created.referralNumber})`,
+            message: `New ${priority} ${targetSpecialty} referral ${created.referralNumber} awaiting hospital response.`,
+            type: 'REFERRAL_NEW',
+            priority: priority === 'CRITICAL' ? 'CRITICAL' : priority === 'URGENT' ? 'URGENT' : 'ROUTINE',
+            link: '/admin-console?tab=referrals',
+            metadata: { audience: 'hospital_admin', referralNumber: created.referralNumber }
+          })),
+          sessionOpts
+        );
+      }
+
       return created;
     });
 
@@ -375,7 +398,15 @@ class ReferralService {
         return referral;
       }
 
-      assertTransition(referral.status, 'ACCEPTED');
+      if (actorRole === 'hospital_admin' && referral.status !== 'SENT') {
+        throw buildError(
+          `Hospital admin accept is allowed only on SENT referrals (current status: '${referral.status}').`,
+          'REFERRAL_STATUS_CONFLICT',
+          409
+        );
+      }
+
+      assertTransition(referral.status, 'ACCEPTED', { conflictOnError: true });
 
       let resolvedCityDocId = assignedCityDoctorId || referral.assignedCityDoctorId || null;
       if (!resolvedCityDocId && actorRole === 'doctor' && userId) {
@@ -440,18 +471,44 @@ class ReferralService {
             resourceType: 'Referral',
             resourceId: referral._id.toString(),
             action: 'ACCEPT_REFERRAL',
-            status: 'EXECUTED',
+            status: 'ALLOWED',
+            beforeState: { status: prev },
+            afterState: { status: 'ACCEPTED' },
             metadata: { referralNumber: referral.referralNumber, fromStatus: prev }
           }
         ],
         sessionOpts
       );
 
+      // Notify referring clinician/sender once referral commit succeeds (R-06)
+      if (referral.referringDoctorId) {
+        await Notification.create(
+          [
+            {
+              userId: referral.referringDoctorId,
+              hospitalId: referral.referringHospitalId,
+              title: `Referral Accepted (${referral.referralNumber})`,
+              message: `Referral ${referral.referralNumber} (${referral.targetSpecialty}) was accepted by the receiving hospital.`,
+              type: 'REFERRAL_STATUS',
+              link: '/doctor-portal?tab=referrals',
+              metadata: { referralNumber: referral.referralNumber }
+            }
+          ],
+          sessionOpts
+        );
+      }
+
       return referral;
     });
 
     if (io) {
       io.to(`hospital:${receivingHospitalId}`).emit('appointment_updated', { referralId: updated._id });
+      if (updated.referringHospitalId) {
+        io.to(`hospital:${updated.referringHospitalId}`).emit('referral_updated', {
+          referralId: updated._id,
+          status: 'ACCEPTED'
+        });
+      }
     }
     return updated;
   }
@@ -648,7 +705,15 @@ class ReferralService {
         return referral;
       }
 
-      assertTransition(referral.status, 'REJECTED');
+      if (actorRole === 'hospital_admin' && referral.status !== 'SENT') {
+        throw buildError(
+          `Hospital admin decline is allowed only on SENT referrals (current status: '${referral.status}').`,
+          'REFERRAL_STATUS_CONFLICT',
+          409
+        );
+      }
+
+      assertTransition(referral.status, 'REJECTED', { conflictOnError: true });
 
       let alternatives = alternativeHospitalIds;
       if (!alternatives || alternatives.length === 0) {
@@ -665,7 +730,7 @@ class ReferralService {
       referral.status = 'REJECTED';
       referral.alternativeHospitals = alternatives.map((hId) => ({
         hospitalId: hId,
-        suggestedReason: 'Alternative verified facility with reported specialty capacity'
+        suggestedReason: 'Alternative active hospital with matching specialty'
       }));
       if (idempotencyKey) {
         referral.processedIdempotencyKeys = [...(referral.processedIdempotencyKeys || []), idempotencyKey];
@@ -691,12 +756,30 @@ class ReferralService {
             resourceType: 'Referral',
             resourceId: referral._id.toString(),
             action: 'REJECT_REFERRAL',
-            status: 'EXECUTED',
+            status: 'ALLOWED',
+            beforeState: { status: prev },
+            afterState: { status: 'REJECTED' },
             metadata: { referralNumber: referral.referralNumber, fromStatus: prev }
           }
         ],
         sessionOpts
       );
+      if (referral.referringDoctorId) {
+        await Notification.create(
+          [
+            {
+              userId: referral.referringDoctorId,
+              hospitalId: referral.referringHospitalId,
+              title: `Referral Declined (${referral.referralNumber})`,
+              message: `Referral ${referral.referralNumber} was declined by the receiving hospital.`,
+              type: 'REFERRAL_STATUS',
+              link: '/doctor-portal?tab=referrals',
+              metadata: { referralNumber: referral.referralNumber }
+            }
+          ],
+          sessionOpts
+        );
+      }
       return referral;
     });
   }

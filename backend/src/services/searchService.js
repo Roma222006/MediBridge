@@ -249,9 +249,9 @@ class SearchService {
             const a =
               Math.sin(dLat / 2) * Math.sin(dLat / 2) +
               Math.cos((parsedLat * Math.PI) / 180) *
-                Math.cos((hLat * Math.PI) / 180) *
-                Math.sin(dLng / 2) *
-                Math.sin(dLng / 2);
+              Math.cos((hLat * Math.PI) / 180) *
+              Math.sin(dLng / 2) *
+              Math.sin(dLng / 2);
             const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
             return { ...h, distanceMeters: 6371000 * c };
           })
@@ -473,11 +473,11 @@ class SearchService {
         availableSlotsCount: slotSummary.availableSlotsCount,
         nextAvailableSlot: slotSummary.nextSlot
           ? {
-              id: slotSummary.nextSlot._id,
-              date: slotSummary.nextSlot.date,
-              startTime: slotSummary.nextSlot.startTime,
-              type: slotSummary.nextSlot.type
-            }
+            id: slotSummary.nextSlot._id,
+            date: slotSummary.nextSlot.date,
+            startTime: slotSummary.nextSlot.startTime,
+            type: slotSummary.nextSlot.type
+          }
           : null
       });
     }
